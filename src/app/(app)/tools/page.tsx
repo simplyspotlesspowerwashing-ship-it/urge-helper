@@ -1,6 +1,6 @@
 "use client";
 /** Skills library: every skill, its unlock, personal success rate, practice mode, favorite and hide. */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { IconEye, IconEyeOff, IconStar, IconStarFilled } from "@tabler/icons-react";
 import { Button, Card, PageTitle, Screen } from "@/components/ui";
 import { SkillRunner } from "@/components/skill-runner";
@@ -9,6 +9,7 @@ import { logPractice } from "@/lib/actions";
 import { updateMeta } from "@/lib/db";
 import { matchPlan } from "@/lib/derive";
 import { feedback } from "@/lib/feel";
+import { useQueryParam } from "@/lib/hooks";
 import { inRotation, SKILLS, skill } from "@/lib/skills";
 import type { SkillId } from "@/lib/types";
 
@@ -17,14 +18,10 @@ const UNLOCK_TEXT = (s: (typeof SKILLS)[number]) =>
 
 export default function Tools() {
   const { raw, d, now } = useAppData();
-  const [running, setRunning] = useState<SkillId | null>(null);
+  const q = useQueryParam("practice") as SkillId | null;
+  const [running, setRunning] = useState<SkillId | null>(() => (q && SKILLS.some((s) => s.id === q) && d.unlocked(q) ? q : null));
   const [done, setDone] = useState<SkillId | null>(null);
   const [showHidden, setShowHidden] = useState(false);
-  useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get("practice") as SkillId | null;
-    if (q && SKILLS.some((s) => s.id === q) && d.unlocked(q)) setRunning(q);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   const favorites = raw.meta.favoriteSkills ?? [];
   const hidden = raw.meta.hiddenSkills ?? [];
   const toggle = (key: "favoriteSkills" | "hiddenSkills", id: SkillId) =>

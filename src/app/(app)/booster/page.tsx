@@ -1,6 +1,6 @@
 "use client";
 /** Monthly booster (maintenance): one short lesson-sized moment and one small exercise. */
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { BOOSTERS } from "@content/course";
 import { RISK_GROUP_LABELS, RISK_MAP, type RiskGroup } from "@content/lists";
 import { BackLink, Button, ButtonLink, Card, Eyebrow, ListBuilder, Screen, TagPicker, TextArea, TextInput } from "@/components/ui";
@@ -12,16 +12,13 @@ import { diffDays } from "@/lib/appday";
 import { setMeta, updateMeta } from "@/lib/db";
 import { feedback } from "@/lib/feel";
 import { boosterIndex } from "@/lib/maintenance";
+import { useQueryParam } from "@/lib/hooks";
 
 export default function Booster() {
   const { raw, d } = useAppData();
-  const [month, setMonth] = useState<number | null>(null);
   const [done, setDone] = useState(false);
-  useEffect(() => {
-    const m = Number(new URLSearchParams(window.location.search).get("m"));
-    setMonth(Number.isInteger(m) && m >= 1 && m <= 120 ? m : 1);
-  }, []);
-  if (month == null) return null;
+  const m = Number(useQueryParam("m"));
+  const month = Number.isInteger(m) && m >= 1 && m <= 120 ? m : 1;
   const idx = boosterIndex(month);
   const b = BOOSTERS[idx - 1];
   const finish = async (note?: string) => {

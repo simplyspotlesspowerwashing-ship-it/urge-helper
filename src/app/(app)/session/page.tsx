@@ -101,8 +101,8 @@ export default function SessionPage() {
   if (unit.kind === "graduation") return <Graduation unitId={unit.id} />;
 
   const step = steps[i];
-  const module = unit.module as ModuleNumber;
-  const place = PLACES[module];
+  const mod = unit.module as ModuleNumber;
+  const place = PLACES[mod];
   const next = () => {
     setI((x) => Math.min(x + 1, steps.length - 1));
     requestAnimationFrame(() => {
@@ -125,10 +125,10 @@ export default function SessionPage() {
       </div>
       <Progress value={(i + 1) / (steps.length + 1)} label={`${title}, step ${i + 1} of ${steps.length}`} />
       <div ref={topRef} tabIndex={-1} className="outline-none">
-        {step.t === "lesson" && <Lesson module={module} s={step.s} onNext={next} first={i === 0 || (unit.foldedReview && i === 1)} />}
+        {step.t === "lesson" && <Lesson module={mod} s={step.s} onNext={next} first={i === 0 || (unit.foldedReview && i === 1)} />}
 
         {step.t === "exercise" && (
-          <ExerciseStep module={module} s={step.s} onDone={next} raw={raw} />
+          <ExerciseStep module={mod} s={step.s} onDone={next} raw={raw} />
         )}
 
         {step.t === "split" && (
@@ -172,14 +172,14 @@ export default function SessionPage() {
 
         {step.t === "practiceIntro" && (
           <div className="mt-6">
-            <Eyebrow>{unit.practiceLabel ?? (PRACTICE_WEEK_NAMES[module] ? `Practice week ${PRACTICE_WEEK_NAMES[module]!.letter}: ${PRACTICE_WEEK_NAMES[module]!.name}` : "Practice")}</Eyebrow>
+            <Eyebrow>{unit.practiceLabel ?? (PRACTICE_WEEK_NAMES[mod] ? `Practice week ${PRACTICE_WEEK_NAMES[mod]!.letter}: ${PRACTICE_WEEK_NAMES[mod]!.name}` : "Practice")}</Eyebrow>
             <h1 className="font-display text-[1.75rem]">{title}</h1>
             <p className="mt-4 text-[1.0625rem]">
               {unit.reason === "lapses"
                 ? "A few slips close together. One more week on this part of the course, practicing the core exercise on fresh situations."
                 : unit.reason === "profile"
                   ? "Extra practice, added for your plan."
-                  : "Five minutes. Repeat this module's core exercise on a new urge or day from your logs. Skills become automatic only after many calm repetitions."}
+                  : "Five minutes. Repeat this mod's core exercise on a new urge or day from your logs. Skills become automatic only after many calm repetitions."}
             </p>
             <details className="mt-4 text-muted">
               <summary className="min-h-12 cursor-pointer py-3">Why practice weeks</summary>
@@ -191,18 +191,18 @@ export default function SessionPage() {
           </div>
         )}
 
-        {step.t === "recap" && <Recap module={module} reason={unit.reason} onNext={next} />}
+        {step.t === "recap" && <Recap module={mod} reason={unit.reason} onNext={next} />}
 
         {step.t === "practice" && (
           <div className="mt-6">
-            <Exercise kind={CORE_EXERCISE[module]} raw={raw} onDone={next} repeat />
+            <Exercise kind={CORE_EXERCISE[mod]} raw={raw} onDone={next} repeat />
           </div>
         )}
 
         {step.t === "reflection" && (
           <div className="mt-8">
             <Eyebrow>Reflection</Eyebrow>
-            <h2 className="font-display text-[1.375rem]">{getSession(module, (unit.sessions ?? [1]).at(-1)!).reflection || "What will you take from this?"}</h2>
+            <h2 className="font-display text-[1.375rem]">{getSession(mod, (unit.sessions ?? [1]).at(-1)!).reflection || "What will you take from this?"}</h2>
             <div className="mt-4">
               <TextArea label="One line is enough" value={reflection} onChange={setReflection} rows={2} />
             </div>
@@ -215,7 +215,7 @@ export default function SessionPage() {
         {step.t === "faith" && (
           <div className="mt-8">
             <Eyebrow>Faith reflection</Eyebrow>
-            <h2 className="font-display text-[1.375rem]">{getModule(module).faith}</h2>
+            <h2 className="font-display text-[1.375rem]">{getModule(mod).faith}</h2>
             <div className="mt-4">
               <TextArea label="Optional" value={faithText} onChange={setFaithText} rows={2} />
             </div>

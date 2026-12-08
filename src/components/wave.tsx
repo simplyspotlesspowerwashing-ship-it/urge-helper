@@ -9,7 +9,6 @@ export function Wave({ running = true, label = true, tone = "tide", height = 180
   const [phase, setPhase] = useState<"in" | "out">("in");
   useEffect(() => {
     if (!running) return;
-    setPhase("in");
     const t = setInterval(() => setPhase((p) => (p === "in" ? "out" : "in")), 3000);
     return () => clearInterval(t);
   }, [running]);
@@ -36,7 +35,6 @@ export function Wave({ running = true, label = true, tone = "tide", height = 180
 export function Ring({ seconds, onDone, size = 180, children }: { seconds: number; onDone?: () => void; size?: number; children?: React.ReactNode }) {
   const [left, setLeft] = useState(seconds);
   useEffect(() => {
-    setLeft(seconds);
     const started = Date.now();
     const t = setInterval(() => {
       const l = Math.max(0, seconds - Math.floor((Date.now() - started) / 1000));

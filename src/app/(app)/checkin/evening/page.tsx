@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { getModule } from "@content/course";
 import type { ModuleNumber } from "@content/types";
 import { HALT, RISK_MAP } from "@content/lists";
@@ -12,16 +12,15 @@ import { useAppData } from "@/components/shell";
 import { completeUnit, saveEvening } from "@/lib/actions";
 import { formatDay } from "@/lib/appday";
 import { SKILLS } from "@/lib/skills";
+import { useQueryParam } from "@/lib/hooks";
 import type { EveningCheckin } from "@/lib/types";
 
 export default function Evening() {
   const router = useRouter();
   const { raw, d } = useAppData();
-  const [day, setDay] = useState(d.today);
-  useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get("day");
-    if (q && d.backfillDays.includes(q)) setDay(q);
-  }, [d.backfillDays]);
+  const q = useQueryParam("day");
+  // Frozen when the page opens, so the form doesn't jump if the day rolls over at 4 a.m.
+  const [day] = useState(q && d.backfillDays.includes(q) ? q : d.today);
   const isToday = day === d.today;
   const prev = d.evenings.find((e) => e.day === day);
 

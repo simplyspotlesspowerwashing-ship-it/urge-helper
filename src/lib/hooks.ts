@@ -1,6 +1,6 @@
 "use client";
 import { useLiveQuery } from "dexie-react-hooks";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { db, DEFAULT_SETTINGS, type MetaShape } from "./db";
 import { derive, type Derived, type Raw } from "./derive";
 
@@ -22,19 +22,45 @@ async function loadRaw(): Promise<Raw> {
   return { meta, settings, checkins, reviews, skillUses, slips, plans, scores, unitLogs };
 }
 
-/** Re-renders once a minute so "today" moves past 4:00 a.m. without a reload. */
-export function useNow(intervalMs = 60000): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), intervalMs);
-    const vis = () => document.visibilityState === "visible" && setNow(new Date());
-    document.addEventListener("visibilitychange", vis);
-    return () => {
-      clearInterval(t);
-      document.removeEventListener("visibilitychange", vis);
-    };
-  }, [intervalMs]);
-  return now;
+/* ---------- Browser-only values, read without effects ---------- */
+
+let nowCache: Date | null = null;
+function subscribeNow(cb: () => void): () => void {
+  const tick = () => {
+    nowCache = new Date();
+    cb();
+  };
+  const t = setInterval(tick, 60_000);
+  const vis = () => document.visibilityState === "visible" && tick();
+  document.addEventListener("visibilitychange", vis);
+  return () => {
+    clearInterval(t);
+    document.removeEventListener("visibilitychange", vis);
+  };
+}
+function getNow(): Date {
+  if (!nowCache || Date.now() - nowCache.getTime() >= 60_000) nowCache = new Date();
+  return nowCache;
+}
+
+/**
+ * Re-renders once a minute so "today" moves past 4:00 a.m. without a reload. Null during
+ * prerendering: the clock is read only in the browser.
+ */
+export function useNow(): Date | null {
+  return useSyncExternalStore(subscribeNow, getNow, () => null);
+}
+
+const noSubscribe = () => () => {};
+
+/** A value that only exists in the browser (URL, storage, user agent). `server` while prerendering. */
+export function useClientValue<T extends string | number | boolean | null>(get: () => T, server: T): T {
+  return useSyncExternalStore(noSubscribe, get, () => server);
+}
+
+/** One query-string parameter of the current URL. */
+export function useQueryParam(name: string): string | null {
+  return useClientValue(() => new URLSearchParams(window.location.search).get(name), null);
 }
 
 export interface AppData {
@@ -47,16 +73,14 @@ export interface AppData {
 export function useApp(): AppData | undefined {
   const raw = useLiveQuery(loadRaw, []);
   const now = useNow();
-  const minuteKey = Math.floor(now.getTime() / 60000);
+  const minuteKey = now ? Math.floor(now.getTime() / 60000) : 0;
   return useMemo(() => {
-    if (!raw) return undefined;
+    if (!raw || !now) return undefined;
     return { raw, d: derive(raw, now), now };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [raw, minuteKey]);
 }
 
 export function useMounted(): boolean {
-  const [m, setM] = useState(false);
-  useEffect(() => setM(true), []);
-  return m;
+  return useClientValue(() => true, false);
 }

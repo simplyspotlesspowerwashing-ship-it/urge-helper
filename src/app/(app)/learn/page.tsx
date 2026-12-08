@@ -4,11 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 import { ALL_SESSIONS, getModule, getSession, lessonParagraphs, PLACES } from "@content/course";
 import { BackLink, Card, Empty, PageTitle, Screen, TextInput } from "@/components/ui";
 import { useAppData } from "@/components/shell";
+import { useClientValue } from "@/lib/hooks";
 
 export default function Learn() {
   const { d } = useAppData();
   const [q, setQ] = useState("");
-  const [open, setOpen] = useState<string | null>(null);
+  const hash = useClientValue(() => window.location.hash.slice(1), "");
+  const [picked, setOpen] = useState<string | null | undefined>(undefined);
+  const open = picked === undefined ? hash || null : picked;
   const unlocked = useMemo(() => {
     const all = [...ALL_SESSIONS];
     if (d.doneSessions.has("5.6")) all.push(getSession(5, 6));
@@ -16,7 +19,6 @@ export default function Learn() {
   }, [d.doneSessions]);
   useEffect(() => {
     const h = window.location.hash.slice(1);
-    if (h) setOpen(h);
     if (h) requestAnimationFrame(() => document.getElementById(h)?.scrollIntoView({ block: "start" }));
   }, []);
   const term = q.trim().toLowerCase();

@@ -1,9 +1,9 @@
 "use client";
 /** Help and safety: crisis lines, when to see a professional, directories, what the app can't do. */
-import { useEffect, useState } from "react";
 import { CRISIS_US, CRISIS_WORLD, EMERGENCY_LINE, THERAPY_DIRECTORIES, type Resource } from "@content/resources";
 import { BackLink, Card, PageTitle, Screen } from "@/components/ui";
 import { useAppData } from "@/components/shell";
+import { useQueryParam } from "@/lib/hooks";
 
 const OPENERS: Record<string, string> = {
   intake: "Some of your answers suggest things feel heavy right now. The course can still help, and it works best alongside real support.",
@@ -48,8 +48,7 @@ function ResourceRow({ r }: { r: Resource }) {
 
 export default function Help() {
   const { raw } = useAppData();
-  const [from, setFrom] = useState<string | null>(null);
-  useEffect(() => setFrom(new URLSearchParams(window.location.search).get("from")), []);
+  const from = useQueryParam("from");
   const opener = from ? OPENERS[from] : null;
   const back = raw.meta.intake ? (from === "intake" ? "/today?welcome=1" : "/today") : "/";
 

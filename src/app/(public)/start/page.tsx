@@ -7,9 +7,7 @@ import { Button, Card, Label, Screen, Tiles } from "@/components/ui";
 import { LeafIcon } from "@/components/art";
 import { confirmAge, track } from "@/lib/actions";
 import { getMeta } from "@/lib/db";
-
-const thisYear = new Date().getFullYear();
-const YEARS = Array.from({ length: 100 }, (_, i) => thisYear - i);
+import { useClientValue } from "@/lib/hooks";
 
 export default function AgeGate() {
   const router = useRouter();
@@ -17,12 +15,15 @@ export default function AgeGate() {
   const [year, setYear] = useState<string>("");
   const [birthday, setBirthday] = useState<"Yes" | "Not yet" | null>(null);
   const [blocked, setBlocked] = useState(false);
+  // The current year is read in the browser, so a build from last December stays correct.
+  const thisYear = useClientValue<number | null>(() => new Date().getFullYear(), null);
+  const YEARS = thisYear ? Array.from({ length: 100 }, (_, i) => thisYear - i) : [];
 
   useEffect(() => {
     if (intake) router.replace("/today");
   }, [intake, router]);
 
-  const age = year ? thisYear - Number(year) : null;
+  const age = year && thisYear ? thisYear - Number(year) : null;
   const borderline = age === 18;
   const ok = age !== null && (age > 18 || (borderline && birthday === "Yes"));
   const under = age !== null && (age < 18 || (borderline && birthday === "Not yet"));

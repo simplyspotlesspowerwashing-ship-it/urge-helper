@@ -194,7 +194,7 @@ export function PinPad({ title, onSubmit, sub }: { title: string; sub?: string; 
         )}
       </div>
       <p className="mt-6 text-center text-[0.875rem] text-muted">
-        Forgot it? <Link className="font-semibold text-tide-ink underline" href="/urge">The urge tool</Link> still opens without a PIN. To remove the PIN you'll need to clear this site's data in your browser.
+        Forgot it? <Link className="font-semibold text-tide-ink underline" href="/urge">The urge tool</Link> still opens without a PIN. To remove the PIN you&apos;ll need to clear this site&apos;s data in your browser.
       </p>
     </main>
   );

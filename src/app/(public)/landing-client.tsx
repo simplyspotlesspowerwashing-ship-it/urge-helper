@@ -51,7 +51,7 @@ export function LandingClient() {
             />
           </div>
         )}
-        {done && <p className="font-display mt-4 text-xl">That's the skill. The course teaches it properly, while you're calm.</p>}
+        {done && <p className="font-display mt-4 text-xl">That&apos;s the skill. The course teaches it properly, while you&apos;re calm.</p>}
       </div>
     </section>
   );

@@ -4,7 +4,7 @@
  * back on track. No red, no zero counters, no "start over".
  */
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { HALT, RISK_MAP, SLIP_MISSING } from "@content/lists";
 import { Button, ButtonLink, Card, Progress, Screen, TagPicker, TextInput, Tiles } from "@/components/ui";
 import { useAppData } from "@/components/shell";
@@ -13,6 +13,7 @@ import { diffDays, type DayKey } from "@/lib/appday";
 import { matchPlan, timeBucket } from "@/lib/derive";
 import { feedback } from "@/lib/feel";
 import { suggestPlan } from "@/lib/slip";
+import { useQueryParam } from "@/lib/hooks";
 
 const STEPS = ["steady", "happened", "missing", "plan", "done"] as const;
 type Step = (typeof STEPS)[number];
@@ -22,12 +23,9 @@ const BEFORE = ["Scrolling", "In bed with my phone", "After an argument", "Could
 export default function Slip() {
   const router = useRouter();
   const { raw, d, now } = useAppData();
-  const [forDay, setForDay] = useState<DayKey | undefined>();
-  useEffect(() => {
-    const q = new URLSearchParams(window.location.search);
-    const day = q.get("day");
-    if (day && /^\d{4}-\d{2}-\d{2}$/.test(day) && diffDays(day, d.today) >= 0 && diffDays(day, d.today) <= 3) setForDay(day);
-  }, [d.today]);
+  const dayParam = useQueryParam("day");
+  const forDay: DayKey | undefined =
+    dayParam && /^\d{4}-\d{2}-\d{2}$/.test(dayParam) && diffDays(dayParam, d.today) >= 0 && diffDays(dayParam, d.today) <= 3 ? dayParam : undefined;
 
   const [step, setStep] = useState<Step>("steady");
   const [time, setTime] = useState<string>(timeBucket(now));

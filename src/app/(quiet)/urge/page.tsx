@@ -15,6 +15,7 @@ import { saveReview } from "@/lib/actions";
 import { matchPlan } from "@/lib/derive";
 import { pickReviewSkills, skill as skillDef } from "@/lib/skills";
 import { feedback } from "@/lib/feel";
+import { useClientValue, useQueryParam } from "@/lib/hooks";
 import type { UrgeReview } from "@/lib/types";
 
 type Step = "open" | "move" | "rate1" | "skill" | "why" | "plan" | "rate2" | "win" | "escalate" | "skill2" | "rate3" | "hard";
@@ -29,12 +30,9 @@ function dropped(before: number | null, after: number | null): boolean {
 export default function Urge() {
   const router = useRouter();
   const { raw, d, now } = useAppData();
-  const [practice, setPractice] = useState(false);
-  const [locked, setLocked] = useState(false);
-  useEffect(() => {
-    setPractice(new URLSearchParams(window.location.search).get("practice") === "1");
-    setLocked(!!raw.settings.pin && sessionStorage.getItem("uh-unlocked") !== "1");
-  }, [raw.settings.pin]);
+  const practice = useQueryParam("practice") === "1";
+  // Opened past the PIN: the user's own words stay hidden.
+  const locked = useClientValue(() => sessionStorage.getItem("uh-unlocked") !== "1", true) && !!raw.settings.pin;
 
   const reviewCount = raw.reviews.filter((r) => !r.practice).length;
   // Fixed for the whole review, even if the ranking changes underneath.

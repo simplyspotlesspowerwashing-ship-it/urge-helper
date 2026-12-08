@@ -1,4 +1,5 @@
 "use client";
+import { useClientValue } from "@/lib/hooks";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { PPCS6_ITEMS, PPCS6_PERIOD, PPCS6_SCALE, scorePPCS6 } from "@content/ppcs6";
@@ -92,27 +93,22 @@ const STORAGE_KEY = "uh-onboarding";
 export default function Onboarding() {
   const router = useRouter();
   const { raw } = useAppData();
-  const [i, setI] = useState(0);
-  const [d, setD] = useState<Draft>(EMPTY);
-  const [loaded, setLoaded] = useState(false);
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
+  // The draft survives a reload or an accidental back-swipe (this tab only). This screen only
+  // renders in the browser, after the on-device data has loaded.
+  const [saved] = useState<{ i: number; d: Draft } | null>(() => {
     try {
-      const saved = sessionStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const p = JSON.parse(saved) as { i: number; d: Draft };
-        setD({ ...EMPTY, ...p.d });
-        setI(Math.min(p.i, STEPS.length - 1));
-      }
+      const raw = typeof window === "undefined" ? null : sessionStorage.getItem(STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as { i: number; d: Draft }) : null;
     } catch {
-      /* start fresh */
+      return null;
     }
-    setLoaded(true);
-  }, []);
+  });
+  const [i, setI] = useState(() => (saved ? Math.max(0, Math.min(saved.i, STEPS.length - 1)) : 0));
+  const [d, setD] = useState<Draft>(() => (saved ? { ...EMPTY, ...saved.d } : EMPTY));
+  const [saving, setSaving] = useState(false);
   useEffect(() => {
-    if (loaded) sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ i, d }));
-  }, [i, d, loaded]);
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ i, d }));
+  }, [i, d]);
 
   const step = STEPS[i];
   const screenNo = Math.min(step.screen, 8);
@@ -150,8 +146,6 @@ export default function Onboarding() {
     sessionStorage.removeItem(STORAGE_KEY);
     router.replace(plan.severeDistress ? "/help?from=intake" : "/today?welcome=1");
   };
-
-  if (!loaded) return null;
 
   return (
     <Screen className="pb-16">
@@ -455,11 +449,9 @@ function PlanScreen({
 
 function InstallStep({ discreet, onNext }: { discreet: boolean; onNext: () => void }) {
   const [, force] = useState(0);
-  const [standalone, setStandalone] = useState(false);
-  const [ios, setIos] = useState(false);
+  const standalone = useClientValue(isStandalone, false);
+  const ios = useClientValue(() => /iphone|ipad|ipod/i.test(navigator.userAgent), false);
   useEffect(() => {
-    setStandalone(isStandalone());
-    setIos(/iphone|ipad|ipod/i.test(navigator.userAgent));
     const off = onInstallPromptChange(() => force((x) => x + 1));
     return () => {
       off();

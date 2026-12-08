@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MilestoneScene, Milo } from "./art";
 import { feedback } from "@/lib/feel";
 
@@ -10,9 +10,14 @@ import { feedback } from "@/lib/feel";
  */
 export function Celebration({ kind, value, milo, onClose }: { kind: "streak" | "clean"; value: number; milo: boolean; onClose: () => void }) {
   const [shown, setShown] = useState(kind === "streak" ? 0 : value);
+  // The parent may pass a new function on every render; the timer must not restart.
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  });
   useEffect(() => {
     feedback("milestone");
-    const close = setTimeout(onClose, kind === "streak" ? 2800 : 4000);
+    const timer = setTimeout(() => close.current(), kind === "streak" ? 2800 : 4000);
     let raf = 0;
     if (kind === "streak") {
       const start = performance.now();
@@ -24,10 +29,10 @@ export function Celebration({ kind, value, milo, onClose }: { kind: "streak" | "
       raf = requestAnimationFrame(tick);
     }
     return () => {
-      clearTimeout(close);
+      clearTimeout(timer);
       cancelAnimationFrame(raf);
     };
-  }, [kind, value, onClose]);
+  }, [kind, value]);
 
   return (
     <div

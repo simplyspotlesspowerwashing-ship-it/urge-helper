@@ -1,6 +1,7 @@
 "use client";
+import { useClientValue, useQueryParam } from "@/lib/hooks";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { getSession, PLACES } from "@content/course";
 import type { ModuleNumber } from "@content/types";
 import { BOOSTERS } from "@content/course";
@@ -32,28 +33,20 @@ export default function Today() {
   const { raw, d, now } = useAppData();
   const { settings, meta } = raw;
   const course = d.course!;
-  const [welcome, setWelcome] = useState(false);
-  const [celebrate, setCelebrate] = useState<{ kind: "streak" | "clean"; value: number } | null>(null);
-  const [standalone, setStandalone] = useState(true);
-
-  useEffect(() => {
-    setWelcome(new URLSearchParams(window.location.search).get("welcome") === "1");
-    setStandalone(isStandalone());
-  }, []);
+  const welcome = useQueryParam("welcome") === "1";
+  const standalone = useClientValue(isStandalone, true);
 
   // Milestones: practice streak 3, 7, 14, 30, 60, 100; clean days 7, 30, 90, 180, 365.
-  useEffect(() => {
-    const done = meta.celebrated ?? { streak: [], clean: [] };
-    const s = newMilestones(d.streak, STREAK_MILESTONES, done.streak);
-    const c = newMilestones(d.totalClean, CLEAN_MILESTONES, done.clean);
-    if (c.length) setCelebrate({ kind: "clean", value: Math.max(...c) });
-    else if (s.length) setCelebrate({ kind: "streak", value: Math.max(...s) });
-    if (s.length || c.length) {
-      void setMeta("celebrated", { streak: [...done.streak, ...s], clean: [...done.clean, ...c] });
-    }
-    // Only when the numbers change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [d.streak, d.totalClean]);
+  // Shown until closed (the overlay closes itself after a few seconds); recorded on close.
+  const done = meta.celebrated ?? { streak: [], clean: [] };
+  const newStreak = newMilestones(d.streak, STREAK_MILESTONES, done.streak);
+  const newClean = newMilestones(d.totalClean, CLEAN_MILESTONES, done.clean);
+  const celebrate: { kind: "streak" | "clean"; value: number } | null = newClean.length
+    ? { kind: "clean", value: Math.max(...newClean) }
+    : newStreak.length
+      ? { kind: "streak", value: Math.max(...newStreak) }
+      : null;
+  const closeCelebration = () => setMeta("celebrated", { streak: [...done.streak, ...newStreak], clean: [...done.clean, ...newClean] });
 
   const unit = d.unit;
   const order = moduleOrderOf(course);
@@ -107,7 +100,7 @@ export default function Today() {
 
   return (
     <Screen>
-      {celebrate && <Celebration kind={celebrate.kind} value={celebrate.value} milo={settings.milo} onClose={() => setCelebrate(null)} />}
+      {celebrate && <Celebration kind={celebrate.kind} value={celebrate.value} milo={settings.milo} onClose={closeCelebration} />}
 
       <header className="mb-5 flex items-end justify-between gap-3">
         <div>
