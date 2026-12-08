@@ -1,0 +1,28 @@
+{
+  "experiments": [
+    {
+      "id": "landing_try",
+      "on": false,
+      "variants": [
+        "control",
+        "try"
+      ]
+    },
+    {
+      "id": "milo_default",
+      "on": false,
+      "variants": [
+        "shown",
+        "hidden"
+      ]
+    },
+    {
+      "id": "daily_time_default",
+      "on": false,
+      "variants": [
+        "10",
+        "5"
+      ]
+    }
+  ]
+}

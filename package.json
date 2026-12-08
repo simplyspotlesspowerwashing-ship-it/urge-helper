@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "NODE_NO_WARNINGS=1 node scripts/build-sw.mjs && next dev",
+    "build": "NODE_NO_WARNINGS=1 node scripts/extract-content.mjs && NODE_NO_WARNINGS=1 node scripts/build-sw.mjs && next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",

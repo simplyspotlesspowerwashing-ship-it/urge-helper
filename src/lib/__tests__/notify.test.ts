@@ -13,8 +13,7 @@ const base = (over: Partial<ScheduleInput> = {}): ScheduleInput => ({
   sessionDueToday: true,
   sessionMinutes: 10,
   morningDoneAt: null,
-  away: 0,
-  reentrySentInARow: 0,
+  daysSinceActive: 0,
   upcomingMilestone: null,
   rescoreDue: null,
   ...over,
@@ -27,14 +26,20 @@ describe("notification limits", () => {
     expect(s.length).toBeLessThanOrEqual(3);
   });
   it("quiet hours block everything except the risky window", () => {
-    const s = buildSchedule(base({ morningTime: "06:30", eveningTime: "23:30" }), 1);
+    const s = buildSchedule(base({ morningTime: "06:30", eveningTime: "23:30", sessionDueToday: false }), 1);
     expect(s.map((r) => r.kind)).toEqual(["risky"]);
   });
-  it("re-entry after 3 days away, never more than 2 in a row", () => {
-    const s = buildSchedule(base({ away: 3, risky: null }), 3);
-    expect(s.filter((r) => r.kind === "reentry")).toHaveLength(2);
-    const s2 = buildSchedule(base({ away: 5, reentrySentInARow: 2, risky: null }), 2);
-    expect(s2.filter((r) => r.kind === "reentry")).toHaveLength(0);
+  it("re-entry after 3 missed days, at most 2 in a row, then silence", () => {
+    // Active today: days 1-2 normal, days 4-5 re-entry (3+ missed days), nothing after.
+    const s = buildSchedule(base({ risky: null, morningDone: () => true, eveningDone: () => true }), 8);
+    const kinds = s.map((r) => `${r.day}:${r.kind}`);
+    expect(s.filter((r) => r.kind === "reentry").map((r) => r.day)).toEqual(["2026-01-14", "2026-01-15"]);
+    expect(kinds.some((k) => k.startsWith("2026-01-16"))).toBe(false);
+    expect(kinds).toContain("2026-01-11:morning");
+  });
+  it("already away 4 days: re-entry today and tomorrow only", () => {
+    const s = buildSchedule(base({ daysSinceActive: 5, risky: null }), 5);
+    expect(s.map((r) => r.kind)).toEqual(["reentry", "reentry"]);
   });
   it("skips a done check-in", () => {
     const s = buildSchedule(base({ morningDone: () => true, risky: null }), 1);

@@ -132,3 +132,17 @@ describe("course progress", () => {
     expect(light.units.at(-1)?.kind).toBe("graduation");
   });
 });
+
+describe("maintenance return offer", () => {
+  it("queues one targeted review after graduation", async () => {
+    const { insertTargeted } = await import("../calendar");
+    const units = buildCalendar("light", [...order], none);
+    let s = newCourseState(units, "2026-01-01");
+    units.forEach((u, i) => (s = completeUnit(s, u.id, `2026-02-${String(i + 1).padStart(2, "0")}`)));
+    expect(s.graduatedDay).toBe("2026-02-28");
+    expect(canStartNext(s, "2026-03-05")).toBe(false);
+    s = insertTargeted(s, 3, "2026-03-05");
+    expect(currentUnit(s)).toMatchObject({ kind: "targeted", module: 3 });
+    expect(canStartNext(s, "2026-03-05")).toBe(true);
+  });
+});

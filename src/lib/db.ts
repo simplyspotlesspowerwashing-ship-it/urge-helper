@@ -78,7 +78,8 @@ export interface MetaShape {
   maintenance: { offeredDay: DayKey | null; lastBoosterMonth: number; returnModule: number | null };
   experiments: Record<string, string>;
   eventsSent: { activeDays: number[]; installed: boolean; month3: boolean };
-  reminderSync: { hash: string; at: string; reentryInARow: number } | null;
+  reminderSync: { hash: string; at: string } | null;
+  reminders: { list: { at: number; kind: string; day: DayKey; value?: number }[]; wording: string; valueWord: string; appName: string; sessionMinutes: number; urls: Record<string, string> };
   lastBackupPrompt: string | null;
   installDismissed: string | null;
   applyLog: { unitId: string; day: DayKey; note: string }[];

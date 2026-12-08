@@ -142,7 +142,9 @@ export function lastUnitDay(state: CourseState): DayKey | null {
  */
 export function canStartNext(state: CourseState, today: DayKey, earlyFinish = false): boolean {
   const unit = currentUnit(state);
-  if (!unit || isPaused(state) || state.graduatedDay) return false;
+  if (!unit || isPaused(state)) return false;
+  // After graduation, only a return-offer review can be in the queue.
+  if (state.graduatedDay && unit.kind !== "targeted") return false;
   if (state.halfDone === unit.id) return true;
   if (lastUnitDay(state) !== today) return true;
   if (!earlyFinish) return false;

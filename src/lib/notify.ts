@@ -29,8 +29,8 @@ export interface ScheduleInput {
   sessionDueToday: boolean;
   sessionMinutes: number;
   morningDoneAt: Date | null;
-  away: number; // days since any activity
-  reentrySentInARow: number;
+  /** Days since the last active day (0 = active today). Future days assume no new activity. */
+  daysSinceActive: number;
   upcomingMilestone: { day: DayKey; value: number } | null;
   rescoreDue: DayKey | null;
 }
@@ -47,18 +47,23 @@ function inQuietHours(d: Date): boolean {
   return m >= QUIET_START || m < QUIET_END;
 }
 
-export function buildSchedule(input: ScheduleInput, horizonDays = 2): Reminder[] {
+/**
+ * The horizon is 5 days so that, if the app isn't opened again, the re-entry message still
+ * arrives after 3 missed days, twice at most, and then reminders stop.
+ */
+export function buildSchedule(input: ScheduleInput, horizonDays = 5): Reminder[] {
   if (!input.enabled) return [];
   const today = appDay(input.now);
   const out: Reminder[] = [];
+  let reentries = 0;
   for (let i = 0; i < horizonDays; i++) {
     const day = addDays(today, i);
     const list: Reminder[] = [];
-    const away = input.away + i;
+    const away = Math.max(0, i + input.daysSinceActive - 1);
     if (away >= 3) {
-      if (input.reentrySentInARow + i < MAX_REENTRY_IN_A_ROW) {
-        list.push({ at: dateAt(day, input.morningTime).getTime(), kind: "reentry", day });
-      }
+      if (reentries >= MAX_REENTRY_IN_A_ROW) continue;
+      reentries++;
+      list.push({ at: dateAt(day, input.morningTime).getTime(), kind: "reentry", day });
     } else {
       if (input.morningOn(day) && !(i === 0 && input.morningDone(day))) {
         list.push({ at: dateAt(day, input.morningTime).getTime(), kind: "morning", day });
