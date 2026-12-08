@@ -1,0 +1,302 @@
+@import "tailwindcss";
+
+/*
+  Design tokens. Every color, radius, and motion value used by the app lives here,
+  so the restyle pass described in docs/SPEC.md changes the look in one place.
+  Palette: SPEC.md "Brand and visual system" plus Foam and Sun from "Component feel".
+  The two "-ink" values are darker text-only variants of Tide and Dawn for light mode,
+  added because the spec colors fall below WCAG AA (4.5:1) as small text on Paper.
+*/
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root,
+[data-theme="light"] {
+  --c-bg: #f6f4ef; /* Paper */
+  --c-course-bg: #e6f4f1; /* Foam */
+  --c-surface: #ffffff;
+  --c-surface-2: #eef1ee;
+  --c-line: #d9dfdc;
+  --c-text: #1c2630;
+  --c-muted: #5c6b78;
+  --c-tide: #1f8a7a;
+  --c-tide-edge: #156257;
+  --c-tide-ink: #18705f;
+  --c-tide-soft: #d5ece7;
+  --c-on-tide: #ffffff;
+  --c-dawn: #b9832f;
+  --c-dawn-ink: #8c6220;
+  --c-dawn-soft: #f6e8cf;
+  --c-ember: #b9523a;
+  --c-ember-edge: #8a3b29;
+  --c-on-ember: #ffffff;
+  --c-mist: #4a7598;
+  --c-mist-soft: #dfe9f2;
+  --c-sun: #f2c14e;
+  --c-unknown: #b5bec5;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --c-bg: #0f1720; /* Night */
+  --c-course-bg: #0f1720;
+  --c-surface: #17222d; /* Deep */
+  --c-surface-2: #1e2b38;
+  --c-line: #2a3946;
+  --c-text: #e8eef2;
+  --c-muted: #8a99a6;
+  --c-tide: #3fb8a5;
+  --c-tide-edge: #2a8a7b;
+  --c-tide-ink: #3fb8a5;
+  --c-tide-soft: #173a39;
+  --c-on-tide: #0f1720;
+  --c-dawn: #e8b86b;
+  --c-dawn-ink: #e8b86b;
+  --c-dawn-soft: #3a3020;
+  --c-ember: #e07a5f;
+  --c-ember-edge: #a8553f;
+  --c-on-ember: #0f1720;
+  --c-mist: #7fa7c9;
+  --c-mist-soft: #1c2c3b;
+  --c-sun: #f2c14e;
+  --c-unknown: #3d4b57;
+  color-scheme: dark;
+}
+
+/* Hard moments (urge review, slip protocol, Help): always dark and quiet. */
+.mood-quiet {
+  --c-bg: #0f1720;
+  --c-course-bg: #0f1720;
+  --c-surface: #17222d;
+  --c-surface-2: #1e2b38;
+  --c-line: #2a3946;
+  --c-text: #e8eef2;
+  --c-muted: #8a99a6;
+  --c-tide: #3fb8a5;
+  --c-tide-edge: #2a8a7b;
+  --c-tide-ink: #3fb8a5;
+  --c-tide-soft: #173a39;
+  --c-on-tide: #0f1720;
+  --c-dawn: #e8b86b;
+  --c-dawn-ink: #e8b86b;
+  --c-ember: #e07a5f;
+  --c-ember-edge: #a8553f;
+  --c-on-ember: #0f1720;
+  --c-mist: #7fa7c9;
+  color-scheme: dark;
+  background: var(--c-bg);
+  color: var(--c-text);
+}
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-course: var(--c-course-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-line: var(--c-line);
+  --color-text: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-tide: var(--c-tide);
+  --color-tide-edge: var(--c-tide-edge);
+  --color-tide-ink: var(--c-tide-ink);
+  --color-tide-soft: var(--c-tide-soft);
+  --color-on-tide: var(--c-on-tide);
+  --color-dawn: var(--c-dawn);
+  --color-dawn-ink: var(--c-dawn-ink);
+  --color-dawn-soft: var(--c-dawn-soft);
+  --color-ember: var(--c-ember);
+  --color-ember-edge: var(--c-ember-edge);
+  --color-on-ember: var(--c-on-ember);
+  --color-mist: var(--c-mist);
+  --color-mist-soft: var(--c-mist-soft);
+  --color-sun: var(--c-sun);
+  --color-unknown: var(--c-unknown);
+
+  --font-display: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  --radius-card: 16px;
+  --radius-btn: 16px;
+  --radius-input: 12px;
+
+  --ease-calm: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html {
+  --text-scale: 1;
+  font-size: calc(100% * var(--text-scale));
+  -webkit-text-size-adjust: 100%;
+}
+html[data-text="large"] {
+  --text-scale: 1.15;
+}
+html[data-text="xl"] {
+  --text-scale: 1.3;
+}
+
+body {
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem; /* 17px */
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--c-tide);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.prose-lesson p {
+  margin: 0 0 1em;
+}
+
+/* Pressable edge: the only "shadow" in the system. */
+.pressable {
+  box-shadow: 0 4px 0 0 var(--edge, var(--c-line));
+  transform: translateY(0);
+  transition:
+    transform 80ms var(--ease-calm),
+    box-shadow 80ms var(--ease-calm);
+}
+.pressable:active:not(:disabled),
+.pressable[data-pressed="true"] {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 0 var(--edge, var(--c-line));
+}
+
+/* Motion. Everything stops when the user or device asks for reduced motion. */
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ring {
+  from {
+    stroke-dashoffset: var(--ring-len);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes tabbounce {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(200%);
+  }
+}
+
+.anim-bob {
+  animation: bob 3s ease-in-out infinite;
+}
+.anim-rise {
+  animation: rise 500ms var(--ease-calm) both;
+}
+.anim-fade {
+  animation: fade 400ms var(--ease-calm) both;
+}
+.anim-draw {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: draw 550ms var(--ease-calm) 100ms forwards;
+}
+.anim-tab {
+  animation: tabbounce 280ms var(--ease-calm);
+}
+
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) *,
+  html:not([data-motion="full"]) *::before,
+  html:not([data-motion="full"]) *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Safe areas for installed apps. */
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0px);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+}

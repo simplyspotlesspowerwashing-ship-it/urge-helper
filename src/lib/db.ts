@@ -1,0 +1,207 @@
+/**
+ * On-device storage (IndexedDB via Dexie). Nothing here ever leaves the device, except
+ * through the user's own export.
+ */
+import Dexie, { type Table } from "dexie";
+import type { SkillId } from "./types";
+import type {
+  Chain,
+  Checkin,
+  CourseState,
+  IfThenPlan,
+  Intake,
+  Plan,
+  ScoreRecord,
+  Settings,
+  SkillUse,
+  Slip,
+  UnitLog,
+  UrgeReview,
+} from "./types";
+import type { DayKey } from "./appday";
+
+export interface ThoughtRecord {
+  at: string;
+  situation: string;
+  thought: string;
+  before: number;
+  answer: string;
+  after: number;
+}
+
+/** The user's own material, built across the course. */
+export interface MetaShape {
+  settings: Settings;
+  intake: Intake;
+  plan: Plan;
+  course: CourseState;
+  ageOk: { at: string };
+  jobs: { all: string[]; top: string[] };
+  grid: { keepGood: string[]; keepBad: string[]; changeGood: string[]; changeHard: string[] };
+  values: { picked: string[]; ranked: string[] };
+  valuesHistory: { at: string; ranked: string[] }[];
+  gap: string;
+  letter: { text: string; at: string; openedAt?: string };
+  lettersPast: { text: string; at: string }[];
+  confidence: { score: number; whyNotLower: string; upOne: string; at: string }[];
+  loops: { cue: string; routine: string; reward: string; at: string }[];
+  triggers: string[];
+  chains: (Chain & { at: string })[];
+  topChains: Chain[];
+  haltOn: boolean;
+  checklist: Record<string, "done" | "skipped">;
+  checklistReminded: boolean;
+  roomRules: string[];
+  curfew: string;
+  appActions: { app: string; action: string }[];
+  distractions: string[];
+  energy: { before: number; after: number; at: string }[];
+  contact: { name: string; phone: string; template: string };
+  permission: { thought: string; answer: string }[];
+  blewIt: string;
+  compassion: string[];
+  replacements: Record<string, string>;
+  dailyReward: string;
+  thoughtRecords: ThoughtRecord[];
+  reframe: { harsh: string; rewrite: string };
+  warningSigns: string[];
+  balance: { ratings: Record<string, number>; area: string; action: string; at: string }[];
+  rpNotes: Record<string, string>;
+  reasons: string[];
+  valueCard: string;
+  hiddenSkills: SkillId[];
+  favoriteSkills: SkillId[];
+  startingSkillOrder: SkillId[];
+  weeklyAnswers: { day: DayKey; helped: string; inTheWay: string; change: string; showOn: DayKey }[];
+  celebrated: { streak: number[]; clean: number[] };
+  lastInsight: { day: DayKey; id: string } | null;
+  maintenance: { offeredDay: DayKey | null; lastBoosterMonth: number; returnModule: number | null };
+  experiments: Record<string, string>;
+  eventsSent: { activeDays: number[]; installed: boolean; month3: boolean };
+  reminderSync: { hash: string; at: string; reentryInARow: number } | null;
+  lastBackupPrompt: string | null;
+  installDismissed: string | null;
+  applyLog: { unitId: string; day: DayKey; note: string }[];
+}
+
+export type MetaKey = keyof MetaShape;
+
+interface MetaRow<K extends MetaKey = MetaKey> {
+  key: K;
+  value: MetaShape[K];
+}
+
+export class UrgeDB extends Dexie {
+  meta!: Table<MetaRow, MetaKey>;
+  checkins!: Table<Checkin, number>;
+  reviews!: Table<UrgeReview, number>;
+  skillUses!: Table<SkillUse, number>;
+  slips!: Table<Slip, number>;
+  plans!: Table<IfThenPlan, number>;
+  scores!: Table<ScoreRecord, number>;
+  unitLogs!: Table<UnitLog, number>;
+
+  constructor(name = "helper") {
+    super(name);
+    this.version(1).stores({
+      meta: "key",
+      checkins: "++id, kind, day, [kind+day]",
+      reviews: "++id, day, at",
+      skillUses: "++id, skill, day",
+      slips: "++id, day",
+      plans: "++id, source, createdAt",
+      scores: "++id, kind, day",
+      unitLogs: "++id, unitId, day",
+    });
+  }
+}
+
+let _db: UrgeDB | null = null;
+export function db(): UrgeDB {
+  if (!_db) _db = new UrgeDB();
+  return _db;
+}
+/** Tests swap in a fresh database. */
+export function setDb(next: UrgeDB): void {
+  _db = next;
+}
+
+export async function getMeta<K extends MetaKey>(key: K): Promise<MetaShape[K] | undefined> {
+  const row = await db().meta.get(key);
+  return row?.value as MetaShape[K] | undefined;
+}
+
+export async function setMeta<K extends MetaKey>(key: K, value: MetaShape[K]): Promise<void> {
+  await db().meta.put({ key, value } as MetaRow);
+}
+
+export async function updateMeta<K extends MetaKey>(key: K, fn: (prev: MetaShape[K] | undefined) => MetaShape[K]): Promise<MetaShape[K]> {
+  return db().transaction("rw", db().meta, async () => {
+    const prev = await getMeta(key);
+    const next = fn(prev);
+    await setMeta(key, next);
+    return next;
+  });
+}
+
+export const TABLES = ["meta", "checkins", "reviews", "skillUses", "slips", "plans", "scores", "unitLogs"] as const;
+
+export const DEFAULT_SETTINGS: Settings = {
+  goal: "quit",
+  limit: "",
+  track: "standard",
+  dailyMinutes: 10,
+  paused: false,
+  tone: "gentle",
+  faith: false,
+  milo: true,
+  escalation: "outside",
+  skillOrder: "auto",
+  manualOrder: [],
+  moveLength: 20,
+  morningTime: "08:00",
+  eveningTime: "21:30",
+  maintenanceFrequency: "default",
+  riskyReminder: true,
+  riskyStart: "22:00",
+  riskyEnd: "00:00",
+  riskyManual: false,
+  wording: "neutral",
+  discreet: true,
+  pin: null,
+  quickHide: false,
+  shakeToHide: false,
+  partner: null,
+  theme: "system",
+  textSize: "default",
+  reduceMotion: "device",
+  analytics: null,
+  backupReminder: "monthly",
+  sounds: false,
+  notifications: false,
+  boosterDay: 1,
+  milestoneNotifications: true,
+  keepPartnerInMaintenance: true,
+};
+
+export async function getSettings(): Promise<Settings> {
+  const s = await getMeta("settings");
+  return { ...DEFAULT_SETTINGS, ...(s ?? {}) };
+}
+
+export async function patchSettings(patch: Partial<Settings>): Promise<Settings> {
+  return updateMeta("settings", (prev) => ({ ...DEFAULT_SETTINGS, ...(prev ?? {}), ...patch }));
+}
+
+/** Ask the browser not to evict our data (SPEC.md fix for Safari's 7-day erase). */
+export async function requestPersistence(): Promise<boolean> {
+  try {
+    if (typeof navigator !== "undefined" && navigator.storage?.persist) {
+      if (await navigator.storage.persisted()) return true;
+      return await navigator.storage.persist();
+    }
+  } catch {
+    /* not supported */
+  }
+  return false;
+}

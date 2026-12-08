@@ -1,0 +1,167 @@
+/**
+ * Option lists. Each list is taken from the wording in docs/SPEC.md (the exercise or
+ * lesson text named in the comment). Lists the spec leaves open are marked "not in spec"
+ * and kept short and neutral, for review in the content pass.
+ */
+
+/** Module 1 Session 1 exercise. */
+export const JOBS = [
+  "Stress relief",
+  "Boredom",
+  "Loneliness",
+  "Sleep",
+  "Reward",
+  "Escape",
+  "Curiosity",
+  "Habit with no clear reason",
+  "Other",
+];
+
+/** Module 1 Session 3 exercise: 15 value cards. */
+export const VALUE_CARDS = [
+  "Health",
+  "Close relationships",
+  "Family",
+  "Focus",
+  "Honesty",
+  "Self-respect",
+  "Faith or spirituality",
+  "Learning",
+  "Adventure",
+  "Fitness",
+  "Creativity",
+  "Being dependable",
+  "Freedom",
+  "Career",
+  "Community",
+];
+
+/** Onboarding "Your why": one value card from this list. */
+export const INTAKE_VALUES = ["Health", "Relationships", "Focus", "Faith", "Self-respect", "Family", "Goals"];
+
+/** Onboarding risk map. Times and devices are not itemized in the spec. */
+export const RISK_MAP = {
+  times: ["Morning", "Afternoon", "Evening", "Late night"],
+  places: ["Bedroom", "Bathroom", "Alone at home"],
+  moods: ["Bored", "Stressed", "Lonely", "Angry", "Tired"],
+  devices: ["Phone", "Computer", "Tablet"],
+  situations: ["After an argument", "Late at night", "After drinking"],
+} as const;
+export type RiskGroup = keyof typeof RISK_MAP;
+export const RISK_GROUP_LABELS: Record<RiskGroup, string> = {
+  times: "Times of day",
+  places: "Places",
+  moods: "Moods",
+  devices: "Devices",
+  situations: "Situations",
+};
+
+/** Onboarding "Your pattern". Answer ranges are not in spec. */
+export const FREQUENCY = [
+  "Not at all",
+  "Less than once a week",
+  "1–2 times a week",
+  "3–6 times a week",
+  "About daily",
+  "More than once a day",
+];
+export const DURATION = ["Under 6 months", "6 months to 2 years", "Over 2 years"];
+export const ATTEMPTS = ["None", "1–2", "3+"];
+export const LONGEST_STREAK = ["Under a week", "1–4 weeks", "1–3 months", "Over 3 months"];
+
+/** Module 2 Session 4 lesson. */
+export const HALT = ["Hungry", "Angry", "Lonely", "Tired", "Bored", "Stressed"];
+
+/** Module 3 Session 2 lesson. */
+export const ROOM_RULES = [
+  "The phone charges outside the bedroom",
+  "The laptop stays in a shared room",
+  "The door stays open when I'm on a device",
+];
+
+/** Module 3 Session 4 exercise. */
+export const FEED_ACTIONS = ["Delete", "Log out", "Mute or unfollow accounts", "Turn off explore pages", "Set a time limit"];
+
+/** Module 4 Session 2 exercise examples. */
+export const DISTRACTIONS = ["Shower", "Push-ups", "Walk", "Cooking", "A call", "An instrument", "Cleaning one thing"];
+
+/** Module 4 Session 3 exercise. */
+export const MOVEMENTS = ["Squats", "A walk", "Stairs"];
+
+/** Module 5 Session 1 lesson. */
+export const PERMISSION_THOUGHTS = [
+  "Just once.",
+  "I deserve it.",
+  "I'll only look for a minute.",
+  "It's been a while, I've earned it.",
+  "No one will know.",
+];
+
+/** Module 5 Session 2 exercise example. */
+export const BLEW_IT_EXAMPLES = ["One slip is information, not a verdict"];
+
+/** Module 5 Session 3 exercise. */
+export const COMPASSION_SCRIPT = ["This is hard right now.", "Other people struggle with this too.", "What do I need right now?"];
+
+/** Module 5 Session 4 exercise. */
+export const REPLACEMENTS = [
+  "Exercise",
+  "Music",
+  "A call",
+  "A hobby",
+  "Cooking",
+  "Time outside",
+  "A game with friends",
+  "A good meal",
+];
+
+/** Module 6 Session 1 lesson, plus the two the app can detect from logs. */
+export const WARNING_SIGNS = [
+  "Skipping check-ins",
+  "Sleeping badly",
+  "Pulling away from people",
+  "Keeping secrets",
+  'Reinstalling an app "just to check"',
+  "Testing myself to prove I'm fine",
+  "Urges getting stronger",
+];
+/** Warning signs the app can watch for on its own. */
+export const DETECTABLE_SIGNS: Record<string, "missedCheckins" | "risingUrges" | "badSleep"> = {
+  "Skipping check-ins": "missedCheckins",
+  "Urges getting stronger": "risingUrges",
+  "Sleeping badly": "badSleep",
+};
+
+/** Module 6 Session 2 exercise. */
+export const BALANCE_AREAS = ["Sleep", "Movement", "Connection", "Fun", "Purpose"];
+
+/** Module 6 Session 4 lesson. */
+export const FUTURE_RISKS = [
+  "Holidays",
+  "Travel",
+  "A breakup",
+  "Exam or work stress",
+  "A big win when I feel I've earned a reward",
+  "Long stretches alone",
+  'Complacency: "I\'m fixed, I don\'t need any of this"',
+];
+
+/** Module 3 Session 5 exercise: extra plans offered. */
+export const EXTRA_PLAN_SITUATIONS = ["Travel", "Being home alone", "Weekends"];
+
+/** Slip protocol step 3. */
+export const SLIP_MISSING = [
+  "No plan for this situation",
+  "The plan didn't work",
+  "Didn't use the tools",
+  "Something else",
+];
+
+/** Urge review escalation choices (SPEC.md Settings: Escalation step). */
+export const ESCALATIONS = {
+  outside: "Go outside for 10 minutes",
+  shower: "A cold shower",
+  partner: "Text your person",
+  wait: "Wait 10 more minutes",
+} as const;
+export type EscalationId = keyof typeof ESCALATIONS;

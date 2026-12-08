@@ -1,0 +1,670 @@
+{
+  "source": "docs/SPEC.md",
+  "modules": [
+    {
+      "n": 1,
+      "title": "Why change",
+      "method": "motivational interviewing and ACT values work.",
+      "goal": "the user builds their own reasons, in their own words. The app never argues or lectures. What the user writes here feeds the \"Your why\" step of the urge review.",
+      "intro": "Method: motivational interviewing and ACT values work. Goal: the user builds their own reasons, in their own words. The app never argues or lectures. What the user writes here feeds the \"Your why\" step of the urge review.",
+      "sessions": [
+        {
+          "n": 1,
+          "title": "What it does for you",
+          "lesson": "This habit isn't random. It does jobs for you. For most people those jobs are things like relief from stress, a break from boredom, company when lonely, help falling asleep, or a quick reward after a hard day. Those are real needs. The problem isn't that you have them. The problem is that one habit is handling too many of them, and it costs more than it gives. Today, you're not trying to stop anything. You're just being honest about what the habit does for you. You can't replace something until you know what it's doing.",
+          "exercise": "tap every job it does for you (stress relief, boredom, loneliness, sleep, reward, escape, curiosity, habit with no clear reason, other). Then pick the top 3.",
+          "reflection": "Which of these jobs would be hardest to give up?",
+          "saved": "top 3 functions (used in Module 4 to suggest replacement skills)."
+        },
+        {
+          "n": 2,
+          "title": "What it costs you",
+          "lesson": "Now look at the other side. Costs are often quiet: lost sleep, lost hours, trouble focusing, feeling flat afterward, hiding things from people you're close to, or expectations that don't match real life. Some costs show up right away. Others build slowly. Again, no judgment. You're making a fair list, the way you'd weigh any big decision.",
+          "exercise": "a four-box grid. Good things about keeping the habit. Bad things about keeping it. Good things about changing. Hard things about changing. One or more items per box, tap or type.",
+          "reflection": "Looking at all four boxes, what stands out?",
+          "saved": "the grid (shown again in Session 5 and on the My plan page)."
+        },
+        {
+          "n": 3,
+          "title": "What matters to you",
+          "lesson": "Values are what you want your life to be about: the kind of person you want to be, not a rule someone handed you. They're different from goals. A goal gets finished; a value is a direction. When people change for their own values, the change tends to last longer than when they change out of fear or pressure.",
+          "exercise": "a card sort. 15 value cards (health, close relationships, family, focus, honesty, self-respect, faith or spirituality, learning, adventure, fitness, creativity, being dependable, freedom, career, community). Pick 5, then rank the top 3.",
+          "reflection": "Why is your number one value at the top?",
+          "saved": "ranked values (shown in the urge review and on Today)."
+        },
+        {
+          "n": 4,
+          "title": "The gap",
+          "lesson": "Put your values next to the habit. Where does it pull you away from what you care about? Some people feel the habit conflicts with their beliefs. Others mostly feel they can't control it. Many feel both. Research shows the value-conflict feeling alone can make the habit feel bigger and more shameful than it is. Either way, the gap isn't proof that you're broken. It's the distance between where you are and where you want to be, and distances can be closed.",
+          "exercise": "finish one sentence: \"I want to be someone who ___, and this habit gets in the way by ___.\"",
+          "reflection": "How would your week look different if that gap closed?",
+          "saved": "the gap sentence (rotates into the urge review's \"Your why\" step)."
+        },
+        {
+          "n": 5,
+          "title": "Your future self and your commitment",
+          "lesson": "Picture yourself a year from now, having made this change. Not perfect, just further along. What's different about your days, your sleep, your relationships, how you feel about yourself? People are more likely to follow through when the future feels concrete. Then, a quick check: how confident are you, from 0 to 10, that you can make this change? Whatever number you pick, notice why it isn't lower. That reason is a strength you already have.",
+          "exercise": "a short letter to yourself one year from now (3–5 sentences, guided prompts), then the 0–10 confidence scale with \"Why not lower?\" and \"What would move it up one point?\"",
+          "reflection": "What's one thing you're committing to this week?",
+          "saved": "the letter (opened again at graduation and at 1 year), confidence score (tracked monthly)."
+        }
+      ],
+      "applyDay": "read your reasons once at your risky time today. Confirm with one tap.",
+      "faith": "Which of your values comes from your faith, and how does this change honor it?"
+    },
+    {
+      "n": 2,
+      "title": "Map your pattern",
+      "method": "CBT behavior analysis.",
+      "goal": "the user can see the steps from trigger to act, and knows which steps are easiest to break. Uses the first week's check-in logs.",
+      "intro": "Method: CBT behavior analysis. Goal: the user can see the steps from trigger to act, and knows which steps are easiest to break. Uses the first week's check-in logs.",
+      "sessions": [
+        {
+          "n": 1,
+          "title": "How habits form",
+          "lesson": "Habits run on a loop: a cue, a routine, and a reward. Repeat the loop enough and your brain starts acting on the cue before you've decided anything. That's why an urge can show up out of nowhere when you're in bed with your phone at night. Your brain has learned to predict a reward in that spot. An urge is a learned prediction, not an order. Loops that were learned can be weakened and replaced. This week you'll find yours.",
+          "exercise": "build one loop from a recent day. Pick the cue (time, place, feeling), the routine (what you did), and the reward (what you got from it).",
+          "reflection": "Was the reward what you expected?",
+          "saved": "one loop (seeds Session 5)."
+        },
+        {
+          "n": 2,
+          "title": "Your triggers",
+          "lesson": "Triggers come from outside and inside. Outside: places, times, devices, being alone, certain apps or content. Inside: moods, tiredness, physical tension, and thoughts like \"I deserve a break.\" Most urges have more than one trigger stacked together, like being tired, alone, and on your phone after midnight. Knowing your stack lets you act before the urge builds.",
+          "exercise": "the app shows triggers from your risk map and last week's logs, sorted by how often they appeared. Confirm, remove, or add, then rank your top 5.",
+          "reflection": "Which trigger surprised you?",
+          "saved": "ranked triggers (updates the risk map and reminder times)."
+        },
+        {
+          "n": 3,
+          "title": "The chain",
+          "lesson": "A lapse is rarely one decision. It's a chain: a trigger, then a thought, a feeling, an urge, then a few small choices that seem harmless (\"I'll just check one thing,\" opening a certain app, staying in bed with the phone), then the act, then what comes after. The early links are the easiest to break. By the last link, the urge is at its strongest. That's why this program works on the early links.",
+          "exercise": "chain analysis of your most recent strong urge or lapse. A step-by-step builder: what was happening, what you thought, what you felt, the small choices, what happened, how you felt after. Then mark the earliest link where you could have stepped off.",
+          "reflection": "What would stepping off at that link have looked like?",
+          "saved": "the chain (reused in the slip protocol and Session 5)."
+        },
+        {
+          "n": 4,
+          "title": "HALT",
+          "lesson": "Four states make almost any urge stronger: Hungry, Angry, Lonely, Tired. Many people add Bored and Stressed. These states lower your ability to pause and think, so the habit's autopilot takes over. A quick HALT check takes five seconds, and often the real fix is food, sleep, a conversation, or a walk, not willpower.",
+          "exercise": "a HALT scan right now (tap any that apply). From today, the evening check-in includes HALT tags.",
+          "reflection": "Which HALT state shows up most before your urges?",
+          "saved": "HALT tags turned on in check-ins."
+        },
+        {
+          "n": 5,
+          "title": "Your top three chains",
+          "lesson": "Most people have only a few patterns that cause most of their lapses. The app has looked at your logs and chain analysis and suggests your top three. Give each a short name you'll recognize, like \"Late-night scroll\" or \"Stressed after work.\" Naming a pattern makes it easier to spot while it's happening.",
+          "exercise": "confirm or edit 3 suggested chains, name each, and mark its weakest link.",
+          "reflection": "Which chain will you watch for first?",
+          "saved": "3 named chains with weak links (drive Module 3 suggestions and the review tool's plan step)."
+        }
+      ],
+      "applyDay": "when an urge shows up today, notice the earliest link you can spot. Log it in the evening check-in.",
+      "faith": "Many traditions talk about guarding the moments before temptation. Where are those moments for you?",
+      "sourceNotes": "chain analysis and functional analysis (CBT); HALT is a long-standing recovery tool rather than a tested intervention, so it's taught as a self-check."
+    },
+    {
+      "n": 3,
+      "title": "Change your environment",
+      "method": "cue control and implementation intentions (if-then plans).",
+      "goal": "remove the easiest paths before urges start, and have a written plan for the risky situations that remain. The first sessions are mostly doing, not reading.",
+      "intro": "Method: cue control and implementation intentions (if-then plans). Goal: remove the easiest paths before urges start, and have a written plan for the risky situations that remain. The first sessions are mostly doing, not reading.",
+      "sessions": [
+        {
+          "n": 1,
+          "title": "Set up your devices",
+          "lesson": "Willpower is weakest exactly when you need it, so the smart move is to make the easy path harder ahead of time. Even a short pause and an easy way to back out reduce how often people open the apps they're trying to avoid, as studies of the one sec app show. The goal isn't a perfect block. Blocks can be bypassed. The goal is enough friction that autopilot doesn't win.",
+          "exercise": "a guided checklist with step-by-step instructions for iPhone, Android, and computer. Turn on the built-in content filter or screen time limits. Clear saved sites and history. Log out of accounts that lead you there. Optional: a DNS-level filter. Optional: give someone else the passcode. Each item is checked off or skipped.",
+          "reflection": "Which step felt hardest, and why?",
+          "saved": "checklist status (the app reminds once about skipped items, then stops)."
+        },
+        {
+          "n": 2,
+          "title": "Room rules",
+          "lesson": "Places carry habits. If most urges happen in bed or in the bathroom with your phone, the room itself has become a cue. Simple rules break the link: the phone charges outside the bedroom, the laptop stays in a shared room, the door stays open when you're on a device.",
+          "exercise": "pick 2 room rules from a list, or write your own.",
+          "reflection": "What will make these rules easier to keep?",
+          "saved": "room rules (shown on My plan and in the risky-window reminder)."
+        },
+        {
+          "n": 3,
+          "title": "Time rules",
+          "lesson": "Your logs show when urges cluster. Most people have a risky window, often late at night or the first hour after waking. A phone curfew and a plan for that window remove the decision before it shows up.",
+          "exercise": "set a phone curfew time and confirm your risky window (pre-filled from logs). This sets the risky-window reminder.",
+          "reflection": "What will you do in that window instead?",
+          "saved": "curfew and risky window (sets notification timing)."
+        },
+        {
+          "n": 4,
+          "title": "Apps and feeds",
+          "lesson": "For many people, the path starts somewhere that seems harmless: a social media feed, a video app, or search. These are designed to keep you scrolling, and feeds can drift toward content that triggers you. Clean up the doors that lead there.",
+          "exercise": "a feed audit: list the apps that start your chains, then pick an action for each: delete, log out, mute or unfollow accounts, turn off explore pages, or set a time limit.",
+          "reflection": "Which app is the biggest door for you?",
+          "saved": "app actions."
+        },
+        {
+          "n": 5,
+          "title": "If-then plans",
+          "lesson": "An if-then plan links a situation to an action ahead of time: \"If I'm in bed and reach for my phone, then I put it on the dresser and read.\" Across 94 studies, plans like this had a medium-to-large effect on following through. They work because the decision is already made, so the moment needs no willpower. Good plans are specific: a real situation and one clear action.",
+          "exercise": "write 3 if-then plans for your top three chains. The app pre-fills the \"if\" from each chain's weak link and suggests actions; you edit them. Plans for travel, being home alone, and weekends are offered too.",
+          "reflection": "Read your first plan out loud. Does it sound like something you'd actually do?",
+          "saved": "if-then plans (used in morning check-ins, the urge review's plan step, and the slip protocol)."
+        }
+      ],
+      "applyDay": "follow your room and time rules tonight. Confirm with one tap.",
+      "faith": "How can your surroundings support what you believe?",
+      "safetyNote": "device instructions must be kept current and link to the official Apple, Google, and Microsoft help pages rather than copying steps that go out of date."
+    },
+    {
+      "n": 4,
+      "title": "Skills while calm",
+      "method": "mindfulness-based relapse prevention (urge surfing), exercise for cravings, stimulus delay, and social support.",
+      "goal": "practice each skill while calm so it works automatically during a real urge. Each skill learned here joins the urge review rotation after two practices.",
+      "intro": "Method: mindfulness-based relapse prevention (urge surfing), exercise for cravings, stimulus delay, and social support. Goal: practice each skill while calm so it works automatically during a real urge. Each skill learned here joins the urge review rotation after two practices.",
+      "sessions": [
+        {
+          "n": 1,
+          "title": "Urge surfing",
+          "lesson": "An urge feels like it will keep growing until you act. It won't. Urges rise, peak, and fade, like a wave. Urge surfing means watching that wave instead of obeying it or fighting it. Notice where you feel it in your body. Rate it. Breathe slowly. Watch it change. Each time you ride one out without acting, the habit loop gets a little weaker. It's much easier to learn this when you're calm, so today you practice with no urge at all.",
+          "exercise": "a guided 3-minute practice with the wave animation on a 6-second breath. The user imagines a mild urge from one of their chains and follows the steps: notice, locate, rate, breathe, watch.",
+          "reflection": "Where in your body do urges usually show up?",
+          "saved": "practice logged (skill unlocks after 2 practices)."
+        },
+        {
+          "n": 2,
+          "title": "Delay and distract",
+          "lesson": "Urges come with a feeling of now. The delay skill breaks that: you don't decide anything for 10 minutes. During those 10 minutes, do something that takes your hands and attention, away from screens. Many urges lose most of their strength in that time. Distraction works best when it's planned, so build your list now.",
+          "exercise": "build a distraction list of 5 activities that are absorbing, screen-free, and available at your risky times (for example: shower, push-ups, walk, cooking, a call, an instrument, cleaning one thing). Then try the 10-minute timer once.",
+          "reflection": "Which activity on your list is easiest to start at 11 p.m.?",
+          "saved": "distraction list (shown inside the Delay skill)."
+        },
+        {
+          "n": 3,
+          "title": "Move",
+          "lesson": "Short bursts of exercise reduce cravings. Most of that research is on smoking, where even brief exercise clearly lowered the urge to smoke. The same idea is applied here. Moving also gets you out of the place where the urge started, which breaks the cue. That's why \"stand up, leave the room\" is the first step of the urge review.",
+          "exercise": "rate your energy 1–10, do 2 minutes of movement right now (squats, a walk, stairs), then rate again.",
+          "reflection": "What changed after 2 minutes?",
+          "saved": "before and after ratings."
+        },
+        {
+          "n": 4,
+          "title": "Reach out",
+          "lesson": "Hiding feeds the habit. Connection weakens it. You don't have to tell anyone details. A message like \"Rough night, can you talk for 5 minutes?\" is enough. Pick one person now, while it's easy, so you're not deciding during an urge. You can also add an accountability partner who gets a weekly summary of your practice, never your lapses or details unless you choose.",
+          "exercise": "choose one person, save a ready-to-send message template, and optionally set up an accountability partner link.",
+          "reflection": "What makes reaching out hard for you?",
+          "saved": "contact and template (used in the Reach out skill and escalation step)."
+        },
+        {
+          "n": 5,
+          "title": "Practice day",
+          "lesson": "A fire drill isn't for the fire. It's so your body already knows what to do. Today you run the full urge review in practice mode and rehearse your if-then plans. Picturing yourself following a plan, step by step, makes you more likely to follow it later.",
+          "exercise": "run the urge review end to end in practice mode (nothing is logged as an urge). Then pick your top 2 if-then plans and picture each one for 30 seconds: the situation, then exactly what you do.",
+          "reflection": "Which step of the review felt most useful?",
+          "saved": "the user's starting skill order for the review tool (automatic mode adjusts it from real outcomes later)."
+        }
+      ],
+      "applyDay": "use one skill today, during a real urge or as practice. Log which one.",
+      "faith": "Many traditions practice stillness and prayer. How could a moment of stillness help you ride out an urge?"
+    },
+    {
+      "n": 5,
+      "title": "Thoughts that lead back",
+      "method": "CBT thought work, the relapse prevention model's abstinence violation effect, and self-compassion.",
+      "goal": "catch the thoughts that give permission to use, and handle slips without spiraling. Users with the value-conflict profile get the extra shame lesson as a sixth session.",
+      "intro": "Method: CBT thought work, the relapse prevention model's abstinence violation effect, and self-compassion. Goal: catch the thoughts that give permission to use, and handle slips without spiraling. Users with the value-conflict profile get the extra shame lesson as a sixth session.",
+      "sessions": [
+        {
+          "n": 1,
+          "title": "\"Just once\"",
+          "lesson": "Before most lapses, there's a thought that gives permission: \"Just once.\" \"I deserve it.\" \"I'll only look for a minute.\" \"It's been a while, I've earned it.\" \"No one will know.\" These thoughts feel true in the moment because the urge is shaping them. The answer is to play the tape forward: not just the next five minutes, but how you'll feel an hour later and tomorrow morning.",
+          "exercise": "pick the permission thoughts you recognize from a list, add your own, and write a one-line answer to each, starting with \"Play it forward: ...\"",
+          "reflection": "Which permission thought is the most convincing for you?",
+          "saved": "thoughts and answers (become the Thought check skill)."
+        },
+        {
+          "n": 2,
+          "title": "\"I already blew it\"",
+          "lesson": "After a slip, a second thought often arrives: \"I already blew it, so it doesn't matter now.\" Researchers call this the abstinence violation effect. People who react to a slip with all-or-nothing thinking and harsh self-blame are more likely to go from one slip to a full relapse. A slip is one event. It doesn't erase your progress, and the next choice is a separate choice. That's why your total clean days never reset in this app.",
+          "exercise": "write your own answer to \"I already blew it.\" The app suggests examples (\"One slip is information, not a verdict\"). Your answer appears on the first screen of the slip protocol.",
+          "reflection": "After past slips, what did you usually tell yourself?",
+          "saved": "the user's answer (shown in the slip protocol)."
+        },
+        {
+          "n": 3,
+          "title": "Shame and self-talk",
+          "lesson": "Guilt says \"I did something I regret.\" Shame says \"I am bad.\" Guilt can push you to change. Shame pushes you to hide, and hiding is where the habit grows. Self-compassion isn't letting yourself off the hook. It's talking to yourself the way you'd talk to a friend who's struggling: honest, but on their side. People who treat their setbacks this way tend to recover from them faster.",
+          "exercise": "a three-step self-compassion script: \"This is hard right now.\" \"Other people struggle with this too.\" \"What do I need right now?\" The user practices it once, out loud or in their head, and edits the wording to sound like them.",
+          "reflection": "What would you say to a friend in your position?",
+          "saved": "the user's script (becomes the Self-compassion skill)."
+        },
+        {
+          "n": 4,
+          "title": "Stress and reward",
+          "lesson": "If the habit is your main way to handle stress or reward yourself, taking it away leaves a gap. Gaps get filled, often by the old habit. So plan for both needs: something that lowers stress and something that feels good, every day, that isn't on a screen. This connects back to the jobs you listed in Module 1.",
+          "exercise": "the app shows the top 3 jobs from Module 1. For each, choose a replacement (exercise, music, a call, a hobby, cooking, time outside, a game with friends, a good meal). Then pick one daily reward to schedule.",
+          "reflection": "What did you do for fun before this habit took up so much space?",
+          "saved": "replacements and daily reward (shown on Today in the evening)."
+        },
+        {
+          "n": 5,
+          "title": "Practice day",
+          "lesson": "Thought skills need practice like any other skill. Today you do a full thought record on a real past urge, start to finish.",
+          "exercise": "a thought record: situation, the thought, how strongly you believed it (0–100), the answer, and how strongly you believe the thought now. Then run the Thought check skill once in practice mode.",
+          "reflection": "Did your belief in the thought change?",
+          "saved": "thought record; Thought check unlocks into the urge review rotation."
+        }
+      ],
+      "extra": {
+        "title": "Values without shame",
+        "lesson": "when something conflicts with your values or faith, it's natural to feel strongly about it. But heavy shame can make the habit feel bigger and more out of control than it is, and it makes people hide instead of getting support. Your values are the reason you're here, not a reason to punish yourself.",
+        "exercise": "rewrite one harsh thing you've said to yourself into a values-based sentence (\"I'm disgusting\" becomes \"I care about this because I value ___, and I'm working on it\")."
+      },
+      "applyDay": "catch one permission thought today and answer it. Log it in the evening check-in.",
+      "faith": "How does your faith describe forgiveness and starting again?"
+    },
+    {
+      "n": 6,
+      "title": "Your long-term plan",
+      "method": "relapse prevention planning and continuing care.",
+      "goal": "the user leaves the course with a written plan, knows their warning signs, and has maintenance set up. Day 7 is graduation instead of a weekly review.",
+      "intro": "Method: relapse prevention planning and continuing care. Goal: the user leaves the course with a written plan, knows their warning signs, and has maintenance set up. Day 7 is graduation instead of a weekly review.",
+      "sessions": [
+        {
+          "n": 1,
+          "title": "Warning signs",
+          "lesson": "Relapse usually starts before the lapse. It begins with drift: skipping check-ins, sleeping badly, pulling away from people, keeping secrets, reinstalling an app \"just to check,\" or testing yourself to prove you're fine. Spotting your drift early is much easier than stopping an urge at full strength.",
+          "exercise": "pick your 5 personal warning signs from a list built from common ones plus your own logs.",
+          "reflection": "What's the first sign that you're drifting?",
+          "saved": "warning signs (the app watches for the ones it can detect, like missed check-ins and rising urge strength)."
+        },
+        {
+          "n": 2,
+          "title": "Lifestyle balance",
+          "lesson": "A life that's all pressure and no reward pushes people back toward quick escapes. Recovery research calls this lifestyle balance: enough sleep, movement, real connection, and things you want to do, not just things you have to do. You don't need a perfect routine. You need enough of each that the old habit isn't your only break.",
+          "exercise": "rate each area 1–5 (sleep, movement, connection, fun, purpose). Pick the lowest one and set one small weekly action for it.",
+          "reflection": "Which area, if it improved, would help everything else?",
+          "saved": "balance ratings and weekly action (rated again in monthly check-ups)."
+        },
+        {
+          "n": 3,
+          "title": "Your relapse prevention plan",
+          "lesson": "Everything you've built over the course goes into one page: your reasons, your top chains, your warning signs, your if-then plans, your best skills, your person to reach out to, your environment rules, and what to do after a slip. This page is your plan. Read it, fix anything that's out of date, and keep it handy.",
+          "exercise": "review the auto-generated plan section by section, edit anything, and save. Optional: export it as a file or print it.",
+          "reflection": "Which part of your plan matters most?",
+          "saved": "the plan (on My plan; the maintenance phase links back to it)."
+        },
+        {
+          "n": 4,
+          "title": "Future high-risk times",
+          "lesson": "Some situations are predictably hard: holidays, travel, breakups, exam or work stress, big wins when you feel you've earned a reward, and long stretches alone. Another one is complacency: \"I'm fixed, I don't need any of this.\" Plan for these now, while you're calm.",
+          "exercise": "pick 2 upcoming high-risk situations and write an if-then plan for each.",
+          "reflection": "What's the next high-risk time on your calendar?",
+          "saved": "2 future-situation plans."
+        },
+        {
+          "n": 5,
+          "title": "Set up maintenance",
+          "lesson": "The course ends, but practice doesn't have to stop. Research supports ongoing light check-ins after treatment. The effects are modest, but staying connected helps people catch problems early and get back on track. Maintenance takes about 2 minutes a week.",
+          "exercise": "choose check-in frequency after day 30, booster lesson day, whether to keep the accountability partner, and milestone notifications.",
+          "reflection": "What will keep you showing up once the course is done?",
+          "saved": "maintenance settings."
+        }
+      ],
+      "applyDay": "read your full plan once and share it with your person if you want to.",
+      "faith": "What role will your faith community play in keeping this change?",
+      "graduation": "retake the PPCS-6. The app shows before and after scores, total clean days, practice days, urges ridden out, and the skills that worked best for you. Then the letter from Module 1 Session 5 opens again. No confetti or hype: a calm screen that says what changed, with numbers. Then the user enters maintenance."
+    }
+  ],
+  "boosters": [
+    {
+      "month": 1,
+      "title": "Your why, revisited",
+      "exercise": "Reread your reasons and values; update one"
+    },
+    {
+      "month": 2,
+      "title": "Urge surfing refresh",
+      "exercise": "One 3-minute guided practice"
+    },
+    {
+      "month": 3,
+      "title": "New triggers",
+      "exercise": "Has anything changed (job, school, living situation)? Update the risk map"
+    },
+    {
+      "month": 4,
+      "title": "Sleep and urges",
+      "exercise": "Check your sleep logs against urge logs; set one sleep rule"
+    },
+    {
+      "month": 5,
+      "title": "Loneliness and connection",
+      "exercise": "Plan one real-life social thing this month"
+    },
+    {
+      "month": 6,
+      "title": "Six-month review",
+      "exercise": "Compare scores and lapses to month 1; update your plan"
+    },
+    {
+      "month": 7,
+      "title": "Complacency",
+      "exercise": "Answer \"I'm fixed, I don't need this anymore\" with a play-it-forward line"
+    },
+    {
+      "month": 8,
+      "title": "Relationships and honesty",
+      "exercise": "Decide if there's anyone you want to tell more to"
+    },
+    {
+      "month": 9,
+      "title": "Boredom and building a life",
+      "exercise": "Add one new activity to your weekly balance"
+    },
+    {
+      "month": 10,
+      "title": "Device check",
+      "exercise": "Review filters and limits on any new devices or apps"
+    },
+    {
+      "month": 11,
+      "title": "Values revisited",
+      "exercise": "Repeat the card sort; see what moved"
+    },
+    {
+      "month": 12,
+      "title": "One year",
+      "exercise": "Open the letter you wrote to your future self; write the next one"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Move",
+      "what": "Stand up, leave the room, 20 squats or a brisk walk",
+      "length": "20 sec to 5 min",
+      "unlocks": "Day 1",
+      "evidence": "Exercise reduces cravings (smoking research)"
+    },
+    {
+      "name": "Urge surfing",
+      "what": "Watch the urge rise and fall without acting",
+      "length": "3–5 min",
+      "unlocks": "Module 4",
+      "evidence": "Mindfulness-based relapse prevention"
+    },
+    {
+      "name": "Box breathing",
+      "what": "4 seconds in, hold, out, hold",
+      "length": "2 min",
+      "unlocks": "Day 1",
+      "evidence": "Common calming exercise; supports surfing"
+    },
+    {
+      "name": "Delay",
+      "what": "Commit to waiting 10 minutes before deciding anything",
+      "length": "10 min",
+      "unlocks": "Module 4",
+      "evidence": "Cravings rise and fall over time"
+    },
+    {
+      "name": "Values card",
+      "what": "Read your own reasons and values",
+      "length": "10 sec",
+      "unlocks": "Module 1",
+      "evidence": "ACT"
+    },
+    {
+      "name": "If-then plan",
+      "what": "Run the plan written for this situation",
+      "length": "10 sec",
+      "unlocks": "Module 3",
+      "evidence": "Implementation intentions"
+    },
+    {
+      "name": "Reach out",
+      "what": "Text or call your chosen person",
+      "length": "1 min",
+      "unlocks": "Module 4",
+      "evidence": "Social support"
+    },
+    {
+      "name": "Change the scene",
+      "what": "Go somewhere public or outside",
+      "length": "5–10 min",
+      "unlocks": "Module 3",
+      "evidence": "Cue control"
+    },
+    {
+      "name": "Thought check",
+      "what": "Spot \"just once\" or \"I already blew it\" and answer it",
+      "length": "1 min",
+      "unlocks": "Module 5",
+      "evidence": "CBT"
+    },
+    {
+      "name": "Self-compassion",
+      "what": "A short script for after a slip or hard moment",
+      "length": "2 min",
+      "unlocks": "Module 5",
+      "evidence": "Slip research"
+    },
+    {
+      "name": "Body scan",
+      "what": "Brief mindfulness scan for stress",
+      "length": "3 min",
+      "unlocks": "Maintenance",
+      "evidence": "Mindfulness"
+    }
+  ],
+  "weeklyReview": "the app shows the week's numbers first (check-ins done, urge count and average strength, lapses, the skill that worked best). Then three questions, each answered with taps or one line: What helped most this week? What got in the way? What's one change for next week? The answer to the last question becomes a reminder on the next Monday's Today page.",
+  "practiceWeeks": "each day is a 5-minute session. Days 1–5: repeat the module's core exercise on a new urge or day from the logs (a new chain analysis, a new if-then plan, a timed urge-surfing practice, or a new thought record). Day 6: the module's apply task again. Day 7: weekly review. The goal is repetition, because skills become automatic only after being practiced many times while calm.",
+  "science": {
+    "intro": "The core is the structure of the best-tested online program for problematic porn use (Hands-off): six modules built on motivational interviewing, CBT, and mindfulness, which cut problematic use sharply (d = 1.32) but lost 89% of users. Everything else is added either to fix dropout or because it has strong evidence in related addictions.",
+    "introLinks": [
+      {
+        "label": "Hands-off",
+        "href": "https://researchnow.flinders.edu.au/en/publications/hands-off-feasibility-and-preliminary-results-of-a-two-armed-rand/"
+      }
+    ],
+    "methods": [
+      {
+        "method": "CBT: chain analysis, thought work",
+        "evidence": "Strongest for problematic porn use and gambling",
+        "links": [
+          {
+            "label": "meta-analysis",
+            "href": "https://pubmed.ncbi.nlm.nih.gov/40126561/"
+          },
+          {
+            "label": "gambling",
+            "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8997228"
+          }
+        ],
+        "where": "Course modules 2 and 5, slip protocol"
+      },
+      {
+        "method": "Motivational interviewing",
+        "evidence": "Part of the tested Hands-off program",
+        "links": [],
+        "where": "Intake, module 1"
+      },
+      {
+        "method": "Mindfulness and urge surfing",
+        "evidence": "Promising; core of mindfulness-based relapse prevention",
+        "links": [
+          {
+            "label": "review",
+            "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8533446"
+          }
+        ],
+        "where": "Module 4, daily practice, review tool"
+      },
+      {
+        "method": "ACT: values and acceptance",
+        "evidence": "Small trials, promising",
+        "links": [
+          {
+            "label": "trial",
+            "href": "https://pubmed.ncbi.nlm.nih.gov/27157029/"
+          }
+        ],
+        "where": "Module 1, values cards"
+      },
+      {
+        "method": "Environment and cue control",
+        "evidence": "Standard relapse prevention; paired with self-exclusion in gambling trials",
+        "links": [
+          {
+            "label": "trial",
+            "href": "https://clinicaltrials.gov/study/NCT06099522"
+          }
+        ],
+        "where": "Module 3"
+      },
+      {
+        "method": "If-then plans",
+        "evidence": "Medium-to-large effect across 94 studies",
+        "links": [
+          {
+            "label": "review",
+            "href": "https://www.socmot.uni-konstanz.de/sites/default/files/Gollwitzer_Oettingen_11_Planning_Goal_Striving.pdf"
+          }
+        ],
+        "where": "Modules 3–4, review tool"
+      },
+      {
+        "method": "Exercise for cravings",
+        "evidence": "Strong for smoking cravings; applied by analogy",
+        "links": [
+          {
+            "label": "meta-analysis",
+            "href": "https://pubmed.ncbi.nlm.nih.gov/22861822/"
+          }
+        ],
+        "where": "First step of the review tool"
+      },
+      {
+        "method": "Self-compassion after slips",
+        "evidence": "People with a strong \"I already blew it\" reaction relapse faster",
+        "links": [
+          {
+            "label": "Marlatt",
+            "href": "https://time.com/archive/6933047/why-falling-off-the-wagon-isnt-fatal"
+          }
+        ],
+        "where": "Slip protocol, streak design"
+      },
+      {
+        "method": "Guidance and feedback",
+        "evidence": "Guided programs had 12% higher completion",
+        "links": [
+          {
+            "label": "meta-analysis",
+            "href": "https://www.cambridge.org/core/journals/psychological-medicine/article/impact-of-guidance-on-intervention-adherence-in-computerised-interventions-for-mental-health-problems-a-metaanalysis/02990B48E8FEB565569640C54BF8E9F1"
+          }
+        ],
+        "where": "Automated feedback, optional partner"
+      },
+      {
+        "method": "Continuing care",
+        "evidence": "Supported, small effects",
+        "links": [
+          {
+            "label": "review",
+            "href": "https://pubmed.ncbi.nlm.nih.gov/33500871/"
+          }
+        ],
+        "where": "Maintenance phase"
+      },
+      {
+        "method": "Moral incongruence",
+        "evidence": "Value conflict inflates feelings of addiction",
+        "links": [
+          {
+            "label": "APA",
+            "href": "https://www.apa.org/news/press/releases/2020/02/religious-moral-porn-addiction"
+          }
+        ],
+        "where": "Intake profiling, shame-reduction content"
+      },
+      {
+        "method": "Abstinence vs reduction goals",
+        "evidence": "Both being tested in a trial",
+        "links": [
+          {
+            "label": "PornLoS",
+            "href": "https://real.mtak.hu/210288/1/2006-article-p854.pdf"
+          }
+        ],
+        "where": "Goal choice at intake"
+      }
+    ],
+    "notUsed": "in-the-moment \"panic\" interventions as the core, because their effectiveness is unproven (review), and rewards for abstinence, because abstinence can't be verified. Practice is rewarded instead.",
+    "notUsedLinks": [
+      {
+        "label": "review",
+        "href": "https://www.pubmed.gov/34514668/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "label": "Hands-off RCT (app with MI, CBT, mindfulness, and wise social-psychological techniques; d = 1.32; high dropout)"
+    },
+    {
+      "label": "Meta-analysis on digital interventions",
+      "href": "https://pubmed.ncbi.nlm.nih.gov/40126561/"
+    },
+    {
+      "label": "ACT for problematic pornography viewing",
+      "href": "https://pubmed.ncbi.nlm.nih.gov/27157029/"
+    },
+    {
+      "label": "Mindfulness-based relapse prevention",
+      "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8533446/"
+    },
+    {
+      "label": "Exercise and cravings meta-analysis",
+      "href": "https://pubmed.ncbi.nlm.nih.gov/22861822/"
+    },
+    {
+      "label": "Implementation intentions meta-analysis (Gollwitzer and Sheeran, 94 studies)"
+    },
+    {
+      "label": "Abstinence violation effect (Marlatt relapse prevention model)"
+    },
+    {
+      "label": "JITAI review",
+      "href": "https://pubmed.ncbi.nlm.nih.gov/34514668/"
+    },
+    {
+      "label": "Continuing care review",
+      "href": "https://pubmed.ncbi.nlm.nih.gov/33500871/"
+    },
+    {
+      "label": "Guidance and completion meta-analysis (Cambridge)"
+    },
+    {
+      "label": "Moral incongruence (Grubbs; APA release) and 2025 latent profile study",
+      "href": "https://pubmed.ncbi.nlm.nih.gov/40126576/"
+    },
+    {
+      "label": "PPCS-6 validation (26 languages)"
+    },
+    {
+      "label": "Gambling iCBT plus self-exclusion",
+      "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8997228/"
+    },
+    {
+      "label": "Spelpaus self-exclusion trial",
+      "href": "https://clinicaltrials.gov/study/NCT06099522"
+    },
+    {
+      "label": "PornLoS (abstinence vs reduction goals)"
+    },
+    {
+      "label": "Competitor research: QUITTR App Store listing and reviews; NoFap.io site"
+    }
+  ]
+}
