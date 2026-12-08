@@ -534,15 +534,17 @@ export function Segmented<T extends string | number>({
   options,
   value,
   onChange,
+  hideLabel,
 }: {
   label: string;
   options: { value: T; label: string }[];
-  value: T;
+  value: T | null;
   onChange: (v: T) => void;
+  hideLabel?: boolean;
 }) {
   return (
     <fieldset className="py-2">
-      <legend className="mb-2 font-semibold">{label}</legend>
+      <legend className={hideLabel ? "sr-only" : "mb-2 font-semibold"}>{label}</legend>
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={label}>
         {options.map((o) => (
           <button

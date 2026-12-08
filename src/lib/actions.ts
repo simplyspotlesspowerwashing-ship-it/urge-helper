@@ -245,8 +245,9 @@ export async function logPractice(skill: SkillId, context: "practice" | "session
   await afterActivity(now);
 }
 
-export async function saveSlip(s: Omit<Slip, "id" | "at" | "day">, now = new Date()): Promise<number> {
-  const day = appDay(now);
+export async function saveSlip(s: Omit<Slip, "id" | "at" | "day">, now = new Date(), forDay?: DayKey): Promise<number> {
+  // A slip logged from a backfilled evening belongs to that day, not today.
+  const day = forDay && forDay <= appDay(now) ? forDay : appDay(now);
   const id = await db().slips.add({ ...s, day, at: now.toISOString() });
   // A slip also confirms the day's status as a lapse in the evening record.
   const ev = await db().checkins.where({ kind: "evening", day }).first();

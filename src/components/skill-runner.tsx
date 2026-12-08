@@ -158,7 +158,7 @@ export function ReachOut({ ctx, onDone }: { ctx: SkillContext; onDone: () => voi
           </Card>
           <div className="mt-4 grid grid-cols-2 gap-3">
             <a
-              href={`sms:${c.phone ?? ""}${c.phone ? "?" : "?"}&body=${encodeURIComponent(c.template)}`}
+              href={`sms:${c.phone ?? ""}?body=${encodeURIComponent(c.template)}`}
               className="pressable font-display flex min-h-14 items-center justify-center rounded-[var(--radius-btn)] bg-tide font-extrabold text-on-tide [--edge:var(--c-tide-edge)]"
             >
               Text

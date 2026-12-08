@@ -25,7 +25,7 @@ export default function Evening() {
   const isToday = day === d.today;
   const prev = d.evenings.find((e) => e.day === day);
 
-  const [lapse, setLapse] = useState<boolean | null>(prev ? prev.lapse : null);
+  const [lapse, setLapse] = useState<boolean | null>(prev ? prev.lapse : raw.slips.some((x) => x.day === day) ? true : null);
   const [urges, setUrges] = useState<EveningCheckin["urges"] | null>(prev?.urges ?? null);
   const [strongest, setStrongest] = useState<number | null>(prev?.strongest ?? null);
   const [triggers, setTriggers] = useState<string[]>(prev?.triggers ?? []);
@@ -62,7 +62,7 @@ export default function Evening() {
     if (applyUnit && applyDone) {
       await completeUnit(applyUnit.id, { rating: null, reflection: applyNote, faith: "" });
     }
-    if (lapse) router.replace("/slip?from=evening");
+    if (lapse) router.replace(`/slip?from=evening&day=${day}`);
     else setDone(true);
   };
 

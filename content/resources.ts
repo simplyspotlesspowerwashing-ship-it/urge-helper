@@ -9,7 +9,7 @@ export interface Resource {
 export const CRISIS_US: Resource[] = [
   { name: "988 Suicide & Crisis Lifeline", detail: "Call or text 988, any time, in the US.", href: "tel:988", action: "Call 988" },
   { name: "988 by text", detail: "Text 988 if talking is hard right now.", href: "sms:988", action: "Text 988" },
-  { name: "Crisis Text Line", detail: "Text HOME to 741741 in the US.", href: "sms:741741?&body=HOME", action: "Text HOME" },
+  { name: "Crisis Text Line", detail: "Text HOME to 741741 in the US.", href: "sms:741741?body=HOME", action: "Text HOME" },
 ];
 
 export const CRISIS_WORLD: Resource = {
