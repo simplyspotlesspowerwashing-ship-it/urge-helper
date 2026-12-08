@@ -260,7 +260,7 @@ export function TabBar() {
   const [bounced, setBounced] = useState<string | null>(null);
   const section = Object.entries(TAB_SECTIONS).find(([p]) => pathname.startsWith(p))?.[1] ?? pathname;
   return (
-    <nav aria-label="Main" className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface">
+    <nav aria-label="Main" className="no-print pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface">
       <ul className="mx-auto flex max-w-[36rem] justify-between px-2">
         {TABS.map((t) => {
           const active = section.startsWith(t.href);
@@ -295,7 +295,7 @@ export function UrgeButton({ aboveTabs = true }: { aboveTabs?: boolean }) {
       href="/urge"
       prefetch
       onClick={() => feedback("tap")}
-      className={`pressable font-display fixed right-4 z-40 flex min-h-14 items-center gap-2 rounded-full bg-ember px-5 text-[1.0625rem] font-extrabold text-on-ember [--edge:var(--c-ember-edge)] ${
+      className={`no-print pressable font-display fixed right-4 z-40 flex min-h-14 items-center gap-2 rounded-full bg-ember px-5 text-[1.0625rem] font-extrabold text-on-ember [--edge:var(--c-ember-edge)] ${
         aboveTabs ? "bottom-[calc(5rem+env(safe-area-inset-bottom))]" : "bottom-[calc(1.25rem+env(safe-area-inset-bottom))]"
       }`}
     >

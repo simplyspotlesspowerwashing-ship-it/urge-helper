@@ -83,6 +83,7 @@ export interface MetaShape {
   lastBackupPrompt: string | null;
   installDismissed: string | null;
   applyLog: { unitId: string; day: DayKey; note: string }[];
+  boosterNotes: { month: number; text: string; at: string }[];
 }
 
 export type MetaKey = keyof MetaShape;

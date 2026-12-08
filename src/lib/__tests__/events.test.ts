@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { buildPayload, dropRange, outcomeChange, track } from "../events";
 import { assignVariant, ensureAssignments, activeVariant } from "../experiments";
-import { decodeSummary, encodeSummary } from "../partner";
+import { decodeSummary, encodeSummary, weekSummary } from "../partner";
 import { hashPin, verifyPin, isValidPin } from "../pin";
 
 describe("anonymous events", () => {
@@ -69,5 +69,21 @@ describe("PIN", () => {
     const stored = await hashPin("4821");
     expect(await verifyPin("4821", stored)).toBe(true);
     expect(await verifyPin("4822", stored)).toBe(false);
+  });
+});
+
+
+describe("weekSummary", () => {
+  it("counts Monday to today and only shares lapses when on", () => {
+    // 2026-12-08 is a Tuesday; week starts 2026-12-07.
+    const base = { activeDays: new Set(["2026-12-06", "2026-12-07", "2026-12-08"]), checkinDays: ["2026-12-07", "2026-12-08", "2026-12-08"], unitDays: ["2026-12-08"], slipDays: ["2026-12-07", "2026-12-07"] };
+    const off = weekSummary({ ...base, shareLapses: false }, "2026-12-08");
+    expect(off).toEqual({ v: 1, w: "2026-12-07", p: 2, c: 3, s: 1 });
+    const on = weekSummary({ ...base, shareLapses: true }, "2026-12-08");
+    expect(on.l).toBe(1);
+    expect(decodeSummary(encodeSummary(on))).toEqual(on);
+  });
+  it("starts on the same day when today is Monday", () => {
+    expect(weekSummary({ activeDays: new Set(), checkinDays: [], unitDays: [], slipDays: [], shareLapses: false }, "2026-12-07").w).toBe("2026-12-07");
   });
 });

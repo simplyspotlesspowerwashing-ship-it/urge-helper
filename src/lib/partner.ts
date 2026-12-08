@@ -49,3 +49,24 @@ export function decodeSummary(hash: string): PartnerSummary | null {
     return null;
   }
 }
+
+/** This week's counts (Monday to today) for the partner link. */
+export function weekSummary(
+  input: { activeDays: Set<string>; checkinDays: string[]; unitDays: string[]; slipDays: string[]; shareLapses: boolean },
+  today: string,
+): PartnerSummary {
+  const t = new Date(`${today}T00:00:00Z`);
+  const back = (t.getUTCDay() + 6) % 7;
+  const start = new Date(t.getTime() - back * 86400000).toISOString().slice(0, 10);
+  const inWeek = (d: string) => d >= start && d <= today;
+  const clamp = (n: number, max: number) => Math.min(max, Math.max(0, n));
+  const s: PartnerSummary = {
+    v: 1,
+    w: start,
+    p: clamp([...input.activeDays].filter(inWeek).length, 7),
+    c: clamp(input.checkinDays.filter(inWeek).length, 21),
+    s: clamp(input.unitDays.filter(inWeek).length, 14),
+  };
+  if (input.shareLapses) s.l = clamp(new Set(input.slipDays.filter(inWeek)).size, 7);
+  return s;
+}
