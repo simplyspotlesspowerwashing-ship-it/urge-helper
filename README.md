@@ -107,4 +107,4 @@ E2E_BASE=/urge-helper npx playwright test -c playwright.pages.config.ts --trace 
 npm run build:artifact
 ```
 
-Builds a static copy into `artifact/` for the Claude artifact viewer, which serves files under `/_f/v1/` and refuses names starting with `_`. The script renames `_next/` to `nx/` and drops the service worker and server routes. Publish the folder's files as the artifact. Data stays in the viewer's browser; reminders and offline use are off there.
+Builds a static copy into `artifact/` for the Claude artifact viewer. The viewer serves files under a path the build can't know and refuses names starting with `_`, so the script builds with a placeholder base path, has each page work out its real base path when it loads, makes HTML links relative, renames `_next/` to `nx/`, and drops the service worker, server routes and `.txt` navigation files (moving between pages is a full page load). Publish the folder's files as the artifact. Data stays in the viewer's browser; reminders and offline use are off there.
