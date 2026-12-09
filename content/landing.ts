@@ -18,6 +18,6 @@ export const LANDING = {
     "Anonymous usage counts only if you say yes, and never anything you write.",
     "Discreet by default: the app's name on your home screen is just \"Helper\".",
   ],
-  notTherapy: "This is a self-help program. It isn't therapy, treatment, or a medical device. If you're struggling, the Help page lists crisis lines and therapist directories.",
+  notTherapy: "This is a self-help program. It isn't therapy, treatment, or a medical device. If you're struggling, the Help page shows where to find support.",
   slips: "Slips are treated as information, not failure. Your total clean days never reset to zero.",
 };

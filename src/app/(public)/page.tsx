@@ -102,7 +102,7 @@ export default function Landing() {
             Science
           </Link>
           <Link href="/help" className="underline underline-offset-4">
-            Help and crisis lines
+            Help and support
           </Link>
           <span>Works offline. No cookies. No trackers.</span>
         </div>

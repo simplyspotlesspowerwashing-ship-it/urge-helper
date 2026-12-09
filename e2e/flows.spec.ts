@@ -250,3 +250,13 @@ test("Me: settings sections start closed and open from a #link", async ({ page }
   await page.locator("summary", { hasText: "Program" }).click();
   await expect(page.getByRole("switch", { name: /Pause the course/ })).toBeVisible();
 });
+
+test("Help: therapy leads normally; crisis lines lead after a distress signal", async ({ page }) => {
+  await page.goto(u("/help"));
+  const headings = page.getByRole("heading", { level: 2 });
+  await expect(headings.first()).toHaveText("When to see a professional");
+  await expect(page.getByRole("link", { name: "Call 988" })).toHaveAttribute("href", "tel:988");
+  await expect(page.getByRole("link", { name: "Text 988" })).toHaveAttribute("href", "sms:988");
+  await page.goto(u("/help?from=checkin"));
+  await expect(headings.first()).toHaveText(/in crisis/);
+});

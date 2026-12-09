@@ -142,7 +142,7 @@ export default function Me() {
         <LinkRow href="/tools" title="Practice tools" sub="Every skill from the course, to practice any time" />
         <LinkRow href="/plan" title="My plan" sub="Your reasons, if-then plans, and relapse prevention plan" />
         <LinkRow href="/learn" title="Reread lessons" sub="Every lesson you've reached, to read again" />
-        <LinkRow href="/help" title="Help and crisis lines" sub="Therapy options and people to call" />
+        <LinkRow href="/help" title="Help and support" sub="Finding a therapist, and people to talk to" />
         <LinkRow href="/science" title="The science" sub="Every method and its source" />
       </Card>
 
