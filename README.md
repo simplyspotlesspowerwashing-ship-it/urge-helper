@@ -1,36 +1,86 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Urge Helper
 
-## Getting Started
+A free, private, installable web app (PWA) that helps adults quit or cut back on porn. It combines a six-module course, an urge tool that works in under two seconds and offline, daily check-ins, a slip protocol, and progress charts. The product spec is [`docs/SPEC.md`](docs/SPEC.md) and is the source of truth.
 
-First, run the development server:
+All personal data stays on the device (IndexedDB, via Dexie). The only server code is an optional reminder service, which stores a push subscription and reminder times, never content.
+
+## Stack
+
+- Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS v4
+- Dexie 4 for local storage; a hand-built service worker (`scripts/sw.template.js`) for offline use
+- Vitest (unit tests) and Playwright (end-to-end tests)
+
+## Run it
+
+```bash
+npm install
+```
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. The app works fully without any environment variables; reminders and analytics stay off until configured.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Production build:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build && npm start
+```
 
-## Learn More
+`npm run build` regenerates `content/course.generated.json` from `docs/SPEC.md` (`scripts/extract-content.mjs`) and builds the service worker (`scripts/build-sw.mjs`) before `next build`. Edit course text in the spec, not in the generated files.
 
-To learn more about Next.js, take a look at the following resources:
+## Checks
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run typecheck && npm run lint && npm test
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run build && npm run test:e2e
+```
 
-## Deploy on Vercel
+- `npm test`: 136 unit tests (scheduling, check-ins, slips, scores, partner summaries, backup, push service).
+- `npm run test:e2e`: 12 flows on a Pixel 7 profile against `next start` on port 3100. Covers onboarding, urge tool (win, escalation, leaving), slip, check-ins, first session, delete everything, PIN lock (wrong PIN, urge tool and help still open), and offline use. Needs a production build first.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Environment variables
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+All optional. Copy into `.env.local` or your host's settings.
+
+| Variable | Used for |
+|---|---|
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Reminder push: public key (browser) |
+| `VAPID_PRIVATE_KEY` | Reminder push: private key (server only) |
+| `VAPID_SUBJECT` | Reminder push: `mailto:` or `https:` contact for push services |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Stores push subscriptions. Without them an in-memory store is used, which is only fit for local testing |
+| `CRON_SECRET` | Bearer token the scheduler must send to `/api/push/tick` |
+| `PUSH_TICK_WINDOW_MS` | How far ahead each tick sends reminders (default 300000, 5 minutes). Match it to the cron interval |
+| `NEXT_PUBLIC_ANALYTICS_ENDPOINT`, `NEXT_PUBLIC_ANALYTICS_DOMAIN` | Cookieless page-level analytics (Plausible-compatible). Off when unset. Only the path and a fixed set of event names are sent |
+
+Generate VAPID keys:
+
+```bash
+node scripts/vapid.mjs
+```
+
+## Reminders
+
+1. The app sends `/api/push/subscribe` the push subscription, the time zone, and the next reminder times (at most 20, within six days). Subscription endpoints must belong to a known push service.
+2. A scheduler calls `GET /api/push/tick` with `Authorization: Bearer $CRON_SECRET` every 5 minutes.
+3. Each tick sends an empty push to every subscription with a reminder due in the window. The service worker then builds the notification text from local data, so no wording ever leaves the device. Expired subscriptions are removed.
+
+Vercel Hobby only runs crons once a day, so use an external scheduler (for example, Upstash QStash or GitHub Actions on a schedule) for the 5-minute tick.
+
+## Other scripts
+
+- `node scripts/make-icons.mjs`: renders the app icons in `public/icons` with Playwright.
+- `SCREENS=1 npx playwright test screens --trace off`: regenerates `public/screens/today.png` for the landing page (needs a build).
+
+## Layout
+
+- `src/app/(public)`: landing and age gate (`/start`), science page, partner summary view (`/p`), quick-hide calculator (`/n`)
+- `src/app/(app)`: onboarding and the tabbed app (Today, Course, Tools, Progress, Me, and the pages they open)
+- `src/app/(quiet)`: urge tool, slip protocol, help. No tab bar. The urge tool and help open without the PIN and without onboarding
+- `src/components`: shared UI, skill runners, course exercises, charts
+- `src/lib`: data model, scheduling, scoring, and other logic (unit tested)
+- `src/server`: push service

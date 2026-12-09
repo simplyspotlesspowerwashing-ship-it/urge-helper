@@ -580,7 +580,7 @@ export function TimeField({ label, value, onChange }: { label: string; value: st
         type="time"
         value={value}
         onChange={(e) => e.target.value && onChange(e.target.value)}
-        className="min-h-12 rounded-[var(--radius-input)] border-2 border-line bg-surface px-3 text-text"
+        className="min-h-12 min-w-0 shrink rounded-[var(--radius-input)] border-2 border-line bg-surface px-3 text-text"
       />
     </div>
   );

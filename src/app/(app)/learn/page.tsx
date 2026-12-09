@@ -4,21 +4,21 @@ import { useEffect, useMemo, useState } from "react";
 import { ALL_SESSIONS, getModule, getSession, lessonParagraphs, PLACES } from "@content/course";
 import { BackLink, Card, Empty, PageTitle, Screen, TextInput } from "@/components/ui";
 import { useAppData } from "@/components/shell";
-import { useClientValue } from "@/lib/hooks";
 
 export default function Learn() {
   const { d } = useAppData();
   const [q, setQ] = useState("");
-  const hash = useClientValue(() => window.location.hash.slice(1), "");
-  const [picked, setOpen] = useState<string | null | undefined>(undefined);
-  const open = picked === undefined ? hash || null : picked;
+  const [open, setOpen] = useState<string | null>(null);
   const unlocked = useMemo(() => {
     const all = [...ALL_SESSIONS];
     if (d.doneSessions.has("5.6")) all.push(getSession(5, 6));
     return all.filter((s) => d.doneSessions.has(`${s.module}.${s.n}`));
   }, [d.doneSessions]);
   useEffect(() => {
+    // The URL hash is only final after navigation commits, so it is read here, not during render.
     const h = window.location.hash.slice(1);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (h) setOpen(h);
     if (h) requestAnimationFrame(() => document.getElementById(h)?.scrollIntoView({ block: "start" }));
   }, []);
   const term = q.trim().toLowerCase();

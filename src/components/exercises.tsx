@@ -551,7 +551,7 @@ function TimeRules({ raw, onDone }: ExProps) {
       <TimeField label="Phone curfew" value={curfew} onChange={setCurfew} />
       <p className="pt-2 font-semibold">Your risky window</p>
       <p className="text-[0.9375rem] text-muted">Pre-filled from your answers and logs. A reminder comes at the start of it.</p>
-      <div className="grid grid-cols-2 gap-3">
+      <div>
         <TimeField label="From" value={start} onChange={setStart} />
         <TimeField label="To" value={end} onChange={setEnd} />
       </div>

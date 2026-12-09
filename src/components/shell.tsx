@@ -118,6 +118,12 @@ export function LockGate({ settings, children, bypass }: { settings: Settings; c
     return sessionStorage.getItem("uh-unlocked") === "1";
   });
   const hiddenAt = useRef<number | null>(null);
+  // Turning the lock on from settings must not lock the person who just chose the PIN.
+  const [hadPin, setHadPin] = useState(!!settings.pin);
+  if (hadPin !== !!settings.pin) {
+    setHadPin(!!settings.pin);
+    if (!hadPin && !unlocked) setUnlocked(true);
+  }
 
   useEffect(() => {
     const fn = () => {
@@ -147,7 +153,8 @@ export function LockGate({ settings, children, bypass }: { settings: Settings; c
   );
 }
 
-export function PinPad({ title, onSubmit, sub }: { title: string; sub?: string; onSubmit: (pin: string) => Promise<boolean> }) {
+/** Four-digit keypad. `inline` renders inside a sheet (setting a PIN) instead of as the lock screen. */
+export function PinPad({ title, onSubmit, sub, inline }: { title: string; sub?: string; inline?: boolean; onSubmit: (pin: string) => Promise<boolean | string> }) {
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
   const press = async (k: string) => {
@@ -158,15 +165,16 @@ export function PinPad({ title, onSubmit, sub }: { title: string; sub?: string; 
     setPin(next);
     if (next.length === 4) {
       const ok = await onSubmit(next);
-      if (!ok) {
-        setError("That PIN didn't match. Try again.");
+      if (ok !== true) {
+        setError(typeof ok === "string" ? ok : "That PIN didn't match. Try again.");
         setPin("");
       }
     }
   };
+  const Wrap = inline ? "div" : "main";
   return (
-    <main id="main" className="mx-auto flex min-h-dvh max-w-sm flex-col items-center justify-center px-6">
-      <h1 className="text-2xl">{title}</h1>
+    <Wrap {...(inline ? {} : { id: "main" })} className={`mx-auto flex max-w-sm flex-col items-center justify-center ${inline ? "" : "min-h-dvh px-6"}`}>
+      {inline ? <p className="font-display text-xl">{title}</p> : <h1 className="text-2xl">{title}</h1>}
       {sub && <p className="mt-1 text-center text-muted">{sub}</p>}
       <div className="my-6 flex gap-4" aria-hidden>
         {[0, 1, 2, 3].map((i) => (
@@ -193,10 +201,12 @@ export function PinPad({ title, onSubmit, sub }: { title: string; sub?: string; 
           ),
         )}
       </div>
+      {!inline && (
       <p className="mt-6 text-center text-[0.875rem] text-muted">
         Forgot it? <Link className="font-semibold text-tide-ink underline" href="/urge">The urge tool</Link> still opens without a PIN. To remove the PIN you&apos;ll need to clear this site&apos;s data in your browser.
       </p>
-    </main>
+      )}
+    </Wrap>
   );
 }
 
@@ -321,6 +331,12 @@ export function useAppData(): AppData {
 
 const NO_INTAKE_OK = ["/onboarding", "/help"];
 
+/**
+ * Set by onboarding while it saves and navigates away, so the "already onboarded" redirect
+ * below doesn't race it (and drop /today?welcome=1 or the /help hand-off).
+ */
+export const onboardingExit = { pending: false };
+
 export function AppProvider({ children, quiet }: { children: ReactNode; quiet?: boolean }) {
   const app = useApp();
   const router = useRouter();
@@ -337,7 +353,7 @@ export function AppProvider({ children, quiet }: { children: ReactNode; quiet?: 
     if (!app || free) return;
     if (!ageOk) router.replace("/start");
     else if (needIntake && !intake) router.replace("/onboarding");
-    else if (!needIntake && intake && pathname.startsWith("/onboarding")) router.replace("/today");
+    else if (!needIntake && intake && pathname.startsWith("/onboarding") && !onboardingExit.pending) router.replace("/today");
   }, [app, ageOk, intake, needIntake, router, pathname, free]);
 
   const ready = !!app && (free || (!!ageOk && (!needIntake || !!intake)));
@@ -349,7 +365,7 @@ export function AppProvider({ children, quiet }: { children: ReactNode; quiet?: 
       ) : (
         <AppCtx.Provider value={app!}>
           {app!.raw.meta.intake && <ReminderSync app={app!} />}
-          <LockGate settings={app!.raw.settings} bypass={isUrge}>
+          <LockGate settings={app!.raw.settings} bypass={free}>
             {app!.raw.settings.quickHide && !quiet && <QuickHideButton />}
             {children}
           </LockGate>

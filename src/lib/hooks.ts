@@ -1,5 +1,6 @@
 "use client";
 import { useLiveQuery } from "dexie-react-hooks";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useSyncExternalStore } from "react";
 import { db, DEFAULT_SETTINGS, type MetaShape } from "./db";
 import { derive, type Derived, type Raw } from "./derive";
@@ -58,9 +59,12 @@ export function useClientValue<T extends string | number | boolean | null>(get: 
   return useSyncExternalStore(noSubscribe, get, () => server);
 }
 
-/** One query-string parameter of the current URL. */
+/**
+ * One query-string parameter of the current URL. Uses the router's view of the URL, which is
+ * correct during client-side navigation (window.location can still hold the previous URL).
+ */
 export function useQueryParam(name: string): string | null {
-  return useClientValue(() => new URLSearchParams(window.location.search).get(name), null);
+  return useSearchParams().get(name);
 }
 
 export interface AppData {

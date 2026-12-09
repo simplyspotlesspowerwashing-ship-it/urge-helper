@@ -88,10 +88,12 @@ export default function Slip() {
       {step === "steady" && (
         <div className="mt-10">
           <p className="font-display text-[1.75rem] leading-snug">A slip is part of most recoveries. It doesn&rsquo;t erase your progress.</p>
-          <Card className="mt-8 text-center">
-            <p className="font-display text-5xl">{d.totalClean}</p>
-            <p className="mt-1 text-muted">total clean days. Still yours.</p>
-          </Card>
+          {d.totalClean > 0 && (
+            <Card className="mt-8 text-center">
+              <p className="font-display text-5xl">{d.totalClean}</p>
+              <p className="mt-1 text-muted">total clean days. Still yours.</p>
+            </Card>
+          )}
           <p className="mt-6 text-muted">Two minutes, mostly taps. What happened is information about your pattern.</p>
           <Button full className="mt-8" onClick={() => setStep("happened")}>
             Continue
@@ -162,7 +164,7 @@ export default function Slip() {
           <p className="font-display text-[1.75rem] leading-snug">Back on track.</p>
           <ul className="mt-6 space-y-3 text-[1.0625rem]">
             <li>Your practice streak continues: you showed up today.</li>
-            <li>Total clean days: {d.totalClean}, unchanged.</li>
+            {d.totalClean > 0 && <li>Total clean days: {d.totalClean}, unchanged.</li>}
             <li>Your next session may become a short review of what this showed.</li>
           </ul>
           {slipsThisWeek >= 3 && (

@@ -113,13 +113,23 @@ export default function Today() {
       {/* Three stats: practice streak (wave), total clean days (sun), module progress (buoy). */}
       <Card className="mb-4">
         <div className="grid grid-cols-3 gap-2">
-          <Stat icon={<WaveIcon />} value={d.streak} label={d.streak === 1 ? "practice day" : "practice days in a row"} />
-          <Stat icon={<SunIcon />} value={d.totalClean} label="total clean days" />
+          {/* No zero counters: an empty count reads as a fresh start, not a score. */}
+          <Stat
+            icon={<WaveIcon />}
+            value={d.streak || "New"}
+            label={d.streak === 0 ? "practice starts today" : d.streak === 1 ? "practice day" : "practice days in a row"}
+          />
+          <Stat icon={<SunIcon />} value={d.totalClean || "New"} label={d.totalClean === 0 ? "clean days start tonight" : "total clean days"} />
           <Stat icon={<BuoyIcon />} value={grad ? "Done" : `${modulesDone}/6`} label={grad ? "course" : "modules"} />
         </div>
         <p className="mt-3 text-center text-[0.875rem] text-muted">
-          Current run: {d.run} {d.run === 1 ? "day" : "days"}
-          {streakMark && d.streak > 0 ? ` · ${streakMark.daysLeft} ${streakMark.daysLeft === 1 ? "day" : "days"} to your ${streakMark.mark}-day practice mark` : ""}
+          {/* No zero counters (slip protocol tone rules): the current run only shows once it has started. */}
+          {[
+            d.run > 0 ? `Current run: ${d.run} ${d.run === 1 ? "day" : "days"}` : null,
+            streakMark && d.streak > 0 ? `${streakMark.daysLeft} ${streakMark.daysLeft === 1 ? "day" : "days"} to your ${streakMark.mark}-day practice mark` : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </p>
       </Card>
 

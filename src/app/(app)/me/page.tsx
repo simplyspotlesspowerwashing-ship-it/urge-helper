@@ -1,7 +1,6 @@
 "use client";
 /** Me: every setting (SPEC.md "Settings and toggles"), partner link, notifications, and data controls. */
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
 import { ESCALATIONS, type EscalationId } from "@content/lists";
 import { Button, ButtonLink, Card, PageTitle, Screen, Segmented, Sheet, TextInput, TimeField, Toggle } from "@/components/ui";
@@ -48,7 +47,6 @@ export default function Me() {
   const { raw, d } = useAppData();
   const s = raw.settings;
   const set = (p: Partial<Settings>) => patchSettings(p);
-  const router = useRouter();
   const [sheet, setSheet] = useState<null | "pin" | "delete" | "partner" | "events" | "pace">(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [confirmText, setConfirmText] = useState("");
@@ -196,7 +194,7 @@ export default function Me() {
       </Group>
 
       <Group title="Check-ins and reminders">
-        <div className="grid grid-cols-2 gap-3">
+        <div>
           <TimeField label="Morning" value={s.morningTime} onChange={(v) => set({ morningTime: v })} />
           <TimeField label="Evening" value={s.eveningTime} onChange={(v) => set({ eveningTime: v })} />
         </div>
@@ -213,7 +211,7 @@ export default function Me() {
         />
         <Toggle label="Risky-window reminder" checked={s.riskyReminder} onChange={(v) => set({ riskyReminder: v })} />
         {s.riskyReminder && (
-          <div className="grid grid-cols-2 gap-3">
+          <div>
             <TimeField label="From" value={s.riskyStart} onChange={(v) => set({ riskyStart: v, riskyManual: true })} />
             <TimeField label="To" value={s.riskyEnd} onChange={(v) => set({ riskyEnd: v, riskyManual: true })} />
           </div>
@@ -385,15 +383,11 @@ export default function Me() {
       </Sheet>
 
       <Sheet open={sheet === "pin"} onClose={() => setSheet(null)} title="Set a PIN">
-        <PinPad
-          title="Choose 4 digits"
-          sub="Write it down somewhere safe. There's no way to recover it without deleting your data."
-          onSubmit={async (pin) => {
-            if (!isValidPin(pin)) return false;
+        <PinSetter
+          onDone={async (pin) => {
             await set({ pin: await hashPin(pin) });
             sessionStorage.setItem("uh-unlocked", "1");
             setSheet(null);
-            return true;
           }}
         />
       </Sheet>
@@ -425,13 +419,46 @@ export default function Me() {
           onClick={async () => {
             await disableNotifications().catch(() => undefined);
             await deleteEverything();
-            router.replace("/");
+            // A full load, so nothing from the old session stays in memory.
+            window.location.replace("/");
           }}
         >
           Delete everything
         </Button>
       </Sheet>
     </Screen>
+  );
+}
+
+/** Choose a PIN, then type it again. */
+function PinSetter({ onDone }: { onDone: (pin: string) => Promise<void> }) {
+  const [first, setFirst] = useState<string | null>(null);
+  return first === null ? (
+    <PinPad
+      key="choose"
+      inline
+      title="Choose 4 digits"
+      sub="Write it down somewhere safe. There's no way to recover it without deleting your data."
+      onSubmit={async (pin) => {
+        if (!isValidPin(pin)) return "Use 4 digits.";
+        setFirst(pin);
+        return true;
+      }}
+    />
+  ) : (
+    <PinPad
+      key="confirm"
+      inline
+      title="Type it again"
+      onSubmit={async (pin) => {
+        if (pin !== first) {
+          setFirst(null);
+          return "Those didn't match. Choose again.";
+        }
+        await onDone(pin);
+        return true;
+      }}
+    />
   );
 }
 

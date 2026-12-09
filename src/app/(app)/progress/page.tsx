@@ -27,8 +27,8 @@ export default function Progress() {
     <Screen className="pt-6 pb-40">
       <PageTitle sub="From your own logs, on this device.">Progress</PageTitle>
       <div className="mt-4 grid grid-cols-2 gap-3">
-        <Stat icon={<WaveIcon />} value={d.streak} label="practice days in a row" />
-        <Stat icon={<SunIcon />} value={d.totalClean} label="total clean days" />
+        <Stat icon={<WaveIcon />} value={d.streak || "New"} label={d.streak ? "practice days in a row" : "practice starts today"} />
+        <Stat icon={<SunIcon />} value={d.totalClean || "New"} label={d.totalClean ? "total clean days" : "clean days start tonight"} />
         <Stat value={d.practiceDays} label="practice days in all" small />
         <Stat value={d.urgesRidden} label="urges ridden out" small />
       </div>

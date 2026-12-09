@@ -6,7 +6,7 @@ import { PPCS6_ITEMS, PPCS6_PERIOD, PPCS6_SCALE, scorePPCS6 } from "@content/ppc
 import { ATTEMPTS, DURATION, ESCALATIONS, FREQUENCY, INTAKE_VALUES, LONGEST_STREAK, RISK_GROUP_LABELS, RISK_MAP, type EscalationId, type RiskGroup } from "@content/lists";
 import { Button, Card, Eyebrow, Progress, Screen, Segmented, TagPicker, TextInput, Tiles } from "@/components/ui";
 import { Milo } from "@/components/art";
-import { applyDisplay, getInstallPrompt, isStandalone, onInstallPromptChange } from "@/components/shell";
+import { applyDisplay, getInstallPrompt, isStandalone, onInstallPromptChange, onboardingExit } from "@/components/shell";
 import { finishOnboarding } from "@/lib/actions";
 import { generatePlan, TRACK_INFO } from "@/lib/plan";
 import { patchSettings } from "@/lib/db";
@@ -139,12 +139,14 @@ export default function Onboarding() {
   const finish = async (analytics: boolean) => {
     if (saving) return;
     setSaving(true);
+    onboardingExit.pending = true;
     const it = intake();
     const plan = generatePlan(it, new Date(), d.dailyMinutes);
     await finishOnboarding(it, { dailyMinutes: d.dailyMinutes, track: d.track ?? plan.track, escalation: d.escalation, discreet: d.discreet });
     await patchSettings({ analytics });
     sessionStorage.removeItem(STORAGE_KEY);
     router.replace(plan.severeDistress ? "/help?from=intake" : "/today?welcome=1");
+    setTimeout(() => (onboardingExit.pending = false), 2000);
   };
 
   return (
