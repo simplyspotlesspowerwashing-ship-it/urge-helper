@@ -2,7 +2,7 @@
 export const LANDING = {
   promise: "Quit or cut back on porn with a plan built on what therapy does.",
   sub: "One short session a day, shaped to your pattern. When an urge hits, a 60-second review of the skills you've already practiced.",
-  start: "Start",
+  start: "Get started",
   science: "Built on CBT, motivational interviewing, and mindfulness.",
   scienceLink: "See the evidence",
   privacy: "Free. No account. Your answers stay on this device.",
@@ -19,6 +19,5 @@ export const LANDING = {
     "Discreet by default: the app's name on your home screen is just \"Helper\".",
   ],
   notTherapy: "This is a self-help program. It isn't therapy, treatment, or a medical device. If you're struggling, the Help page lists crisis lines and therapist directories.",
-  adults: "For adults 18 and over.",
   slips: "Slips are treated as information, not failure. Your total clean days never reset to zero.",
 };

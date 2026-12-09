@@ -279,48 +279,153 @@ export function MilestoneScene({ days, className = "" }: { days: number; classNa
 }
 
 /** Small sunrise or sunset at the top of each check-in sheet. */
+/** Smooth wave band across a scene: a sine-like path from x=0 to w at height y. */
+function wavePath(w: number, y: number, amp: number, len: number, phase = 0, bottom = 200) {
+  let d = `M0 ${y + Math.sin(phase) * amp}`;
+  for (let x = 0; x <= w; x += len / 2) {
+    const cx = x + len / 4;
+    const k = Math.round((x / (len / 2)) % 2);
+    d += ` Q${cx} ${y + (k ? amp : -amp) * 1.6} ${x + len / 2} ${y}`;
+  }
+  return `${d} V${bottom} H0 Z`;
+}
+
+/** Check-in header art: a sunrise over the sea, or a moonlit evening. Gradients, soft light, curved waves. */
 export function CheckinScene({ kind }: { kind: "morning" | "evening" }) {
-  const sky = kind === "morning" ? [C.mist, "#B9CFE0", C.dawn] : [C.dusk2, C.mistDark, C.ember];
+  const m = kind === "morning";
+  const id = `cs-${kind}`;
+  const W = 320;
+  const H = 120;
   return (
-    <svg viewBox="0 0 320 70" className="block w-full rounded-[var(--radius-card)]" aria-hidden preserveAspectRatio="xMidYMid slice">
-      {sky.map((c, i) => (
-        <rect key={c} x="0" y={i * 17} width="320" height="18" fill={c} />
-      ))}
-      <circle cx={kind === "morning" ? 230 : 90} cy="52" r="16" fill={C.sun} />
-      <rect x="0" y="50" width="320" height="20" fill={C.tideDark} />
-      <rect x="0" y="50" width="320" height="4" fill={C.tide} />
+    <svg viewBox={`0 0 ${W} ${H}`} className="block w-full rounded-[var(--radius-card)]" aria-hidden preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
+          {m ? (
+            <>
+              <stop offset="0" stopColor="#A9CBE6" />
+              <stop offset="0.55" stopColor="#F3DDB8" />
+              <stop offset="1" stopColor="#F6C38A" />
+            </>
+          ) : (
+            <>
+              <stop offset="0" stopColor="#1B2838" />
+              <stop offset="0.6" stopColor="#3D5878" />
+              <stop offset="1" stopColor="#C97B62" />
+            </>
+          )}
+        </linearGradient>
+        <radialGradient id={`${id}-glow`} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor={m ? "#FFE7A8" : "#F4EEDC"} stopOpacity={m ? 0.9 : 0.45} />
+          <stop offset="1" stopColor={m ? "#FFE7A8" : "#F4EEDC"} stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={`${id}-sea`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={m ? "#3FB8A5" : "#2A7F77"} />
+          <stop offset="1" stopColor={m ? "#1F8A7A" : "#164E4B"} />
+        </linearGradient>
+      </defs>
+      <rect width={W} height={H} fill={`url(#${id}-sky)`} />
+      {m ? (
+        <>
+          <circle cx="226" cy="78" r="46" fill={`url(#${id}-glow)`} />
+          <circle cx="226" cy="80" r="19" fill="#F7C552" />
+          <g fill="#fff" opacity="0.85">
+            <rect x="40" y="24" width="54" height="11" rx="5.5" />
+            <rect x="56" y="17" width="26" height="14" rx="7" />
+            <rect x="150" y="38" width="38" height="8" rx="4" opacity="0.7" />
+          </g>
+          <path d="M110 30 q5 -5 10 0 q5 -5 10 0" fill="none" stroke="#4A6A86" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M130 42 q3.5 -3.5 7 0 q3.5 -3.5 7 0" fill="none" stroke="#4A6A86" strokeWidth="1.4" strokeLinecap="round" />
+        </>
+      ) : (
+        <>
+          <circle cx="80" cy="34" r="34" fill={`url(#${id}-glow)`} />
+          <mask id={`${id}-moon`}>
+            <rect width={W} height={H} fill="#fff" />
+            <circle cx="87" cy="29" r="11" fill="#000" />
+          </mask>
+          <circle cx="80" cy="34" r="13" fill="#F4EEDC" mask={`url(#${id}-moon)`} />
+          {[
+            [150, 16, 1.4],
+            [196, 30, 1],
+            [240, 12, 1.6],
+            [280, 36, 1.1],
+            [30, 20, 1],
+            [120, 44, 0.9],
+          ].map(([x, y, r]) => (
+            <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill="#F4EEDC" opacity="0.9" />
+          ))}
+        </>
+      )}
+      <path d={wavePath(W, 84, 2.2, 64, 0, H)} fill={m ? "#8BD3C6" : "#3E8C86"} />
+      <path d={wavePath(W, 92, 2.8, 80, 1, H)} fill={`url(#${id}-sea)`} />
+      {m && <rect x="196" y="88" width="60" height="2.5" rx="1.25" fill="#FFE7A8" opacity="0.8" />}
+      <g fill="none" stroke="#fff" strokeOpacity={m ? 0.55 : 0.3} strokeWidth="2" strokeLinecap="round">
+        <path d="M30 106 q8 -4 16 0" />
+        <path d="M120 112 q10 -5 20 0" />
+        <path d="M262 106 q8 -4 16 0" />
+      </g>
     </svg>
   );
 }
 
-/** Landing hero: a calm night sea turning to dawn at the right edge, Milo floating, a lighthouse beam. */
+/** Landing hero: night turning to dawn over the sea, a lighthouse, Milo floating on a wave. */
 export function HeroScene({ className = "" }: { className?: string }) {
   const W = 640;
-  const H = 300;
-  const cols = [
-    [C.night, C.deep, C.dusk1, C.dusk2],
-    [C.deep, C.dusk1, C.dusk2, C.mistDark],
-    [C.dusk2, C.mistDark, C.mist, C.dawn],
-  ];
+  const H = 360;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className={`block w-full ${className}`} role="img" aria-label="A small otter floats on a calm sea at night, with dawn starting at the edge of the sky." preserveAspectRatio="xMidYMid slice">
-      {cols.map((bands, ci) =>
-        bands.map((c, i) => <rect key={`${ci}-${i}`} x={ci * (W / 3)} y={i * 55} width={W / 3 + 1} height="56" fill={c} />),
-      )}
-      <circle cx="600" cy="215" r="40" fill={C.sun} />
-      {[40, 110, 180, 260, 330].map((x, i) => (
-        <circle key={x} cx={x} cy={24 + (i % 3) * 18} r="2" fill={C.paper} opacity="0.85" />
+    <svg viewBox={`0 0 ${W} ${H}`} className={`block w-full ${className}`} role="img" aria-label="A small otter floats on a calm sea as night turns to dawn, with a lighthouse on the left." preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="hero-sky" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#17222D" />
+          <stop offset="0.45" stopColor="#2F4A66" />
+          <stop offset="0.8" stopColor="#B98A7A" />
+          <stop offset="1" stopColor="#F3C98E" />
+        </linearGradient>
+        <radialGradient id="hero-sun" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#FFE3A3" stopOpacity="0.95" />
+          <stop offset="1" stopColor="#FFE3A3" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="hero-beam" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#FFE7A8" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#FFE7A8" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="hero-sea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#2E9E8F" />
+          <stop offset="1" stopColor="#14564F" />
+        </linearGradient>
+      </defs>
+      <rect width={W} height={H} fill="url(#hero-sky)" />
+      {[
+        [40, 30, 1.6],
+        [130, 60, 1.2],
+        [210, 24, 1.8],
+        [300, 48, 1.1],
+        [360, 18, 1.4],
+        [250, 90, 1],
+        [80, 110, 1],
+      ].map(([x, y, r]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill="#F6F4EF" opacity="0.85" />
       ))}
-      <polygon points="96,70 640,20 640,96" fill={C.sun} opacity="0.16" />
-      <polygon points="78,210 112,210 104,80 86,80" fill={C.paper} />
-      <rect x="82" y="66" width="26" height="16" rx="5" fill={C.dawn} />
-      <rect x="0" y="205" width={W} height="95" fill={C.tideDark} />
-      <path d={`M0 210 C 120 190, 200 230, 320 210 S 520 190, ${W} 210 V 220 H 0 Z`} fill={C.tide} />
-      {[60, 220, 420, 560].map((x) => (
-        <rect key={x} x={x} y="250" width="48" height="5" rx="2.5" fill={C.tide} opacity="0.55" />
-      ))}
-      <g transform="translate(300 150) rotate(-12 60 60)">
-        <Milo pose="resting" size={110} />
+      <circle cx="560" cy="250" r="110" fill="url(#hero-sun)" />
+      <circle cx="560" cy="254" r="38" fill="#F7C552" />
+      <polygon points="104,98 640,40 640,150" fill="url(#hero-beam)" />
+      {/* Lighthouse on a rock */}
+      <path d="M40 262 q30 -30 70 -24 q40 6 50 26 Z" fill="#1C2C3A" />
+      <path d="M84 246 L92 120 H112 L120 246 Z" fill="#F6F4EF" />
+      <path d="M87 200 H117 L118 214 H86 Z M90 156 H114 L115 170 H89 Z" fill="#C8553D" />
+      <rect x="88" y="100" width="28" height="22" rx="6" fill="#F2C14E" />
+      <path d="M84 102 L102 84 L120 102 Z" fill="#C8553D" />
+      <path d={wavePath(W, 262, 4, 120, 0, H)} fill="#5BC2B1" opacity="0.6" />
+      <path d={wavePath(W, 276, 5, 150, 1, H)} fill="url(#hero-sea)" />
+      <rect x="500" y="272" width="120" height="4" rx="2" fill="#FFE7A8" opacity="0.7" />
+      <rect x="520" y="284" width="80" height="3" rx="1.5" fill="#FFE7A8" opacity="0.45" />
+      <g fill="none" stroke="#fff" strokeOpacity="0.35" strokeWidth="3" strokeLinecap="round">
+        <path d="M60 318 q14 -7 28 0" />
+        <path d="M210 334 q16 -8 32 0" />
+        <path d="M430 322 q14 -7 28 0" />
+      </g>
+      <g transform="translate(270 196) rotate(-8 60 60)">
+        <Milo pose="resting" size={120} />
       </g>
     </svg>
   );

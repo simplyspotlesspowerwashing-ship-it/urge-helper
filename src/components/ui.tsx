@@ -464,7 +464,7 @@ export function Progress({ value, label, tone = "tide" }: { value: number; label
   return (
     <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} className="relative h-4 w-full overflow-hidden rounded-full bg-surface-2">
       <div className={`relative h-full overflow-hidden rounded-full transition-[width] duration-500 ${tone === "tide" ? "bg-tide" : "bg-dawn"}`} style={{ width: `${pct}%` }}>
-        {pct > 0 && <span className="absolute inset-y-0 w-1/3 bg-white/25" style={{ animation: "sweep 1.2s ease-out 1" }} aria-hidden />}
+        {pct > 6 && <span className="absolute top-[3px] right-2 left-2 h-[4px] rounded-full bg-white/30" aria-hidden />}
       </div>
     </div>
   );

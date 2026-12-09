@@ -9,9 +9,8 @@ import type { CSSProperties, ReactNode } from "react";
 /** done: finished. current: the next step (ring + bubble). open: available, not next. locked: not yet. */
 export type NodeState = "done" | "current" | "open" | "locked";
 
-/** Unit colours, in course order (index 0 = Unit 1). The last is graduation. */
-export const UNIT_COLORS = ["#1f8a7a", "#2f7fb8", "#c8553d", "#7a5c99", "#c98a1b", "#4a8f3c", "#d49a2a"];
-export const edgeOf = (c: string) => `color-mix(in oklab, ${c} 70%, black)`;
+import { UNIT_COLORS, edgeOf } from "@/lib/unit-colors";
+export { UNIT_COLORS, edgeOf };
 
 export type NodeIconName = "lesson" | "practice" | "review" | "apply" | "trophy" | "plan" | "sun" | "moon" | "check" | "lock";
 
