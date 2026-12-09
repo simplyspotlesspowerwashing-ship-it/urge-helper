@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { IconBrain, IconCloudOff, IconEyeOff, IconFlask, IconTarget, IconTrash, IconUserOff, IconWifiOff } from "@tabler/icons-react";
 import { LANDING } from "@content/landing";
-import { HeroScene, LeafIcon, Milo, WaveIcon } from "@/components/art";
+import { Milo } from "@/components/art";
+import { DawnHero } from "./dawn-hero";
 import { PathNode } from "@/components/path";
 import { UNIT_COLORS } from "@/lib/unit-colors";
 import { LandingClient } from "./landing-client";
@@ -13,49 +14,8 @@ const cta =
 export default function Landing() {
   return (
     <div className="min-h-dvh bg-bg text-text">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-        <span className="font-display flex items-center gap-2 text-xl">
-          <LeafIcon size={26} />
-          Urge Helper
-        </span>
-        <nav className="flex items-center gap-2">
-          <Link href="/science" className="flex min-h-12 items-center px-3 font-semibold text-tide-ink">
-            Science
-          </Link>
-          <Link href="/onboarding" className="hidden min-h-11 items-center rounded-xl border-2 border-line px-4 font-bold text-tide-ink sm:flex">
-            {LANDING.start}
-          </Link>
-        </nav>
-      </header>
-
       <main id="main">
-        {/* Hero: one promise, one button, three facts. */}
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-2 pb-16 md:grid-cols-2 md:pt-10">
-          <div className="order-2 text-center md:order-1 md:text-left">
-            <h1 className="text-[2.25rem] leading-[1.1] md:text-[3.25rem]">{LANDING.promise}</h1>
-            <p className="mx-auto mt-4 max-w-[34rem] text-[1.125rem] text-muted md:mx-0">{LANDING.sub}</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center md:justify-start">
-              <Link href="/onboarding" data-event="start" className={cta}>
-                {LANDING.start}
-              </Link>
-              <a href="#how" className="inline-flex min-h-14 items-center justify-center rounded-[var(--radius-btn)] px-6 font-bold text-tide-ink">
-                How it works
-              </a>
-            </div>
-            <ul className="mt-7 flex flex-wrap justify-center gap-2 md:justify-start" aria-label="At a glance">
-              {["Free", "No account", "Works offline", "Stays on your device"].map((t) => (
-                <li key={t} className="rounded-full bg-tide-soft px-3 py-1.5 text-[0.875rem] font-semibold text-tide-ink">
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="order-1 md:order-2">
-            <div className="overflow-hidden rounded-[28px] shadow-[0_10px_0_0_var(--c-line)]">
-              <HeroScene />
-            </div>
-          </div>
-        </section>
+        <DawnHero />
 
         <LandingClient />
 
@@ -68,7 +28,7 @@ export default function Landing() {
             <ol className="mt-10 grid gap-6 md:grid-cols-3">
               <Step n={1} title={LANDING.steps[0].title} body={LANDING.steps[0].body} art={<QuizArt />} />
               <Step n={2} title={LANDING.steps[1].title} body={LANDING.steps[1].body} art={<PathArt />} />
-              <Step n={3} title={LANDING.steps[2].title} body={LANDING.steps[2].body} art={<UrgeArt />} />
+              <Step n={3} title={LANDING.steps[2].title} body={LANDING.steps[2].body} art={<UrgeArt />} full />
             </ol>
           </div>
         </section>
@@ -157,10 +117,10 @@ export default function Landing() {
   );
 }
 
-function Step({ n, title, body, art }: { n: number; title: string; body: string; art: ReactNode }) {
+function Step({ n, title, body, art, full }: { n: number; title: string; body: string; art: ReactNode; full?: boolean }) {
   return (
     <li className="flex flex-col overflow-hidden rounded-[var(--radius-card)] border-2 border-line bg-surface">
-      <div className="flex h-52 items-center justify-center bg-bg px-6">{art}</div>
+      <div className={`flex h-52 items-center justify-center bg-bg ${full ? "" : "px-6"}`}>{art}</div>
       <div className="p-6">
         <p className="text-[0.8125rem] font-extrabold tracking-wider text-tide-ink uppercase">Step {n}</p>
         <h3 className="mt-1 text-[1.375rem]">{title}</h3>
@@ -234,20 +194,31 @@ function PathArt() {
 }
 
 function UrgeArt() {
+  // Two copies of the wave side by side, scrolled by half their width, loop seamlessly.
+  const wave = (y: number, amp: number) => {
+    let d = `M0 ${y}`;
+    for (let x = 0; x < 640; x += 80) d += ` q20 ${-amp} 40 0 t40 0`;
+    return `${d} V160 H0 Z`;
+  };
   return (
-    <div className="flex flex-col items-center gap-4" aria-hidden>
+    <div className="relative h-full w-full overflow-hidden" aria-hidden>
+      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, #cfe3f0, #f3ddb8 70%, #f6c38a)" }} />
+      <div className="absolute top-6 right-8 h-12 w-12 rounded-full bg-[#f7c552]" />
+      <svg className="anim-wave-slow absolute bottom-0 left-0 h-[46%] w-[200%]" viewBox="0 0 640 160" preserveAspectRatio="none">
+        <path d={wave(40, 22)} fill="#8bd3c6" />
+      </svg>
+      <div className="anim-surf absolute bottom-[26%] left-[30%]">
+        <Milo pose="surfing" size={92} />
+      </div>
+      <svg className="anim-wave-fast absolute bottom-0 left-0 h-[30%] w-[200%]" viewBox="0 0 640 160" preserveAspectRatio="none">
+        <path d={wave(50, 26)} fill="#1f8a7a" />
+      </svg>
       <span
-        className="font-display inline-flex items-center gap-2 rounded-full px-6 py-3 text-xl font-extrabold text-white"
-        style={{ background: "var(--c-ember)", boxShadow: "0 5px 0 0 color-mix(in oklab, var(--c-ember) 70%, black)" }}
+        className="font-display absolute right-4 bottom-3 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[0.9375rem] font-extrabold text-white"
+        style={{ background: "var(--c-ember)", boxShadow: "0 4px 0 0 color-mix(in oklab, var(--c-ember) 70%, black)" }}
       >
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-          <path d="M3 10c2-3 4-3 6 0s4 3 6 0 4-3 6 0M3 16c2-3 4-3 6 0s4 3 6 0 4-3 6 0" />
-        </svg>
         Urge
       </span>
-      <div className="flex items-center gap-2 text-[0.875rem] font-semibold text-muted">
-        <WaveIcon size={22} /> Rate it, ride it out, rate it again
-      </div>
     </div>
   );
 }

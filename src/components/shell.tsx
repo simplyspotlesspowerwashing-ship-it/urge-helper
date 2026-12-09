@@ -249,8 +249,7 @@ export function QuickHideButton() {
 /* ---------- Navigation ---------- */
 
 const TABS: { href: string; label: string; icon: TabIconName }[] = [
-  { href: "/today", label: "Today", icon: "today" },
-  { href: "/course", label: "Course", icon: "course" },
+  { href: "/course", label: "Learn", icon: "course" },
   { href: "/tools", label: "Tools", icon: "tools" },
   { href: "/progress", label: "Progress", icon: "progress" },
   { href: "/me", label: "Me", icon: "me" },
@@ -262,8 +261,9 @@ const TAB_SECTIONS: Record<string, string> = {
   "/session": "/course",
   "/booster": "/course",
   "/rescore": "/progress",
-  "/checkin": "/today",
-  "/catchup": "/today",
+  "/checkin": "/me",
+  "/catchup": "/course",
+  "/today": "/course",
 };
 
 export function TabBar() {
@@ -352,7 +352,7 @@ export function AppProvider({ children, quiet }: { children: ReactNode; quiet?: 
   useEffect(() => {
     if (!app || free) return;
     if (needIntake && !intake) router.replace("/onboarding");
-    else if (!needIntake && intake && pathname.startsWith("/onboarding") && !onboardingExit.pending) router.replace("/today");
+    else if (!needIntake && intake && pathname.startsWith("/onboarding") && !onboardingExit.pending) router.replace("/course");
   }, [app, intake, needIntake, router, pathname, free]);
 
   const ready = !!app && (free || !needIntake || !!intake);

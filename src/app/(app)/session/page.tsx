@@ -15,7 +15,7 @@ import { Exercise } from "@/components/exercises";
 import { PpcsForm } from "@/components/ppcs";
 import { useAppData } from "@/components/shell";
 import { completeUnit, markHalfDone, saveScore, saveWeeklyAnswers } from "@/lib/actions";
-import { unitTitle } from "@/lib/calendar";
+import { DAILY_LEVELS, unitTitle } from "@/lib/calendar";
 import { setMeta } from "@/lib/db";
 import { feedback } from "@/lib/feel";
 import { weekNumbers } from "@/lib/review";
@@ -82,7 +82,7 @@ export default function SessionPage() {
   if (!course || !unit) {
     return (
       <Screen className="pt-6">
-        <BackLink href="/today" />
+        <BackLink href="/course" />
         <p className="mt-6">No session is waiting right now.</p>
       </Screen>
     );
@@ -91,9 +91,9 @@ export default function SessionPage() {
   if (!startedWithCanStart) {
     return (
       <Screen className="pt-6">
-        <BackLink href="/today" />
+        <BackLink href="/course" />
         <h1 className="font-display mt-6 text-2xl">{d.paused ? "The course is paused." : "Done for today."}</h1>
-        <p className="mt-2 text-muted">{d.paused ? "Resume it in Me when you're ready." : "One session a day. The next one opens tomorrow."}</p>
+        <p className="mt-2 text-muted">{d.paused ? "Resume it in Me when you're ready." : `You've done ${DAILY_LEVELS} levels today. The next one opens tomorrow.`}</p>
       </Screen>
     );
   }
@@ -120,7 +120,7 @@ export default function SessionPage() {
   return (
     <Screen className="pt-4 pb-16">
       <div className="flex items-center justify-between">
-        <BackLink href="/today">Save and leave</BackLink>
+        <BackLink href="/course">Save and leave</BackLink>
         <span className="text-sm text-muted">{place.place}</span>
       </div>
       <Progress value={(i + 1) / (steps.length + 1)} label={`${title}, step ${i + 1} of ${steps.length}`} />
@@ -152,7 +152,7 @@ export default function SessionPage() {
               className="mt-3"
               onClick={async () => {
                 await markHalfDone(unit.id);
-                router.push("/today");
+                router.push("/course");
               }}
             >
               Later today
@@ -388,7 +388,7 @@ function ApplyScreen({ unit }: { unit: Unit }) {
   const m = getModule(unit.module as ModuleNumber);
   return (
     <Screen className="pt-4 pb-16">
-      <BackLink href="/today" />
+      <BackLink href="/course" />
       <div className="mt-6">
         <Eyebrow>Apply day · {PLACES[m.n].place}</Eyebrow>
         <h1 className="font-display text-[1.75rem]">Today&rsquo;s real-world task</h1>
@@ -396,7 +396,7 @@ function ApplyScreen({ unit }: { unit: Unit }) {
           <p className="text-[1.125rem]">{m.applyDay.charAt(0).toUpperCase() + m.applyDay.slice(1)}</p>
         </Card>
         <p className="mt-4 text-muted">Confirm it in tonight&rsquo;s evening check-in. That completes the day.</p>
-        <ButtonLink href="/today" full className="mt-8">
+        <ButtonLink href="/course" full className="mt-8">
           Got it
         </ButtonLink>
       </div>
@@ -419,9 +419,9 @@ function EndScreen({ moduleDone, milo, unit }: { moduleDone: ModuleNumber | null
         <p className="mt-2 text-muted">{getModule(moduleDone).title}. {p.idea}.</p>
         {nextPlace && <p className="mt-6">Next stop: {nextPlace.place}.</p>}
         <ButtonLink href="/course" tone="secondary" full className="mt-8">
-          See the voyage
+          See the path
         </ButtonLink>
-        <ButtonLink href="/today" full className="mt-3">
+        <ButtonLink href="/course" full className="mt-3">
           Done
         </ButtonLink>
       </Screen>
@@ -430,12 +430,17 @@ function EndScreen({ moduleDone, milo, unit }: { moduleDone: ModuleNumber | null
   return (
     <Screen className="pt-16 pb-16 text-center">
       {milo && <Milo pose="cheer" size={140} className="mx-auto" />}
-      <h1 className="font-display mt-6 text-[2rem]">{unit.kind === "review" ? "Review done." : "Session done."}</h1>
+      <h1 className="font-display mt-6 text-[2rem]">{unit.kind === "review" ? "Review done." : "Level done."}</h1>
       <p className="mt-2 text-muted">
         {d.streak > 0 ? `${d.streak} ${d.streak === 1 ? "day" : "days"} of practice in a row.` : "Practice logged."}
       </p>
-      <ButtonLink href="/today" full className="mt-10">
-        Done
+      {d.unit && !d.paused && (
+        <p className="mt-4 text-[0.9375rem]">
+          {d.canStart ? "The next level is open if you want to keep going." : "That's today's levels done. More tomorrow."}
+        </p>
+      )}
+      <ButtonLink href="/course" full className="mt-10">
+        Continue
       </ButtonLink>
     </Screen>
   );
@@ -453,7 +458,7 @@ function Graduation({ unitId }: { unitId: string }) {
   if (stage === "intro")
     return (
       <Screen className="pt-8 pb-16">
-        <BackLink href="/today" />
+        <BackLink href="/course" />
         <Eyebrow>{PLACES[6].place}</Eyebrow>
         <h1 className="font-display text-[1.75rem]">Graduation</h1>
         <p className="mt-4 text-[1.0625rem]">Six questions you answered on day one, once more. Then what changed, in numbers, and the letter you wrote to yourself.</p>
@@ -526,7 +531,7 @@ function Graduation({ unitId }: { unitId: string }) {
         onClick={async () => {
           if (letter) await setMeta("letter", { ...letter, openedAt: new Date().toISOString() });
           await completeUnit(unitId, { rating: null, reflection: "", faith: "" });
-          router.replace("/today");
+          router.replace("/course");
         }}
       >
         Enter maintenance

@@ -5,7 +5,7 @@ import { PPCS6_CUTOFF } from "@content/ppcs6";
 import { BarChart, Heatmap, LineChart } from "@/components/charts";
 import { Button, Card, PageTitle, Screen } from "@/components/ui";
 import { CourseRing, DayCalendar, GhostChart, StatTile } from "@/components/progress-viz";
-import { isModuleComplete, moduleOrderOf } from "@/lib/calendar";
+import { DAILY_LEVELS, isModuleComplete, moduleOrderOf } from "@/lib/calendar";
 import { SunIcon, WaveIcon } from "@/components/art";
 import { useAppData } from "@/components/shell";
 import { addDays, appDay, diffDays, formatDay } from "@/lib/appday";
@@ -46,7 +46,7 @@ export default function Progress() {
             done={levelsDone}
             total={course.units.length}
             title={course.graduatedDay ? "Course complete" : `${levelsDone} of ${course.units.length} levels`}
-            sub={course.graduatedDay ? "You finished all six units." : `${unitsDone} of 6 units done. One level opens a day.`}
+            sub={course.graduatedDay ? "You finished all six units." : `${unitsDone} of 6 units done. Up to ${DAILY_LEVELS} levels a day.`}
           />
         </Card>
       )}

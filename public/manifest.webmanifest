@@ -2,7 +2,7 @@
   "name": "Urge Helper",
   "short_name": "Urge Helper",
   "description": "A free, private program built on what therapy does.",
-  "start_url": "./today/",
+  "start_url": "./course/",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

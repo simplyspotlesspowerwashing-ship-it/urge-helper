@@ -15,7 +15,7 @@ export type QuizStep = {
   body: (next: () => void) => ReactNode;
 };
 
-export function QuizFlow({ steps, exitHref = "/today", art }: { steps: QuizStep[]; exitHref?: string; art?: ReactNode }) {
+export function QuizFlow({ steps, exitHref = "/me", art }: { steps: QuizStep[]; exitHref?: string; art?: ReactNode }) {
   const [i, setI] = useState(0);
   const at = Math.min(i, steps.length - 1);
   const step = steps[at];

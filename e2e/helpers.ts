@@ -3,7 +3,7 @@ import { expect, type Page } from "@playwright/test";
 /** Prefixes the path the site is served under ("/urge-helper" when testing the Pages build). */
 export const u = (path: string) => (process.env.E2E_BASE ?? "") + path;
 
-/** The full intake, choosing low-distress answers. Ends on Today. */
+/** The full intake, choosing low-distress answers. Ends on Learn. */
 export async function onboard(page: Page, opts: { reasons?: string } = {}) {
   await page.goto(u("/onboarding"));
   await page.getByRole("button", { name: "Start" }).click();
@@ -23,6 +23,6 @@ export async function onboard(page: Page, opts: { reasons?: string } = {}) {
   await page.getByRole("button", { name: "Continue" }).click(); // discreet
   await page.getByRole("button", { name: /I'll do it later|Continue/ }).click(); // install
   await page.getByRole("button", { name: "No, thanks" }).click();
-  await expect(page).toHaveURL(/\/today/);
+  await expect(page).toHaveURL(/\/course/);
   await expect(page.getByText("Your plan is ready.")).toBeVisible();
 }

@@ -175,7 +175,7 @@ export default function Slip() {
               </ButtonLink>
             </Card>
           )}
-          <Button full className="mt-8" onClick={() => router.replace("/today")}>
+          <Button full className="mt-8" onClick={() => router.replace("/course")}>
             Done
           </Button>
         </div>

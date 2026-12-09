@@ -145,7 +145,7 @@ export default function Onboarding() {
     await finishOnboarding(it, { dailyMinutes: d.dailyMinutes, track: d.track ?? plan.track, escalation: d.escalation, discreet: d.discreet });
     await patchSettings({ analytics });
     sessionStorage.removeItem(STORAGE_KEY);
-    router.replace(plan.severeDistress ? "/help?from=intake" : "/today?welcome=1");
+    router.replace(plan.severeDistress ? "/help?from=intake" : "/course?welcome=1");
     setTimeout(() => (onboardingExit.pending = false), 2000);
   };
 

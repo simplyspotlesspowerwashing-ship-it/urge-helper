@@ -4,8 +4,9 @@ import { withBase } from "@/lib/base";
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
 import { ESCALATIONS, type EscalationId } from "@content/lists";
-import { Button, ButtonLink, Card, PageTitle, Screen, Segmented, Sheet, TextInput, TimeField, Toggle } from "@/components/ui";
+import { Button, ButtonLink, Card, Screen, Segmented, Sheet, TextInput, TimeField, Toggle } from "@/components/ui";
 import { PinPad } from "@/components/shell";
+import { Home } from "@/components/home";
 import { useAppData } from "@/components/shell";
 import { changePace, deleteEverything, setPaused } from "@/lib/actions";
 import { exportAll, importAll, parseBackup } from "@/lib/backup";
@@ -97,7 +98,9 @@ export default function Me() {
 
   return (
     <Screen className="pt-6 pb-40">
-      <PageTitle sub="Everything stays on this device.">Me</PageTitle>
+      <Home part="checkins" />
+      <h2 id="account" className="font-display mt-10 scroll-mt-4 text-[1.75rem]">Account</h2>
+      <p className="text-muted">Everything stays on this device.</p>
       {msg && (
         <Card className="mt-4" tint="tide" as="div">
           <p role="status">{msg}</p>
@@ -111,7 +114,7 @@ export default function Me() {
           Help
         </ButtonLink>
         <ButtonLink href="/learn" tone="secondary">
-          Learn
+          Reread lessons
         </ButtonLink>
         <ButtonLink href="/science" tone="secondary">
           The science

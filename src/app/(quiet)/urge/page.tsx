@@ -108,7 +108,7 @@ export default function Urge() {
         exitTap: tap,
       });
     }
-    router.push("/today");
+    router.push("/course");
   };
 
   const startMove = () => setStep(moveLength === 0 ? "rate1" : "move");
@@ -120,7 +120,7 @@ export default function Urge() {
         {step === "win" || step === "hard" ? (
           <span />
         ) : (
-          <button className="min-h-12 px-2 text-muted underline-offset-4 hover:underline" onClick={() => (step === "open" ? router.push("/today") : setLeaving(true))}>
+          <button className="min-h-12 px-2 text-muted underline-offset-4 hover:underline" onClick={() => (step === "open" ? router.push("/course") : setLeaving(true))}>
             Leave
           </button>
         )}
@@ -208,7 +208,7 @@ export default function Urge() {
                 {skillDef(r3 != null && second ? second : first).name} worked this time. It moves up your list.
               </p>
             )}
-            <ButtonLink href="/today" full className="mt-10">
+            <ButtonLink href="/course" full className="mt-10">
               Done
             </ButtonLink>
           </div>
@@ -221,13 +221,13 @@ export default function Urge() {
             <div className="mt-6 space-y-3">
               {raw.meta.contact?.name && (
                 <Card>
-                  <ReachOut ctx={{ ...ctx, big: false }} onDone={() => router.push("/today")} />
+                  <ReachOut ctx={{ ...ctx, big: false }} onDone={() => router.push("/course")} />
                 </Card>
               )}
               <ButtonLink href="/help?from=urge" tone="secondary" full>
                 Help and support
               </ButtonLink>
-              <ButtonLink href="/today" tone="quiet" full>
+              <ButtonLink href="/course" tone="quiet" full>
                 Back to today
               </ButtonLink>
             </div>

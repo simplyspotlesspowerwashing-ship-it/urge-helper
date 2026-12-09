@@ -73,7 +73,7 @@ export default function Evening() {
     return (
       <Screen>
         <CheckinScene kind="evening" />
-        <DoneFill text={win.trim() ? "Logged, win included." : "Logged. Rest well."} onDone={() => router.replace("/today")} />
+        <DoneFill text={win.trim() ? "Logged, win included." : "Logged. Rest well."} onDone={() => router.replace("/me")} />
       </Screen>
     );
 

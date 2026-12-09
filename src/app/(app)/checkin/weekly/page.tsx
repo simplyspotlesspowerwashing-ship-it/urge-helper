@@ -33,7 +33,7 @@ export default function Weekly() {
   if (done)
     return (
       <Screen>
-        <DoneFill text="Logged. See you next week." onDone={() => router.replace("/today")} />
+        <DoneFill text="Logged. See you next week." onDone={() => router.replace("/me")} />
       </Screen>
     );
 

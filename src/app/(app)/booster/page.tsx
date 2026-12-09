@@ -33,7 +33,7 @@ export default function Booster() {
       <Screen className="pt-16 text-center">
         <h1 className="font-display text-[2rem]">Booster done.</h1>
         <p className="mt-2 text-muted">The next one opens next month.</p>
-        <ButtonLink href="/today" full className="mt-10">
+        <ButtonLink href="/course" full className="mt-10">
           Done
         </ButtonLink>
       </Screen>
@@ -41,7 +41,7 @@ export default function Booster() {
 
   return (
     <Screen className="pt-4 pb-16">
-      <BackLink href="/today" />
+      <BackLink href="/course" />
       <Eyebrow>Month {month} booster</Eyebrow>
       <h1 className="font-display text-[1.75rem]">{b.title}</h1>
       <p className="mt-2 text-[1.0625rem]">{b.exercise}.</p>

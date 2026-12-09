@@ -2,7 +2,7 @@
   "name": "Helper",
   "short_name": "Helper",
   "description": "Daily practice.",
-  "start_url": "./today/",
+  "start_url": "./course/",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

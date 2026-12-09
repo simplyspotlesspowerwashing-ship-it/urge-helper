@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildCalendar,
   canStartNext,
+  DAILY_LEVELS,
   completeUnit,
   currentUnit,
   insertSlowdown,
@@ -64,10 +65,12 @@ describe("calendar lengths", () => {
 
 describe("course progress", () => {
   const units = buildCalendar("standard", [...order], none);
-  it("allows one unit per app day", () => {
+  it("allows up to DAILY_LEVELS units per app day", () => {
     let s = newCourseState(units, "2026-01-01");
-    expect(canStartNext(s, "2026-01-01")).toBe(true);
-    s = completeUnit(s, "m1-s1", "2026-01-01");
+    for (let i = 0; i < DAILY_LEVELS; i++) {
+      expect(canStartNext(s, "2026-01-01")).toBe(true);
+      s = completeUnit(s, currentUnit(s)!.id, "2026-01-01");
+    }
     expect(canStartNext(s, "2026-01-01")).toBe(false);
     expect(canStartNext(s, "2026-01-02")).toBe(true);
   });

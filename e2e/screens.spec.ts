@@ -9,7 +9,7 @@ test("today screenshot", async ({ page }) => {
   // Shown as the installed app, without the browser-version notice.
   await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { get: () => true }));
   await onboard(page);
-  await page.goto(u("/today"));
+  await page.goto(u("/course"));
   await page.waitForTimeout(800);
   await page.screenshot({ path: "public/screens/today.png" });
 });

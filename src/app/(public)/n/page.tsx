@@ -49,7 +49,7 @@ export default function NeutralPage() {
   const keys = ["C", "÷", "×", "−", "7", "8", "9", "+", "4", "5", "6", ".", "1", "2", "3", "=", "0"];
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-end bg-[#f2f2f2] p-4 text-[#111]" style={{ fontFamily: "system-ui, sans-serif" }}>
-      <output onDoubleClick={() => router.replace("/today")} className="mb-4 block truncate px-2 text-right text-6xl font-light" aria-live="polite">
+      <output onDoubleClick={() => router.replace("/course")} className="mb-4 block truncate px-2 text-right text-6xl font-light" aria-live="polite">
         {display}
       </output>
       <div className="grid grid-cols-4 gap-2">

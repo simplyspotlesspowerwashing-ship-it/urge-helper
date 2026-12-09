@@ -22,15 +22,16 @@ test("tour", async ({ page }) => {
   await shot("12-morning-q3");
   await page.getByRole("radio", { name: /A few risky moments/ }).click();
   await page.getByRole("button", { name: "Check in" }).click();
-  await page.waitForURL(/\/today/);
+  await page.waitForURL(/\/me/);
   await page.goto(u("/checkin/evening"));
   await page.getByRole("radio", { name: "No", exact: true }).click();
   await shot("13-evening-q2");
   await page.getByRole("radio", { name: "None" }).click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await page.waitForURL(/\/today/);
+  await page.waitForURL(/\/me/);
   for (const [n, path] of [
-    ["02-today", "/today"],
+    ["02-learn", "/course"],
+    ["02b-me", "/me"],
     ["03-urge", "/urge"],
     ["04-course", "/course"],
     ["05-tools", "/tools"],

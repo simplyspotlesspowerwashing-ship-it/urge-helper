@@ -25,7 +25,7 @@ export default function Rescore() {
         <ButtonLink href="/progress" tone="secondary" full className="mt-6">
           See the trend
         </ButtonLink>
-        <ButtonLink href="/today" full className="mt-3">
+        <ButtonLink href="/course" full className="mt-3">
           Done
         </ButtonLink>
       </Screen>
@@ -33,7 +33,7 @@ export default function Rescore() {
   }
   return (
     <Screen className="pt-4 pb-16">
-      <BackLink href="/today" />
+      <BackLink href="/course" />
       <div className="mt-4">
         <PpcsForm
           period="Thinking about the last month, how often did these apply to you?"

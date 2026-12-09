@@ -44,7 +44,7 @@ export default function Morning() {
     return (
       <Screen>
         <CheckinScene kind="morning" />
-        <DoneFill text="Checked in. Have a steady day." onDone={() => router.replace("/today")} />
+        <DoneFill text="Checked in. Have a steady day." onDone={() => router.replace("/me")} />
       </Screen>
     );
 

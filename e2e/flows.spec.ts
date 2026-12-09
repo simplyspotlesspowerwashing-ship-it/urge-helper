@@ -19,12 +19,15 @@ test("no age question: the app opens straight into onboarding", async ({ page })
   await expect(page.getByText(/year you were born/i)).toHaveCount(0);
 });
 
-test("onboarding builds a plan and Today shows it", async ({ page }) => {
+test("onboarding builds a plan and Learn shows the first level", async ({ page }) => {
   await onboard(page);
-  await expect(page.getByRole("link", { name: "Start", exact: true })).toBeVisible();
-  // The draft is cleared: reloading lands on Today, not mid-intake.
+  await expect(page.getByRole("link", { name: /\. Start$/ })).toBeVisible();
+  // The draft is cleared: reloading lands on Learn, not mid-intake.
   await page.reload();
-  await expect(page).toHaveURL(/\/today/);
+  await expect(page).toHaveURL(/\/course/);
+  // The old Today address still works.
+  await page.goto(u("/today"));
+  await expect(page).toHaveURL(/\/course/);
 });
 
 test("urge review: rating drops to a win and is logged", async ({ page }) => {
@@ -83,7 +86,7 @@ test("leaving the urge review asks one optional tap", async ({ page }) => {
   await page.getByRole("button", { name: "Leave" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "It passed" }).click();
-  await expect(page).toHaveURL(/\/today/);
+  await expect(page).toHaveURL(/\/course/);
 });
 
 test("slip protocol keeps clean days, saves a plan, and marks the evening", async ({ page }) => {
@@ -114,8 +117,9 @@ test("slip protocol keeps clean days, saves a plan, and marks the evening", asyn
 
 test("morning and evening check-ins complete", async ({ page }) => {
   await onboard(page);
-  const path = page.getByRole("heading", { name: "Today's path" });
-  await expect(path).toBeVisible();
+  // Check-ins live in Me.
+  await page.getByRole("link", { name: "Me", exact: true }).first().click();
+  await expect(page.getByRole("heading", { name: "Today's check-ins" })).toBeVisible();
   await expect(page.locator('[data-step="morning"]')).toHaveAttribute("data-state", "current");
   // Morning: one question per screen, then the plan and Check in.
   await page.locator('[data-step="morning"]').getByRole("link", { name: "Check in" }).click();
@@ -123,16 +127,16 @@ test("morning and evening check-ins complete", async ({ page }) => {
   await page.getByRole("radio", { name: "6 to 8 hours" }).click();
   await page.getByRole("radio", { name: /A few risky moments/ }).click();
   await page.getByRole("button", { name: "Check in" }).click();
-  await expect(page).toHaveURL(/\/today/, { timeout: 10_000 });
+  await expect(page).toHaveURL(/\/me/, { timeout: 10_000 });
   await expect(page.locator('[data-step="morning"]')).toHaveAttribute("data-state", "done");
-  await expect(page.locator('[data-step="lesson"]')).toHaveAttribute("data-state", "current");
+  await expect(page.locator('[data-step="evening"]')).toHaveAttribute("data-state", "current");
   // Evening.
   await page.goto(u("/checkin/evening"));
   await page.getByRole("radio", { name: "No", exact: true }).click();
   await page.getByRole("radio", { name: "None" }).click();
   await page.getByLabel("One win").fill("Went to bed on time");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page).toHaveURL(/\/today/, { timeout: 10_000 });
+  await expect(page).toHaveURL(/\/me/, { timeout: 10_000 });
   await expect(page.locator('[data-step="evening"]')).toHaveAttribute("data-state", "done");
   await expect(page.getByText("today's win: Went to bed on time")).toBeVisible();
   // Progress shows the clean day on the calendar.
@@ -163,9 +167,11 @@ test("first session runs lesson, exercise, reflection, rating", async ({ page })
   await page.getByLabel("One line is enough").fill("Stress relief");
   await page.getByRole("button", { name: "Save" }).click();
   await page.getByRole("radio", { name: "Useful" }).click();
-  await expect(page.getByText("Session done.")).toBeVisible();
+  await expect(page.getByText("Level done.")).toBeVisible();
+  await expect(page.getByText("The next level is open if you want to keep going.")).toBeVisible();
+  // Several levels a day: the next one opens straight away.
   await page.goto(u("/session"));
-  await expect(page.getByText("Done for today.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "To the exercise" })).toBeVisible();
   await page.goto(u("/learn"));
   await expect(page.getByText("What it does for you")).toBeVisible();
 });
@@ -198,7 +204,7 @@ test("PIN lock: app asks for it, urge tool and help do not", async ({ page }) =>
   for (const k of ["9", "9", "9", "9"]) await page.getByRole("button", { name: k, exact: true }).click();
   await expect(page.getByText("That PIN didn't match. Try again.")).toBeVisible();
   for (const k of ["1", "2", "3", "4"]) await page.getByRole("button", { name: k, exact: true }).click();
-  await expect(page.getByRole("link", { name: "Today" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Learn", exact: true }).first()).toBeVisible();
   await page.evaluate(() => sessionStorage.clear());
   await page.goto(u("/urge"));
   await expect(page.getByText("You’ve got this. Let’s ride it out.")).toBeVisible();
@@ -208,7 +214,7 @@ test("PIN lock: app asks for it, urge tool and help do not", async ({ page }) =>
   await expect(page.getByText("Enter your PIN")).toHaveCount(0);
 });
 
-test("works offline once loaded: urge tool and today", async ({ page, context }) => {
+test("works offline once loaded: urge tool and learn", async ({ page, context }) => {
   await onboard(page);
   await page.evaluate(async () => {
     const reg = await navigator.serviceWorker.ready;
@@ -223,7 +229,7 @@ test("works offline once loaded: urge tool and today", async ({ page, context })
   await page.goto(u("/help"));
   await expect(page.getByText("988 Suicide & Crisis Lifeline").first()).toBeVisible();
   await expect(page.getByText("Enter your PIN")).toHaveCount(0);
-  await page.goto(u("/today"));
-  await expect(page.getByRole("link", { name: "Start", exact: true })).toBeVisible();
+  await page.goto(u("/course"));
+  await expect(page.getByRole("link", { name: /\. Start$/ })).toBeVisible();
   await context.setOffline(false);
 });

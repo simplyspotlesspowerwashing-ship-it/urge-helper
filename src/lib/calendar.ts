@@ -136,9 +136,16 @@ export function lastUnitDay(state: CourseState): DayKey | null {
   return state.unitDays.length ? state.unitDays[state.unitDays.length - 1] : null;
 }
 
+/** Levels are short (a few minutes), so several can be done in a day, up to this many. */
+export const DAILY_LEVELS = 3;
+
+export function levelsDoneOn(state: CourseState, day: DayKey): number {
+  return state.unitDays.filter((d) => d === day).length;
+}
+
 /**
- * Whether the next unit can be started today. One unit per app day, except when the
- * user has earned an early finish and the next unit is in the same module.
+ * Whether the next unit can be started today: up to DAILY_LEVELS a day, so practice still spreads
+ * over several days. An earned early finish lifts the limit inside the same module.
  */
 export function canStartNext(state: CourseState, today: DayKey, earlyFinish = false): boolean {
   const unit = currentUnit(state);
@@ -146,7 +153,7 @@ export function canStartNext(state: CourseState, today: DayKey, earlyFinish = fa
   // After graduation, only a return-offer review can be in the queue.
   if (state.graduatedDay && unit.kind !== "targeted") return false;
   if (state.halfDone === unit.id) return true;
-  if (lastUnitDay(state) !== today) return true;
+  if (levelsDoneOn(state, today) < DAILY_LEVELS) return true;
   if (!earlyFinish) return false;
   const prev = state.units[state.position - 1];
   return !!prev && prev.module === unit.module && unit.kind !== "graduation";
@@ -242,6 +249,7 @@ export function unitTitle(u: Unit, getTitle: (m: ModuleNumber, n: number) => str
 /** Planned calendar date of each remaining unit, starting from today (for the course map). */
 export function projectedDays(state: CourseState, today: DayKey): DayKey[] {
   const out: DayKey[] = [];
+  // At one level a day (the slowest pace), counting what's already done today.
   const startOffset = lastUnitDay(state) === today ? 1 : 0;
   for (let i = state.position; i < state.units.length; i++) out.push(addDays(today, startOffset + i - state.position));
   return out;

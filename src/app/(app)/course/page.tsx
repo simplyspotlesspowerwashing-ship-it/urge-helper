@@ -10,7 +10,8 @@ import { Milo } from "@/components/art";
 import { ButtonLink, Sheet } from "@/components/ui";
 import { PathNode, UNIT_COLORS, edgeOf, type NodeIconName, type NodeState } from "@/components/path";
 import { useAppData } from "@/components/shell";
-import { moduleOrderOf, nextFinishLine, projectedDays, unitTitle } from "@/lib/calendar";
+import { Home } from "@/components/home";
+import { DAILY_LEVELS, moduleOrderOf, nextFinishLine, projectedDays, unitTitle } from "@/lib/calendar";
 import { formatDay } from "@/lib/appday";
 import type { Unit } from "@/lib/types";
 
@@ -102,6 +103,9 @@ export default function Course() {
       </header>
 
       <div className="mx-auto max-w-[34rem] px-4">
+        <div className="pt-4">
+          <Home part="learn" />
+        </div>
         {/* Day one: building the plan already counts. */}
         <div className="mt-6 flex flex-col items-center">
           <PathNode state="done" color={UNIT_COLORS[0]} icon="plan" label={`Your plan, built ${formatDay(d.start)}. Done`} size={64} href="/plan" />
@@ -187,10 +191,10 @@ export default function Course() {
                 )}
               </>
             ) : picked.state === "current" ? (
-              <p className="mt-2">{d.paused ? "The course is paused. Resume it in Me." : "You've done today's level. This one opens tomorrow."}</p>
+              <p className="mt-2">{d.paused ? "The course is paused. Resume it in Me." : `You've done ${DAILY_LEVELS} levels today. This one opens tomorrow.`}</p>
             ) : (
               <p className="mt-2">
-                Locked. Finish the levels before it first.{picked.when ? ` Planned for ${picked.when}.` : ""} One level opens a day, and missed days never count against you.
+                Locked. Finish the level before it to open this one. You can do up to {DAILY_LEVELS} levels a day, and missed days never count against you.
               </p>
             )}
           </>

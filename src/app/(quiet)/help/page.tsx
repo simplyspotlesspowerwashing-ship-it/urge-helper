@@ -50,7 +50,7 @@ export default function Help() {
   const { raw } = useAppData();
   const from = useQueryParam("from");
   const opener = from ? OPENERS[from] : null;
-  const back = raw.meta.intake ? (from === "intake" ? "/today?welcome=1" : "/today") : "/";
+  const back = raw.meta.intake ? (from === "intake" ? "/course?welcome=1" : "/course") : "/";
 
   return (
     <Screen className="pt-6 pb-28">

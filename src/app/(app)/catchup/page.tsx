@@ -20,7 +20,7 @@ export default function CatchUp() {
   const unit = d.unit;
   const done = async () => {
     await finishCatchUp();
-    router.replace(how === "hard" ? "/slip" : "/today");
+    router.replace(how === "hard" ? "/slip" : "/course");
   };
   return (
     <Screen className="pt-10 pb-16">
