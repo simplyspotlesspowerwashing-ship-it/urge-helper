@@ -193,9 +193,7 @@ export default function Me() {
           onChange={(v) => set({ dailyMinutes: v })}
         />
         <Toggle label="Pause the course" hint="For travel or illness. Nothing counts as missed; you come back to a 2-minute catch-up." checked={d.paused} onChange={(v) => setPaused(v)} />
-        {d.tester && (
-          <Toggle label="Tester mode" hint="Lifts the one-session-a-day lock, for trying the program out. Turn it off for real use." checked onChange={(v) => setTester(v)} />
-        )}
+        <Toggle label="Tester mode" hint="Lifts the one-session-a-day lock, for trying the program out. Turn it off for real use: spacing is part of how it works." checked={d.tester} onChange={(v) => setTester(v)} />
         <Button tone="secondary" full onClick={() => setSheet("restart")}>
           Start the program over from Day 1
         </Button>
