@@ -381,11 +381,19 @@ export async function openChest(unitId: string, now = new Date()): Promise<Chest
  * Runs when the app opens: refits a calendar saved under an older program layout, and lets
  * streak shields cover missed days.
  */
+/** Raise to send every device back to Day 1 once on next open (used for the preview). */
+export const PROGRAM_RESET = 1;
+
 export async function maintainProgram(now = new Date()): Promise<void> {
   const today = appDay(now);
-  const course = await getMeta("course");
   const plan = await getMeta("plan");
-  if (!course || !plan) return;
+  if (!plan) return;
+  if (((await getMeta("programReset")) ?? 0) < PROGRAM_RESET) {
+    await restartProgram(now);
+    await setMeta("programReset", PROGRAM_RESET);
+  }
+  const course = await getMeta("course");
+  if (!course) return;
   const stale = course.units.some(
     (u, i) => i >= course.position && u.kind === "session" && u.module && hasProgram(u.module) && (u.sessions ?? []).some((s) => s > sessionCount(u.module!)),
   );

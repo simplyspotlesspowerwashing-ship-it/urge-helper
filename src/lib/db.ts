@@ -79,6 +79,8 @@ export interface MetaShape {
   chests: string[];
   /** Tester mode: lifts the one-session-a-day lock. Turned on with /me?tester=1. */
   tester: boolean;
+  /** The last one-time program reset applied on this device (see PROGRAM_RESET in actions). */
+  programReset: number;
   reasons: string[];
   valueCard: string;
   hiddenSkills: SkillId[];
