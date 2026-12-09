@@ -35,6 +35,24 @@ const STARS: [number, number, number][] = [
 export function DawnHero() {
   const section = useRef<HTMLElement>(null);
   const scene = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLElement>(null);
+
+  // The bar turns solid once the hero's bottom passes under it (also with reduced motion).
+  useEffect(() => {
+    const el = section.current;
+    const b = bar.current;
+    if (!el || !b) return;
+    const check = () => {
+      b.dataset.solid = el.getBoundingClientRect().bottom <= b.offsetHeight + 1 ? "1" : "0";
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => {
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+    };
+  }, []);
 
   useEffect(() => {
     const el = section.current;
@@ -73,6 +91,31 @@ export function DawnHero() {
 
   const v = (name: string) => `var(--${name})`;
   return (
+    <>
+      {/* Top bar: fixed for the whole page; clear over the night sky, solid once the hero has scrolled away. */}
+      <header
+        ref={bar}
+        className="group fixed inset-x-0 top-0 z-40 text-white transition-colors duration-300 data-[solid=1]:border-b data-[solid=1]:border-line data-[solid=1]:bg-bg/95 data-[solid=1]:text-text data-[solid=1]:backdrop-blur-md"
+      >
+        <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5">
+          <span className="font-display flex items-center gap-2 text-xl">
+            <LeafIcon size={26} />
+            Urge Helper
+          </span>
+          <nav className="flex items-center gap-1 sm:gap-2">
+            <Link href="/science" className="flex min-h-12 items-center px-3 font-semibold opacity-90">
+              Science
+            </Link>
+            <Link
+              href="/onboarding"
+              data-event="start-bar"
+              className="pressable font-display flex min-h-11 items-center rounded-xl bg-tide px-4 font-extrabold text-on-tide [--edge:var(--c-tide-edge)]"
+            >
+              {LANDING.start}
+            </Link>
+          </nav>
+        </div>
+      </header>
     <section ref={section} className="relative h-[260svh] data-[still=1]:h-[100svh]" aria-label="Introduction">
       <div
         ref={scene}
@@ -85,12 +128,12 @@ export function DawnHero() {
           className="absolute inset-0"
           style={{ opacity: v("dawn"), background: "linear-gradient(180deg, #2b4d70 0%, #5f82a6 38%, #c99a8a 66%, #f3c28c 82%, #f8d9a4 100%)" }}
         />
-        {/* Light the beam throws onto the sky. */}
+        {/* Once the lamp is on the night lifts into colour: indigo up top, violet and coral near the sea. */}
         <div
           className="absolute inset-0"
           style={{
-            opacity: `calc(${v("beam")} * (1 - ${v("dawn")} * 0.8))`,
-            background: "radial-gradient(ellipse 70% 45% at 78% 52%, rgba(255,226,160,0.32), rgba(255,226,160,0.08) 55%, transparent 75%)",
+            opacity: `calc(${v("beam")} * (1 - ${v("dawn")}))`,
+            background: "linear-gradient(180deg, #16254d 0%, #2d3a7a 35%, #6b4a8c 62%, #c46f7a 84%, #e79a72 100%)",
           }}
         />
         {/* Stars fade as it gets light. */}
@@ -112,14 +155,32 @@ export function DawnHero() {
 
         {/* Lighthouse on its rock, with the lamp and the sweeping beam. */}
         <div className="absolute right-[3%] bottom-[19%] h-[26vh] w-[8vh] md:right-[12%] md:h-[min(46vh,320px)] md:w-[min(14vh,96px)]" aria-hidden>
-          {/* Beam: a cone pointing left from the lamp, sweeping upward as you scroll. */}
+          {/* Glow centred on the lamp, big enough to wash the whole screen in warm light. */}
           <div
-            className="absolute top-[9%] left-1/2 h-[min(60vh,420px)] w-[160vw] origin-left"
+            className="absolute top-[9%] left-1/2 h-[320vmax] w-[320vmax] -translate-x-1/2 -translate-y-1/2 rounded-full"
             style={{
-              transform: `translateY(-50%) rotate(calc(176deg + ${v("beam")} * 16deg))`,
+              opacity: `calc(${v("beam")} * (1 - ${v("dawn")} * 0.7))`,
+              background:
+                "radial-gradient(circle, rgba(255,246,214,0.95) 0%, rgba(255,214,140,0.7) 3%, rgba(255,170,110,0.42) 9%, rgba(240,120,130,0.22) 18%, rgba(150,110,220,0.1) 30%, rgba(150,110,220,0) 45%)",
+            }}
+          />
+          {/* Wide soft cone, then the bright beam inside it; both sweep up across the sky as you scroll. */}
+          <div
+            className="absolute top-[9%] left-1/2 h-[200vh] w-[240vw] origin-left"
+            style={{
+              transform: `translateY(-50%) rotate(calc(168deg + ${v("beam")} * 30deg))`,
+              opacity: `calc(${v("beam")} * (1 - ${v("dawn")} * 0.8) * 0.75)`,
+              clipPath: "polygon(0 50%, 100% 0, 100% 100%)",
+              background: "linear-gradient(90deg, rgba(255,214,150,0.7), rgba(255,170,130,0.3) 40%, rgba(220,140,200,0) 80%)",
+            }}
+          />
+          <div
+            className="absolute top-[9%] left-1/2 h-[70vh] w-[240vw] origin-left"
+            style={{
+              transform: `translateY(-50%) rotate(calc(168deg + ${v("beam")} * 30deg))`,
               opacity: `calc(${v("beam")} * (1 - ${v("dawn")} * 0.75))`,
               clipPath: "polygon(0 50%, 100% 0, 100% 100%)",
-              background: "linear-gradient(90deg, rgba(255,231,168,0.85), rgba(255,231,168,0.25) 45%, rgba(255,231,168,0) 85%)",
+              background: "linear-gradient(90deg, rgba(255,250,225,1), rgba(255,226,160,0.55) 35%, rgba(255,200,150,0) 80%)",
             }}
           />
           <svg viewBox="0 0 100 330" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMax meet">
@@ -130,7 +191,7 @@ export function DawnHero() {
             <rect x="36" y="30" width="28" height="30" rx="6" fill="#f7c552" style={{ opacity: `calc(0.15 + ${v("beam")} * 0.85)` }} />
             <path d="M30 32 L50 10 L70 32 Z" fill="#c8553d" />
           </svg>
-          <div className="absolute top-[9%] left-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ opacity: v("beam"), background: "radial-gradient(circle, rgba(255,231,168,0.9), rgba(255,231,168,0) 65%)" }} />
+          <div className="absolute top-[9%] left-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ opacity: v("beam"), background: "radial-gradient(circle, rgba(255,255,240,1), rgba(255,231,168,0.6) 30%, rgba(255,231,168,0) 65%)" }} />
         </div>
 
         {/* Sea. */}
@@ -151,20 +212,7 @@ export function DawnHero() {
 
         {/* Header and text over the scene. */}
         <div className="relative mx-auto flex h-full max-w-6xl flex-col px-5">
-          <header className="flex items-center justify-between py-4">
-            <span className="font-display flex items-center gap-2 text-xl">
-              <LeafIcon size={26} />
-              Urge Helper
-            </span>
-            <nav className="flex items-center gap-2">
-              <Link href="/science" className="flex min-h-12 items-center px-3 font-semibold text-white/90">
-                Science
-              </Link>
-              <Link href="/onboarding" className="hidden min-h-11 items-center rounded-xl border-2 border-white/40 px-4 font-bold sm:flex">
-                {LANDING.start}
-              </Link>
-            </nav>
-          </header>
+          <div className="h-[72px]" aria-hidden />
 
           <div
             className="mt-[4vh] max-w-xl pr-[12%] md:mt-[10vh] md:pr-0"
@@ -185,13 +233,6 @@ export function DawnHero() {
                 How it works
               </a>
             </div>
-            <ul className="mt-6 flex flex-wrap gap-2" aria-label="At a glance" style={{ textShadow: "none" }}>
-              {["Free", "No account", "Works offline", "Stays on your device"].map((t) => (
-                <li key={t} className="rounded-full bg-white/15 px-3 py-1.5 text-[0.875rem] font-semibold backdrop-blur-sm">
-                  {t}
-                </li>
-              ))}
-            </ul>
           </div>
 
           {/* Closing line, at full dawn. */}
@@ -211,5 +252,6 @@ export function DawnHero() {
         </div>
       </div>
     </section>
+    </>
   );
 }

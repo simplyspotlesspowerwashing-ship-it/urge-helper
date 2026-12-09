@@ -20,7 +20,7 @@ export default function Landing() {
         <LandingClient />
 
         {/* How it works: three steps, each with a small picture of the real screen element. */}
-        <section id="how" className="bg-course py-16" aria-labelledby="how-h">
+        <section id="how" className="scroll-mt-[72px] bg-course py-16" aria-labelledby="how-h">
           <div className="mx-auto max-w-6xl px-5">
             <h2 id="how-h" className="text-center text-[2rem]">
               How it works
