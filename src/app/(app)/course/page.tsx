@@ -6,7 +6,6 @@
 import { useEffect, useRef, useState } from "react";
 import { getSession, PLACES } from "@content/course";
 import type { ModuleNumber } from "@content/types";
-import { Milo } from "@/components/art";
 import { ButtonLink, Sheet } from "@/components/ui";
 import { PathNode, UNIT_COLORS, edgeOf, type NodeIconName, type NodeState } from "@/components/path";
 import { useAppData } from "@/components/shell";
@@ -38,7 +37,7 @@ const KIND_NAME: Record<Unit["kind"], string> = {
 type Picked = { u: Unit; state: NodeState; color: string; when: string | null; level: string };
 
 export default function Course() {
-  const { raw, d } = useAppData();
+  const { d } = useAppData();
   const course = d.course;
   const [picked, setPicked] = useState<Picked | null>(null);
   const currentRef = useRef<HTMLDivElement>(null);
@@ -160,11 +159,6 @@ export default function Course() {
                         <p className="mt-4 max-w-[15rem] text-center text-[0.9375rem] font-bold" style={{ color: "var(--c-text)" }}>
                           {title(u)}
                         </p>
-                      )}
-                      {isNext && raw.settings.milo && (
-                        <span className="pointer-events-none absolute top-6" style={{ [x > 0 ? "right" : "left"]: "calc(100% + 18px)" }} aria-hidden>
-                          <Milo pose="paddling" size={64} />
-                        </span>
                       )}
                     </li>
                   );

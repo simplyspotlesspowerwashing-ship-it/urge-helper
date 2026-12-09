@@ -5,7 +5,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import { PPCS6_ITEMS, PPCS6_PERIOD, PPCS6_SCALE, scorePPCS6 } from "@content/ppcs6";
 import { ATTEMPTS, DURATION, ESCALATIONS, FREQUENCY, INTAKE_VALUES, LONGEST_STREAK, RISK_GROUP_LABELS, RISK_MAP, type EscalationId, type RiskGroup } from "@content/lists";
 import { Button, Card, Eyebrow, Progress, Screen, Segmented, TagPicker, TextInput, Tiles } from "@/components/ui";
-import { Milo } from "@/components/art";
 import { applyDisplay, getInstallPrompt, isStandalone, onInstallPromptChange, onboardingExit } from "@/components/shell";
 import { finishOnboarding } from "@/lib/actions";
 import { generatePlan, TRACK_INFO } from "@/lib/plan";
@@ -92,7 +91,7 @@ const STORAGE_KEY = "uh-onboarding";
 
 export default function Onboarding() {
   const router = useRouter();
-  const { raw } = useAppData();
+  useAppData(); // waits for on-device data before the first screen
   // The draft survives a reload or an accidental back-swipe (this tab only). This screen only
   // renders in the browser, after the on-device data has loaded.
   const [saved] = useState<{ i: number; d: Draft } | null>(() => {
@@ -165,9 +164,8 @@ export default function Onboarding() {
 
       {step.screen === 1 && (
         <Frame title="Welcome" why={null}>
-          {raw.settings.milo && <Milo pose="hello" size={140} className="mx-auto" title="Milo, a small otter, waving hello" />}
           <p className="mt-4 text-[1.1875rem]">
-            Hi, I&apos;m Milo. This is a short daily course that helps you change a habit with methods based in science, a few minutes at a time.
+            A short daily course that helps you quit or cut back, using methods based in science, a few minutes at a time.
           </p>
           <Card tint="tide" className="mt-6">
             <p className="font-semibold">No account needed. Everything you enter stays on this device.</p>

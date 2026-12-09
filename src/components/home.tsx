@@ -1,22 +1,18 @@
 "use client";
-import { useClientValue, useQueryParam } from "@/lib/hooks";
+import { useQueryParam } from "@/lib/hooks";
 import Link from "next/link";
-import { useEffect, useMemo } from "react";
 import { PLACES } from "@content/course";
 import { BOOSTERS } from "@content/course";
-import { Button, ButtonLink, Card, Eyebrow, Stat } from "@/components/ui";
-import { BuoyIcon, Milo, SunIcon, WaveIcon } from "@/components/art";
+import { Button, ButtonLink, Card, Eyebrow } from "@/components/ui";
+import { WaveIcon } from "@/components/art";
 import { DayPath, type DayStep } from "@/components/path";
 import { Celebration } from "@/components/celebrate";
-import { isStandalone, useAppData } from "@/components/shell";
-import { NotificationCard } from "@/components/notify-card";
-import { clock, formatDay, diffDays, addDays } from "@/lib/appday";
+import { useAppData } from "@/components/shell";
+import { clock, formatDay, diffDays, addDays, weekday } from "@/lib/appday";
 import { moduleOrderOf, isModuleComplete } from "@/lib/calendar";
 import { CLEAN_MILESTONES, newMilestones, nextStreakMark, STREAK_MILESTONES } from "@/lib/counters";
 import { manySlips, returnModule, warningSigns, WARNING_TEXT } from "@/lib/adaptive";
 import { matchPlan } from "@/lib/derive";
-import { findInsight, insightDue } from "@/lib/trends";
-import { skill } from "@/lib/skills";
 import { boosterDue, boosterIndex, morningOn, rescoreDue, weeklyDue } from "@/lib/maintenance";
 import { returnToModule } from "@/lib/actions";
 import { setMeta, updateMeta } from "@/lib/db";
@@ -31,8 +27,8 @@ function greeting(now: Date): string {
 
 /**
  * What used to be the Today screen, split in two: part "learn" sits above the level path (welcome,
- * catch-up, pause, maintenance lessons); part "checkins" opens the Me tab (greeting, stats,
- * morning and evening check-ins, weekly check-in, patterns, reasons).
+ * catch-up, pause, maintenance lessons); part "checkins" opens the Me tab (greeting, streak,
+ * today's check-ins, and only the cards that ask for something: weekly check-in, rescore, backfill, backup).
  */
 export function Home({ part }: { part: "learn" | "checkins" }) {
   const L = part === "learn";
@@ -41,7 +37,6 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
   const { settings, meta } = raw;
   const course = d.course!;
   const welcome = useQueryParam("welcome") === "1";
-  const standalone = useClientValue(isStandalone, true);
 
   // Milestones: practice streak 3, 7, 14, 30, 60, 100; clean days 7, 30, 90, 180, 365.
   // Shown until closed (the overlay closes itself after a few seconds); recorded on close.
@@ -59,27 +54,9 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
   const order = moduleOrderOf(course);
   const modulesDone = order.filter((m) => isModuleComplete(course, m)).length;
   const streakMark = nextStreakMark(d.streak);
-  const doneToday = course.unitDays.at(-1) === d.today && !course.halfDone;
   const plan = matchPlan(raw.plans, now, d.morningToday ? [d.morningToday.risk === "high" ? "high" : ""] : []);
-  const reasons = (meta.reasons ?? []).filter(Boolean);
-  const gap = meta.gap;
-  const dailyLine = useMemo(() => {
-    const pool = [...reasons, ...(gap ? [gap] : [])];
-    if (!pool.length) return null;
-    return pool[diffDays("2026-01-01", d.today) % pool.length];
-  }, [reasons, gap, d.today]);
-  const unlockedSkills = d.ranked.length ? d.ranked : ["urgeSurfing" as const];
-  const skillOfDay = skill(unlockedSkills[Math.abs(diffDays("2026-01-01", d.today)) % unlockedSkills.length]);
   const evening = now.getHours() >= 17 || now.getHours() < 4;
   const slipsHigh = manySlips(d.map, d.today);
-
-  const insight = useMemo(() => {
-    if (!insightDue(meta.lastInsight?.day ?? null, d.today) && meta.lastInsight?.day !== d.today) return null;
-    return findInsight(d.mornings, d.evenings);
-  }, [d.mornings, d.evenings, d.today, meta.lastInsight]);
-  useEffect(() => {
-    if (insight && meta.lastInsight?.day !== d.today) void setMeta("lastInsight", { day: d.today, id: insight.id });
-  }, [insight, d.today, meta.lastInsight]);
 
   // Maintenance pieces.
   const grad = course.graduatedDay;
@@ -106,7 +83,7 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
 
   return (
     <>
-      {L && celebrate && <Celebration kind={celebrate.kind} value={celebrate.value} milo={settings.milo} onClose={closeCelebration} />}
+      {L && celebrate && <Celebration kind={celebrate.kind} value={celebrate.value} onClose={closeCelebration} />}
 
       {C && (
       <header className="mb-5 flex items-end justify-between gap-3">
@@ -114,46 +91,54 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
           <p className="text-muted">{formatDay(d.today, { weekday: "long", month: "long", day: "numeric" })}</p>
           <h1 className="text-[2rem]">{greeting(now)}</h1>
         </div>
-        {settings.milo && <Milo pose={doneToday ? "cheer" : "idle"} size={72} />}
       </header>
       )}
 
-      {/* Three stats: practice streak (wave), total clean days (sun), module progress (buoy). */}
+      {/* Streak card: the practice streak, this week's days, total clean days, units done. */}
       {C && (
-      <Card className="mb-4">
-        <div className="grid grid-cols-3 gap-2">
-          {/* No zero counters: an empty count reads as a fresh start, not a score. */}
-          <Stat
-            icon={<WaveIcon />}
-            value={d.streak || "New"}
-            label={d.streak === 0 ? "practice starts today" : d.streak === 1 ? "practice day" : "practice days in a row"}
-          />
-          <Stat icon={<SunIcon />} value={d.totalClean || "New"} label={d.totalClean === 0 ? "clean days start tonight" : d.totalClean === 1 ? "clean day" : "total clean days"} />
-          <Stat icon={<BuoyIcon />} value={grad ? "Done" : `${modulesDone}/6`} label={grad ? "course" : "units done"} />
-        </div>
-        <p className="mt-3 text-center text-[0.875rem] text-muted">
-          {/* No zero counters (slip protocol tone rules): the current run only shows once it has started. */}
-          {[
-            d.run > 0 ? `${d.run} clean ${d.run === 1 ? "day" : "days"} in a row` : null,
-            streakMark && d.streak > 0 ? `${streakMark.daysLeft} more ${streakMark.daysLeft === 1 ? "day" : "days"} of practice to reach ${streakMark.mark}` : null,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        </p>
-      </Card>
+        <Card className="mb-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[0.8125rem] font-bold tracking-wider text-muted uppercase">Practice streak</p>
+              {/* No zero counters: an empty streak reads as a fresh start, not a score. */}
+              <p className="font-display mt-1 text-[2.5rem] leading-none">
+                {d.streak > 0 ? (
+                  <>
+                    {d.streak} <span className="text-[1.25rem]">{d.streak === 1 ? "day" : "days"}</span>
+                  </>
+                ) : (
+                  <span className="text-[1.75rem]">Starts today</span>
+                )}
+              </p>
+            </div>
+            <WaveIcon size={40} />
+          </div>
+          <WeekDots today={d.today} active={d.activeDays} />
+          {streakMark && d.streak > 0 && (
+            <p className="mt-3 text-[0.875rem] text-muted">
+              {streakMark.daysLeft} more {streakMark.daysLeft === 1 ? "day" : "days"} to reach {streakMark.mark}.
+            </p>
+          )}
+          <dl className="mt-4 grid grid-cols-2 border-t border-line pt-4">
+            <div>
+              <dt className="text-[0.8125rem] text-muted">Clean days</dt>
+              <dd className="font-display text-[1.5rem] leading-tight">{d.totalClean || "Tonight"}</dd>
+            </div>
+            <div className="border-l border-line pl-4">
+              <dt className="text-[0.8125rem] text-muted">Course</dt>
+              <dd className="font-display text-[1.5rem] leading-tight">{grad ? "Done" : `${modulesDone} of 6 units`}</dd>
+            </div>
+          </dl>
+          <Link href="/progress" className="mt-4 inline-flex min-h-11 items-center font-semibold text-tide-ink">
+            See all progress <span aria-hidden className="ml-1">›</span>
+          </Link>
+        </Card>
       )}
 
       {L && welcome && (
         <Card tint="tide" className="anim-rise mb-4">
           <p className="font-display text-xl">Your plan is ready.</p>
           <p className="mt-1">Tap START below for your first level. Your morning and evening check-ins are in the Me tab.</p>
-        </Card>
-      )}
-
-      {C && !standalone && (
-        <Card tint="mist" className="mb-4">
-          <p className="font-semibold">You&apos;re using the browser version.</p>
-          <p className="mt-1 text-[0.9375rem]">Browsers sometimes clear site data. Add Urge Helper to your home screen to keep your progress, or make a backup under Settings, Data.</p>
         </Card>
       )}
 
@@ -186,13 +171,6 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
         </Card>
       )}
 
-      {C && d.mondayNote && (
-        <Card className="mb-4">
-          <Eyebrow>Your change for this week</Eyebrow>
-          <p className="text-[1.125rem]">{d.mondayNote}</p>
-        </Card>
-      )}
-
       {/* Today's path: morning check-in, today's level, evening check-in, in that order. */}
       {C && (
       <Card className="mb-4">
@@ -203,6 +181,11 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
           </p>
         </div>
         <DayPath steps={steps} />
+        {d.mondayNote && (
+          <p className="mt-4 border-t border-line pt-3 text-[0.9375rem]">
+            <span className="font-semibold">Your change this week:</span> {d.mondayNote}
+          </p>
+        )}
       </Card>
       )}
 
@@ -282,33 +265,6 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
         </Card>
       )}
 
-      {C && insight && (
-        <Card tint="dawn" className="mb-4">
-          <Eyebrow>A pattern in your own logs</Eyebrow>
-          <p className="text-[1.0625rem]">{insight.text}</p>
-          <p className="mt-2 text-[0.8125rem] text-muted">A pattern, not a rule. It can change.</p>
-        </Card>
-      )}
-
-      {C && dailyLine && (
-        <Card className="mb-4">
-          <Eyebrow>In your words</Eyebrow>
-          <p className="font-display text-xl">{dailyLine}</p>
-        </Card>
-      )}
-
-      {C && evening && (meta.dailyReward || Object.keys(meta.replacements ?? {}).length > 0) && (
-        <Card className="mb-4">
-          <Eyebrow>For tonight</Eyebrow>
-          {meta.dailyReward && <p>Your daily reward: {meta.dailyReward}</p>}
-          {Object.entries(meta.replacements ?? {}).map(([job, r]) => (
-            <p key={job} className="text-muted">
-              For {job.toLowerCase()}: {r}
-            </p>
-          ))}
-        </Card>
-      )}
-
       {C && d.backfillDays.length > 0 && (
         <Card className="mb-4">
           <p className="font-semibold">Missed an evening?</p>
@@ -322,19 +278,6 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
           </div>
         </Card>
       )}
-
-      {C && (
-      <Card className="mb-4">
-        <Eyebrow>Skill of the day</Eyebrow>
-        <h2 className="text-xl">{skillOfDay.name}</h2>
-        <p className="text-muted">{skillOfDay.what}.</p>
-        <ButtonLink href={`/tools?practice=${skillOfDay.id}`} small tone="secondary" className="mt-3">
-          Practice now
-        </ButtonLink>
-      </Card>
-      )}
-
-      {C && standalone && !settings.notifications && <NotificationCard />}
 
       {C && backupDue && (
         <Card className="mb-4">
@@ -401,6 +344,36 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
     if (next) next.state = "current";
     return out;
   }
+}
+
+/** This week, Monday to Sunday: filled for a practice day, ringed for today. */
+function WeekDots({ today, active }: { today: string; active: Set<string> }) {
+  const monday = addDays(today, -((weekday(today) + 6) % 7));
+  const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+  return (
+    <ol className="mt-4 grid grid-cols-7 gap-1 text-center" aria-label="This week">
+      {days.map((day, i) => {
+        const on = active.has(day);
+        const isToday = day === today;
+        const future = diffDays(today, day) > 0;
+        return (
+          <li key={day} className="flex flex-col items-center gap-1">
+            <span className={`text-[0.75rem] font-semibold ${isToday ? "text-text" : "text-muted"}`}>{"MTWTFSS"[i]}</span>
+            <span
+              className={`flex h-8 w-8 items-center justify-center rounded-full ${on ? "bg-tide text-on-tide" : future ? "border-2 border-dashed border-line" : "bg-surface-2"} ${isToday ? "ring-2 ring-text ring-offset-2 ring-offset-surface" : ""}`}
+              aria-label={`${day}${on ? ", practiced" : ""}${isToday ? ", today" : ""}`}
+            >
+              {on && (
+                <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
+                  <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
 }
 
 function weeklyAverages(

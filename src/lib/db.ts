@@ -156,7 +156,6 @@ export const DEFAULT_SETTINGS: Settings = {
   paused: false,
   tone: "gentle",
   faith: false,
-  milo: true,
   escalation: "outside",
   skillOrder: "auto",
   manualOrder: [],

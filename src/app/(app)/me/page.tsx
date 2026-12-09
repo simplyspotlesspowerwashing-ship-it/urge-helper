@@ -136,8 +136,10 @@ export default function Me() {
   return (
     <Screen className="pt-6 pb-40">
       <Home part="checkins" />
-      <h2 className="font-display mt-10 text-[1.5rem]">Your plan and lessons</h2>
+      <h2 className="font-display mt-10 text-[1.5rem]">More</h2>
       <Card className="mt-3 overflow-hidden p-0!">
+        <LinkRow href="/progress" title="Progress" sub="Charts and patterns from your check-ins" />
+        <LinkRow href="/tools" title="Practice tools" sub="Every skill from the course, to practice any time" />
         <LinkRow href="/plan" title="My plan" sub="Your reasons, if-then plans, and relapse prevention plan" />
         <LinkRow href="/learn" title="Reread lessons" sub="Every lesson you've reached, to read again" />
         <LinkRow href="/help" title="Help and crisis lines" sub="Therapy options and people to call" />
@@ -198,7 +200,6 @@ export default function Me() {
           onChange={(v) => set({ tone: v })}
         />
         <Toggle label="Faith-based reflections" hint="An optional question at the end of each unit." checked={s.faith} onChange={(v) => set({ faith: v })} />
-        <Toggle label="Show Milo" checked={s.milo} onChange={(v) => set({ milo: v })} />
       </Group>
 
       <Group title="Urge tool" summary={`If it stays strong: ${ESCALATIONS[s.escalation].toLowerCase()}`}>

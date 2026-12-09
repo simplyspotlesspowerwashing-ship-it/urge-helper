@@ -4,7 +4,7 @@ import { useState } from "react";
 import { PLACES } from "@content/course";
 import type { ModuleNumber } from "@content/types";
 import { IconEye, IconEyeOff, IconStar, IconStarFilled } from "@tabler/icons-react";
-import { Button, Card, PageTitle, Screen } from "@/components/ui";
+import { BackLink, Button, Card, PageTitle, Screen } from "@/components/ui";
 import { SkillRunner } from "@/components/skill-runner";
 import { useAppData } from "@/components/shell";
 import { logPractice } from "@/lib/actions";
@@ -61,6 +61,7 @@ export default function Tools() {
 
   return (
     <Screen className="pt-6 pb-40">
+      <BackLink href="/me">Me</BackLink>
       <PageTitle sub="Practice while calm, so they're ready when an urge shows up.">Tools</PageTitle>
       {done && (
         <Card tint="tide" className="mt-4" as="div">

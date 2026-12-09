@@ -10,7 +10,7 @@ import { CORE_EXERCISE, getModule, getSession, lessonParagraphs, PLACES, PRACTIC
 import type { ModuleNumber } from "@content/types";
 import { PPCS6_CUTOFF } from "@content/ppcs6";
 import { BackLink, Button, ButtonLink, Card, Eyebrow, Progress, Screen, Segmented, TextArea, TextInput } from "@/components/ui";
-import { ModuleScene, Milo } from "@/components/art";
+import { ModuleScene } from "@/components/art";
 import { Exercise } from "@/components/exercises";
 import { PpcsForm } from "@/components/ppcs";
 import { useAppData } from "@/components/shell";
@@ -87,7 +87,7 @@ export default function SessionPage() {
       </Screen>
     );
   }
-  if (end) return <EndScreen moduleDone={end.moduleDone} milo={raw.settings.milo} unit={unit} />;
+  if (end) return <EndScreen moduleDone={end.moduleDone} unit={unit} />;
   if (!startedWithCanStart) {
     return (
       <Screen className="pt-6">
@@ -404,7 +404,7 @@ function ApplyScreen({ unit }: { unit: Unit }) {
   );
 }
 
-function EndScreen({ moduleDone, milo, unit }: { moduleDone: ModuleNumber | null; milo: boolean; unit: Unit }) {
+function EndScreen({ moduleDone, unit }: { moduleDone: ModuleNumber | null; unit: Unit }) {
   const { d } = useAppData();
   if (moduleDone) {
     const p = PLACES[moduleDone];
@@ -412,7 +412,7 @@ function EndScreen({ moduleDone, milo, unit }: { moduleDone: ModuleNumber | null
     return (
       <Screen className="pt-8 pb-16 text-center">
         <div className="anim-fade overflow-hidden rounded-[var(--radius-card)]">
-          <ModuleScene module={moduleDone} milo={milo} />
+          <ModuleScene module={moduleDone} />
         </div>
         <Eyebrow>Unit complete</Eyebrow>
         <h1 className="font-display text-[2rem]">{p.place}</h1>
@@ -429,7 +429,11 @@ function EndScreen({ moduleDone, milo, unit }: { moduleDone: ModuleNumber | null
   }
   return (
     <Screen className="pt-16 pb-16 text-center">
-      {milo && <Milo pose="cheer" size={140} className="mx-auto" />}
+      <span className="anim-rise mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-tide text-on-tide" aria-hidden>
+        <svg viewBox="0 0 24 24" className="h-10 w-10">
+          <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
       <h1 className="font-display mt-6 text-[2rem]">{unit.kind === "review" ? "Review done." : "Level done."}</h1>
       <p className="mt-2 text-muted">
         {d.streak > 0 ? `${d.streak} ${d.streak === 1 ? "day" : "days"} of practice in a row.` : "Practice logged."}

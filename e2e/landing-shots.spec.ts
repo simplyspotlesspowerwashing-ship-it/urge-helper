@@ -2,14 +2,14 @@ import { test } from "@playwright/test";
 import { onboard, u } from "./helpers";
 
 // Real app screens for the landing page. Run with: SHOTS=/path/to/dir npx playwright test landing-shots
-// then convert to public/landing/*.webp (780px wide). Milo is hidden: the landing page shows the product, not the mascot.
+// then convert to public/landing/*.webp (780px wide).
 const dir = process.env.SHOTS;
 test.skip(!dir, "Only when refreshing the landing screenshots");
 
 test("landing shots", async ({ browser, page }) => {
   test.setTimeout(100_000);
   await page.setViewportSize({ width: 390, height: 780 });
-  const hide = () => page.addStyleTag({ content: 'svg[viewBox="0 0 120 120"]{visibility:hidden!important} *{animation:none!important;transition:none!important}' });
+  const hide = () => page.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
   const shot = async (name: string) => {
     await hide();
     await page.waitForTimeout(500);

@@ -104,7 +104,6 @@ export interface Settings {
   paused: boolean;
   tone: "gentle" | "direct";
   faith: boolean;
-  milo: boolean;
   escalation: EscalationId;
   skillOrder: "auto" | "manual";
   manualOrder: SkillId[];

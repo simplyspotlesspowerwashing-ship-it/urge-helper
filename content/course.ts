@@ -16,13 +16,13 @@ export const WEEKLY_REVIEW_TEXT = course.weeklyReview;
 export const PRACTICE_WEEKS_TEXT = course.practiceWeeks;
 
 /** The world: SPEC.md "The world: a voyage from night to dawn". */
-export const PLACES: Record<ModuleNumber, { place: string; idea: string; milo: string }> = {
-  1: { place: "The Lighthouse", idea: "Your reasons light the way", milo: "holding a lantern" },
-  2: { place: "The Chart Room", idea: "Mapping the currents that pull you", milo: "reading a chart" },
-  3: { place: "The Harbor", idea: "Securing the boat before the storm", milo: "tying the boat" },
-  4: { place: "The Surf Break", idea: "Learning to ride waves", milo: "surfing" },
-  5: { place: "The Fog Bank", idea: "Seeing clearly through fog", milo: "walking through fog" },
-  6: { place: "Open Water at Dawn", idea: "Setting your own course", milo: "steering at dawn" },
+export const PLACES: Record<ModuleNumber, { place: string; idea: string }> = {
+  1: { place: "The Lighthouse", idea: "Your reasons light the way" },
+  2: { place: "The Chart Room", idea: "Mapping the currents that pull you" },
+  3: { place: "The Harbor", idea: "Securing the boat before the storm" },
+  4: { place: "The Surf Break", idea: "Learning to ride waves" },
+  5: { place: "The Fog Bank", idea: "Seeing clearly through fog" },
+  6: { place: "Open Water at Dawn", idea: "Setting your own course" },
 };
 export const MAINTENANCE_PLACE = { place: "The Coastline", idea: "Regular check-ins along a coast you know" };
 

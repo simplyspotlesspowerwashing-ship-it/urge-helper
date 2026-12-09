@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { PPCS6_CUTOFF } from "@content/ppcs6";
 import { BarChart, Heatmap, LineChart } from "@/components/charts";
-import { Button, Card, PageTitle, Screen } from "@/components/ui";
+import { BackLink, Button, Card, PageTitle, Screen } from "@/components/ui";
 import { CourseRing, DayCalendar, GhostChart, StatTile } from "@/components/progress-viz";
 import { DAILY_LEVELS, isModuleComplete, moduleOrderOf } from "@/lib/calendar";
 import { SunIcon, WaveIcon } from "@/components/art";
@@ -11,6 +11,7 @@ import { useAppData } from "@/components/shell";
 import { addDays, appDay, diffDays, formatDay } from "@/lib/appday";
 import { HEAT_DAYS, HEAT_TIMES, riskHeatmap, weeklySeries } from "@/lib/progress";
 import { weekNumbers } from "@/lib/review";
+import { findInsight } from "@/lib/trends";
 import { skill } from "@/lib/skills";
 import type { SkillId } from "@/lib/types";
 
@@ -32,12 +33,14 @@ export default function Progress() {
   const scores = [...raw.scores].sort((a, b) => a.at.localeCompare(b.at));
   const skillRows = (Object.keys(d.stats) as SkillId[]).filter((id) => d.stats[id].uses > 0).sort((a, b) => d.stats[b].score - d.stats[a].score);
   const trend = d.trend;
+  const insight = useMemo(() => findInsight(d.mornings, d.evenings), [d.mornings, d.evenings]);
   const course = d.course;
   const levelsDone = course ? course.units.filter((u) => course.completed[u.id]).length : 0;
   const unitsDone = course ? moduleOrderOf(course).filter((m) => isModuleComplete(course, m)).length : 0;
 
   return (
     <Screen className="pt-6 pb-40">
+      <BackLink href="/me">Me</BackLink>
       <PageTitle sub="From your own logs, on this device.">Progress</PageTitle>
 
       {course && (
@@ -57,6 +60,13 @@ export default function Progress() {
         {d.practiceDays > d.streak && <StatTile icon={<CalIcon />} color="#5b5fa8" value={d.practiceDays} label={d.practiceDays === 1 ? "day practiced" : "days practiced"} />}
         {d.urgesRidden > 0 && <StatTile icon={<WaveIcon />} color="var(--c-ember)" value={d.urgesRidden} label={d.urgesRidden === 1 ? "urge ridden out" : "urges ridden out"} />}
       </div>
+
+      {insight && (
+        <Card className="mt-4" tint="dawn">
+          <h2 className="font-semibold">A pattern in your check-ins</h2>
+          <p className="mt-1">{insight.text}</p>
+        </Card>
+      )}
 
       <Card className="mt-4">
         <h2 className="mb-3 font-semibold">{diffDays(d.start, d.today) < 7 ? "Your first week" : "Your weeks"}</h2>

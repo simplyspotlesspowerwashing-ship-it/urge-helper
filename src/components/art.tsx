@@ -21,103 +21,8 @@ const C = {
   foam: "#E6F4F1",
   paper: "#F6F4EF",
   ember: "#E07A5F",
-  otter: "#9A6B3F",
-  otterDark: "#6E4B2B",
-  belly: "#E9D3B0",
+  wood: "#6E4B2B",
 };
-
-export type MiloPose =
-  | "hello"
-  | "idle"
-  | "thinking"
-  | "reading"
-  | "cheer"
-  | "bigCheer"
-  | "resting"
-  | "pointing"
-  | "lantern"
-  | "surfing"
-  | "paddling"
-  | "steering";
-
-/** Milo, a small sea otter. Never sad, never disappointed. */
-export function Milo({ pose = "idle", size = 120, className = "", title }: { pose?: MiloPose; size?: number; className?: string; title?: string }) {
-  const arms: Record<MiloPose, [number, number]> = {
-    hello: [-20, -140],
-    idle: [-25, 25],
-    thinking: [-25, -120],
-    reading: [-60, 60],
-    cheer: [-150, 150],
-    bigCheer: [-165, 165],
-    resting: [-10, 10],
-    pointing: [-25, -90],
-    lantern: [-25, -60],
-    surfing: [-100, 100],
-    paddling: [-60, 40],
-    steering: [-50, 50],
-  };
-  const [l, r] = arms[pose];
-  const floating = pose === "resting" || pose === "idle" || pose === "paddling";
-  return (
-    <svg width={size} height={size} viewBox="0 0 120 120" className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
-      {floating && <ellipse cx="60" cy="108" rx="44" ry="7" fill={C.tide} opacity="0.35" />}
-      {pose === "surfing" && <rect x="18" y="100" width="84" height="10" rx="5" fill={C.dawn} />}
-      {/* tail */}
-      <rect x="66" y="84" width="34" height="12" rx="6" fill={C.otterDark} transform="rotate(-20 70 90)" />
-      {/* body */}
-      <rect x="36" y="50" width="48" height="52" rx="24" fill={C.otter} />
-      <ellipse cx="60" cy="80" rx="15" ry="18" fill={C.belly} />
-      {/* feet */}
-      <ellipse cx="48" cy="101" rx="8" ry="5" fill={C.otterDark} />
-      <ellipse cx="72" cy="101" rx="8" ry="5" fill={C.otterDark} />
-      {/* arms */}
-      <rect x="34" y="60" width="9" height="24" rx="4.5" fill={C.otterDark} transform={`rotate(${l} 38.5 62)`} />
-      <rect x="77" y="60" width="9" height="24" rx="4.5" fill={C.otterDark} transform={`rotate(${r} 81.5 62)`} />
-      {/* head */}
-      <circle cx="42" cy="27" r="6" fill={C.otterDark} />
-      <circle cx="78" cy="27" r="6" fill={C.otterDark} />
-      <circle cx="60" cy="40" r="22" fill={C.otter} />
-      <ellipse cx="60" cy="48" rx="13" ry="10" fill={C.belly} />
-      {pose === "resting" ? (
-        <>
-          <path d="M48 38 q4 3 8 0" stroke={C.night} strokeWidth="2.5" fill="none" strokeLinecap="round" />
-          <path d="M64 38 q4 3 8 0" stroke={C.night} strokeWidth="2.5" fill="none" strokeLinecap="round" />
-        </>
-      ) : (
-        <>
-          <circle cx="52" cy="37" r="3" fill={C.night} />
-          <circle cx="68" cy="37" r="3" fill={C.night} />
-          <circle cx="53" cy="36" r="1" fill="#fff" />
-          <circle cx="69" cy="36" r="1" fill="#fff" />
-        </>
-      )}
-      <ellipse cx="60" cy="44" rx="4" ry="3" fill={C.night} />
-      <path
-        d={pose === "cheer" || pose === "bigCheer" ? "M54 50 q6 6 12 0" : "M56 50 q4 3 8 0"}
-        stroke={C.night}
-        strokeWidth="2"
-        fill="none"
-        strokeLinecap="round"
-      />
-      {/* props */}
-      {pose === "lantern" && (
-        <g>
-          <rect x="86" y="30" width="16" height="20" rx="5" fill={C.dawn} />
-          <circle cx="94" cy="40" r="14" fill={C.sun} opacity="0.25" />
-          <rect x="92" y="24" width="4" height="7" rx="2" fill={C.otterDark} />
-        </g>
-      )}
-      {pose === "reading" && <rect x="44" y="66" width="32" height="22" rx="4" fill={C.mist} />}
-      {pose === "thinking" && (
-        <>
-          <circle cx="92" cy="20" r="4" fill={C.mist} />
-          <circle cx="102" cy="10" r="6" fill={C.mist} />
-        </>
-      )}
-      {pose === "steering" && <circle cx="60" cy="80" r="13" fill="none" stroke={C.dawnDark} strokeWidth="4" />}
-    </svg>
-  );
-}
 
 /** Sky in flat color bands (never a CSS gradient). brightness 0 = night, 1 = full dawn. */
 function skyBands(brightness: number): string[] {
@@ -154,10 +59,9 @@ function Sea({ w, y, h }: { w: number; y: number; h: number }) {
 }
 
 const MODULE_BRIGHTNESS: Record<ModuleNumber, number> = { 1: 0.1, 2: 0.25, 3: 0.4, 4: 0.55, 5: 0.6, 6: 0.95 };
-const MODULE_POSE: Record<ModuleNumber, MiloPose> = { 1: "lantern", 2: "reading", 3: "pointing", 4: "surfing", 5: "thinking", 6: "steering" };
 
 /** Module title card scene. Wide format, 320x150. */
-export function ModuleScene({ module, milo = true, className = "" }: { module: ModuleNumber; milo?: boolean; className?: string }) {
+export function ModuleScene({ module, className = "" }: { module: ModuleNumber; className?: string }) {
   const W = 320;
   const H = 150;
   return (
@@ -186,9 +90,9 @@ export function ModuleScene({ module, milo = true, className = "" }: { module: M
       )}
       {module === 3 && (
         <g>
-          <rect x="170" y="94" width="110" height="10" rx="4" fill={C.otterDark} />
+          <rect x="170" y="94" width="110" height="10" rx="4" fill={C.wood} />
           {[180, 210, 240, 270].map((x) => (
-            <rect key={x} x={x} y="94" width="6" height="26" rx="3" fill={C.otterDark} />
+            <rect key={x} x={x} y="94" width="6" height="26" rx="3" fill={C.wood} />
           ))}
           <path d="M120 108 h60 l-10 16 h-40 z" fill={C.paper} />
           <rect x="148" y="70" width="4" height="38" rx="2" fill={C.paper} />
@@ -215,11 +119,6 @@ export function ModuleScene({ module, milo = true, className = "" }: { module: M
           <path d="M150 112 h70 l-12 16 h-46 z" fill={C.paper} />
           <rect x="183" y="66" width="4" height="46" rx="2" fill={C.paper} />
           <polygon points="187,68 214,104 187,104" fill={C.tide} />
-        </g>
-      )}
-      {milo && (
-        <g transform="translate(40 52)">
-          <Milo pose={MODULE_POSE[module]} size={86} />
         </g>
       )}
     </svg>
@@ -261,7 +160,7 @@ export function MilestoneScene({ days, className = "" }: { days: number; classNa
       )}
       {s.feature === "harbor" && (
         <g>
-          <rect x="40" y="148" width="120" height="10" rx="4" fill={C.otterDark} />
+          <rect x="40" y="148" width="120" height="10" rx="4" fill={C.wood} />
           <path d="M190 166 h70 l-12 16 h-46 z" fill={C.paper} />
           <rect x="223" y="120" width="4" height="46" rx="2" fill={C.paper} />
           <polygon points="227,122 254,158 227,158" fill={C.tide} />
