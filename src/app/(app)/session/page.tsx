@@ -93,7 +93,7 @@ export default function SessionPage() {
       <Screen className="pt-6">
         <BackLink href="/course" />
         <h1 className="font-display mt-6 text-2xl">{d.paused ? "The course is paused." : "Done for today."}</h1>
-        <p className="mt-2 text-muted">{d.paused ? "Resume it in Me when you're ready." : `You've done ${DAILY_LEVELS} levels today. The next one opens tomorrow.`}</p>
+        <p className="mt-2 text-muted">{d.paused ? "Resume it in Settings on the Me tab when you're ready." : `You've done ${DAILY_LEVELS} levels today. The next one opens tomorrow.`}</p>
       </Screen>
     );
   }
@@ -179,7 +179,7 @@ export default function SessionPage() {
                 ? "A few slips close together. One more week on this part of the course, practicing the core exercise on fresh situations."
                 : unit.reason === "profile"
                   ? "Extra practice, added for your plan."
-                  : "Five minutes. Repeat this mod's core exercise on a new urge or day from your logs. Skills become automatic only after many calm repetitions."}
+                  : "Five minutes. Repeat this unit's core exercise on a new urge or day from your logs. Skills become automatic only after many calm repetitions."}
             </p>
             <details className="mt-4 text-muted">
               <summary className="min-h-12 cursor-pointer py-3">Why practice weeks</summary>
@@ -242,7 +242,7 @@ function Lesson({ module, s, onNext, first }: { module: ModuleNumber; s: number;
         </div>
       )}
       <Eyebrow>
-        Module {module}, session {s}
+        Unit {module}, lesson {s}
       </Eyebrow>
       <h1 className="font-display text-[1.75rem] leading-tight">{session.title}</h1>
       <div className="mt-5 space-y-4 text-[1.0625rem] leading-relaxed">
@@ -280,7 +280,7 @@ function Recap({ module, reason, onNext }: { module: ModuleNumber; reason?: Unit
   const m = getModule(module);
   return (
     <div className="mt-6">
-      <Eyebrow>Module review</Eyebrow>
+      <Eyebrow>Unit review</Eyebrow>
       <h1 className="font-display text-[1.75rem]">{m.title}</h1>
       <p className="mt-2 text-muted">
         {reason === "return" ? "A short return to the part of the course that fits what's been happening." : "A short review of the part of the course your recent slips point to."}
@@ -356,7 +356,7 @@ function WeeklyReview({ folded, onDone }: { folded: boolean; onDone: () => void 
       <div className="mt-6 space-y-4">
         <TextInput label="What helped most this week?" value={helped} onChange={setHelped} />
         <TextInput label="What got in the way?" value={inTheWay} onChange={setInTheWay} />
-        <TextInput label="What's one change for next week?" value={change} onChange={setChange} hint="It shows up on next Monday's Today page." />
+        <TextInput label="What's one change for next week?" value={change} onChange={setChange} hint="It shows up on the Me tab next Monday." />
       </div>
       <Button
         full
@@ -414,7 +414,7 @@ function EndScreen({ moduleDone, milo, unit }: { moduleDone: ModuleNumber | null
         <div className="anim-fade overflow-hidden rounded-[var(--radius-card)]">
           <ModuleScene module={moduleDone} milo={milo} />
         </div>
-        <Eyebrow>Module complete</Eyebrow>
+        <Eyebrow>Unit complete</Eyebrow>
         <h1 className="font-display text-[2rem]">{p.place}</h1>
         <p className="mt-2 text-muted">{getModule(moduleDone).title}. {p.idea}.</p>
         {nextPlace && <p className="mt-6">Next stop: {nextPlace.place}.</p>}

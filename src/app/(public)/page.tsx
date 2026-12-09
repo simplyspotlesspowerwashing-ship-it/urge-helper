@@ -38,7 +38,7 @@ export default function Landing() {
             <dl className="mt-10 grid gap-8 sm:grid-cols-3">
               <Stat big="6 units" label="Structure from Hands-off, the online program for problematic porn use with the strongest trial result." />
               <Stat big="94 studies" label="Behind if-then plans: deciding ahead what you'll do when an urge hits. You write yours in the course." />
-              <Stat big="CBT + ACT" label="Chain analysis, urge surfing, and values work, practised while you're calm." />
+              <Stat big="CBT + ACT" label="Chain analysis, urge surfing, and values work, practiced while you're calm." />
             </dl>
             <Link href="/science" className="mt-10 inline-flex min-h-12 items-center font-bold underline underline-offset-4">
               {LANDING.scienceLink}: every method and every source

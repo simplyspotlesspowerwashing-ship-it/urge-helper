@@ -16,7 +16,7 @@ export function NotificationCard() {
   return (
     <Card className="mb-4">
       <p className="font-semibold">Turn on reminders?</p>
-      <p className="text-[0.9375rem] text-muted">Up to 3 a day, never between 23:00 and 7:00 except your risky-window heads-up. The wording never says what this app is for.</p>
+      <p className="text-[0.9375rem] text-muted">Up to 3 a day, never between 11 PM and 7 AM except your risky-window heads-up. The wording never says what this app is for.</p>
       <Button
         small
         className="mt-3"

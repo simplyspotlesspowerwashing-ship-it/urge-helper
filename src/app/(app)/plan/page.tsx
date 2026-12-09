@@ -82,7 +82,7 @@ export default function MyPlan() {
       )}
 
       <Section title="If-then plans" id="plans">
-        {plans.length === 0 && <p className="text-muted">No plans yet. The course builds them at The Harbor, or add one now.</p>}
+        {plans.length === 0 && <p className="text-muted">No plans yet. You&rsquo;ll write them in Unit 2, The Harbor, or you can add one now.</p>}
         <ul className="space-y-3">
           {plans.map((p) => (
             <li key={p.id}>
@@ -133,21 +133,30 @@ export default function MyPlan() {
 
       <Section title="Relapse prevention plan" id="rp">
         <div className="space-y-3">
-          {sections.map((s) => (
-            <Card key={s.id}>
-              <h3 className="font-semibold">{s.title}</h3>
-              {s.items.length || notes[s.id] ? (
+          {sections
+            .filter((s) => s.items.length || notes[s.id]?.trim())
+            .map((s) => (
+              <Card key={s.id}>
+                <h3 className="font-semibold">{s.title}</h3>
                 <ul className="mt-1 list-disc pl-5">
                   {s.items.map((x, i) => (
                     <li key={i}>{x}</li>
                   ))}
                   {notes[s.id]?.trim() && <li>{notes[s.id]}</li>}
                 </ul>
-              ) : (
-                <p className="mt-1 text-muted">Filled in as you go through the course.</p>
-              )}
-            </Card>
-          ))}
+              </Card>
+            ))}
+          {/* Sections not reached yet: one line instead of a card each. */}
+          {sections.some((s) => !s.items.length && !notes[s.id]?.trim()) && (
+            <p className="px-1 text-[0.9375rem] text-muted">
+              Still to come as you go through the course:{" "}
+              {sections
+                .filter((s) => !s.items.length && !notes[s.id]?.trim())
+                .map((s) => s.title.replace(/^My /, "").toLowerCase())
+                .join(", ")}
+              .
+            </p>
+          )}
         </div>
         <div className="no-print mt-4 grid grid-cols-2 gap-3">
           <Button tone="secondary" onClick={exportPlan}>

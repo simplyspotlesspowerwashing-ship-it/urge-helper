@@ -27,7 +27,7 @@ export default function Learn() {
   return (
     <Screen className="pt-6 pb-40">
       <BackLink href="/course">Course</BackLink>
-      <PageTitle sub="Every lesson you've reached, to read again.">Learn</PageTitle>
+      <PageTitle sub="Every lesson you've reached, to read again.">Lessons</PageTitle>
       {unlocked.length === 0 ? (
         <Empty title="Nothing here yet">Lessons appear here after you finish them.</Empty>
       ) : (

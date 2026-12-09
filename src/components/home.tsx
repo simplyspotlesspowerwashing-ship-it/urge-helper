@@ -10,7 +10,7 @@ import { DayPath, type DayStep } from "@/components/path";
 import { Celebration } from "@/components/celebrate";
 import { isStandalone, useAppData } from "@/components/shell";
 import { NotificationCard } from "@/components/notify-card";
-import { formatDay, diffDays, addDays } from "@/lib/appday";
+import { clock, formatDay, diffDays, addDays } from "@/lib/appday";
 import { moduleOrderOf, isModuleComplete } from "@/lib/calendar";
 import { CLEAN_MILESTONES, newMilestones, nextStreakMark, STREAK_MILESTONES } from "@/lib/counters";
 import { manySlips, returnModule, warningSigns, WARNING_TEXT } from "@/lib/adaptive";
@@ -134,8 +134,8 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
         <p className="mt-3 text-center text-[0.875rem] text-muted">
           {/* No zero counters (slip protocol tone rules): the current run only shows once it has started. */}
           {[
-            d.run > 0 ? `Current run: ${d.run} ${d.run === 1 ? "day" : "days"}` : null,
-            streakMark && d.streak > 0 ? `${streakMark.daysLeft} ${streakMark.daysLeft === 1 ? "day" : "days"} to your ${streakMark.mark}-day practice mark` : null,
+            d.run > 0 ? `${d.run} clean ${d.run === 1 ? "day" : "days"} in a row` : null,
+            streakMark && d.streak > 0 ? `${streakMark.daysLeft} more ${streakMark.daysLeft === 1 ? "day" : "days"} of practice to reach ${streakMark.mark}` : null,
           ]
             .filter(Boolean)
             .join(" · ")}
@@ -146,21 +146,21 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
       {L && welcome && (
         <Card tint="tide" className="anim-rise mb-4">
           <p className="font-display text-xl">Your plan is ready.</p>
-          <p className="mt-1">Building it already counts as step one. Tap START on your first level below. Your daily check-ins are in Me.</p>
+          <p className="mt-1">Tap START below for your first level. Your morning and evening check-ins are in the Me tab.</p>
         </Card>
       )}
 
       {C && !standalone && (
         <Card tint="mist" className="mb-4">
           <p className="font-semibold">You&apos;re using the browser version.</p>
-          <p className="mt-1 text-[0.9375rem]">Browsers can erase this site&apos;s data. Save it to your home screen to keep your progress, or make a backup in Me.</p>
+          <p className="mt-1 text-[0.9375rem]">Browsers sometimes clear site data. Add Urge Helper to your home screen to keep your progress, or make a backup under Settings, Data.</p>
         </Card>
       )}
 
       {L && d.needsReentry && !d.paused && (
         <Card tint="dawn" className="mb-4">
           <p className="font-display text-xl">Welcome back.</p>
-          <p className="mt-1">Your course waited for you. Nothing was marked missed. Two minutes catches you up.</p>
+          <p className="mt-1">Nothing was marked as missed. A 2-minute catch-up picks up where you left off.</p>
           <ButtonLink href="/catchup" full className="mt-4">
             Catch up
           </ButtonLink>
@@ -179,9 +179,9 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
       {L && d.paused && (
         <Card className="mb-4">
           <h2 className="text-xl">Course paused</h2>
-          <p className="text-muted">Your levels wait where you left them. Check-ins, tools, and the Urge button still work.</p>
+          <p className="text-muted">Your levels stay where you left them. Check-ins, tools, and the Urge button still work.</p>
           <ButtonLink href="/me#program" small tone="secondary" className="mt-3">
-            Resume in Me
+            Resume in Settings
           </ButtonLink>
         </Card>
       )}
@@ -286,7 +286,7 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
         <Card tint="dawn" className="mb-4">
           <Eyebrow>A pattern in your own logs</Eyebrow>
           <p className="text-[1.0625rem]">{insight.text}</p>
-          <p className="mt-2 text-[0.8125rem] text-muted">A pattern from your data, not a rule. It can change.</p>
+          <p className="mt-2 text-[0.8125rem] text-muted">A pattern, not a rule. It can change.</p>
         </Card>
       )}
 
@@ -312,7 +312,7 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
       {C && d.backfillDays.length > 0 && (
         <Card className="mb-4">
           <p className="font-semibold">Missed an evening?</p>
-          <p className="text-[0.9375rem] text-muted">You can fill in a day for up to 3 days. After that it stays gray: never counted as clean or as a slip.</p>
+          <p className="text-[0.9375rem] text-muted">You can fill in a missed day for up to 3 days. After that it stays gray and counts as neither clean nor a slip.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {d.backfillDays.map((day) => (
               <ButtonLink key={day} small tone="secondary" href={`/checkin/evening?day=${day}`}>
@@ -339,7 +339,7 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
       {C && backupDue && (
         <Card className="mb-4">
           <p className="font-semibold">Monthly backup</p>
-          <p className="text-[0.9375rem] text-muted">Your data lives only on this device. A backup file keeps it safe if the browser is cleared.</p>
+          <p className="text-[0.9375rem] text-muted">Your data is only on this device. A backup file keeps it safe if the browser is cleared.</p>
           <div className="mt-3 flex gap-2">
             <ButtonLink href="/me#data" small tone="secondary">
               Make a backup
@@ -364,7 +364,7 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
         color: "#d49a2a",
         icon: "sun",
         title: "Morning check-in",
-        sub: d.morningToday ? `Done · risk today: ${d.morningToday.risk}` : "3 quick questions, 30 seconds",
+        sub: d.morningToday ? `Done · today looks ${d.morningToday.risk} risk` : "3 questions, about 30 seconds",
         href: "/checkin/morning",
         cta: "Check in",
         extra: d.morningToday ? (
@@ -374,7 +374,7 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
                 <span className="font-semibold">If</span> {plan.ifText}, <span className="font-semibold">then</span> {plan.thenText}
               </>
             ) : (
-              <span className="text-muted">Your if-then plans arrive at The Harbor. Until then, your plan is the Urge button.</span>
+              <span className="text-muted">Your if-then plans show here once you write them in Unit 2. Until then, use the Urge button.</span>
             )}
           </div>
         ) : undefined,
@@ -392,7 +392,7 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
           : "Done"
         : evening
           ? "How did today go? About a minute."
-          : `Best around ${settings.eveningTime}. Opens any time.`,
+          : `Best around ${clock(settings.eveningTime)}, but open any time.`,
       href: "/checkin/evening",
       cta: "Check in",
     });

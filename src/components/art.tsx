@@ -368,69 +368,6 @@ export function CheckinScene({ kind }: { kind: "morning" | "evening" }) {
   );
 }
 
-/** Landing hero: night turning to dawn over the sea, a lighthouse, Milo floating on a wave. */
-export function HeroScene({ className = "" }: { className?: string }) {
-  const W = 640;
-  const H = 360;
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className={`block w-full ${className}`} role="img" aria-label="A small otter floats on a calm sea as night turns to dawn, with a lighthouse on the left." preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <linearGradient id="hero-sky" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#17222D" />
-          <stop offset="0.45" stopColor="#2F4A66" />
-          <stop offset="0.8" stopColor="#B98A7A" />
-          <stop offset="1" stopColor="#F3C98E" />
-        </linearGradient>
-        <radialGradient id="hero-sun" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#FFE3A3" stopOpacity="0.95" />
-          <stop offset="1" stopColor="#FFE3A3" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="hero-beam" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#FFE7A8" stopOpacity="0.5" />
-          <stop offset="1" stopColor="#FFE7A8" stopOpacity="0" />
-        </linearGradient>
-        <linearGradient id="hero-sea" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#2E9E8F" />
-          <stop offset="1" stopColor="#14564F" />
-        </linearGradient>
-      </defs>
-      <rect width={W} height={H} fill="url(#hero-sky)" />
-      {[
-        [40, 30, 1.6],
-        [130, 60, 1.2],
-        [210, 24, 1.8],
-        [300, 48, 1.1],
-        [360, 18, 1.4],
-        [250, 90, 1],
-        [80, 110, 1],
-      ].map(([x, y, r]) => (
-        <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill="#F6F4EF" opacity="0.85" />
-      ))}
-      <circle cx="560" cy="250" r="110" fill="url(#hero-sun)" />
-      <circle cx="560" cy="254" r="38" fill="#F7C552" />
-      <polygon points="104,98 640,40 640,150" fill="url(#hero-beam)" />
-      {/* Lighthouse on a rock */}
-      <path d="M40 262 q30 -30 70 -24 q40 6 50 26 Z" fill="#1C2C3A" />
-      <path d="M84 246 L92 120 H112 L120 246 Z" fill="#F6F4EF" />
-      <path d="M87 200 H117 L118 214 H86 Z M90 156 H114 L115 170 H89 Z" fill="#C8553D" />
-      <rect x="88" y="100" width="28" height="22" rx="6" fill="#F2C14E" />
-      <path d="M84 102 L102 84 L120 102 Z" fill="#C8553D" />
-      <path d={wavePath(W, 262, 4, 120, 0, H)} fill="#5BC2B1" opacity="0.6" />
-      <path d={wavePath(W, 276, 5, 150, 1, H)} fill="url(#hero-sea)" />
-      <rect x="500" y="272" width="120" height="4" rx="2" fill="#FFE7A8" opacity="0.7" />
-      <rect x="520" y="284" width="80" height="3" rx="1.5" fill="#FFE7A8" opacity="0.45" />
-      <g fill="none" stroke="#fff" strokeOpacity="0.35" strokeWidth="3" strokeLinecap="round">
-        <path d="M60 318 q14 -7 28 0" />
-        <path d="M210 334 q16 -8 32 0" />
-        <path d="M430 322 q14 -7 28 0" />
-      </g>
-      <g transform="translate(270 196) rotate(-8 60 60)">
-        <Milo pose="resting" size={120} />
-      </g>
-    </svg>
-  );
-}
-
 /* ---- Icons: custom filled, rounded (tab bar and Today header). ---- */
 
 export function WaveIcon({ size = 28, className = "" }: { size?: number; className?: string }) {

@@ -165,7 +165,7 @@ export default function Slip() {
           <ul className="mt-6 space-y-3 text-[1.0625rem]">
             <li>Your practice streak continues: you showed up today.</li>
             {d.totalClean > 0 && <li>Total clean days: {d.totalClean}, unchanged.</li>}
-            <li>Your next session may become a short review of what this showed.</li>
+            <li>Your next level may become a short review of what this showed.</li>
           </ul>
           {slipsThisWeek >= 3 && (
             <Card className="mt-6">

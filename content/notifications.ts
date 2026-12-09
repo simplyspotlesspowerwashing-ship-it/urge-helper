@@ -7,7 +7,7 @@ export type NotificationKind = "morning" | "session" | "risky" | "evening" | "re
 
 export const NOTIFICATION_TEXT: Record<Exclude<NotificationKind, "milestone">, string> = {
   morning: "Good morning. 30 seconds to set up your day.",
-  session: "Today's 5-minute session is ready.",
+  session: "Today's level is ready. A few minutes.",
   risky: "Heads up: this is usually a harder time. Your plan is ready.",
   evening: "How did today go?",
   reentry: "Welcome back whenever you're ready. 2 minutes to catch up.",

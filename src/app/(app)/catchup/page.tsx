@@ -27,7 +27,7 @@ export default function CatchUp() {
       {step === 0 && (
         <div>
           <h1 className="font-display text-[1.75rem]">Welcome back.</h1>
-          <p className="mt-3 text-[1.0625rem]">The course waited for you. Nothing was marked missed. Two minutes, then you pick up where you left off.</p>
+          <p className="mt-3 text-[1.0625rem]">Nothing was marked as missed. Two minutes, then you pick up where you left off.</p>
           <p className="mt-6 mb-2 font-semibold">How have things been?</p>
           <Tiles
             label="How have things been"

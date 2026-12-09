@@ -240,7 +240,7 @@ export function unitTitle(u: Unit, getTitle: (m: ModuleNumber, n: number) => str
     case "practice":
       return u.practiceLabel ?? `Practice day ${u.practiceDay}`;
     case "targeted":
-      return "Module review";
+      return "Unit review";
     case "graduation":
       return "Graduation";
   }

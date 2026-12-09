@@ -19,7 +19,7 @@ export default function Rescore() {
         <Card className="mt-6">
           <p>
             {diff == null ? "Your first monthly score." : diff < 0 ? `Down ${-diff} since last time.` : diff === 0 ? "The same as last time." : `Up ${diff} since last time.`}{" "}
-            {score >= PPCS6_CUTOFF ? `It's at or above the cut-off of ${PPCS6_CUTOFF}. A short return to one module could help; Today will offer one.` : `Below the cut-off of ${PPCS6_CUTOFF}.`}
+            {score >= PPCS6_CUTOFF ? `It's at or above the cut-off of ${PPCS6_CUTOFF}. A short return to one unit could help; the Learn tab will offer one.` : `Below the cut-off of ${PPCS6_CUTOFF}.`}
           </p>
         </Card>
         <ButtonLink href="/progress" tone="secondary" full className="mt-6">

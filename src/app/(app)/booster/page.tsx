@@ -45,7 +45,7 @@ export default function Booster() {
       <Eyebrow>Month {month} booster</Eyebrow>
       <h1 className="font-display text-[1.75rem]">{b.title}</h1>
       <p className="mt-2 text-[1.0625rem]">{b.exercise}.</p>
-      {month > 12 && <p className="mt-1 text-sm text-muted">Second time round, with what you&rsquo;ve saved since.</p>}
+      {month > 12 && <p className="mt-1 text-sm text-muted">Second time around, with what you&rsquo;ve saved since.</p>}
       <div className="mt-6">
         <BoosterExercise idx={idx} raw={raw} d={d} onDone={finish} />
       </div>

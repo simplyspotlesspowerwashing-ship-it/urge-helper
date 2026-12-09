@@ -30,7 +30,7 @@ export default function PartnerView() {
             <div className={`grid ${s.l !== undefined ? "grid-cols-4" : "grid-cols-3"} gap-2`}>
               <Stat value={s.p} label="practice days" />
               <Stat value={s.c} label="check-ins" />
-              <Stat value={s.s} label="sessions" />
+              <Stat value={s.s} label="levels" />
               {s.l !== undefined && <Stat value={s.l} label="slips" />}
             </div>
           </Card>

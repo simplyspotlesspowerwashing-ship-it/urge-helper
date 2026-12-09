@@ -54,7 +54,7 @@ export default function Progress() {
       <div className="mt-4 grid grid-cols-2 gap-3">
         <StatTile icon={<WaveIcon />} color="var(--c-tide)" value={d.streak || "New"} label={d.streak ? (d.streak === 1 ? "practice day" : "practice days in a row") : "practice starts today"} />
         <StatTile icon={<SunIcon />} color="var(--c-dawn)" value={d.totalClean || "New"} label={d.totalClean ? (d.totalClean === 1 ? "clean day" : "total clean days") : "clean days start tonight"} />
-        {d.practiceDays > d.streak && <StatTile icon={<CalIcon />} color="#5b5fa8" value={d.practiceDays} label={d.practiceDays === 1 ? "day practised" : "days practised"} />}
+        {d.practiceDays > d.streak && <StatTile icon={<CalIcon />} color="#5b5fa8" value={d.practiceDays} label={d.practiceDays === 1 ? "day practiced" : "days practiced"} />}
         {d.urgesRidden > 0 && <StatTile icon={<WaveIcon />} color="var(--c-ember)" value={d.urgesRidden} label={d.urgesRidden === 1 ? "urge ridden out" : "urges ridden out"} />}
       </div>
 
@@ -90,7 +90,7 @@ export default function Progress() {
 
       <Card className="mt-4">
         {hasPractice ? (
-          <BarChart title="Practice days per week" summary="Days you checked in, did a session, or used a tool." labels={labels} values={weeks.map((w) => w.practiceDays)} max={7} unit="Practice days" />
+          <BarChart title="Practice days per week" summary="Days you checked in, did a level, or used a tool." labels={labels} values={weeks.map((w) => w.practiceDays)} max={7} unit="Practice days" />
         ) : (
           <GhostChart kind="bar" title="Practice days per week">Fills in as you check in, do levels, and use tools.</GhostChart>
         )}

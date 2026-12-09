@@ -390,7 +390,7 @@ function PlanScreen({
         </p>
         <p className="mt-2">
           {track === "light" && "Your answers point to a lighter pattern, so the course is compact: four weeks covering every skill."}
-          {track === "standard" && "Your answers point to a pattern worth working on steadily: one module a week for six weeks."}
+          {track === "standard" && "Your answers point to a pattern worth working on steadily: one unit a week for six weeks."}
           {track === "intensive" &&
             "Your answers point to a pattern that's been hard to shift, so this plan builds in extra practice weeks. Repetition is how skills become automatic."}
         </p>
@@ -402,7 +402,7 @@ function PlanScreen({
         </div>
         <div>
           <dt className="font-semibold">Each day</dt>
-          <dd className="text-muted">A morning check-in (30 seconds), one session, and an evening check-in (30 seconds).</dd>
+          <dd className="text-muted">A morning check-in (30 seconds), one or more short levels, and an evening check-in (30 seconds).</dd>
         </div>
         <div>
           <dt className="font-semibold">Reminders</dt>

@@ -75,3 +75,10 @@ export function minutesOf(hhmm: string): number {
 export function formatDay(key: DayKey, opts: Intl.DateTimeFormatOptions = { weekday: "short", month: "short", day: "numeric" }): string {
   return new Date(toUTC(key)).toLocaleDateString(undefined, { ...opts, timeZone: "UTC" });
 }
+
+/** "21:30" → "9:30 PM". */
+export function clock(t: string): string {
+  const [h, m] = t.split(":").map(Number);
+  if (Number.isNaN(h)) return t;
+  return `${((h + 11) % 12) + 1}:${String(m || 0).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}

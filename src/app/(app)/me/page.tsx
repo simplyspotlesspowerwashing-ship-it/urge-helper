@@ -2,9 +2,9 @@
 import { withBase } from "@/lib/base";
 /** Me: every setting (SPEC.md "Settings and toggles"), partner link, notifications, and data controls. */
 import Link from "next/link";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ESCALATIONS, type EscalationId } from "@content/lists";
-import { Button, ButtonLink, Card, Screen, Segmented, Sheet, TextInput, TimeField, Toggle } from "@/components/ui";
+import { Button, Card, Screen, Segmented, Sheet, TextInput, TimeField, Toggle } from "@/components/ui";
 import { PinPad } from "@/components/shell";
 import { Home } from "@/components/home";
 import { useAppData } from "@/components/shell";
@@ -16,6 +16,7 @@ import { setSounds } from "@/lib/feel";
 import { encodeSummary, weekSummary } from "@/lib/partner";
 import { hashPin, isValidPin } from "@/lib/pin";
 import { TRACK_INFO } from "@/lib/plan";
+import { clock } from "@/lib/appday";
 import { skill } from "@/lib/skills";
 import { disableNotifications, enableNotifications, pushConfigured, pushSupported } from "@/lib/push";
 import type { Settings, Track } from "@/lib/types";
@@ -34,14 +35,36 @@ const EVENT_LIST: { name: EventName; what: string }[] = [
   { name: "outcome", what: "Score improved, stayed, or rose, at graduation and month 3" },
 ];
 
-function Group({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
+/** A settings section, closed by default: a row with its title and current state; tap to open. */
+function Group({ title, id, summary, children }: { title: string; id?: string; summary?: string; children: ReactNode }) {
   return (
-    <section id={id} className="mt-8 scroll-mt-4">
-      <h2 className="font-display mb-2 text-[1.25rem]">{title}</h2>
-      <Card>
-        <div className="space-y-2">{children}</div>
-      </Card>
-    </section>
+    <details id={id} className="group scroll-mt-4 border-b border-line last:border-b-0">
+      <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden">
+        <span>
+          <span className="block text-[1.0625rem] font-bold">{title}</span>
+          {summary && <span className="block text-[0.875rem] text-muted">{summary}</span>}
+        </span>
+        <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-muted transition-transform group-open:rotate-90" aria-hidden>
+          <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </summary>
+      <div className="space-y-2 px-5 pb-5">{children}</div>
+    </details>
+  );
+}
+
+/** A link row in the list under the check-ins. */
+function LinkRow({ href, title, sub }: { href: string; title: string; sub: string }) {
+  return (
+    <Link href={href} className="flex min-h-16 items-center justify-between gap-3 border-b border-line px-5 py-3 last:border-b-0">
+      <span>
+        <span className="block text-[1.0625rem] font-bold">{title}</span>
+        <span className="block text-[0.875rem] text-muted">{sub}</span>
+      </span>
+      <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-muted" aria-hidden>
+        <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </Link>
   );
 }
 
@@ -54,6 +77,20 @@ export default function Me() {
   const [confirmText, setConfirmText] = useState("");
   const [pendingTrack, setPendingTrack] = useState<Track | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  // Links like /me#data open that section and scroll to it.
+  useEffect(() => {
+    const open = () => {
+      const el = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+      if (el instanceof HTMLDetailsElement) {
+        el.open = true;
+        el.scrollIntoView({ block: "start" });
+      }
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, []);
 
   const doExport = async () => {
     const data = await exportAll();
@@ -99,29 +136,25 @@ export default function Me() {
   return (
     <Screen className="pt-6 pb-40">
       <Home part="checkins" />
-      <h2 id="account" className="font-display mt-10 scroll-mt-4 text-[1.75rem]">Account</h2>
+      <h2 className="font-display mt-10 text-[1.5rem]">Your plan and lessons</h2>
+      <Card className="mt-3 overflow-hidden p-0!">
+        <LinkRow href="/plan" title="My plan" sub="Your reasons, if-then plans, and relapse prevention plan" />
+        <LinkRow href="/learn" title="Reread lessons" sub="Every lesson you've reached, to read again" />
+        <LinkRow href="/help" title="Help and crisis lines" sub="Therapy options and people to call" />
+        <LinkRow href="/science" title="The science" sub="Every method and its source" />
+      </Card>
+
+      <h2 id="account" className="font-display mt-10 scroll-mt-4 text-[1.5rem]">
+        Settings
+      </h2>
       <p className="text-muted">Everything stays on this device.</p>
       {msg && (
         <Card className="mt-4" tint="tide" as="div">
           <p role="status">{msg}</p>
         </Card>
       )}
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        <ButtonLink href="/plan" tone="secondary">
-          My plan
-        </ButtonLink>
-        <ButtonLink href="/help" tone="secondary">
-          Help
-        </ButtonLink>
-        <ButtonLink href="/learn" tone="secondary">
-          Reread lessons
-        </ButtonLink>
-        <ButtonLink href="/science" tone="secondary">
-          The science
-        </ButtonLink>
-      </div>
-
-      <Group title="Program" id="program">
+      <Card className="mt-3 overflow-hidden p-0!">
+      <Group title="Program" id="program" summary={`${s.goal === "quit" ? "Quit" : "Cut back"} · ${TRACK_INFO[s.track].name}, ${TRACK_INFO[s.track].weeks} weeks${d.paused ? " · paused" : ""}`}>
         <Segmented
           label="Goal"
           options={[
@@ -154,7 +187,7 @@ export default function Me() {
         <Toggle label="Pause the course" hint="For travel or illness. Nothing counts as missed; you come back to a 2-minute catch-up." checked={d.paused} onChange={(v) => setPaused(v)} />
       </Group>
 
-      <Group title="Content">
+      <Group title="Content" summary={`${s.tone === "gentle" ? "Gentle" : "Direct"} tone${s.faith ? " · faith reflections" : ""}`}>
         <Segmented
           label="Tone"
           options={[
@@ -164,11 +197,11 @@ export default function Me() {
           value={s.tone}
           onChange={(v) => set({ tone: v })}
         />
-        <Toggle label="Faith-based reflections" hint="An optional question at the end of each module." checked={s.faith} onChange={(v) => set({ faith: v })} />
+        <Toggle label="Faith-based reflections" hint="An optional question at the end of each unit." checked={s.faith} onChange={(v) => set({ faith: v })} />
         <Toggle label="Show Milo" checked={s.milo} onChange={(v) => set({ milo: v })} />
       </Group>
 
-      <Group title="Urge tool">
+      <Group title="Urge tool" summary={`If it stays strong: ${ESCALATIONS[s.escalation].toLowerCase()}`}>
         <Segmented
           label="When an urge stays strong"
           options={(Object.keys(ESCALATIONS) as EscalationId[]).map((k) => ({ value: k, label: ESCALATIONS[k] }))}
@@ -197,7 +230,7 @@ export default function Me() {
         />
       </Group>
 
-      <Group title="Check-ins and reminders">
+      <Group title="Check-ins and reminders" summary={`Morning ${clock(s.morningTime)} · Evening ${clock(s.eveningTime)}`}>
         <div>
           <TimeField label="Morning" value={s.morningTime} onChange={(v) => set({ morningTime: v })} />
           <TimeField label="Evening" value={s.eveningTime} onChange={(v) => set({ eveningTime: v })} />
@@ -246,7 +279,7 @@ export default function Me() {
         <Toggle label="Milestone notifications" checked={s.milestoneNotifications} onChange={(v) => set({ milestoneNotifications: v })} />
       </Group>
 
-      <Group title="Privacy">
+      <Group title="Privacy" summary={[s.discreet && "Discreet", s.pin && "PIN", s.quickHide && "Quick hide"].filter(Boolean).join(" · ") || "Discreet mode, PIN, quick hide"}>
         <Toggle label="Discreet mode" hint="A neutral name and icon on your home screen and in the browser tab." checked={s.discreet} onChange={(v) => set({ discreet: v })} />
         <Toggle
           label="App lock"
@@ -258,11 +291,11 @@ export default function Me() {
         {s.quickHide && <Toggle label="Shake to hide" checked={s.shakeToHide} onChange={(v) => set({ shakeToHide: v })} />}
       </Group>
 
-      <Group title="Support" id="partner">
+      <Group title="Support" id="partner" summary={s.partner ? `Partner: ${s.partner.name}` : "Share a weekly summary"}>
         {s.partner ? (
           <>
             <p>
-              Partner: <strong>{s.partner.name}</strong>. They see a weekly summary by link: practice days, check-ins, sessions. Never details.
+              Partner: <strong>{s.partner.name}</strong>. They see a weekly summary by link: practice days, check-ins, and levels done. Never details.
             </p>
             <Toggle label="Include slips" hint="Off by default." checked={s.partner.shareLapses} onChange={(v) => set({ partner: { ...s.partner!, shareLapses: v } })} />
             {(
@@ -286,7 +319,7 @@ export default function Me() {
         )}
       </Group>
 
-      <Group title="Display">
+      <Group title="Display" summary={`${s.theme === "system" ? "System" : s.theme === "dark" ? "Dark" : "Light"} theme`}>
         <Segmented
           label="Theme"
           options={[
@@ -327,7 +360,7 @@ export default function Me() {
         />
       </Group>
 
-      <Group title="Data" id="data">
+      <Group title="Data" id="data" summary="Backup, import, delete">
         <p className="text-[0.9375rem] text-muted">Your data lives only in this browser. Clearing browser data erases it, so keep a backup.</p>
         <div className="grid grid-cols-2 gap-3">
           <Button small tone="secondary" onClick={doExport}>
@@ -365,6 +398,7 @@ export default function Me() {
           Delete everything
         </Button>
       </Group>
+      </Card>
 
       <p className="mt-8 text-center text-sm text-muted">
         A self-help program, not therapy or a medical device. <Link href="/science" className="underline">Sources</Link>
@@ -470,7 +504,7 @@ function PartnerSheet({ open, onClose, defaultName }: { open: boolean; onClose: 
   const [name, setName] = useState(defaultName);
   return (
     <Sheet open={open} onClose={onClose} title="Add a partner">
-      <p className="text-muted">They get a link you send them each week. Practice days, check-ins, and sessions. Never lapses unless you turn that on, never triggers or text.</p>
+      <p className="text-muted">They get a link you send them each week. Practice days, check-ins, and levels done. Never lapses unless you turn that on, and never triggers or anything you write.</p>
       <div className="mt-4">
         <TextInput label="Their name (stays on this device)" value={name} onChange={setName} maxLength={60} />
       </div>

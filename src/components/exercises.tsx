@@ -145,7 +145,7 @@ function Grid({ raw, onDone, repeat }: ExProps) {
   const ok = GRID_BOXES.every((b) => g[b.key].length > 0);
   return (
     <div className="space-y-6">
-      {repeat && <p className="text-muted">Your grid from Module 1. Add anything that has changed since.</p>}
+      {repeat && <p className="text-muted">Your grid from Unit 1. Add anything that has changed since.</p>}
       {GRID_BOXES.map((b) => (
         <ListBuilder key={b.key} label={b.label} items={g[b.key]} onChange={(v) => setG({ ...g, [b.key]: v })} placeholder="Add one" />
       ))}
@@ -765,7 +765,7 @@ function ReachOutEx({ raw, onDone }: ExProps) {
       <TextInput label="Who would you reach out to?" value={name} onChange={setName} maxLength={60} />
       <TextInput label="Their number (optional, stays on this device)" value={phone} onChange={setPhone} type="tel" inputMode="tel" maxLength={30} />
       <TextArea label="Your ready-to-send message" value={template} onChange={setTemplate} rows={2} maxLength={280} />
-      <Toggle label="Make them my accountability partner" hint="They get a link with counts only, never details. Set it up in Me." checked={partner} onChange={setPartner} />
+      <Toggle label="Make them my accountability partner" hint="They get a link with counts only, never details. Set it up in Settings, Support." checked={partner} onChange={setPartner} />
       <Save
         disabled={!name.trim() || !template.trim()}
         onClick={async () => {

@@ -123,7 +123,7 @@ export function DayCalendar({ today, start, map, active }: { today: DayKey; star
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem] text-muted">
         <Legend swatch={<span className="h-3 w-3 rounded-full" style={{ background: "var(--c-tide)" }} />}>Clean</Legend>
         <Legend swatch={<span className="h-3 w-3 rounded-full" style={{ background: "color-mix(in oklab, var(--c-ember) 14%, var(--c-surface))", boxShadow: "inset 0 0 0 2px color-mix(in oklab, var(--c-ember) 55%, var(--c-surface))" }} />}>Lapse</Legend>
-        <Legend swatch={<span className="flex h-3 w-3 items-center justify-center rounded-full bg-surface-2"><span className="h-1 w-1 rounded-full" style={{ background: "var(--c-dawn)" }} /></span>}>Practised</Legend>
+        <Legend swatch={<span className="flex h-3 w-3 items-center justify-center rounded-full bg-surface-2"><span className="h-1 w-1 rounded-full" style={{ background: "var(--c-dawn)" }} /></span>}>Practiced</Legend>
         <Legend swatch={<span className="h-3 w-3 rounded-full bg-surface-2" />}>Not confirmed</Legend>
       </div>
     </div>

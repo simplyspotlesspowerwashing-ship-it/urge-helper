@@ -191,7 +191,7 @@ export default function Course() {
                 )}
               </>
             ) : picked.state === "current" ? (
-              <p className="mt-2">{d.paused ? "The course is paused. Resume it in Me." : `You've done ${DAILY_LEVELS} levels today. This one opens tomorrow.`}</p>
+              <p className="mt-2">{d.paused ? "The course is paused. Resume it in Settings on the Me tab." : `You've done ${DAILY_LEVELS} levels today. This one opens tomorrow.`}</p>
             ) : (
               <p className="mt-2">
                 Locked. Finish the level before it to open this one. You can do up to {DAILY_LEVELS} levels a day, and missed days never count against you.

@@ -16,7 +16,7 @@ const STEPS = [
   },
   {
     title: "Do a short level",
-    body: "Each level takes a few minutes. Do one a day, or up to three. You practise each skill while you're calm, so it's there when you need it.",
+    body: "Each level takes a few minutes. Do one a day, or up to three. You practice each skill while you're calm, so it's there when you need it.",
     img: "/landing/path.webp",
     alt: "The course path: Unit 1, The Lighthouse, with the first level ready to start",
   },
@@ -28,7 +28,7 @@ const STEPS = [
   },
   {
     title: "Tap Urge when it hits",
-    body: "On every screen, even offline. It walks you through the skills you've practised, starting with getting up and moving.",
+    body: "On every screen, even offline. It walks you through the skills you've practiced, starting with getting up and moving.",
     img: "/landing/urge-move.webp",
     alt: "The urge tool: stand up, leave the room, with a 20-second timer",
   },
