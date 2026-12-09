@@ -100,3 +100,11 @@ rm -rf src/app/api && STATIC_EXPORT=1 PAGES_BASE_PATH=/urge-helper npm run build
 ```bash
 E2E_BASE=/urge-helper npx playwright test -c playwright.pages.config.ts --trace off
 ```
+
+## Preview as a Claude artifact
+
+```bash
+npm run build:artifact
+```
+
+Builds a static copy into `artifact/` for the Claude artifact viewer, which serves files under `/_f/v1/` and refuses names starting with `_`. The script renames `_next/` to `nx/` and drops the service worker and server routes. Publish the folder's files as the artifact. Data stays in the viewer's browser; reminders and offline use are off there.

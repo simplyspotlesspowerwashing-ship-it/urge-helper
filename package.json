@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test --trace off",
     "content": "node scripts/extract-content.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:artifact": "node scripts/build-artifact.mjs"
   },
   "dependencies": {
     "@tabler/icons-react": "^3.56.0",

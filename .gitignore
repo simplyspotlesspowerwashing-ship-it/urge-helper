@@ -43,3 +43,5 @@ public/sw.js
 test-results
 playwright-report
 out
+artifact
+.api-parked
