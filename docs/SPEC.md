@@ -1300,6 +1300,5 @@ Every event also carries the user's experiment variant, if any.
 - Gambling iCBT plus self-exclusion: https://pmc.ncbi.nlm.nih.gov/articles/PMC8997228/
 - Spelpaus self-exclusion trial: https://clinicaltrials.gov/study/NCT06099522
 - PornLoS (abstinence vs reduction goals)
-- Competitor research: QUITTR App Store listing and reviews; NoFap.io site
 
 All prices, funnel targets, and retention numbers in this plan are assumptions to test, not findings.
