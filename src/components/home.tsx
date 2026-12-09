@@ -14,7 +14,8 @@ import { CLEAN_MILESTONES, newMilestones, nextStreakMark, STREAK_MILESTONES } fr
 import { manySlips, returnModule, warningSigns, WARNING_TEXT } from "@/lib/adaptive";
 import { matchPlan } from "@/lib/derive";
 import { boosterDue, boosterIndex, morningOn, rescoreDue, weeklyDue } from "@/lib/maintenance";
-import { returnToModule } from "@/lib/actions";
+import { returnToModule, setMissionDone } from "@/lib/actions";
+import { LightIcon } from "@/components/lesson-cards";
 import { setMeta, updateMeta } from "@/lib/db";
 import type { EveningCheckin } from "@/lib/types";
 
@@ -119,14 +120,26 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
               {streakMark.daysLeft} more {streakMark.daysLeft === 1 ? "day" : "days"} to reach {streakMark.mark}.
             </p>
           )}
-          <dl className="mt-4 grid grid-cols-2 border-t border-line pt-4">
+          {d.shields > 0 && (
+            <p className="mt-3 text-[0.875rem] text-muted">
+              {d.shields} streak {d.shields === 1 ? "shield" : "shields"} ready. A shield covers a missed day on its own.
+            </p>
+          )}
+          <dl className="mt-4 grid grid-cols-3 border-t border-line pt-4">
             <div>
               <dt className="text-[0.8125rem] text-muted">Clean days</dt>
               <dd className="font-display text-[1.5rem] leading-tight">{d.totalClean || "Tonight"}</dd>
             </div>
-            <div className="border-l border-line pl-4">
-              <dt className="text-[0.8125rem] text-muted">Course</dt>
-              <dd className="font-display text-[1.5rem] leading-tight">{grad ? "Done" : `${modulesDone} of 6 units`}</dd>
+            <div className="border-l border-line pl-3">
+              <dt className="text-[0.8125rem] text-muted">Light</dt>
+              <dd className="font-display flex items-center gap-1 text-[1.5rem] leading-tight">
+                <LightIcon size={16} />
+                {d.light}
+              </dd>
+            </div>
+            <div className="border-l border-line pl-3">
+              <dt className="text-[0.8125rem] text-muted">Units done</dt>
+              <dd className="font-display text-[1.5rem] leading-tight">{grad ? "Done" : `${modulesDone}/6`}</dd>
             </div>
           </dl>
           <Link href="/progress" className="mt-4 inline-flex min-h-11 items-center font-semibold text-tide-ink">
@@ -144,7 +157,7 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
             small
             tone={meta.mission.done ? "quiet" : "primary"}
             className="mt-3"
-            onClick={() => setMeta("mission", { ...meta.mission!, done: !meta.mission!.done })}
+            onClick={() => setMissionDone(!meta.mission!.done)}
           >
             {meta.mission.done ? "Done · undo" : "Mark done"}
           </Button>

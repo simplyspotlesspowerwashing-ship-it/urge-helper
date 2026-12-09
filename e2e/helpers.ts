@@ -26,3 +26,69 @@ export async function onboard(page: Page, opts: { reasons?: string } = {}) {
   await expect(page).toHaveURL(/\/course/);
   await expect(page.getByText("Your plan is ready.")).toBeVisible();
 }
+
+/**
+ * Plays one program day start to finish, whatever its cards and exercise: answers the first
+ * option on guesses, true/false, and the recall question; flips every card; fills every field.
+ * Returns the end-screen text.
+ */
+export async function runProgramDay(page: Page, opts: { followUp?: "Yes" | "Not yet" } = {}) {
+  const followUp = page.getByText("Did you get to it?");
+  const lessonHeading = page.locator("article h1");
+  await expect(followUp.or(lessonHeading)).toBeVisible();
+  if (await followUp.isVisible()) {
+    await page.getByRole("button", { name: opts.followUp ?? "Yes", exact: true }).click();
+    await page.getByRole("button", { name: "Today’s lesson" }).click();
+  }
+  // Lesson cards.
+  for (let i = 0; i < 10; i++) {
+    const card = page.locator("[data-card]:not([hidden])");
+    const guess = card.getByRole("radio");
+    if ((await guess.count()) && !(await guess.first().isDisabled())) await guess.first().click();
+    const tf = card.getByRole("button", { name: "True", exact: true });
+    while (await tf.count()) await tf.first().click();
+    const flips = card.locator('button[aria-pressed="false"]');
+    while (await flips.count()) await flips.first().click();
+    const quick = page.getByRole("button", { name: "Quick question" });
+    if (await quick.isVisible()) {
+      await quick.click();
+      break;
+    }
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+  }
+  // Recall question.
+  await page.getByRole("radiogroup").getByRole("radio").first().click();
+  await page.getByRole("button", { name: "To the exercise" }).click();
+  // Exercise: keep filling until it hands over to the mission.
+  const ex = page.locator('[data-step="exercise"]');
+  const mission = page.getByRole("button", { name: "Got it" });
+  for (let round = 0; round < 6; round++) {
+    // Let the last save settle, then stop once the exercise has handed over.
+    await page.waitForTimeout(250);
+    if ((await mission.isVisible()) || !(await ex.count())) break;
+    for (const f of await ex.locator("textarea:visible, input[type=text]:visible, input:not([type]):visible").all()) {
+      if (!(await f.inputValue())) await f.fill("A test answer");
+    }
+    for (const r of await ex.locator("input[type=range]:visible").all()) await r.fill("6");
+    const ruler = ex.getByRole("radiogroup", { name: "0 to 10" });
+    if ((await ruler.isVisible()) && !(await ruler.locator('[aria-checked="true"]').count())) {
+      await ruler.getByRole("radio", { name: "6", exact: true }).click();
+      continue;
+    }
+    for (const add of await ex.getByRole("button", { name: "Add", exact: true }).all()) if (await add.isEnabled()) await add.click();
+    const tiles = ex.locator('[role="radiogroup"] [role="radio"][aria-checked="false"]');
+    if ((await tiles.count()) && !(await ex.locator('[role="radio"][aria-checked="true"]').count())) await tiles.first().click();
+    for (let k = 0; k < 5; k++) {
+      const pressable = ex.locator('button[aria-pressed="false"]');
+      if (!(await pressable.count())) break;
+      await pressable.first().click();
+    }
+    const save = ex.getByRole("button", { name: /^(Save and continue|Continue|Seal the letter)$/ });
+    await expect(save).toBeEnabled();
+    await save.click();
+  }
+  await mission.click();
+  await page.getByRole("button", { name: "Skip" }).click();
+  await page.getByRole("radio", { name: "Useful" }).click();
+  await expect(page.getByText(/^Day \d+ done\.$/)).toBeVisible();
+}

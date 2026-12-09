@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { getSession, PLACES } from "@content/course";
+import { hasProgram, sessionCount } from "@content/program";
 import type { ModuleNumber } from "@content/types";
 import { ButtonLink, Sheet } from "@/components/ui";
 import { PathNode, UNIT_COLORS, edgeOf, type NodeIconName, type NodeState } from "@/components/path";
@@ -102,6 +103,11 @@ export default function Course() {
       </header>
 
       <div className="mx-auto max-w-[34rem] px-4">
+        {d.tester && (
+          <p className="mt-4 rounded-xl border-2 border-dashed border-dawn px-4 py-2 text-center text-[0.875rem] font-semibold text-dawn-ink" role="note">
+            Tester mode: the one-a-day lock is off. Turn it off in Me › Program.
+          </p>
+        )}
         <div className="pt-4">
           <Home part="learn" />
         </div>
@@ -135,21 +141,34 @@ export default function Course() {
               <ol className="relative mt-10 flex flex-col items-center gap-9">
                 {g.units.map(({ u, idx }, k) => {
                   const st = stateOf(idx);
+                  const prog = u.kind === "session" && !!g.module && hasProgram(g.module);
+                  const dayN = prog ? (u.sessions?.[0] ?? 1) : 0;
+                  const weekEnd = prog && dayN % 7 === 0;
                   const x = ZIG[zig++ % ZIG.length];
                   const when = st === "locked" && projected[idx - course.position] ? formatDay(projected[idx - course.position]) : null;
-                  const level = `${KIND_NAME[u.kind]} · ${k + 1} of ${g.units.length}`;
+                  const level = prog ? `${weekEnd ? "Week review · chest" : "Day"} · ${dayN} of ${sessionCount(g.module!)}` : `${KIND_NAME[u.kind]} · ${k + 1} of ${g.units.length}`;
+                  // Program units are split into weeks of seven days, with a header before each week.
+                  const weekHeader = prog && dayN % 7 === 1 ? Math.ceil(dayN / 7) : null;
                   const isNext = st === "current";
                   const startable = isNext && canStartNow;
                   const label = `${title(u)}. ${st === "done" ? "Done" : isNext ? (startable ? "Start" : "Up next") : "Locked"}`;
                   return (
-                    <li key={u.id} className="relative flex flex-col items-center" style={{ transform: `translateX(${x}px)` }}>
+                    <li key={u.id} className="relative flex flex-col items-center">
+                      {weekHeader && (
+                        <p className="mb-6 flex items-center gap-3 text-[0.8125rem] font-extrabold tracking-wider uppercase" style={{ color }}>
+                          <span className="h-0.5 w-10 rounded-full" style={{ background: color }} aria-hidden />
+                          Week {weekHeader} · Days {dayN}–{Math.min(dayN + 6, sessionCount(g.module!))}
+                          <span className="h-0.5 w-10 rounded-full" style={{ background: color }} aria-hidden />
+                        </p>
+                      )}
+                      <div className="flex flex-col items-center" style={{ transform: `translateX(${x}px)` }}>
                       <div ref={isNext ? currentRef : undefined} className={isNext ? "mt-6" : ""}>
                         <PathNode
                           state={st}
                           color={color}
-                          icon={KIND_ICON[u.kind]}
+                          icon={weekEnd ? "chest" : KIND_ICON[u.kind]}
                           label={label}
-                          size={u.kind === "graduation" ? 88 : 76}
+                          size={u.kind === "graduation" || weekEnd ? 88 : 76}
                           bubble={isNext ? (startable ? "START" : course.graduatedDay ? undefined : "TOMORROW") : undefined}
                           href={startable ? "/session" : undefined}
                           onClick={startable ? undefined : () => setPicked({ u, state: st, color, when, level })}
@@ -160,6 +179,7 @@ export default function Course() {
                           {title(u)}
                         </p>
                       )}
+                      </div>
                     </li>
                   );
                 })}
@@ -188,7 +208,9 @@ export default function Course() {
               <p className="mt-2">{d.paused ? "The course is paused. Resume it in Settings on the Me tab." : "Today's session is done. This one opens tomorrow."}</p>
             ) : (
               <p className="mt-2">
-                Locked. Each day opens after the one before it, one a day. Missed days never count against you: the program waits.
+                {picked.level.includes("chest")
+                  ? "Locked. This day closes the week: a short review, then a chest with light and a streak shield, which covers a missed day on its own."
+                  : "Locked. Each day opens after the one before it, one a day. Missed days never count against you: the program waits."}
               </p>
             )}
           </>

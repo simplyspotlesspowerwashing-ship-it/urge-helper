@@ -12,7 +12,7 @@ export type NodeState = "done" | "current" | "open" | "locked";
 import { UNIT_COLORS, edgeOf } from "@/lib/unit-colors";
 export { UNIT_COLORS, edgeOf };
 
-export type NodeIconName = "lesson" | "practice" | "review" | "apply" | "trophy" | "plan" | "sun" | "moon" | "check" | "lock";
+export type NodeIconName = "lesson" | "practice" | "review" | "apply" | "trophy" | "plan" | "sun" | "moon" | "check" | "lock" | "chest";
 
 export function NodeGlyph({ name, size = 34, color = "currentColor" }: { name: NodeIconName; size?: number; color?: string }) {
   const p = { width: size, height: size, viewBox: "0 0 32 32", "aria-hidden": true, fill: "none", stroke: color, strokeWidth: 3, strokeLinecap: "round", strokeLinejoin: "round" } as const;
@@ -55,6 +55,14 @@ export function NodeGlyph({ name, size = 34, color = "currentColor" }: { name: N
         <svg {...p}>
           <path d="M9 28V5" strokeWidth="3.5" />
           <path d="M10 6h15l-4 5 4 5H10z" fill={color} stroke="none" />
+        </svg>
+      );
+    case "chest":
+      return (
+        <svg {...p}>
+          <path d="M5 14v-2a6 6 0 0 1 6-6h10a6 6 0 0 1 6 6v2z" fill={color} stroke="none" />
+          <rect x="5" y="15" width="22" height="12" rx="2.5" fill={color} stroke="none" />
+          <rect x="14" y="13" width="4" height="6" rx="1" fill={color === "#fff" ? "rgba(0,0,0,0.25)" : "#fff"} stroke="none" />
         </svg>
       );
     case "trophy":
@@ -127,7 +135,7 @@ export function PathNode({
     "--edge": locked ? "color-mix(in oklab, var(--c-line) 78%, black)" : edgeOf(color),
     boxShadow: `0 7px 0 0 var(--edge)`,
   } as CSSProperties;
-  const glyph: NodeIconName = state === "done" ? "check" : locked ? (icon === "trophy" ? "trophy" : "lock") : icon;
+  const glyph: NodeIconName = state === "done" ? "check" : locked ? (icon === "trophy" || icon === "chest" ? icon : "lock") : icon;
   const glyphColor = locked ? "color-mix(in oklab, var(--c-muted) 70%, var(--c-line))" : "#fff";
   const inner: ReactNode = (
     <>

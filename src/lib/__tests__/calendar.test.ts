@@ -20,49 +20,49 @@ const none: PlanWeights = { valueConflict: false, lossOfControl: false, nightBed
 const order = [1, 2, 3, 4, 5, 6] as const;
 
 describe("calendar lengths", () => {
-  it("Unit 1 is 15 one-a-day sessions with reviews built in, on every track", () => {
+  it("Unit 1 is 14 one-a-day sessions (two 7-day weeks) with reviews built in, on every track", () => {
     for (const track of ["light", "standard", "intensive"] as const) {
       const c = buildCalendar(track, [...order], none);
       const m1 = c.filter((u) => u.module === 1);
-      expect(m1).toHaveLength(15);
+      expect(m1).toHaveLength(14);
       expect(m1.every((u) => u.kind === "session" && u.sessions?.length === 1)).toBe(true);
-      expect(m1.map((u) => u.sessions![0])).toEqual(Array.from({ length: 15 }, (_, i) => i + 1));
-      expect(c[15].module).toBe(2);
+      expect(m1.map((u) => u.sessions![0])).toEqual(Array.from({ length: 14 }, (_, i) => i + 1));
+      expect(c[14].module).toBe(2);
     }
   });
   it("Standard: Unit 1 then one module a week", () => {
     const c = buildCalendar("standard", [...order], none);
-    expect(c).toHaveLength(15 + 4 * 7 + 6 + 1);
-    expect(c.slice(15, 22).map((u) => u.kind)).toEqual(["session", "session", "session", "session", "session", "apply", "review"]);
+    expect(c).toHaveLength(14 + 4 * 7 + 6 + 1);
+    expect(c.slice(14, 21).map((u) => u.kind)).toEqual(["session", "session", "session", "session", "session", "apply", "review"]);
     expect(c.slice(-7).map((u) => u.kind)).toEqual(["session", "session", "session", "session", "session", "apply", "graduation"]);
   });
   it("Light: Unit 1 in full, later units merged with no apply days", () => {
     const c = buildCalendar("light", [...order], none);
-    expect(c).toHaveLength(15 + 5 + 5 + 5 + 4 + 4 + 1);
+    expect(c).toHaveLength(14 + 5 + 5 + 5 + 4 + 4 + 1);
     expect(c.filter((u) => u.kind === "apply" || u.kind === "review")).toHaveLength(0);
     expect(c[0].sessions).toEqual([1]);
-    expect(c[15].module).toBe(2);
-    expect(c[15].foldedReview).toBe(true);
+    expect(c[14].module).toBe(2);
+    expect(c[14].foldedReview).toBe(true);
     const m5 = c.findIndex((u) => u.module === 5);
     expect(c[m5].sessions).toEqual([1, 2]);
     expect(c.at(-1)!.kind).toBe("graduation");
   });
   it("Intensive adds practice weeks after modules 2-5", () => {
     const c = buildCalendar("intensive", [...order], none);
-    expect(c).toHaveLength(15 + 4 * 14 + 6 + 1);
-    const after2 = c.slice(22, 29);
+    expect(c).toHaveLength(14 + 4 * 14 + 6 + 1);
+    const after2 = c.slice(21, 28);
     expect(after2.every((u) => u.module === 2 && (u.kind === "practice" || u.kind === "apply" || u.kind === "review"))).toBe(true);
     expect(c.at(-1)!.kind).toBe("graduation");
   });
   it("reorders modules 2 and 3 for night and bedroom risks", () => {
     const c = buildCalendar("standard", [1, 3, 2, 4, 5, 6], { ...none, nightBedroom: true });
-    expect(c[15].module).toBe(3);
-    expect(c[22].module).toBe(2);
+    expect(c[14].module).toBe(3);
+    expect(c[21].module).toBe(2);
   });
   it("adds the value-conflict sixth session to Module 5", () => {
     const c = buildCalendar("standard", [...order], { ...none, valueConflict: true });
     expect(c.find((u) => u.id === "m5-s6")).toBeTruthy();
-    expect(c).toHaveLength(15 + 4 * 7 + 6 + 1 + 1);
+    expect(c).toHaveLength(14 + 4 * 7 + 6 + 1 + 1);
   });
   it("adds coping sessions in week 4 for stress triggers", () => {
     const c = buildCalendar("standard", [...order], { ...none, stressMood: true });
@@ -89,7 +89,7 @@ describe("course progress", () => {
   });
   it("early finish still allows another short unit in a legacy module", () => {
     let s = newCourseState(units, "2026-01-01");
-    for (let i = 1; i <= 15; i++) s = completeUnit(s, `m1-s${i}`, `2026-01-${String(i).padStart(2, "0")}`);
+    for (let i = 1; i <= 14; i++) s = completeUnit(s, `m1-s${i}`, `2026-01-${String(i).padStart(2, "0")}`);
     s = completeUnit(s, "m2-s1", "2026-01-20");
     expect(canStartNext(s, "2026-01-20", true)).toBe(true);
   });
@@ -117,9 +117,9 @@ describe("course progress", () => {
   });
   it("module completion needs all sessions, not apply or review", () => {
     let s = newCourseState(units, "2026-01-01");
-    for (let i = 1; i <= 14; i++) s = completeUnit(s, `m1-s${i}`, `2026-01-${String(i).padStart(2, "0")}`);
+    for (let i = 1; i <= 13; i++) s = completeUnit(s, `m1-s${i}`, `2026-01-${String(i).padStart(2, "0")}`);
     expect(isModuleComplete(s, 1)).toBe(false);
-    s = completeUnit(s, "m1-s15", "2026-01-15");
+    s = completeUnit(s, "m1-s14", "2026-01-14");
     expect(isModuleComplete(s, 1)).toBe(true);
   });
   it("shows the next finish line", () => {
@@ -127,7 +127,7 @@ describe("course progress", () => {
     s = completeUnit(s, "m1-s1", "2026-01-01");
     s = completeUnit(s, "m1-s2", "2026-01-02");
     s = completeUnit(s, "m1-s3", "2026-01-03");
-    expect(nextFinishLine(s)).toEqual({ count: 12, label: "the Chart Room" });
+    expect(nextFinishLine(s)).toEqual({ count: 11, label: "the Chart Room" });
   });
   it("slowdown inserts a targeted review and one extra week", () => {
     let s = newCourseState(units, "2026-01-01");

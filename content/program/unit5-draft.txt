@@ -1,0 +1,45 @@
+    n: 13,
+    title: "Guilt, shame, and your values",
+    cards: [
+      "Guilt and shame feel similar, but they push in opposite directions. Guilt says 'I did something that doesn't fit who I want to be.' Shame says 'I am bad.'",
+      "Guilt tends to lead to repair: you make a plan, you apologize, you try again. Shame tends to lead to hiding, and hiding is where this habit grows. Shame also feels terrible, and for many people the habit is how they escape bad feelings, so shame can feed the next round.",
+      "Research by Joshua Grubbs and others found that much of the distress people feel about porn comes from a clash with their own values or beliefs, sometimes more than from how much they watch. If that's you, it's worth knowing: the goal is to live by your values, not to punish yourself into it.",
+      "None of this makes the habit fine if it isn't fine for you. It means harshness isn't the tool. People who meet a slip with a plan are more likely to get back on track than people who meet it with self-criticism.",
+      "Here's the difference in practice. Shame after a slip: 'I'm disgusting, I'll never change.' Guilt after a slip: 'That's not who I want to be. It started when I took my phone to bed. Tonight it charges in the kitchen.' Same event, very different next day.",
+      "Today, practice telling the two apart, starting with the thoughts that show up for you.",
+    ],
+    keyLine:
+      "Shame tends to lead to hiding, and hiding is where this habit grows.",
+    check: {
+      q: "Which thought is guilt rather than shame?",
+      options: [
+        "I'm disgusting",
+        "I did something that doesn't fit who I want to be, and I can do it differently",
+        "I'll never change",
+      ],
+      answer: 1,
+      why: "Guilt is about an action you can change. Shame is about who you are, and it tends to push you to hide.",
+    },
+    exercise: {
+      kind: "pick",
+      prompt:
+        "Which of these thoughts show up for you after a slip? Pick all that fit.",
+      options: [
+        "I'm disgusting",
+        "I'll never change",
+        "I've ruined everything",
+        "No one can know",
+        "I might as well keep going",
+        "I don't deserve help",
+      ],
+      multi: true,
+      followUp:
+        "These are shame thoughts. In Unit 5 you'll practice answering each one. For now, just noticing them is the skill.",
+    },
+    mission: {
+      title: "Say it the guilt way",
+      detail:
+        "If a harsh thought about yourself shows up today, rewrite it as something you did, not something you are.",
+    },
+    reflection: "How do you usually talk to yourself after a hard day?",
+    sources: ["Moral incongruence", "Abstinence violation effect"],

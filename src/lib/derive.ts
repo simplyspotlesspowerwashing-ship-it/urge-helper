@@ -59,6 +59,10 @@ export interface Derived {
   course: CourseState | null;
   unit: Unit | null;
   canStart: boolean;
+  /** Tester mode lifts the one-a-day lock. */
+  tester: boolean;
+  light: number;
+  shields: number;
   earlyFinish: boolean;
   paused: boolean;
   away: number;
@@ -121,7 +125,9 @@ export function derive(raw: Raw, now: Date = new Date()): Derived {
   for (const r of raw.reviews) activeDays.add(r.day);
 
   const paused = course ? isPaused(course) : false;
-  const pausedOn = (d: DayKey) => (course ? isPausedOn(course, d) : false);
+  // Days covered by a streak shield count like paused days: they neither add to nor break the streak.
+  const shielded = new Set(raw.meta.shields?.used ?? []);
+  const pausedOn = (d: DayKey) => shielded.has(d) || (course ? isPausedOn(course, d) : false);
   const trend = urgeTrend(evenings, today);
   const doneSessions = completedSessionKeys(course);
   const stats = skillStats(raw.skillUses);
@@ -164,7 +170,10 @@ export function derive(raw: Raw, now: Date = new Date()): Derived {
     eveningToday: evenings.find((e) => e.day === today) ?? null,
     course,
     unit: course ? currentUnit(course) : null,
-    canStart: course ? canStartNext(course, today, earlyFinish) : false,
+    canStart: course ? canStartNext(course, today, earlyFinish) || (!!raw.meta.tester && !!currentUnit(course) && !paused && !course.graduatedDay) : false,
+    tester: !!raw.meta.tester,
+    light: raw.meta.light?.total ?? 0,
+    shields: raw.meta.shields?.count ?? 0,
     earlyFinish,
     paused,
     away,

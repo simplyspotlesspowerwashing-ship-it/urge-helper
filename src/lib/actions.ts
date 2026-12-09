@@ -13,6 +13,7 @@ import {
   insertSlowdown,
   insertTargeted,
   isModuleComplete,
+  isPausedOn,
   newCourseState,
   pause as pauseState,
   rebuildCalendar,
@@ -24,6 +25,8 @@ import { db, getMeta, getSettings, patchSettings, setMeta, updateMeta, requestPe
 import { ACTIVE_DAYS, dropRange, outcomeChange, plausibleTransport, track as trackEvent, type EventName, type EventProps } from "./events";
 import { activeVariant, type Flags } from "./experiments";
 import { generatePlan } from "./plan";
+import { chestReward, shieldDaysToSpend, type ChestReward } from "./rewards";
+import { hasProgram, LIGHT, sessionCount } from "@content/program";
 import { isSuccess } from "./skills";
 import type {
   EveningCheckin,
@@ -332,3 +335,86 @@ export async function deleteEverything(): Promise<void> {
 }
 
 export type { DayKey };
+
+/* ---------------- Rewards and program upkeep ---------------- */
+
+/** Adds light for practice. Never subtracted. */
+export async function awardLight(n: number, now = new Date()): Promise<number> {
+  const day = appDay(now);
+  let total = 0;
+  await updateMeta("light", (l) => {
+    const cur = l ?? { total: 0, days: {} };
+    total = cur.total + n;
+    return { total, days: { ...cur.days, [day]: (cur.days[day] ?? 0) + n } };
+  });
+  return total;
+}
+
+/** Marks the current mission done or not; the first time it's done earns light once. */
+export async function setMissionDone(done: boolean, now = new Date()): Promise<boolean> {
+  const m = await getMeta("mission");
+  if (!m) return false;
+  const reward = done && !m.rewarded;
+  await setMeta("mission", { ...m, done, followedUp: true, rewarded: m.rewarded || reward });
+  if (reward) await awardLight(LIGHT.mission, now);
+  return reward;
+}
+
+/** "Not yet" on yesterday's mission: no penalty, just stop asking. */
+export async function skipMissionFollowUp(): Promise<void> {
+  await updateMeta("mission", (m) => (m ? { ...m, followedUp: true } : (m as never)));
+}
+
+/** Opens a weekly chest once: light, and a shield if there's room. */
+export async function openChest(unitId: string, now = new Date()): Promise<ChestReward | null> {
+  const opened = (await getMeta("chests")) ?? [];
+  if (opened.includes(unitId)) return null;
+  const shields = await getMeta("shields");
+  const reward = chestReward(unitId, shields?.count ?? 0);
+  await setMeta("chests", [...opened, unitId]);
+  await awardLight(reward.light, now);
+  if (reward.shield) await setMeta("shields", { count: (shields?.count ?? 0) + 1, used: shields?.used ?? [] });
+  return reward;
+}
+
+/**
+ * Runs when the app opens: refits a calendar saved under an older program layout, and lets
+ * streak shields cover missed days.
+ */
+export async function maintainProgram(now = new Date()): Promise<void> {
+  const today = appDay(now);
+  const course = await getMeta("course");
+  const plan = await getMeta("plan");
+  if (!course || !plan) return;
+  const stale = course.units.some(
+    (u, i) => i >= course.position && u.kind === "session" && u.module && hasProgram(u.module) && (u.sessions ?? []).some((s) => s > sessionCount(u.module!)),
+  );
+  if (stale) await setMeta("course", rebuildCalendar(course, plan.track, plan.moduleOrder, plan.weights));
+
+  const shields = await getMeta("shields");
+  if (!shields?.count) return;
+  const intake = await getMeta("intake");
+  const start = intake ? appDay(new Date(intake.completedAt)) : today;
+  const active = new Set<DayKey>();
+  for (const c of await db().checkins.toArray()) active.add(appDay(new Date(c.at)));
+  for (const l of await db().unitLogs.toArray()) active.add(l.day);
+  for (const u of await db().skillUses.toArray()) active.add(u.day);
+  for (const r of await db().reviews.toArray()) active.add(r.day);
+  const used = new Set(shields.used);
+  const c = (await getMeta("course"))!;
+  const spend = shieldDaysToSpend(active, today, (d) => used.has(d) || isPausedOn(c, d), start, shields.count);
+  if (spend.length) await setMeta("shields", { count: shields.count - spend.length, used: [...shields.used, ...spend] });
+}
+
+/** Starts the daily program over from Day 1. Check-ins, notes, light and logs are kept. */
+export async function restartProgram(now = new Date()): Promise<void> {
+  const plan = await getMeta("plan");
+  if (!plan) return;
+  await setMeta("course", newCourseState(buildCalendar(plan.track, plan.moduleOrder, plan.weights), appDay(now)));
+  await db().meta.delete("mission");
+  await setMeta("chests", []);
+}
+
+export async function setTester(on: boolean): Promise<void> {
+  await setMeta("tester", on);
+}

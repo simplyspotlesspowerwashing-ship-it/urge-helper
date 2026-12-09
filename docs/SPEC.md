@@ -1285,7 +1285,9 @@ Every event also carries the user's experiment variant, if any.
 
 ## Daily program (90 days)
 
-The course is being rebuilt as a 90-day daily program: six units of 15 days, one session a day (5 to 8 minutes: lesson cards, one recall question, an exercise, one real-world mission, a reflection), followed by maintenance for the rest of the year. Units written at full depth live in `content/program/` (Unit 1 so far) and replace that unit's five short sessions below; the rest still use the sessions in this spec until they're written.
+The course is being rebuilt as a 90-day daily program: six units of two weeks (14 days) plus a closing week, 91 days, one session a day in 7-day weeks (5 to 8 minutes: mixed lesson cards, one recall question, an exercise, one real-world mission, a reflection; day 7 of each week is a review), followed by maintenance for the rest of the year. Units written at full depth live in `content/program/` (Unit 1 so far) and replace that unit's five short sessions below; the rest still use the sessions in this spec until they're written.
+
+Engagement and its limits. Each day mixes reading with interactive cards (guess first, true or false, flip cards, a number from the research), because guessing before learning and answering from memory help lessons stick. Practice earns light (10 per session, 5 per right answer, 5 for a mission done); days 7 and 14 of each unit end with a weekly chest (20 to 40 light, varying by week, and a streak shield if you hold fewer than 2); the end screen shows tomorrow's topic; the next session starts by asking about the last mission ("Not yet" costs nothing). Rules: rewards follow practice only, never clean days; nothing is ever taken away; a shield covers a missed day automatically; one session a day; no buying, countdowns, or leaderboards. Settings can start the program over from Day 1; `/me?tester=1` turns on a tester mode that lifts the one-a-day lock.
 
 Why this length: the porn-specific trials gave far more than short daily cards (Hands-off: six weeks of modules; PornLoS: 24 individual and 6 group sessions), and the longest-running digital programs for other habits run for months (Smoke Free daily missions; Quit Genius, 52 weeks). No porn-specific trial has tested a 90-day app; that length is an inference from those programs and from the continuing-care evidence, not a direct finding.
 
@@ -1306,5 +1308,8 @@ Why this length: the porn-specific trials gave far more than short daily cards (
 - Gambling iCBT plus self-exclusion: https://pmc.ncbi.nlm.nih.gov/articles/PMC8997228/
 - Spelpaus self-exclusion trial: https://clinicaltrials.gov/study/NCT06099522
 - PornLoS (abstinence vs reduction goals; trial protocol, results pending): https://real.mtak.hu/210288
+- Smoke Free daily missions trial (28,112 people; adjusted odds of quitting 1.90 with missions; low follow-up, app originator is an author): https://pubmed.ncbi.nlm.nih.gov/30728950/
+- Testing and pretesting effects (retrieval practice; guessing before learning)
+- Spacing effect (distributed practice meta-analysis, Cepeda et al. 2006): https://pubmed.ncbi.nlm.nih.gov/16719566/
 
 All prices, funnel targets, and retention numbers in this plan are assumptions to test, not findings.

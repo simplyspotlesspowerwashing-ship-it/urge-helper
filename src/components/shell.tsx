@@ -7,7 +7,7 @@ import { IconBackspace, IconEyeOff } from "@tabler/icons-react";
 import { useApp, type AppData } from "@/lib/hooks";
 import { setSounds, feedback } from "@/lib/feel";
 import { verifyPin } from "@/lib/pin";
-import { markInstalled } from "@/lib/actions";
+import { maintainProgram, markInstalled } from "@/lib/actions";
 import type { Settings } from "@/lib/types";
 import { TabIcon, type TabIconName } from "./art";
 import { ReminderSync } from "./reminder-sync";
@@ -354,6 +354,14 @@ export function AppProvider({ children, quiet }: { children: ReactNode; quiet?: 
     if (needIntake && !intake) router.replace("/onboarding");
     else if (!needIntake && intake && pathname.startsWith("/onboarding") && !onboardingExit.pending) router.replace("/course");
   }, [app, intake, needIntake, router, pathname, free]);
+
+  // Once per app open: refit an old calendar, and let streak shields cover missed days.
+  const maintained = useRef(false);
+  useEffect(() => {
+    if (!intake || maintained.current) return;
+    maintained.current = true;
+    void maintainProgram();
+  }, [intake]);
 
   const ready = !!app && (free || !needIntake || !!intake);
   return (

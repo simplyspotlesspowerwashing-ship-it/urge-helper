@@ -153,13 +153,26 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   await onboard(page);
   await page.goto(u("/session"));
   await expect(page.getByRole("heading", { name: "How this works" })).toBeVisible();
-  // Lesson cards, one at a time.
-  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Next", exact: true }).click();
-  // Card 5 sets the key line apart.
-  await expect(page.getByText("Behavior usually changes faster than cravings do.")).toBeVisible();
-  for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "Next", exact: true }).click();
+  const next = page.getByRole("button", { name: "Next", exact: true });
+  await next.click();
+  // True or false: Next waits until every statement is answered; a wrong answer shows why.
+  await expect(next).toBeDisabled();
+  await page.getByRole("button", { name: "True", exact: true }).first().click();
+  await expect(page.getByText("Not quite: false.")).toBeVisible();
+  await page.getByRole("button", { name: "False", exact: true }).first().click();
+  await page.getByRole("button", { name: "True", exact: true }).first().click();
+  await expect(page.getByLabel("10 light earned this session")).toBeVisible();
+  await next.click();
+  await next.click();
+  // A number from the research, with its source.
+  await expect(page.getByText("Source: Psychotherapy for problematic pornography use")).toBeVisible();
+  await next.click();
+  await next.click();
+  // The key line is set apart.
+  await expect(page.locator("[data-card]:not([hidden]) [data-key-line]")).toHaveText("Behavior usually changes faster than cravings do.");
+  await next.click();
   await page.getByRole("button", { name: "Quick question" }).click();
-  // Recall question: a wrong pick shows the right answer and why.
+  // Recall question: a wrong pick shows the right answer and why, and costs nothing.
   await page.getByRole("radio", { name: "Both change on the same day" }).click();
   await expect(page.getByText("Not quite.")).toBeVisible();
   await page.getByRole("button", { name: "To the exercise" }).click();
@@ -172,14 +185,20 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   await page.getByRole("button", { name: "Save" }).click();
   await page.getByRole("radio", { name: "Useful" }).click();
   await expect(page.getByText("Day 1 done.")).toBeVisible();
+  await expect(page.getByLabel("20 light")).toBeVisible();
+  await expect(page.getByText("Tomorrow · Day 2")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open your weekly chest" })).toHaveCount(0);
   // One session a day: the next one waits for tomorrow.
   await page.goto(u("/session"));
   await expect(page.getByText("Done for today.")).toBeVisible();
-  // The mission sits on the Me tab until ticked off.
+  // The mission sits on the Me tab until ticked off; doing it earns light once.
   await page.goto(u("/me"));
   await expect(page.getByText("Put the Urge button within reach")).toBeVisible();
   await page.getByRole("button", { name: "Mark done" }).click();
   await expect(page.getByRole("button", { name: "Done · undo" })).toBeVisible();
+  await page.getByRole("button", { name: "Done · undo" }).click();
+  await page.getByRole("button", { name: "Mark done" }).click();
+  await expect(page.locator("dd", { hasText: /^25$/ })).toBeVisible();
   await page.goto(u("/learn"));
   await expect(page.getByText("How this works")).toBeVisible();
 });

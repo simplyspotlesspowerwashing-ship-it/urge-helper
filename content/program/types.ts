@@ -1,17 +1,22 @@
 import type { ExerciseKind, ModuleNumber } from "../types";
 
 /**
- * One day of the daily program: about 5 to 8 minutes. A lesson in short cards, one recall
- * question (retrieval practice), an exercise, one real-world mission for today, and a reflection.
+ * One day of the daily program: about 5 to 8 minutes. Weeks are 7 days; day 7 of each week is a
+ * review. A day is a lesson made of mixed cards (reading, predicting, true-or-false, flip cards,
+ * a number from the research), one recall question, an exercise, one real-world mission, and a
+ * reflection. Predicting before learning (the pretesting effect) and answering from memory (the
+ * testing effect) are among the best-replicated findings in learning research, so the
+ * interactive cards are part of the method, not decoration.
  */
 export interface ProgramDay {
   module: ModuleNumber;
-  /** Day within the unit, 1 to 15. */
+  /** Day within the unit, 1 to 14. Days 7 and 14 close a week. */
   n: number;
   title: string;
-  /** Lesson cards, read one at a time. Each is a few sentences. */
-  cards: string[];
-  /** The line set apart on its own card. Must appear word for word in one of the cards. */
+  /** One line shown the day before as tomorrow's teaser. */
+  hook: string;
+  cards: LessonCard[];
+  /** The line set apart. Must appear word for word in one text card. */
   keyLine: string;
   check: { q: string; options: string[]; answer: number; why: string };
   exercise: DayExercise;
@@ -21,6 +26,18 @@ export interface ProgramDay {
   sources: string[];
 }
 
+export type LessonCard =
+  /** A short reading card. */
+  | string
+  /** Guess first, then see the answer and why. */
+  | { t: "predict"; q: string; options: string[]; answer: number; reveal: string }
+  /** Two or three statements to call true or false. */
+  | { t: "truefalse"; items: { s: string; true: boolean; why: string }[] }
+  /** Cards to flip: tap the front to see the back. */
+  | { t: "flip"; prompt: string; items: { front: string; back: string }[] }
+  /** A number from the research, counted up, with what it means and where it's from. */
+  | { t: "stat"; value: number; suffix?: string; label: string; source: string };
+
 /** Generic exercise formats for program days, alongside the existing course exercise kinds. */
 export type DayExerciseKind = "reflect" | "pick" | "ruler";
 
@@ -29,3 +46,6 @@ export type DayExercise =
   | { kind: "reflect"; prompt: string; placeholder?: string }
   | { kind: "pick"; prompt: string; options: string[]; multi?: boolean; followUp?: string }
   | { kind: "ruler"; prompt: string; lowQ: string; upQ: string };
+
+/** Light (points) a day can earn: finishing, each interactive card answered right, the mission. */
+export const LIGHT = { session: 10, correct: 5, mission: 5, weekBonus: 20 } as const;

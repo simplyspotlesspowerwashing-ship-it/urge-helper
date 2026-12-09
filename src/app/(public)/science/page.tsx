@@ -98,6 +98,18 @@ export default function SciencePage() {
           ))}
         </dl>
 
+        <h2 className="mt-12 text-[1.5rem]">How the daily program keeps you coming back, and where it stops</h2>
+        <p className="mt-3 max-w-[40rem]">
+          Most people who try self-help programs drop out early; in the Hands-off trial, many did. So the program is built to bring you back each day: one short session a day in 7-day weeks, lesson cards that ask you to guess first and answer from memory (the pretesting and testing effects, two of the best-replicated findings in learning research), spacing across days rather than cramming, a small real-world mission each day (the approach tested in the Smoke Free trial), light earned for practice, a weekly chest, and a teaser for tomorrow.
+        </p>
+        <p className="mt-3 max-w-[40rem]">The other side of that coin, and the rules the program keeps:</p>
+        <ul className="mt-3 max-w-[40rem] list-disc space-y-2 pl-5">
+          <li>Rewards follow practice only: sessions, right answers, missions done, finished weeks. Nothing is earned or lost for clean days, so a slip never costs anything.</li>
+          <li>Nothing is ever taken away. Streak shields, earned by finishing weeks, cover a missed day on their own.</li>
+          <li>One session a day. You can&apos;t binge ahead: spacing is part of how it works.</li>
+          <li>No buying rewards, no countdowns, no leaderboards, no comparing yourself with anyone.</li>
+        </ul>
+
         <h2 className="mt-12 text-[1.5rem]">Measuring change</h2>
         <p className="mt-3 max-w-[40rem]">
           The program uses the six-question Problematic Pornography Consumption Scale (PPCS-6), validated in 26 languages, at the start, at the end of the course, and monthly after that. A drop of 3 or more points counts as improvement. The app shows your score as a plain number and never as a &ldquo;dependency score.&rdquo;

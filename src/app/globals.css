@@ -257,6 +257,79 @@ h3,
   animation: tabbounce 280ms var(--ease-calm);
 }
 
+/* Program days: flip cards, a pop for earned light, the weekly chest. */
+.flip {
+  perspective: 900px;
+}
+.flip-inner {
+  display: grid;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 450ms var(--ease-calm);
+}
+.flip[data-flipped="true"] .flip-inner {
+  transform: rotateY(180deg);
+}
+/* Both faces share one grid cell, so the card is as tall as its longer side. */
+.flip-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-back {
+  transform: rotateY(180deg);
+}
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.anim-pop {
+  animation: pop 420ms var(--ease-calm) both;
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(-7deg);
+  }
+  40% {
+    transform: rotate(6deg);
+  }
+  60% {
+    transform: rotate(-4deg);
+  }
+  80% {
+    transform: rotate(3deg);
+  }
+}
+.anim-shake {
+  animation: shake 600ms ease-in-out 2;
+}
+@keyframes glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  50% {
+    filter: drop-shadow(0 0 14px var(--c-dawn));
+  }
+}
+.anim-glow {
+  animation: glow 2.4s ease-in-out infinite;
+}
+
 /* Urge tool opening: a wave rolls up from the bottom, covers the screen for a beat, and washes off the top. */
 @keyframes wave-crash {
   0% {

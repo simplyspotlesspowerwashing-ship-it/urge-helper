@@ -70,7 +70,15 @@ export interface MetaShape {
   /** Answers to program-day exercises, by session id (m1s3). */
   dayNotes: Record<string, { text?: string; picked?: string[]; score?: number; low?: string; up?: string; at: string }>;
   /** Today's real-world mission from the last session done. */
-  mission: { id: string; day: DayKey; title: string; detail: string; done: boolean };
+  mission: { id: string; day: DayKey; title: string; detail: string; done: boolean; rewarded?: boolean; followedUp?: boolean };
+  /** Light: points earned only by practicing (sessions, right answers, missions, weekly chests). Never taken away. */
+  light: { total: number; days: Record<DayKey, number> };
+  /** Streak shields: one earned per completed program week, at most 2; each covers one missed day. */
+  shields: { count: number; used: DayKey[] };
+  /** Weekly chests already opened, by unit id. */
+  chests: string[];
+  /** Tester mode: lifts the one-session-a-day lock. Turned on with /me?tester=1. */
+  tester: boolean;
   reasons: string[];
   valueCard: string;
   hiddenSkills: SkillId[];

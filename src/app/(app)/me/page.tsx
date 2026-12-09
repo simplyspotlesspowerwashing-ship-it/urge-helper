@@ -8,7 +8,7 @@ import { Button, Card, Screen, Segmented, Sheet, TextInput, TimeField, Toggle } 
 import { PinPad } from "@/components/shell";
 import { Home } from "@/components/home";
 import { useAppData } from "@/components/shell";
-import { changePace, deleteEverything, setPaused } from "@/lib/actions";
+import { changePace, deleteEverything, restartProgram, setPaused, setTester } from "@/lib/actions";
 import { exportAll, importAll, parseBackup } from "@/lib/backup";
 import { patchSettings, setMeta } from "@/lib/db";
 import type { EventName } from "@/lib/events";
@@ -72,11 +72,17 @@ export default function Me() {
   const { raw, d } = useAppData();
   const s = raw.settings;
   const set = (p: Partial<Settings>) => patchSettings(p);
-  const [sheet, setSheet] = useState<null | "pin" | "delete" | "partner" | "events" | "pace">(null);
+  const [sheet, setSheet] = useState<null | "pin" | "delete" | "partner" | "events" | "pace" | "restart">(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [confirmText, setConfirmText] = useState("");
   const [pendingTrack, setPendingTrack] = useState<Track | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  // /me?tester=1 turns tester mode on (the one-a-day lock is lifted); ?tester=0 turns it off.
+  useEffect(() => {
+    const v = new URLSearchParams(location.search).get("tester");
+    if (v === "1" || v === "0") void setTester(v === "1");
+  }, []);
 
   // Links like /me#data open that section and scroll to it.
   useEffect(() => {
@@ -187,6 +193,12 @@ export default function Me() {
           onChange={(v) => set({ dailyMinutes: v })}
         />
         <Toggle label="Pause the course" hint="For travel or illness. Nothing counts as missed; you come back to a 2-minute catch-up." checked={d.paused} onChange={(v) => setPaused(v)} />
+        {d.tester && (
+          <Toggle label="Tester mode" hint="Lifts the one-session-a-day lock, for trying the program out. Turn it off for real use." checked onChange={(v) => setTester(v)} />
+        )}
+        <Button tone="secondary" full onClick={() => setSheet("restart")}>
+          Start the program over from Day 1
+        </Button>
       </Group>
 
       <Group title="Content" summary={`${s.tone === "gentle" ? "Gentle" : "Direct"} tone${s.faith ? " · faith reflections" : ""}`}>
@@ -418,6 +430,21 @@ export default function Me() {
           }}
         >
           Change pace
+        </Button>
+      </Sheet>
+
+      <Sheet open={sheet === "restart"} onClose={() => setSheet(null)} title="Start over from Day 1?">
+        <p>The program goes back to Day 1. Your check-ins, notes, plans, light, and streak stay as they are.</p>
+        <Button
+          full
+          className="mt-6"
+          onClick={async () => {
+            await restartProgram();
+            setSheet(null);
+            setMsg("The program is back at Day 1.");
+          }}
+        >
+          Start over
         </Button>
       </Sheet>
 

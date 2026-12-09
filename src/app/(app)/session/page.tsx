@@ -6,18 +6,21 @@
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CORE_EXERCISE, getModule, getSession, lessonParagraphs, PLACES, PRACTICE_WEEKS_TEXT, PRACTICE_WEEK_NAMES } from "@content/course";
-import { hasProgram, programDay, sessionCount, type ProgramDay } from "@content/program";
+import { hasProgram, isWeekEnd, LIGHT, programDay, sessionCount, type ProgramDay } from "@content/program";
 import type { ModuleNumber } from "@content/types";
 import { PPCS6_CUTOFF } from "@content/ppcs6";
 import { BackLink, Button, ButtonLink, Card, Eyebrow, Progress, Screen, Segmented, TextArea, TextInput } from "@/components/ui";
 import { ModuleScene } from "@/components/art";
 import { Exercise } from "@/components/exercises";
+import { LessonCardView, LightIcon, LightPop } from "@/components/lesson-cards";
 import { PpcsForm } from "@/components/ppcs";
 import { useAppData } from "@/components/shell";
-import { completeUnit, markHalfDone, saveScore, saveWeeklyAnswers } from "@/lib/actions";
+import { awardLight, completeUnit, markHalfDone, openChest, saveScore, saveWeeklyAnswers, setMissionDone, skipMissionFollowUp } from "@/lib/actions";
 import { DAILY_LEVELS, unitTitle } from "@/lib/calendar";
+import { findInsight } from "@/lib/trends";
+import type { ChestReward } from "@/lib/rewards";
 import { setMeta } from "@/lib/db";
 import { feedback } from "@/lib/feel";
 import { weekNumbers } from "@/lib/review";
@@ -26,6 +29,7 @@ import type { Unit, UnitLog } from "@/lib/types";
 
 type Step =
   | { t: "intro" }
+  | { t: "followup" }
   | { t: "lesson"; s: number }
   | { t: "check"; s: number }
   | { t: "exercise"; s: number }
@@ -39,7 +43,7 @@ type Step =
   | { t: "rating" }
   | { t: "split" };
 
-function stepsFor(unit: Unit, half: boolean, split: boolean, faith: boolean): Step[] {
+function stepsFor(unit: Unit, half: boolean, split: boolean, faith: boolean, followUp = false): Step[] {
   switch (unit.kind) {
     case "session": {
       const sessions = unit.sessions ?? [1];
@@ -47,7 +51,7 @@ function stepsFor(unit: Unit, half: boolean, split: boolean, faith: boolean): St
       if (hasProgram(m)) {
         // A full program day: lesson cards, recall question, exercise, today's mission, reflection.
         const s = sessions[0];
-        const out: Step[] = [{ t: "lesson", s }, { t: "check", s }, { t: "exercise", s }, { t: "mission", s }, { t: "reflection" }];
+        const out: Step[] = [...(followUp ? [{ t: "followup" } as Step] : []), { t: "lesson", s }, { t: "check", s }, { t: "exercise", s }, { t: "mission", s }, { t: "reflection" }];
         if (faith && s === sessionCount(m)) out.push({ t: "faith" });
         out.push({ t: "rating" });
         return out;
@@ -84,11 +88,27 @@ export default function SessionPage() {
   const [partTwo, setPartTwo] = useState(false);
   const half = !!unit && (partTwo || course?.halfDone === unit.id);
   const split = raw.settings.dailyMinutes === 5;
-  const steps = useMemo(() => (unit ? stepsFor(unit, half, split, raw.settings.faith) : []), [unit, half, split, raw.settings.faith]);
+  // Ask about the last mission once, at the start of the next program day.
+  const [askFollowUp] = useState(() => {
+    const m = raw.meta.mission;
+    return !!m && m.day !== d.today && !m.done && !m.followedUp;
+  });
+  const steps = useMemo(
+    () => (unit ? stepsFor(unit, half, split, raw.settings.faith, askFollowUp) : []),
+    [unit, half, split, raw.settings.faith, askFollowUp],
+  );
+  // Light earned so far in this session; saved when the session is finished.
+  const [earned, setEarned] = useState(0);
+  // Part of it may already be saved (the mission follow-up saves its own light at once).
+  const [alreadySaved, setAlreadySaved] = useState(0);
+  const addLight = useCallback((n: number, saved = false) => {
+    setEarned((x) => x + n);
+    if (saved) setAlreadySaved((x) => x + n);
+  }, []);
   const [i, setI] = useState(0);
   const [reflection, setReflection] = useState("");
   const [faithText, setFaithText] = useState("");
-  const [end, setEnd] = useState<null | { moduleDone: ModuleNumber | null }>(null);
+  const [end, setEnd] = useState<null | { moduleDone: ModuleNumber | null; gained: number }>(null);
   const [startedWithCanStart] = useState(d.canStart);
   const topRef = useRef<HTMLDivElement>(null);
 
@@ -100,7 +120,7 @@ export default function SessionPage() {
       </Screen>
     );
   }
-  if (end) return <EndScreen moduleDone={end.moduleDone} unit={unit} />;
+  if (end) return <EndScreen moduleDone={end.moduleDone} unit={unit} gained={end.gained} />;
   if (!startedWithCanStart) {
     return (
       <Screen className="pt-6">
@@ -121,6 +141,7 @@ export default function SessionPage() {
 
   const step = steps[i];
   const mod = unit.module as ModuleNumber;
+  const isProgram = unit.kind === "session" && !!mod && hasProgram(mod);
   const place = PLACES[mod];
   const next = () => {
     setI((x) => Math.min(x + 1, steps.length - 1));
@@ -131,8 +152,11 @@ export default function SessionPage() {
   };
   const finish = async (rating: UnitLog["rating"]) => {
     const res = await completeUnit(unit.id, { rating, reflection: reflection.trim(), faith: faithText.trim() });
+    // Light for showing up, plus what was earned on the way. Nothing here depends on clean days.
+    const gained = isProgram ? LIGHT.session + earned : 0;
+    if (gained - alreadySaved > 0) await awardLight(gained - alreadySaved);
     feedback(res.moduleDone ? "milestone" : "done");
-    setEnd({ moduleDone: res.moduleDone });
+    setEnd({ moduleDone: res.moduleDone, gained });
   };
   const title = unitTitle(unit, (m, n) => getSession(m, n).title);
 
@@ -140,18 +164,29 @@ export default function SessionPage() {
     <Screen className="pt-4 pb-16">
       <div className="flex items-center justify-between">
         <BackLink href="/course">Save and leave</BackLink>
-        <span className="text-sm text-muted">{place.place}</span>
+        {isProgram ? (
+          <span className="flex items-center gap-1 font-extrabold text-dawn-ink" aria-label={`${earned} light earned this session`}>
+            <LightIcon size={16} />
+            <span key={earned} className={earned ? "anim-pop" : ""}>
+              {earned}
+            </span>
+          </span>
+        ) : (
+          <span className="text-sm text-muted">{place.place}</span>
+        )}
       </div>
       <Progress value={(i + 1) / (steps.length + 1)} label={`${title}, step ${i + 1} of ${steps.length}`} />
       <div ref={topRef} tabIndex={-1} className="outline-none">
         {step.t === "lesson" &&
           (programDay(mod, step.s) ? (
-            <DayLesson day={programDay(mod, step.s)!} onNext={next} />
+            <DayLesson day={programDay(mod, step.s)!} onNext={next} onLight={addLight} />
           ) : (
             <Lesson module={mod} s={step.s} onNext={next} first={i === 0 || (unit.foldedReview && i === 1)} />
           ))}
 
-        {step.t === "check" && <Check day={programDay(mod, step.s)!} onNext={next} />}
+        {step.t === "followup" && raw.meta.mission && <FollowUp mission={raw.meta.mission} onNext={next} onLight={addLight} />}
+
+        {step.t === "check" && <Check day={programDay(mod, step.s)!} onNext={next} onLight={addLight} />}
 
         {step.t === "mission" && <Mission day={programDay(mod, step.s)!} today={d.today} onNext={next} />}
 
@@ -291,13 +326,20 @@ function Lesson({ module, s, onNext, first }: { module: ModuleNumber; s: number;
   );
 }
 
-/** A program day's lesson: one card at a time, the key line set apart. */
-function DayLesson({ day, onNext }: { day: ProgramDay; onNext: () => void }) {
+/**
+ * A program day's lesson: one card at a time. Text cards set the key line apart; interactive
+ * cards (guess first, true or false, flip, a number from the research) unlock Next once done.
+ * All cards stay mounted, so going Back shows what was already answered.
+ */
+function DayLesson({ day, onNext, onLight }: { day: ProgramDay; onNext: () => void; onLight: (n: number) => void }) {
   const [c, setC] = useState(0);
+  const [ready, setReady] = useState<Set<number>>(() => new Set());
   const total = day.cards.length;
-  const card = day.cards[c];
-  const at = card.indexOf(day.keyLine);
   const last = c === total - 1;
+  const readyFns = useMemo(
+    () => day.cards.map((_, k) => () => setReady((r) => (r.has(k) ? r : new Set(r).add(k)))),
+    [day.cards],
+  );
   return (
     <article className="mt-6">
       {c === 0 && day.n === 1 && (
@@ -306,19 +348,15 @@ function DayLesson({ day, onNext }: { day: ProgramDay; onNext: () => void }) {
         </div>
       )}
       <Eyebrow>
-        Day {dayNumber(day)} · Unit {day.module}
+        Day {dayNumber(day)} · Week {weekOf(day)} · {isWeekEnd(day) ? "Review" : `Unit ${day.module}`}
       </Eyebrow>
       <h1 className="font-display text-[1.75rem] leading-tight">{day.title}</h1>
-      <div key={c} className="anim-rise mt-5 min-h-[12rem] text-[1.125rem] leading-relaxed" aria-live="polite">
-        {at >= 0 ? (
-          <>
-            {card.slice(0, at)}
-            <span className="font-display mt-3 mb-3 block border-l-4 border-dawn py-1 pl-4 text-[1.3125rem] leading-snug">{day.keyLine}</span>
-            {card.slice(at + day.keyLine.length)}
-          </>
-        ) : (
-          card
-        )}
+      <div className="mt-5 min-h-[12rem]" aria-live="polite">
+        {day.cards.map((card, k) => (
+          <div key={k} hidden={k !== c} className="anim-rise" data-card={k}>
+            <LessonCardView card={card} keyLine={day.keyLine} active={k === c} onReady={readyFns[k]} onLight={onLight} />
+          </div>
+        ))}
       </div>
       <div className="mt-6 flex items-center justify-center gap-1.5" aria-label={`Card ${c + 1} of ${total}`}>
         {day.cards.map((_, k) => (
@@ -340,11 +378,78 @@ function DayLesson({ day, onNext }: { day: ProgramDay; onNext: () => void }) {
             Back
           </Button>
         )}
-        <Button full onClick={() => (last ? onNext() : setC(c + 1))}>
+        <Button
+          full
+          disabled={!ready.has(c)}
+          onClick={() => {
+            if (last) return onNext();
+            setC(c + 1);
+            window.scrollTo({ top: 0 });
+          }}
+        >
           {last ? "Quick question" : "Next"}
         </Button>
       </div>
     </article>
+  );
+}
+
+function weekOf(day: ProgramDay): number {
+  return Math.ceil(dayNumber(day) / 7);
+}
+
+/** Yesterday's (or the last) mission, asked about once. Yes earns light; "Not yet" costs nothing. */
+function FollowUp({ mission, onNext, onLight }: { mission: NonNullable<ReturnType<typeof useAppData>["raw"]["meta"]["mission"]>; onNext: () => void; onLight: (n: number, saved?: boolean) => void }) {
+  const [answer, setAnswer] = useState<null | "yes" | "no">(null);
+  return (
+    <div className="mt-6">
+      <Eyebrow>Your last mission</Eyebrow>
+      <Card tint="dawn" className="mt-2">
+        <h2 className="font-display text-[1.375rem] leading-snug">{mission.title}</h2>
+        <p className="mt-1 text-[0.9375rem]">{mission.detail}</p>
+      </Card>
+      {answer === null ? (
+        <>
+          <h3 className="font-display mt-6 text-[1.25rem]">Did you get to it?</h3>
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <Button
+              onClick={async () => {
+                setAnswer("yes");
+                feedback("done");
+                // Saved at once (and only once), and shown in this session's running total.
+                const rewarded = await setMissionDone(true);
+                if (rewarded) onLight(LIGHT.mission, true);
+              }}
+            >
+              Yes
+            </Button>
+            <Button
+              tone="secondary"
+              onClick={async () => {
+                setAnswer("no");
+                await skipMissionFollowUp();
+              }}
+            >
+              Not yet
+            </Button>
+          </div>
+        </>
+      ) : (
+        <div className="anim-rise mt-6" role="status">
+          {answer === "yes" ? (
+            <p className="text-[1.0625rem] font-semibold">
+              Nice. Doing it in real life is where the change happens.
+              <LightPop n={LIGHT.mission} />
+            </p>
+          ) : (
+            <p className="text-[1.0625rem]">That&rsquo;s fine. Nothing is lost. If it still fits, try it today alongside the new one.</p>
+          )}
+          <Button full className="mt-6" onClick={onNext}>
+            Today&rsquo;s lesson
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -356,7 +461,7 @@ function dayNumber(day: ProgramDay): number {
 }
 
 /** One recall question: answering from memory is what makes a lesson stick. */
-function Check({ day, onNext }: { day: ProgramDay; onNext: () => void }) {
+function Check({ day, onNext, onLight }: { day: ProgramDay; onNext: () => void; onLight: (n: number) => void }) {
   const [picked, setPicked] = useState<number | null>(null);
   const right = picked === day.check.answer;
   return (
@@ -378,6 +483,7 @@ function Check({ day, onNext }: { day: ProgramDay; onNext: () => void }) {
               onClick={() => {
                 setPicked(k);
                 feedback(k === day.check.answer ? "done" : "tap");
+                if (k === day.check.answer) onLight(LIGHT.correct);
               }}
               className={`pressable flex min-h-14 w-full items-center rounded-[var(--radius-card)] border-2 px-4 py-3 text-left font-semibold ${
                 reveal && isAnswer ? "border-tide bg-tide-soft" : reveal && chosen ? "border-ember bg-surface" : "border-line bg-surface"
@@ -390,7 +496,10 @@ function Check({ day, onNext }: { day: ProgramDay; onNext: () => void }) {
       </div>
       {picked !== null && (
         <div className="anim-rise mt-5" role="status">
-          <p className="font-semibold">{right ? "That's it." : "Not quite."}</p>
+          <p className="font-semibold">
+            {right ? "That's it." : "Not quite."}
+            {right && <LightPop n={LIGHT.correct} />}
+          </p>
           <p className="mt-1">{day.check.why}</p>
           <Button full className="mt-6" onClick={onNext}>
             To the exercise
@@ -428,7 +537,7 @@ function Mission({ day, today, onNext }: { day: ProgramDay; today: string; onNex
 function ExerciseStep({ module, s, onDone, raw }: { module: ModuleNumber; s: number; onDone: () => void; raw: ReturnType<typeof useAppData>["raw"] }) {
   const session = getSession(module, s);
   return (
-    <div className="mt-6">
+    <div className="mt-6" data-step="exercise">
       <Eyebrow>Exercise</Eyebrow>
       <p className="text-[1.0625rem]">{session.exercise}</p>
       <div className="mt-4">
@@ -566,8 +675,10 @@ function ApplyScreen({ unit }: { unit: Unit }) {
   );
 }
 
-function EndScreen({ moduleDone, unit }: { moduleDone: ModuleNumber | null; unit: Unit }) {
+function EndScreen({ moduleDone, unit, gained }: { moduleDone: ModuleNumber | null; unit: Unit; gained: number }) {
   const { d } = useAppData();
+  const day = unit.kind === "session" && unit.module && hasProgram(unit.module) ? programDay(unit.module, unit.sessions?.[0] ?? 1) : undefined;
+  if (day) return <ProgramEnd day={day} unit={unit} gained={gained} moduleDone={moduleDone} />;
   if (moduleDone) {
     const p = PLACES[moduleDone];
     const nextPlace = d.unit?.module && d.unit.module !== moduleDone ? PLACES[d.unit.module as ModuleNumber] : null;
@@ -707,3 +818,183 @@ function Graduation({ unitId }: { unitId: string }) {
 }
 
 
+
+/** Count up from 0 to n, once. */
+function useCountUp(n: number, ms = 900): number {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    const t0 = performance.now();
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const step = (t: number) => {
+      const p = reduce ? 1 : Math.min(1, (t - t0) / ms);
+      setV(Math.round(n * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [n, ms]);
+  return v;
+}
+
+/**
+ * End of a program day: light earned (animated), the streak, the weekly chest on days 7 and 14,
+ * and tomorrow's teaser. Rewards follow practice only; nothing here depends on clean days.
+ */
+function ProgramEnd({ day, unit, gained, moduleDone }: { day: ProgramDay; unit: Unit; gained: number; moduleDone: ModuleNumber | null }) {
+  const { raw, d } = useAppData();
+  const shown = useCountUp(gained);
+  const tomorrow = programDay(day.module, day.n + 1);
+  const nextModule = !tomorrow && d.unit?.module && d.unit.module !== day.module ? (d.unit.module as ModuleNumber) : null;
+  const weekEnd = isWeekEnd(day);
+  const [chestOpenedBefore] = useState(() => (raw.meta.chests ?? []).includes(unit.id));
+  return (
+    <Screen className="pt-10 pb-16 text-center">
+      {moduleDone && (
+        <div className="anim-fade mb-6 overflow-hidden rounded-[var(--radius-card)]">
+          <ModuleScene module={moduleDone} />
+        </div>
+      )}
+      {!moduleDone && (
+        <span className="anim-pop mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-tide text-on-tide" aria-hidden>
+          <svg viewBox="0 0 24 24" className="h-10 w-10">
+            <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+      )}
+      {moduleDone && <Eyebrow>Unit complete · {PLACES[moduleDone].place}</Eyebrow>}
+      <h1 className="font-display mt-4 text-[2rem]">Day {dayNumber(day)} done.</h1>
+      <p className="mt-1 text-muted">{d.streak > 0 ? `${d.streak} ${d.streak === 1 ? "day" : "days"} of practice in a row.` : "Practice logged."}</p>
+
+      <div className="mt-6 grid grid-cols-2 gap-3 text-left">
+        <div className="rounded-[var(--radius-card)] bg-dawn-soft p-4">
+          <p className="text-[0.8125rem] font-bold tracking-wider text-dawn-ink uppercase">Light earned</p>
+          <p className="font-display mt-1 flex items-center gap-1.5 text-[2rem] leading-none text-dawn-ink" aria-label={`${gained} light`}>
+            <LightIcon size={24} />+{shown}
+          </p>
+        </div>
+        <div className="rounded-[var(--radius-card)] bg-surface p-4">
+          <p className="text-[0.8125rem] font-bold tracking-wider text-muted uppercase">Total</p>
+          <p className="font-display mt-1 text-[2rem] leading-none">{d.light}</p>
+          <p className="mt-1 text-[0.8125rem] text-muted">
+            Shields: {d.shields} of 2
+          </p>
+        </div>
+      </div>
+
+      {weekEnd && !chestOpenedBefore && <Chest unitId={unit.id} week={weekOf(day)} />}
+
+      {tomorrow && (
+        <Card className="mt-6 text-left">
+          <p className="text-[0.8125rem] font-extrabold tracking-wider text-tide-ink uppercase">Tomorrow · Day {dayNumber(tomorrow)}</p>
+          <p className="font-display mt-1 text-[1.25rem] leading-snug">{tomorrow.title}</p>
+          <p className="mt-1 text-[0.9375rem]">{tomorrow.hook}</p>
+        </Card>
+      )}
+      {nextModule && (
+        <Card className="mt-6 text-left">
+          <p className="text-[0.8125rem] font-extrabold tracking-wider text-tide-ink uppercase">Next stop</p>
+          <p className="font-display mt-1 text-[1.25rem] leading-snug">{PLACES[nextModule].place}</p>
+          <p className="mt-1 text-[0.9375rem]">{PLACES[nextModule].idea}.</p>
+        </Card>
+      )}
+      <p className="mt-4 text-[0.9375rem] text-muted">
+        {d.canStart ? (d.tester ? "Tester mode: the next day is open now." : "The next session is open.") : "It opens tomorrow. Spacing it out is part of how it works."}
+      </p>
+      <ButtonLink href="/course" full className="mt-8">
+        Continue
+      </ButtonLink>
+    </Screen>
+  );
+}
+
+/** The weekly chest: tap, it shakes, it opens. Light (a variable amount), a streak shield if there's room, and a pattern from your check-ins when there is one. */
+function Chest({ unitId, week }: { unitId: string; week: number }) {
+  const { d } = useAppData();
+  const [stage, setStage] = useState<"closed" | "opening" | "open">("closed");
+  const [reward, setReward] = useState<ChestReward | null>(null);
+  const insight = useMemo(() => findInsight(d.mornings, d.evenings), [d.mornings, d.evenings]);
+  return (
+    <section className="mt-8 rounded-[var(--radius-card)] border-2 border-dawn bg-surface p-5" aria-label={`Week ${week} chest`}>
+      <p className="text-[0.8125rem] font-extrabold tracking-wider text-dawn-ink uppercase">Week {week} complete</p>
+      <div className={`mx-auto mt-3 w-32 ${stage === "closed" ? "anim-glow" : ""} ${stage === "opening" ? "anim-shake" : ""}`}>
+        <ChestArt open={stage === "open"} />
+      </div>
+      {stage !== "open" ? (
+        <Button
+          full
+          className="mt-4"
+          disabled={stage === "opening"}
+          onClick={async () => {
+            setStage("opening");
+            feedback("tap");
+            const r = await openChest(unitId);
+            setTimeout(() => {
+              setReward(r);
+              setStage("open");
+              feedback("milestone");
+            }, 1200);
+          }}
+        >
+          Open your weekly chest
+        </Button>
+      ) : (
+        <ul className="mt-4 space-y-2 text-left" role="status">
+          {reward ? (
+            <>
+              <li className="anim-pop flex items-center gap-2 rounded-xl bg-dawn-soft px-4 py-3 font-bold text-dawn-ink">
+                <LightIcon size={20} /> +{reward.light} light
+              </li>
+              {reward.shield && (
+                <li className="anim-pop flex items-start gap-2 rounded-xl bg-tide-soft px-4 py-3" style={{ animationDelay: "250ms" }}>
+                  <ShieldIcon />
+                  <span>
+                    <span className="font-bold">Streak shield</span>
+                    <span className="block text-[0.9375rem]">Covers one missed day on its own. You hold {d.shields} of 2.</span>
+                  </span>
+                </li>
+              )}
+            </>
+          ) : (
+            <li className="text-muted">Already opened.</li>
+          )}
+          <li className="anim-pop rounded-xl bg-surface-2 px-4 py-3" style={{ animationDelay: "500ms" }}>
+            <span className="font-bold">{insight ? "A pattern in your check-ins" : "Your week"}</span>
+            <span className="block text-[0.9375rem]">
+              {insight ? insight.text : `${d.practiceDays} practice ${d.practiceDays === 1 ? "day" : "days"} so far. A few more weeks of check-ins and your own patterns show up here.`}
+            </span>
+          </li>
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function ShieldIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden className="mt-0.5 shrink-0">
+      <path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z" fill="var(--c-tide)" />
+      <path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function ChestArt({ open }: { open: boolean }) {
+  return (
+    <svg viewBox="0 0 120 100" aria-hidden className="w-full">
+      {open && (
+        <g className="anim-fade">
+          <path d="M60 10l4 14 14 4-14 4-4 14-4-14-14-4 14-4z" fill="var(--c-dawn)" />
+          <circle cx="30" cy="22" r="3" fill="var(--c-dawn)" />
+          <circle cx="92" cy="18" r="2.5" fill="var(--c-dawn)" />
+        </g>
+      )}
+      <rect x="14" y="52" width="92" height="42" rx="8" fill="var(--c-dawn)" />
+      <rect x="14" y="66" width="92" height="6" fill="var(--c-dawn-ink)" opacity="0.5" />
+      <g style={{ transformOrigin: "14px 52px", transform: open ? "rotate(-28deg)" : "none", transition: "transform 400ms var(--ease-calm)" }}>
+        <path d="M14 52v-10a18 18 0 0 1 18-18h56a18 18 0 0 1 18 18v10z" fill="var(--c-dawn)" stroke="var(--c-dawn-ink)" strokeWidth="3" />
+      </g>
+      <rect x="52" y="58" width="16" height="16" rx="3" fill="var(--c-dawn-ink)" />
+    </svg>
+  );
+}

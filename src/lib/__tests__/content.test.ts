@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { ALL_SESSIONS, BOOSTERS, getSession, lessonParagraphs, MODULES } from "@content/course";
-import { sessionCount } from "@content/program";
+import { cardText, isWeekEnd, sessionCount } from "@content/program";
 import { UNIT_1 } from "@content/program/unit1";
 import { SOURCES } from "@content/science";
 
@@ -13,10 +13,10 @@ import { PPCS6_ITEMS, scorePPCS6 } from "@content/ppcs6";
 const spec = readFileSync("docs/SPEC.md", "utf8").replace(/\\([_*`\[\]()#>-])/g, "$1");
 
 describe("course content matches SPEC.md word for word", () => {
-  it("has 6 modules; written units have 15 daily sessions, the rest 5", () => {
+  it("has 6 modules; written units have 14 daily sessions (two 7-day weeks), the rest 5", () => {
     expect(MODULES).toHaveLength(6);
-    expect(sessionCount(1)).toBe(15);
-    expect(ALL_SESSIONS).toHaveLength(15 + 5 * 5);
+    expect(sessionCount(1)).toBe(14);
+    expect(ALL_SESSIONS).toHaveLength(14 + 5 * 5);
   });
   it("every lesson, exercise, and reflection appears in the spec", () => {
     for (const s of LEGACY) {
@@ -44,21 +44,54 @@ describe("course content matches SPEC.md word for word", () => {
 });
 
 describe("daily program days", () => {
-  it("Unit 1 is days 1 to 15 in order", () => {
-    expect(UNIT_1.map((d) => d.n)).toEqual(Array.from({ length: 15 }, (_, i) => i + 1));
+  it("Unit 1 is days 1 to 14 in order: two full 7-day weeks", () => {
+    expect(UNIT_1.map((d) => d.n)).toEqual(Array.from({ length: 14 }, (_, i) => i + 1));
     expect(UNIT_1.every((d) => d.module === 1)).toBe(true);
+    expect(UNIT_1.filter(isWeekEnd).map((d) => d.n)).toEqual([7, 14]);
+    for (const d of UNIT_1.filter(isWeekEnd)) expect(d.title, `day ${d.n}`).toMatch(/review/i);
   });
-  it("each day is a real session: 5 to 7 cards, about 190 to 650 words of reading", () => {
+  it("each day is a real session: 5 to 7 cards, about 190 to 650 words", () => {
     for (const d of DAYS) {
       expect(d.cards.length).toBeGreaterThanOrEqual(5);
       expect(d.cards.length).toBeLessThanOrEqual(7);
-      const words = d.cards.join(" ").split(/\s+/).length;
+      const words = d.cards.map(cardText).join(" ").split(/\s+/).length;
       expect(words, d.title).toBeGreaterThanOrEqual(190);
       expect(words, d.title).toBeLessThanOrEqual(650);
     }
   });
-  it("the key line appears word for word in one card", () => {
-    for (const d of DAYS) expect(d.cards.filter((c) => c.includes(d.keyLine)), d.title).toHaveLength(1);
+  it("no day is a wall of text: at least one interactive card, and never two text cards in a row more than twice", () => {
+    for (const d of DAYS) {
+      expect(d.cards.some((c) => typeof c !== "string"), d.title).toBe(true);
+      let runs = 0;
+      for (let i = 1; i < d.cards.length; i++) if (typeof d.cards[i] === "string" && typeof d.cards[i - 1] === "string") runs++;
+      expect(runs, d.title).toBeLessThanOrEqual(2);
+    }
+  });
+  it("every day has a teaser for the day before", () => {
+    for (const d of DAYS) {
+      expect(d.hook.length, d.title).toBeGreaterThan(15);
+      expect(d.hook, d.title).not.toMatch(/^tomorrow/i);
+    }
+  });
+  it("interactive cards are valid", () => {
+    for (const d of DAYS)
+      for (const c of d.cards) {
+        if (typeof c === "string") continue;
+        if (c.t === "predict") {
+          expect(c.answer, d.title).toBeGreaterThanOrEqual(0);
+          expect(c.answer, d.title).toBeLessThan(c.options.length);
+          expect(new Set(c.options).size).toBe(c.options.length);
+        }
+        if (c.t === "truefalse") {
+          expect(c.items.length, d.title).toBeGreaterThanOrEqual(2);
+          expect(c.items.some((i) => !i.true), `${d.title}: a true/false card that's all true teaches nothing`).toBe(true);
+        }
+        if (c.t === "flip") expect(c.items.length, d.title).toBeGreaterThanOrEqual(2);
+        if (c.t === "stat") expect(SOURCES.some((x) => x.label.startsWith(c.source)), `${d.title}: ${c.source}`).toBe(true);
+      }
+  });
+  it("the key line appears word for word in one text card", () => {
+    for (const d of DAYS) expect(d.cards.filter((c) => typeof c === "string" && c.includes(d.keyLine)), d.title).toHaveLength(1);
   });
   it("the recall question has one valid answer and an explanation", () => {
     for (const d of DAYS) {

@@ -6,7 +6,7 @@
  */
 import generated from "./course.generated.json";
 import type { ExerciseKind, GeneratedCourse, ModuleNumber, ModuleText, SessionText } from "./types";
-import { programDay, sessionNumbers, type ProgramDay } from "./program";
+import { cardText, programDay, sessionNumbers, type ProgramDay } from "./program";
 
 const course = generated as GeneratedCourse;
 
@@ -123,7 +123,7 @@ export function getSession(module: ModuleNumber, n: number): SessionContent {
       n,
       id: `m${module}s${n}`,
       title: day.title,
-      lesson: day.cards.join(" "),
+      lesson: day.cards.map(cardText).join(" "),
       exercise: day.exercise.prompt,
       reflection: day.reflection,
       saved: "",
