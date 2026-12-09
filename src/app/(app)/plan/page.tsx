@@ -82,7 +82,7 @@ export default function MyPlan() {
       )}
 
       <Section title="If-then plans" id="plans">
-        {plans.length === 0 && <p className="text-muted">No plans yet. The course builds them in Module 3, or add one now.</p>}
+        {plans.length === 0 && <p className="text-muted">No plans yet. The course builds them at The Harbor, or add one now.</p>}
         <ul className="space-y-3">
           {plans.map((p) => (
             <li key={p.id}>

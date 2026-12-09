@@ -15,6 +15,20 @@ test("tour", async ({ page }) => {
   await shot("01-landing");
   await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { get: () => true }));
   await onboard(page);
+  await page.goto(u("/checkin/morning"));
+  await shot("11-morning-q1");
+  await page.getByRole("radio", { name: "Good", exact: true }).click();
+  await page.getByRole("radio", { name: "6 to 8 hours" }).click();
+  await shot("12-morning-q3");
+  await page.getByRole("radio", { name: /A few risky moments/ }).click();
+  await page.getByRole("button", { name: "Check in" }).click();
+  await page.waitForURL(/\/today/);
+  await page.goto(u("/checkin/evening"));
+  await page.getByRole("radio", { name: "No", exact: true }).click();
+  await shot("13-evening-q2");
+  await page.getByRole("radio", { name: "None" }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.waitForURL(/\/today/);
   for (const [n, path] of [
     ["02-today", "/today"],
     ["03-urge", "/urge"],

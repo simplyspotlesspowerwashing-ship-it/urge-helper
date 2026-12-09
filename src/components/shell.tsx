@@ -342,22 +342,20 @@ export function AppProvider({ children, quiet }: { children: ReactNode; quiet?: 
   const app = useApp();
   const router = useRouter();
   const pathname = usePathname();
-  const ageOk = app?.raw.meta.ageOk;
   const intake = app?.raw.meta.intake;
   const needIntake = !NO_INTAKE_OK.some((p) => pathname.startsWith(p));
   const isUrge = pathname.startsWith("/urge");
-  // The urge tool opens with no login, no age screen, and no data.
+  // The urge tool opens with no login and no data.
   const free = isUrge || pathname.startsWith("/help");
   useTabTitle(app?.raw.settings.discreet);
   useQuickHide(app?.raw.settings);
   useEffect(() => {
     if (!app || free) return;
-    if (!ageOk) router.replace("/start");
-    else if (needIntake && !intake) router.replace("/onboarding");
+    if (needIntake && !intake) router.replace("/onboarding");
     else if (!needIntake && intake && pathname.startsWith("/onboarding") && !onboardingExit.pending) router.replace("/today");
-  }, [app, ageOk, intake, needIntake, router, pathname, free]);
+  }, [app, intake, needIntake, router, pathname, free]);
 
-  const ready = !!app && (free || (!!ageOk && (!needIntake || !!intake)));
+  const ready = !!app && (free || !needIntake || !!intake);
   return (
     <>
       <GlobalEffects settings={app?.raw.settings} />

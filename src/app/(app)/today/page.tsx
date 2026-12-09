@@ -6,7 +6,8 @@ import { getSession, PLACES } from "@content/course";
 import type { ModuleNumber } from "@content/types";
 import { BOOSTERS } from "@content/course";
 import { Button, ButtonLink, Card, Eyebrow, Screen, Stat } from "@/components/ui";
-import { BuoyIcon, CheckinScene, Milo, SunIcon, WaveIcon } from "@/components/art";
+import { BuoyIcon, Milo, SunIcon, WaveIcon } from "@/components/art";
+import { DayPath, UNIT_COLORS, type DayStep } from "@/components/path";
 import { Celebration } from "@/components/celebrate";
 import { isStandalone, useAppData } from "@/components/shell";
 import { NotificationCard } from "@/components/notify-card";
@@ -98,6 +99,8 @@ export default function Today() {
 
   const backupDue = settings.backupReminder === "monthly" && (!meta.lastBackupPrompt || diffDays(meta.lastBackupPrompt.slice(0, 10), d.today) >= 30) && diffDays(d.start, d.today) >= 7;
 
+  const steps = buildSteps();
+
   return (
     <Screen>
       {celebrate && <Celebration kind={celebrate.kind} value={celebrate.value} milo={settings.milo} onClose={closeCelebration} />}
@@ -119,8 +122,8 @@ export default function Today() {
             value={d.streak || "New"}
             label={d.streak === 0 ? "practice starts today" : d.streak === 1 ? "practice day" : "practice days in a row"}
           />
-          <Stat icon={<SunIcon />} value={d.totalClean || "New"} label={d.totalClean === 0 ? "clean days start tonight" : "total clean days"} />
-          <Stat icon={<BuoyIcon />} value={grad ? "Done" : `${modulesDone}/6`} label={grad ? "course" : "modules"} />
+          <Stat icon={<SunIcon />} value={d.totalClean || "New"} label={d.totalClean === 0 ? "clean days start tonight" : d.totalClean === 1 ? "clean day" : "total clean days"} />
+          <Stat icon={<BuoyIcon />} value={grad ? "Done" : `${modulesDone}/6`} label={grad ? "course" : "units done"} />
         </div>
         <p className="mt-3 text-center text-[0.875rem] text-muted">
           {/* No zero counters (slip protocol tone rules): the current run only shows once it has started. */}
@@ -136,7 +139,7 @@ export default function Today() {
       {welcome && (
         <Card tint="tide" className="anim-rise mb-4">
           <p className="font-display text-xl">Your plan is ready.</p>
-          <p className="mt-1">It already counts one step done: you built your plan. Start with the morning check-in, then today&apos;s first session.</p>
+          <p className="mt-1">Building it already counts as step one. Follow Today&apos;s path below, top to bottom.</p>
         </Card>
       )}
 
@@ -173,34 +176,16 @@ export default function Today() {
         </Card>
       )}
 
-      {/* Morning check-in */}
-      {grad && !morningOn(d.today, grad, settings.maintenanceFrequency) ? null : !d.morningToday ? (
-        <Card className="mb-4 overflow-hidden p-0">
-          <CheckinScene kind="morning" />
-          <div className="p-5">
-            <h2 className="text-xl">Morning check-in</h2>
-            <p className="text-muted">30 seconds to set up your day.</p>
-            <ButtonLink href="/checkin/morning" full className="mt-4">
-              Check in
-            </ButtonLink>
-          </div>
-        </Card>
-      ) : (
-        <Card className="mb-4">
-          <Eyebrow>Today&apos;s plan</Eyebrow>
-          {plan ? (
-            <p className="text-[1.125rem]">
-              <span className="font-semibold">If</span> {plan.ifText}, <span className="font-semibold">then</span> {plan.thenText}
-            </p>
-          ) : (
-            <p className="text-muted">Your if-then plans arrive in Module 3. Until then, your plan is the urge tool: tap Urge any time.</p>
-          )}
-          <p className="mt-2 text-[0.875rem] text-muted">Risk today: {d.morningToday.risk}. Checked in.</p>
-        </Card>
-      )}
-
-      {/* Today's session */}
-      {renderSession()}
+      {/* Today's path: morning check-in, today's level, evening check-in, in that order. */}
+      <Card className="mb-4">
+        <div className="mb-5 flex items-baseline justify-between gap-3">
+          <h2 className="text-[1.375rem]">Today&apos;s path</h2>
+          <p className="text-[0.875rem] font-semibold text-muted">
+            {steps.filter((s) => s.state === "done").length} of {steps.length} done
+          </p>
+        </div>
+        <DayPath steps={steps} />
+      </Card>
 
       {/* Maintenance */}
       {grad && offerReturn && (
@@ -305,25 +290,6 @@ export default function Today() {
         </Card>
       )}
 
-      {/* Evening check-in */}
-      {!d.eveningToday ? (
-        <Card className={`mb-4 overflow-hidden p-0 ${evening ? "" : "opacity-95"}`}>
-          {evening && <CheckinScene kind="evening" />}
-          <div className="p-5">
-            <h2 className="text-xl">Evening check-in</h2>
-            <p className="text-muted">{evening ? "How did today go?" : `Opens any time. Best around ${settings.eveningTime}.`}</p>
-            <ButtonLink href="/checkin/evening" tone={evening ? "primary" : "secondary"} full className="mt-4">
-              Check in
-            </ButtonLink>
-          </div>
-        </Card>
-      ) : (
-        <Card className="mb-4">
-          <p className="font-semibold">Evening check-in done.</p>
-          {(d.eveningToday as EveningCheckin).win && <p className="mt-1 text-muted">Today&apos;s win: {(d.eveningToday as EveningCheckin).win}</p>}
-        </Card>
-      )}
-
       {d.backfillDays.length > 0 && (
         <Card className="mb-4">
           <p className="font-semibold">Missed an evening?</p>
@@ -367,57 +333,101 @@ export default function Today() {
       {finish && !grad && (
         <p className="mt-6 text-center text-muted">
           {finish.count} {finish.count === 1 ? "session" : "sessions"} to {finish.label}
-          {moduleIdx >= 0 ? ` · Module ${moduleIdx + 1} of 6` : ""}
+          {moduleIdx >= 0 ? ` · Unit ${moduleIdx + 1} of 6` : ""}
         </p>
       )}
     </Screen>
   );
 
-  function renderSession() {
+  function buildSteps(): DayStep[] {
+    const out: DayStep[] = [];
+    const morningShown = !(grad && !morningOn(d.today, grad, settings.maintenanceFrequency));
+    if (morningShown) {
+      out.push({
+        key: "morning",
+        state: d.morningToday ? "done" : "open",
+        color: "#d49a2a",
+        icon: "sun",
+        title: "Morning check-in",
+        sub: d.morningToday ? `Done · risk today: ${d.morningToday.risk}` : "3 quick questions, 30 seconds",
+        href: "/checkin/morning",
+        cta: "Check in",
+        extra: d.morningToday ? (
+          <div className="mt-2 rounded-xl bg-surface-2 px-3 py-2 text-[0.9375rem]">
+            {plan ? (
+              <>
+                <span className="font-semibold">If</span> {plan.ifText}, <span className="font-semibold">then</span> {plan.thenText}
+              </>
+            ) : (
+              <span className="text-muted">Your if-then plans arrive at The Harbor. Until then, your plan is the Urge button.</span>
+            )}
+          </div>
+        ) : undefined,
+      });
+    }
     if (d.paused) {
-      return (
-        <Card className="mb-4">
-          <h2 className="text-xl">Course paused</h2>
-          <p className="text-muted">Your calendar is frozen. Check-ins, tools, and the urge button still work.</p>
-          <ButtonLink href="/me#program" small tone="secondary" className="mt-3">
-            Resume in Settings
-          </ButtonLink>
-        </Card>
-      );
+      out.push({
+        key: "lesson",
+        state: "locked",
+        color: UNIT_COLORS[0],
+        icon: "lesson",
+        title: "Course paused",
+        sub: (
+          <>
+            Check-ins, tools and the Urge button still work.{" "}
+            <Link href="/me#program" className="font-semibold underline underline-offset-4">
+              Resume in Me
+            </Link>
+          </>
+        ),
+      });
+    } else if (unit) {
+      const n = unit.kind === "graduation" ? 7 : moduleIdx + 1;
+      const color = UNIT_COLORS[Math.max(1, Math.min(n, 7)) - 1];
+      const title = unitTitle(unit, (m, k) => getSession(m, k).title);
+      const half = course.halfDone === unit.id;
+      const minutes = unit.kind === "apply" ? 2 : unit.kind === "review" ? 3 : unit.kind === "practice" || unit.kind === "targeted" ? 5 : settings.dailyMinutes;
+      const where = unit.kind === "graduation" ? "Graduation" : `Unit ${n}${unit.module ? ` · ${PLACES[unit.module as ModuleNumber].place}` : ""}`;
+      const finished = doneToday && !d.canStart;
+      out.push({
+        key: "lesson",
+        state: finished ? "done" : "open",
+        color,
+        icon: unit.kind === "apply" ? "apply" : unit.kind === "practice" ? "practice" : unit.kind === "review" || unit.kind === "targeted" ? "review" : unit.kind === "graduation" ? "trophy" : "lesson",
+        title: finished ? "Today's level: done" : title,
+        sub: finished ? (
+          <>Next up tomorrow: {title}</>
+        ) : (
+          <>
+            {where} ·{" "}
+            {unit.kind === "apply" ? "a small real-world task" : half ? "part 2, the exercise" : settings.dailyMinutes === 5 && unit.kind === "session" ? "about 5 min, two parts" : `about ${minutes} min`}
+            {doneToday && d.canStart ? <span className="block">Seven clean days and urges trending down: you can do one more today.</span> : null}
+          </>
+        ),
+        href: "/session",
+        cta: half ? "Continue" : unit.kind === "apply" ? "See the task" : "Start",
+      });
     }
-    if (!unit) return null;
-    const place = unit.module ? PLACES[unit.module as ModuleNumber] : null;
-    const title = unitTitle(unit, (m, n) => getSession(m, n).title);
-    if (doneToday && !d.canStart) {
-      return (
-        <Card tint="tide" className="mb-4">
-          <Eyebrow>Today&apos;s session</Eyebrow>
-          <p className="font-display text-xl">Done for today.</p>
-          <p className="mt-1">Next up: {title}{place ? `, at ${place.place}` : ""}.</p>
-        </Card>
-      );
-    }
-    const half = course.halfDone === unit.id;
-    const minutes = unit.kind === "apply" ? 2 : unit.kind === "review" ? 3 : unit.kind === "practice" || unit.kind === "targeted" ? 5 : settings.dailyMinutes;
-    return (
-      <Card className="mb-4">
-        <Eyebrow>{unit.kind === "graduation" ? "Graduation" : place ? `${place.place} · Module ${(unit.module ? order.indexOf(unit.module as ModuleNumber) : 0) + 1}` : "Today"}</Eyebrow>
-        <h2 className="text-[1.375rem]">{title}</h2>
-        <p className="text-muted">
-          {unit.kind === "apply"
-            ? "A small real-world task. Confirm it tonight."
-            : half
-              ? "Part 2: the exercise."
-              : settings.dailyMinutes === 5 && unit.kind === "session"
-                ? "About 5 minutes, in two short parts."
-                : `About ${minutes} minutes.`}
-        </p>
-        {doneToday && d.canStart && <p className="mt-2 text-[0.9375rem]">Seven clean days and urges trending down: you can keep going today if you want.</p>}
-        <ButtonLink href="/session" full className="mt-4">
-          {half ? "Continue" : unit.kind === "apply" ? "See the task" : "Start"}
-        </ButtonLink>
-      </Card>
-    );
+    out.push({
+      key: "evening",
+      state: d.eveningToday ? "done" : "open",
+      color: "#5b5fa8",
+      icon: "moon",
+      title: "Evening check-in",
+      sub: d.eveningToday
+        ? (d.eveningToday as EveningCheckin).win
+          ? `Done · today's win: ${(d.eveningToday as EveningCheckin).win}`
+          : "Done"
+        : evening
+          ? "How did today go? About a minute."
+          : `Best around ${settings.eveningTime}. Opens any time.`,
+      href: "/checkin/evening",
+      cta: "Check in",
+    });
+    // The first step not done is the one to do next.
+    const next = out.find((x) => x.state === "open");
+    if (next) next.state = "current";
+    return out;
   }
 }
 

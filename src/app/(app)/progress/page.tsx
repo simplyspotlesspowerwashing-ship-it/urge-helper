@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import { PPCS6_CUTOFF } from "@content/ppcs6";
 import { BarChart, Heatmap, LineChart } from "@/components/charts";
-import { Button, Card, Empty, PageTitle, Screen, Stat } from "@/components/ui";
+import { Button, Card, PageTitle, Screen } from "@/components/ui";
+import { CourseRing, DayCalendar, GhostChart, StatTile } from "@/components/progress-viz";
+import { isModuleComplete, moduleOrderOf } from "@/lib/calendar";
 import { SunIcon, WaveIcon } from "@/components/art";
 import { useAppData } from "@/components/shell";
 import { addDays, appDay, diffDays, formatDay } from "@/lib/appday";
@@ -30,18 +32,38 @@ export default function Progress() {
   const scores = [...raw.scores].sort((a, b) => a.at.localeCompare(b.at));
   const skillRows = (Object.keys(d.stats) as SkillId[]).filter((id) => d.stats[id].uses > 0).sort((a, b) => d.stats[b].score - d.stats[a].score);
   const trend = d.trend;
+  const course = d.course;
+  const levelsDone = course ? course.units.filter((u) => course.completed[u.id]).length : 0;
+  const unitsDone = course ? moduleOrderOf(course).filter((m) => isModuleComplete(course, m)).length : 0;
 
   return (
     <Screen className="pt-6 pb-40">
       <PageTitle sub="From your own logs, on this device.">Progress</PageTitle>
+
+      {course && (
+        <Card className="mt-4">
+          <CourseRing
+            done={levelsDone}
+            total={course.units.length}
+            title={course.graduatedDay ? "Course complete" : `${levelsDone} of ${course.units.length} levels`}
+            sub={course.graduatedDay ? "You finished all six units." : `${unitsDone} of 6 units done. One level opens a day.`}
+          />
+        </Card>
+      )}
+
       <div className="mt-4 grid grid-cols-2 gap-3">
-        <Stat icon={<WaveIcon />} value={d.streak || "New"} label={d.streak ? "practice days in a row" : "practice starts today"} />
-        <Stat icon={<SunIcon />} value={d.totalClean || "New"} label={d.totalClean ? "total clean days" : "clean days start tonight"} />
-        {d.practiceDays > 0 && <Stat value={d.practiceDays} label="practice days in all" small />}
-        {d.urgesRidden > 0 && <Stat value={d.urgesRidden} label="urges ridden out" small />}
+        <StatTile icon={<WaveIcon />} color="var(--c-tide)" value={d.streak || "New"} label={d.streak ? (d.streak === 1 ? "practice day" : "practice days in a row") : "practice starts today"} />
+        <StatTile icon={<SunIcon />} color="var(--c-dawn)" value={d.totalClean || "New"} label={d.totalClean ? (d.totalClean === 1 ? "clean day" : "total clean days") : "clean days start tonight"} />
+        {d.practiceDays > d.streak && <StatTile icon={<CalIcon />} color="#5b5fa8" value={d.practiceDays} label={d.practiceDays === 1 ? "day practised" : "days practised"} />}
+        {d.urgesRidden > 0 && <StatTile icon={<WaveIcon />} color="var(--c-ember)" value={d.urgesRidden} label={d.urgesRidden === 1 ? "urge ridden out" : "urges ridden out"} />}
       </div>
 
-      <Card className="mt-6">
+      <Card className="mt-4">
+        <h2 className="mb-3 font-semibold">{diffDays(d.start, d.today) < 7 ? "Your first week" : "Your weeks"}</h2>
+        <DayCalendar today={d.today} start={d.start} map={d.map} active={d.activeDays} />
+      </Card>
+
+      <Card className="mt-4">
         {hasUrges ? (
           <LineChart
             title="Urge strength"
@@ -54,15 +76,15 @@ export default function Progress() {
             unit="Average strength"
           />
         ) : (
-          <Empty title="Urge strength">Appears after your first evening check-ins or urge reviews.</Empty>
+          <GhostChart kind="line" title="Urge strength">Your line starts after your first evening check-in.</GhostChart>
         )}
       </Card>
 
       <Card className="mt-4">
         {hasEvenings ? (
-          <BarChart title="Lapses per week" summary="Days with a lapse. Fewer is the direction, not zero overnight." labels={labels} values={weeks.map((w) => w.lapses)} max={7} unit="Lapse days" color="var(--c-mist)" />
+          <BarChart title="Lapses per week" summary={weeks.every((w) => w.lapses === 0) ? "No lapse days logged so far." : "Days with a lapse. Fewer is the direction, not zero overnight."} labels={labels} values={weeks.map((w) => w.lapses)} max={7} unit="Lapse days" color="var(--c-mist)" />
         ) : (
-          <Empty title="Lapses per week">Appears after your first evening check-in.</Empty>
+          <GhostChart kind="bar" title="Lapses per week">Fills in after your first evening check-in.</GhostChart>
         )}
       </Card>
 
@@ -70,7 +92,7 @@ export default function Progress() {
         {hasPractice ? (
           <BarChart title="Practice days per week" summary="Days you checked in, did a session, or used a tool." labels={labels} values={weeks.map((w) => w.practiceDays)} max={7} unit="Practice days" />
         ) : (
-          <Empty title="Practice days per week">Fills in as you check in, do sessions, and use tools.</Empty>
+          <GhostChart kind="bar" title="Practice days per week">Fills in as you check in, do levels, and use tools.</GhostChart>
         )}
       </Card>
 
@@ -78,7 +100,7 @@ export default function Progress() {
         {heatTotal >= 3 ? (
           <Heatmap title="Risky times" summary="Urges and slips by day and time. Darker means more." rows={HEAT_DAYS} cols={HEAT_TIMES} grid={heat} />
         ) : (
-          <Empty title="Risky times">A map of when urges hit, after a few urge reviews.</Empty>
+          <GhostChart kind="heat" title="Risky times">A map of when urges hit, after a few urge reviews.</GhostChart>
         )}
       </Card>
 
@@ -140,9 +162,9 @@ function Postcard() {
   const n = weekNumbers(raw, d.today);
   const rows = (
     [
-      ["practice days in a row", d.streak],
-      ["check-ins this week", n.checkins],
-      ["total clean days", d.totalClean],
+      [d.streak === 1 ? "practice day" : "practice days in a row", d.streak],
+      [n.checkins === 1 ? "check-in this week" : "check-ins this week", n.checkins],
+      [d.totalClean === 1 ? "clean day" : "total clean days", d.totalClean],
     ] as const
   ).filter(([, v]) => v > 0);
   const save = async () => {
@@ -201,5 +223,14 @@ function Postcard() {
         Save as image
       </Button>
     </Card>
+  );
+}
+
+function CalIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+      <rect x="4" y="5" width="16" height="15" rx="3" />
+      <path d="M8 3v4M16 3v4M4 10h16" />
+    </svg>
   );
 }

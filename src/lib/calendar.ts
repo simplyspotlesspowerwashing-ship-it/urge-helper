@@ -225,7 +225,7 @@ export function nextFinishLine(state: CourseState): { count: number; label: stri
 export function unitTitle(u: Unit, getTitle: (m: ModuleNumber, n: number) => string): string {
   switch (u.kind) {
     case "session":
-      return (u.sessions ?? []).map((s) => getTitle(u.module as ModuleNumber, s)).join(" + ");
+      return (u.sessions ?? []).map((s) => getTitle(u.module as ModuleNumber, s)).join(" · ");
     case "apply":
       return "Apply day";
     case "review":

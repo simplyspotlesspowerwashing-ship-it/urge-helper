@@ -116,7 +116,7 @@ export default function Slip() {
             <p className="mb-2 font-semibold">Mood</p>
             <Tiles label="Mood" options={moods} value={mood} onChange={setMood} columns={2} />
           </section>
-          <TagPicker label="Were you hungry, angry, lonely, or tired?" options={HALT} value={halt} onChange={setHalt} />
+          <TagPicker label="Were you hungry, angry, lonely, tired, bored or stressed?" options={HALT} value={halt} onChange={setHalt} />
           <section>
             <p className="mb-2 font-semibold">Device</p>
             <Tiles label="Device" options={RISK_MAP.devices} value={device} onChange={setDevice} columns={3} />

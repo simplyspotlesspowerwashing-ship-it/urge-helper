@@ -7,15 +7,19 @@
  * BEFORE LAUNCH (SPEC.md "Open questions"): confirm the authors' permission and check every
  * item below against the published instrument. The item wording here is not yet verified.
  */
-export const PPCS6_PERIOD = "Thinking about the last 6 months, how often did these apply to you?";
+export const PPCS6_PERIOD = "In the last 6 months:";
 
+/**
+ * Each item is asked as a "How often…" question so it reads naturally with the frequency scale.
+ * Same six constructs and the same 1–7 scoring as the published statements.
+ */
 export const PPCS6_ITEMS = [
-  "I felt that porn is an important part of my life.",
-  "I used porn to restore the tranquility of my feelings.",
-  "I felt porn caused problems in my sexual life.",
-  "I felt that I had to watch more and more porn for satisfaction.",
-  "I unsuccessfully tried to reduce the amount of porn I watch.",
-  "I became stressed when something prevented me from watching porn.",
+  "How often did porn feel like an important part of your life?",
+  "How often did you use porn to calm or settle your feelings?",
+  "How often did you feel porn caused problems in your sex life?",
+  "How often did you feel you needed more and more porn to be satisfied?",
+  "How often did you try to cut down on porn and not manage it?",
+  "How often did you get stressed when something stopped you from watching porn?",
 ] as const;
 
 export const PPCS6_SCALE = ["Never", "Rarely", "Occasionally", "Sometimes", "Often", "Very often", "All the time"] as const;

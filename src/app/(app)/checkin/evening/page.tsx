@@ -5,7 +5,8 @@ import { getModule } from "@content/course";
 import type { ModuleNumber } from "@content/types";
 import { HALT, RISK_MAP } from "@content/lists";
 import { APPLY_INPUT, APPLY_NOTE_LABEL } from "@content/apply";
-import { BackLink, Button, Card, Eyebrow, Screen, Slider, TagPicker, TextInput, Tiles, Toggle } from "@/components/ui";
+import { Button, NumberPad, Screen, TagPicker, TextInput, Tiles, Toggle } from "@/components/ui";
+import { QuizFlow, type QuizStep } from "@/components/quiz";
 import { CheckinScene } from "@/components/art";
 import { DoneFill } from "@/components/done-fill";
 import { useAppData } from "@/components/shell";
@@ -65,75 +66,142 @@ export default function Evening() {
     else setDone(true);
   };
 
-  return (
-    <Screen>
-      <BackLink href="/today" />
-      <CheckinScene kind="evening" />
-      <h1 className="mt-5 text-[1.75rem]">{isToday ? "Evening check-in" : `Filling in ${formatDay(day)}`}</h1>
-      {done ? (
+  const when = isToday ? "today" : `on ${formatDay(day)}`;
+  const hasUrges = urges !== null && urges !== "0";
+
+  if (done)
+    return (
+      <Screen>
+        <CheckinScene kind="evening" />
         <DoneFill text={win.trim() ? "Logged, win included." : "Logged. Rest well."} onDone={() => router.replace("/today")} />
-      ) : (
+      </Screen>
+    );
+
+  const steps: QuizStep[] = [
+    {
+      key: "lapse",
+      title: isToday ? "Did you slip today?" : `Did you slip on ${formatDay(day)}?`,
+      sub: "Either answer is fine. A slip doesn't erase your clean days.",
+      body: (next) => (
+        <Tiles
+          label="Slip"
+          options={["no", "yes"] as const}
+          value={lapse === null ? null : lapse ? "yes" : "no"}
+          render={(v) => (v === "no" ? "No" : "Yes, I slipped")}
+          onChange={(v) => {
+            setLapse(v === "yes");
+            next();
+          }}
+        />
+      ),
+    },
+    {
+      key: "urges",
+      title: `How many urges did you have ${when}?`,
+      body: (next) => (
+        <Tiles
+          label="Urges"
+          options={["0", "1-2", "3+"] as const}
+          value={urges}
+          render={(v) => ({ "0": "None", "1-2": "1 or 2", "3+": "3 or more" })[v]}
+          onChange={(v) => {
+            setUrges(v);
+            next();
+          }}
+        />
+      ),
+    },
+    ...(hasUrges
+      ? [
+          {
+            key: "strongest",
+            title: "How strong was the strongest one?",
+            sub: "1 is barely there, 10 is overwhelming.",
+            body: (next: () => void) => (
+              <NumberPad
+                label="Strongest urge"
+                value={strongest}
+                onChange={(v) => {
+                  setStrongest(v);
+                  next();
+                }}
+              />
+            ),
+          },
+          {
+            key: "triggers",
+            title: "What set them off?",
+            sub: "Pick any that fit, or skip.",
+            body: (next: () => void) => (
+              <>
+                <TagPicker label="Triggers" options={[...fallback, "Other"]} value={triggers} onChange={setTriggers} />
+                {raw.meta.haltOn && <TagPicker label="Were you hungry, angry, lonely, tired, bored or stressed?" options={HALT} value={halt} onChange={setHalt} />}
+                <Button full className="mt-4" onClick={next}>
+                  {triggers.length || halt.length ? "Continue" : "Skip"}
+                </Button>
+              </>
+            ),
+          },
+        ]
+      : []),
+    ...(applyUnit
+      ? [
+          {
+            key: "apply",
+            title: "Today's practice task",
+            sub: capital(getModule(applyUnit.module as ModuleNumber).applyDay),
+            body: (next: () => void) => (
+              <>
+                {applyKind === "tap" && <Toggle label="I did it" checked={applyDone} onChange={setApplyDone} />}
+                {applyKind === "note" && (
+                  <TextInput
+                    label={APPLY_NOTE_LABEL[applyUnit.module as ModuleNumber] ?? "What happened"}
+                    value={applyNote}
+                    onChange={(v) => {
+                      setApplyNote(v);
+                      setApplyDone(!!v.trim());
+                    }}
+                    maxLength={200}
+                  />
+                )}
+                {applyKind === "skill" && (
+                  <Tiles
+                    label="Skill you used"
+                    options={SKILLS.filter((s) => d.unlocked(s.id)).map((s) => s.name)}
+                    value={applyNote || null}
+                    onChange={(v) => {
+                      setApplyNote(v);
+                      setApplyDone(true);
+                    }}
+                    columns={2}
+                  />
+                )}
+                <Button full className="mt-4" onClick={next}>
+                  {applyDone ? "Continue" : "Not today"}
+                </Button>
+              </>
+            ),
+          },
+        ]
+      : []),
+    {
+      key: "win",
+      title: isToday ? "What's one thing that went well today?" : "What's one thing that went well that day?",
+      sub: "Optional. Small counts.",
+      body: () => (
         <>
-          <section className="mt-6">
-            <h2 className="mb-3 text-lg">{isToday ? "Any lapse today?" : "Any lapse that day?"}</h2>
-            <Tiles label="Lapse" options={["no", "yes"] as const} value={lapse === null ? null : lapse ? "yes" : "no"} onChange={(v) => setLapse(v === "yes")} render={(v) => (v === "no" ? "No" : "Yes")} columns={2} />
-            {lapse && <p className="mt-2 text-[0.9375rem] text-muted">After this, a 2-minute look at what happened. Your total clean days stay as they are.</p>}
-          </section>
-          <section className="mt-6">
-            <h2 className="mb-3 text-lg">Urges</h2>
-            <Tiles label="Urges" options={["0", "1-2", "3+"] as const} value={urges} onChange={setUrges} render={(v) => (v === "1-2" ? "1–2" : v)} columns={3} />
-          </section>
-          {urges && urges !== "0" && (
-            <section className="mt-6">
-              <Slider label="Strongest urge" value={strongest} onChange={setStrongest} min={1} max={10} lowLabel="1 mild" highLabel="10 overwhelming" />
-            </section>
-          )}
-          {urges && urges !== "0" && (
-            <section className="mt-2">
-              <TagPicker label="Triggers" options={[...fallback, "Other"]} value={triggers} onChange={setTriggers} />
-              {raw.meta.haltOn && <TagPicker label="HALT check" options={HALT} value={halt} onChange={setHalt} />}
-            </section>
-          )}
-          <section className="mt-4">
-            <TextInput label="One win (optional)" value={win} onChange={setWin} placeholder="Anything that went right" maxLength={140} />
-          </section>
-
-          {applyUnit && (
-            <Card tint="dawn" className="mt-4">
-              <Eyebrow>Apply day</Eyebrow>
-              <p className="mb-2">{capital(getModule(applyUnit.module as ModuleNumber).applyDay)}</p>
-              {applyKind === "tap" && <Toggle label="I did it" checked={applyDone} onChange={setApplyDone} />}
-              {applyKind === "note" && (
-                <TextInput
-                  label={APPLY_NOTE_LABEL[applyUnit.module as ModuleNumber] ?? "What happened"}
-                  value={applyNote}
-                  onChange={(v) => {
-                    setApplyNote(v);
-                    setApplyDone(!!v.trim());
-                  }}
-                  maxLength={200}
-                />
-              )}
-              {applyKind === "skill" && (
-                <Tiles
-                  label="Skill you used"
-                  options={SKILLS.filter((s) => d.unlocked(s.id)).map((s) => s.name)}
-                  value={applyNote || null}
-                  onChange={(v) => {
-                    setApplyNote(v);
-                    setApplyDone(true);
-                  }}
-                  columns={2}
-                />
-              )}
-            </Card>
-          )}
-
-          <Button full className="mt-8" disabled={!valid} onClick={save}>
+          <TextInput label="One win" value={win} onChange={setWin} placeholder="For example: went to bed on time" maxLength={140} />
+          <Button full className="mt-4" disabled={!valid} onClick={save}>
             {lapse ? "Save and continue" : "Save"}
           </Button>
         </>
-      )}
+      ),
+    },
+  ];
+
+  return (
+    <Screen>
+      <QuizFlow art={<CheckinScene kind="evening" />} steps={steps} />
     </Screen>
   );
 }

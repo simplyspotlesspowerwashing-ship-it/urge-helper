@@ -17,7 +17,7 @@ export default function SciencePage() {
           <LeafIcon size={26} />
           Urge Helper
         </Link>
-        <Link href="/start" className="flex min-h-12 items-center px-2 font-semibold text-tide-ink">
+        <Link href="/onboarding" className="flex min-h-12 items-center px-2 font-semibold text-tide-ink">
           Start
         </Link>
       </header>

@@ -27,7 +27,7 @@ export default function Landing() {
             <p className="mt-4 max-w-[34rem] text-[1.125rem] text-muted">{LANDING.sub}</p>
             <div className="mt-7">
               <Link
-                href="/start"
+                href="/onboarding"
                 data-event="start"
                 className="pressable font-display inline-flex min-h-14 items-center rounded-[var(--radius-btn)] bg-tide px-10 text-[1.1875rem] font-extrabold text-on-tide [--edge:var(--c-tide-edge)]"
               >
@@ -123,7 +123,7 @@ export default function Landing() {
             <p className="max-w-[40rem]">{LANDING.notTherapy}</p>
             <p className="mt-2 font-semibold">{LANDING.adults}</p>
             <Link
-              href="/start"
+              href="/onboarding"
               className="pressable font-display mt-6 inline-flex min-h-14 items-center rounded-[var(--radius-btn)] bg-tide px-10 text-[1.1875rem] font-extrabold text-on-tide [--edge:var(--c-tide-edge)]"
             >
               {LANDING.start}

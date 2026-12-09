@@ -8,16 +8,15 @@ test("landing page explains and links to start, with no fake numbers", async ({ 
   expect(text).not.toMatch(/!/);
   expect(text).not.toMatch(/\b\d{1,3},\d{3}\+? (users|people)\b/i);
   await page.getByRole("link", { name: /start/i }).first().click();
-  await expect(page).toHaveURL(/\/start/);
+  await expect(page).toHaveURL(/\/onboarding/);
 });
 
-test("under-18 sees teen resources and no access", async ({ page }) => {
-  await page.goto(u("/start"));
-  await page.getByLabel("Year you were born").selectOption({ index: 5 });
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("This program is for adults")).toBeVisible();
+test("no age question: the app opens straight into onboarding", async ({ page }) => {
   await page.goto(u("/today"));
-  await expect(page).toHaveURL(/\/start/);
+  await expect(page).toHaveURL(/\/onboarding/);
+  await page.goto(u("/start"));
+  await expect(page).toHaveURL(/\/onboarding/);
+  await expect(page.getByText(/year you were born/i)).toHaveCount(0);
 });
 
 test("onboarding builds a plan and Today shows it", async ({ page }) => {
@@ -46,7 +45,7 @@ test("urge review: rating drops to a win and is logged", async ({ page }) => {
   await expect(page.getByText("That’s a win. Logged.")).toBeVisible();
   await page.getByRole("link", { name: "Done" }).click();
   await page.getByRole("link", { name: /Progress/ }).click();
-  await expect(page.getByText("urges ridden out")).toBeVisible();
+  await expect(page.getByText(/urges? ridden out/)).toBeVisible();
 });
 
 test("urge review: still strong leads to escalation, second skill, then compassion and help", async ({ page }) => {
@@ -110,16 +109,35 @@ test("slip protocol keeps clean days, saves a plan, and marks the evening", asyn
   await page.goto(u("/plan"));
   await expect(page.getByText(/I'm in the bedroom/).first()).toBeVisible();
   await page.goto(u("/checkin/evening"));
-  await expect(page.getByRole("radio", { name: "Yes" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("radio", { name: "Yes, I slipped" })).toHaveAttribute("aria-checked", "true");
 });
 
 test("morning and evening check-ins complete", async ({ page }) => {
   await onboard(page);
-  await page.goto(u("/checkin/evening"));
-  await page.getByRole("radio", { name: "No" }).click();
-  await page.getByRole("radio", { name: "0" }).click();
-  await page.getByRole("button", { name: /Save|Done|Finish/ }).first().click();
+  const path = page.getByRole("heading", { name: "Today's path" });
+  await expect(path).toBeVisible();
+  await expect(page.locator('[data-step="morning"]')).toHaveAttribute("data-state", "current");
+  // Morning: one question per screen, then the plan and Check in.
+  await page.locator('[data-step="morning"]').getByRole("link", { name: "Check in" }).click();
+  await page.getByRole("radio", { name: "Good", exact: true }).click();
+  await page.getByRole("radio", { name: "6 to 8 hours" }).click();
+  await page.getByRole("radio", { name: /A few risky moments/ }).click();
+  await page.getByRole("button", { name: "Check in" }).click();
   await expect(page).toHaveURL(/\/today/, { timeout: 10_000 });
+  await expect(page.locator('[data-step="morning"]')).toHaveAttribute("data-state", "done");
+  await expect(page.locator('[data-step="lesson"]')).toHaveAttribute("data-state", "current");
+  // Evening.
+  await page.goto(u("/checkin/evening"));
+  await page.getByRole("radio", { name: "No", exact: true }).click();
+  await page.getByRole("radio", { name: "None" }).click();
+  await page.getByLabel("One win").fill("Went to bed on time");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page).toHaveURL(/\/today/, { timeout: 10_000 });
+  await expect(page.locator('[data-step="evening"]')).toHaveAttribute("data-state", "done");
+  await expect(page.getByText("today's win: Went to bed on time")).toBeVisible();
+  // Progress shows the clean day on the calendar.
+  await page.goto(u("/progress"));
+  await expect(page.getByRole("img", { name: /: clean$/ })).toHaveCount(1);
 });
 
 test("first session runs lesson, exercise, reflection, rating", async ({ page }) => {
@@ -161,7 +179,7 @@ test("settings: delete everything returns to a fresh start", async ({ page }) =>
   // Exactly the landing page (with trailing slashes, "/me/" would also end in "/").
   await expect(page).toHaveURL((url) => url.pathname === u("/"));
   await page.goto(u("/today"));
-  await expect(page).toHaveURL(/\/start/);
+  await expect(page).toHaveURL(/\/onboarding/);
 });
 
 test("PIN lock: app asks for it, urge tool and help do not", async ({ page }) => {

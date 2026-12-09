@@ -98,12 +98,28 @@ export function LineChart({ title, summary, labels, values, max, unit, color = "
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`${title}. ${summary}`} onMouseLeave={() => setHover(null)}>
         <YGrid max={max} ticks={ticks} />
         {hover != null && <line x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={H - PAD.b} stroke="var(--c-muted)" strokeWidth={1} strokeDasharray="3 3" />}
+        {segs.map((d, i) => {
+          // Soft area under each segment, down to the baseline.
+          const xs = [...d.matchAll(/[ML]([\d.]+),/g)].map((m) => m[1]);
+          return <path key={`a${i}`} d={`${d}L${xs.at(-1)},${H - PAD.b}L${xs[0]},${H - PAD.b}Z`} fill={color} opacity={0.12} />;
+        })}
         {segs.map((d, i) => (
           <path key={i} d={d} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
         ))}
         {values.map((v, i) =>
           v == null ? null : <circle key={i} cx={x(i)} cy={y(v)} r={hover === i ? 5 : 4} fill={color} stroke="var(--c-surface)" strokeWidth={2} />,
         )}
+        {(() => {
+          let li = -1;
+          values.forEach((v, i) => v != null && (li = i));
+          if (li < 0 || hover != null) return null;
+          const v = values[li]!;
+          return (
+            <text x={Math.min(x(li), W - PAD.r - 2)} y={y(v) - 10} fontSize="11" fontWeight="700" textAnchor={li === 0 && n > 1 ? "start" : "end"} fill="var(--c-text)">
+              {Math.round(v * 10) / 10}
+            </text>
+          );
+        })()}
         {labels.map((l, i) =>
           i === 0 || i === n - 1 ? (
             <text key={i} x={x(i)} y={H - 6} fontSize="10" textAnchor={i === 0 ? "start" : "end"} fill="var(--c-muted)">
@@ -137,7 +153,7 @@ export function BarChart({ title, summary, labels, values, max, unit, color = "v
   const [hover, setHover] = useState<number | null>(null);
   const n = values.length;
   const band = (W - PAD.l - PAD.r) / n;
-  const bw = Math.max(4, band - 4);
+  const bw = Math.min(36, Math.max(4, band - 4));
   const y = (v: number) => PAD.t + (1 - v / max) * (H - PAD.t - PAD.b);
   const base = H - PAD.b;
   const ticks = [0, Math.round(max / 2), max].filter((v, i, a) => a.indexOf(v) === i);

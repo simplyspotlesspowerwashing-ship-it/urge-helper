@@ -1,6 +1,8 @@
 "use client";
 /** Skills library: every skill, its unlock, personal success rate, practice mode, favorite and hide. */
 import { useState } from "react";
+import { PLACES } from "@content/course";
+import type { ModuleNumber } from "@content/types";
 import { IconEye, IconEyeOff, IconStar, IconStarFilled } from "@tabler/icons-react";
 import { Button, Card, PageTitle, Screen } from "@/components/ui";
 import { SkillRunner } from "@/components/skill-runner";
@@ -14,7 +16,7 @@ import { inRotation, SKILLS, skill } from "@/lib/skills";
 import type { SkillId } from "@/lib/types";
 
 const UNLOCK_TEXT = (s: (typeof SKILLS)[number]) =>
-  s.unlock.type === "day1" ? "Available from day 1" : s.unlock.type === "maintenance" ? "Unlocks after graduation" : `Unlocks in Module ${s.unlock.module}, session ${s.unlock.session}`;
+  s.unlock.type === "day1" ? "Available from day 1" : s.unlock.type === "maintenance" ? "Unlocks after graduation" : `Unlocks at ${PLACES[s.unlock.module as ModuleNumber].place}, lesson ${s.unlock.session}`;
 
 export default function Tools() {
   const { raw, d, now } = useAppData();

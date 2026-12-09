@@ -178,7 +178,7 @@ export default function Onboarding() {
       )}
 
       {step.screen === 2 && (
-        <Frame eyebrow={`Question ${step.q + 1} of 6`} title={PPCS6_ITEMS[step.q]} why={WHY[2]} sub={step.q === 0 ? PPCS6_PERIOD : "In the last 6 months."}>
+        <Frame eyebrow={`Question ${step.q + 1} of 6`} title={PPCS6_ITEMS[step.q]} why={WHY[2]} sub={PPCS6_PERIOD}>
           <Tiles
             label={PPCS6_ITEMS[step.q]}
             options={PPCS6_SCALE.map((_, n) => n + 1)}
@@ -197,7 +197,7 @@ export default function Onboarding() {
       {step.screen === 3 && (
         <Frame
           eyebrow="Your pattern"
-          title={["How often, in the last month?", "How long has this pattern lasted?", "How many times have you tried to quit or cut back?", "Your longest stretch without it, as an adult?"][step.q]}
+          title={["How often did you watch porn in the last month?", "How long has this pattern lasted?", "How many times have you tried to quit or cut back?", "What's the longest you've gone without it?"][step.q]}
           why={WHY[3]}
         >
           {(() => {
@@ -211,6 +211,7 @@ export default function Onboarding() {
               <Tiles
                 label="Choose one"
                 options={cfg.opts}
+                render={(v) => (cfg.k === "attempts" ? ({ None: "Never", "1–2": "1 or 2 times", "3+": "3 or more times" } as Record<string, string>)[v] ?? v : v)}
                 value={d[cfg.k]}
                 onChange={(v) => {
                   set(cfg.k, v);
@@ -226,7 +227,7 @@ export default function Onboarding() {
         <Frame
           eyebrow={`Values check, ${step.q + 1} of 2`}
           title={step.q === 0 ? "“Using porn goes against my values or beliefs.”" : "“I feel unable to control how much I use.”"}
-          sub="How much do you agree?"
+          sub="How true is this for you?"
           why={WHY[4]}
         >
           <Tiles

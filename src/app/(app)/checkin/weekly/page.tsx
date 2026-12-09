@@ -1,7 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { BackLink, Button, MoodPicker, Screen, Slider, TextInput, Tiles } from "@/components/ui";
+import { Button, MoodPicker, NumberPad, Screen, TextInput, Tiles } from "@/components/ui";
+import { QuizFlow, type QuizStep } from "@/components/quiz";
 import { DoneFill } from "@/components/done-fill";
 import { saveWeekly } from "@/lib/actions";
 import type { WeeklyCheckin } from "@/lib/types";
@@ -29,49 +30,121 @@ export default function Weekly() {
     else setDone(true);
   };
 
-  return (
-    <Screen>
-      <BackLink href="/today" />
-      <h1 className="text-[1.75rem]">Weekly check-in</h1>
-      <p className="text-muted">About the last 7 days.</p>
-      {done ? (
+  if (done)
+    return (
+      <Screen>
         <DoneFill text="Logged. See you next week." onDone={() => router.replace("/today")} />
-      ) : (
+      </Screen>
+    );
+
+  const steps: QuizStep[] = [
+    {
+      key: "lapses",
+      title: "How many times did you slip in the last 7 days?",
+      body: (next) => (
+        <Tiles
+          label="Slips"
+          options={[0, 1, 2, 3, 4]}
+          value={lapses}
+          render={(n) => ["None", "Once", "Twice", "3 times", "4 or more"][n]}
+          onChange={(v) => {
+            setLapses(v);
+            next();
+          }}
+        />
+      ),
+    },
+    {
+      key: "strongest",
+      title: "How strong was your strongest urge this week?",
+      sub: "1 is barely there, 10 is overwhelming.",
+      body: (next) => (
         <>
-          <section className="mt-6">
-            <h2 className="mb-3 text-lg">Slips this week</h2>
-            <Tiles label="Slips" options={[0, 1, 2, 3, 4]} value={lapses} onChange={setLapses} render={(n) => (n === 4 ? "4+" : String(n))} columns={3} />
-          </section>
-          <section className="mt-6">
-            <Slider label="Strongest urge this week" value={strongest} onChange={setStrongest} lowLabel="1 mild" highLabel="10 overwhelming" />
-          </section>
-          <section className="mt-2">
-            <h2 className="mb-3 text-lg">Stress level</h2>
-            <Tiles label="Stress" options={[1, 2, 3, 4, 5]} value={stress} onChange={setStress} render={(n) => ["1 Low", "2", "3", "4", "5 High"][n - 1]} columns={3} />
-          </section>
-          <section className="mt-6">
-            <h2 className="mb-3 text-lg">Sleep, most nights</h2>
-            <Tiles
-              label="Sleep"
-              options={["under6", "6to8", "over8"] as const}
-              value={sleep}
-              onChange={setSleep}
-              render={(v) => ({ under6: "Under 6 h", "6to8": "6–8 h", over8: "Over 8 h" })[v]}
-              columns={3}
-            />
-          </section>
-          <section className="mt-6">
-            <h2 className="mb-3 text-lg">How has your mood been?</h2>
-            <MoodPicker value={mood} onChange={setMood} />
-          </section>
-          <section className="mt-6">
-            <TextInput label="One win (optional)" value={win} onChange={setWin} maxLength={140} />
-          </section>
-          <Button full className="mt-6" disabled={!valid} onClick={save}>
+          <NumberPad
+            label="Strongest urge"
+            value={strongest}
+            onChange={(v) => {
+              setStrongest(v);
+              next();
+            }}
+          />
+          <Button
+            full
+            tone="quiet"
+            className="mt-3"
+            onClick={() => {
+              setStrongest(null);
+              next();
+            }}
+          >
+            I had no urges
+          </Button>
+        </>
+      ),
+    },
+    {
+      key: "stress",
+      title: "How stressed were you this week?",
+      body: (next) => (
+        <Tiles
+          label="Stress"
+          options={[1, 2, 3, 4, 5]}
+          value={stress}
+          render={(n) => ["Not at all", "A little", "Somewhat", "Very", "Extremely"][n - 1]}
+          onChange={(v) => {
+            setStress(v);
+            next();
+          }}
+        />
+      ),
+    },
+    {
+      key: "sleep",
+      title: "How much did you sleep on most nights?",
+      body: (next) => (
+        <Tiles
+          label="Sleep"
+          options={["under6", "6to8", "over8"] as const}
+          value={sleep}
+          render={(v) => ({ under6: "Less than 6 hours", "6to8": "6 to 8 hours", over8: "More than 8 hours" })[v]}
+          onChange={(v) => {
+            setSleep(v);
+            next();
+          }}
+        />
+      ),
+    },
+    {
+      key: "mood",
+      title: "How has your mood been this week?",
+      body: (next) => (
+        <MoodPicker
+          value={mood}
+          onChange={(v) => {
+            setMood(v);
+            next();
+          }}
+        />
+      ),
+    },
+    {
+      key: "win",
+      title: "What's one thing that went well this week?",
+      sub: "Optional. Small counts.",
+      body: () => (
+        <>
+          <TextInput label="One win" value={win} onChange={setWin} maxLength={140} />
+          <Button full className="mt-4" disabled={!valid} onClick={save}>
             Save
           </Button>
         </>
-      )}
+      ),
+    },
+  ];
+
+  return (
+    <Screen>
+      <QuizFlow steps={steps} />
     </Screen>
   );
 }

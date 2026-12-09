@@ -1,23 +1,24 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { BackLink, Button, Card, Eyebrow, MoodPicker, Screen, Tiles } from "@/components/ui";
+import { Button, Card, Eyebrow, MoodPicker, Screen, Tiles } from "@/components/ui";
 import { CheckinScene } from "@/components/art";
 import { DoneFill } from "@/components/done-fill";
+import { QuizFlow } from "@/components/quiz";
 import { useAppData } from "@/components/shell";
 import { saveMorning } from "@/lib/actions";
 import { matchPlan } from "@/lib/derive";
 import type { MorningCheckin } from "@/lib/types";
 
 const SLEEP: { v: MorningCheckin["sleep"]; l: string }[] = [
-  { v: "under6", l: "Under 6 hours" },
-  { v: "6to8", l: "6–8 hours" },
-  { v: "over8", l: "Over 8 hours" },
+  { v: "under6", l: "Less than 6 hours" },
+  { v: "6to8", l: "6 to 8 hours" },
+  { v: "over8", l: "More than 8 hours" },
 ];
 const RISK: { v: MorningCheckin["risk"]; l: string }[] = [
-  { v: "low", l: "Low" },
-  { v: "medium", l: "Medium" },
-  { v: "high", l: "High" },
+  { v: "low", l: "Calm. Nothing risky coming up" },
+  { v: "medium", l: "A few risky moments" },
+  { v: "high", l: "Risky. I'll need my plan" },
 ];
 
 export default function Morning() {
@@ -39,55 +40,100 @@ export default function Morning() {
     setDone(true);
   };
 
+  if (done)
+    return (
+      <Screen>
+        <CheckinScene kind="morning" />
+        <DoneFill text="Checked in. Have a steady day." onDone={() => router.replace("/today")} />
+      </Screen>
+    );
+
   return (
     <Screen>
-      <BackLink href="/today" />
-      <CheckinScene kind="morning" />
-      <h1 className="mt-5 text-[1.75rem]">Morning check-in</h1>
-      {done ? (
-        <DoneFill text="Checked in. Have a steady day." onDone={() => router.replace("/today")} />
-      ) : (
-        <>
-          <section className="mt-6">
-            <h2 className="mb-3 text-lg">How&apos;s your mood?</h2>
-            <MoodPicker value={mood} onChange={setMood} />
-          </section>
-          <section className="mt-6">
-            <h2 className="mb-3 text-lg">How long did you sleep?</h2>
-            <Tiles label="Sleep" options={SLEEP.map((s) => s.v)} value={sleep} onChange={setSleep} render={(v) => SLEEP.find((s) => s.v === v)!.l} columns={3} />
-          </section>
-          <section className="mt-6">
-            <h2 className="mb-3 text-lg">Risk today</h2>
-            <Tiles label="Risk today" options={RISK.map((r) => r.v)} value={risk} onChange={setRisk} render={(v) => RISK.find((r) => r.v === v)!.l} columns={3} />
-          </section>
-          {chosen && (
-            <section className="mt-6">
-              <Card tint="tide">
-                <Eyebrow>Today&apos;s plan</Eyebrow>
-                <p className="text-[1.0625rem]">
-                  <strong>If</strong> {chosen.ifText}, <strong>then</strong> {chosen.thenText}
-                </p>
-                {live.length > 1 && (
-                  <Button
-                    small
-                    tone="quiet"
-                    className="mt-1"
-                    onClick={() => {
-                      const i = live.findIndex((p) => p.id === chosen.id);
-                      setPlanId(live[(i + 1) % live.length].id ?? null);
-                    }}
-                  >
-                    Swap for another plan
-                  </Button>
+      <QuizFlow
+        art={<CheckinScene kind="morning" />}
+        steps={[
+          {
+            key: "mood",
+            title: "How are you feeling this morning?",
+            body: (next) => (
+              <MoodPicker
+                value={mood}
+                onChange={(v) => {
+                  setMood(v);
+                  next();
+                }}
+              />
+            ),
+          },
+          {
+            key: "sleep",
+            title: "How much did you sleep last night?",
+            body: (next) => (
+              <Tiles
+                label="Sleep"
+                options={SLEEP.map((s) => s.v)}
+                value={sleep}
+                render={(v) => SLEEP.find((s) => s.v === v)!.l}
+                onChange={(v) => {
+                  setSleep(v);
+                  next();
+                }}
+              />
+            ),
+          },
+          {
+            key: "risk",
+            title: "How risky does today look?",
+            sub: "Think about where you'll be, who you'll be with, and how you feel.",
+            body: (next) => (
+              <Tiles
+                label="Risk today"
+                options={RISK.map((r) => r.v)}
+                value={risk}
+                render={(v) => RISK.find((r) => r.v === v)!.l}
+                onChange={(v) => {
+                  setRisk(v);
+                  next();
+                }}
+              />
+            ),
+          },
+          {
+            key: "plan",
+            title: chosen ? "Your plan for today" : "All set",
+            sub: chosen ? "If the risky moment comes, this is what you'll do." : "You can add if-then plans in My plan.",
+            body: () => (
+              <>
+                {chosen && (
+                  <Card tint="tide">
+                    <Eyebrow>If, then</Eyebrow>
+                    <p className="text-[1.0625rem]">
+                      <strong>If</strong> {chosen.ifText}, <strong>then</strong> {chosen.thenText}
+                    </p>
+                    {live.length > 1 && (
+                      <Button
+                        small
+                        tone="quiet"
+                        className="mt-1"
+                        onClick={() => {
+                          const i = live.findIndex((p) => p.id === chosen.id);
+                          setPlanId(live[(i + 1) % live.length].id ?? null);
+                        }}
+                      >
+                        Swap for another plan
+                      </Button>
+                    )}
+                  </Card>
                 )}
-              </Card>
-            </section>
-          )}
-          <Button full className="mt-8" disabled={!mood || !sleep || !risk} onClick={save}>
-            {chosen ? "Confirm plan and check in" : "Check in"}
-          </Button>
-        </>
-      )}
+                <Button full className="mt-6" disabled={!mood || !sleep || !risk} onClick={save}>
+                  Check in
+                </Button>
+              </>
+            ),
+          },
+        ]}
+      />
     </Screen>
   );
 }

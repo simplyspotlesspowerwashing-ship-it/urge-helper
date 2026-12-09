@@ -1,177 +1,200 @@
 "use client";
 /**
- * The Voyage path. Read bottom to top: the course starts at night ("Your plan", already gold)
- * and climbs to dawn. Flat color bands per place, not a gradient.
+ * The course as a level path, top to bottom: one coloured banner per unit (module), round level
+ * buttons that zigzag down, a START bubble on the next one, gray locked levels after it.
  */
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { getSession, PLACES } from "@content/course";
 import type { ModuleNumber } from "@content/types";
 import { Milo } from "@/components/art";
-import { Sheet } from "@/components/ui";
+import { ButtonLink, Sheet } from "@/components/ui";
+import { PathNode, UNIT_COLORS, edgeOf, type NodeIconName, type NodeState } from "@/components/path";
 import { useAppData } from "@/components/shell";
 import { moduleOrderOf, nextFinishLine, projectedDays, unitTitle } from "@/lib/calendar";
 import { formatDay } from "@/lib/appday";
 import type { Unit } from "@/lib/types";
 
-/** Night to dawn, one flat band per stop (index 0 = first place, 6 = graduation). */
-const BANDS = ["#1b2a3a", "#22364a", "#2b4459", "#3a5468", "#5b6878", "#a08479", "#e9b98a"];
-const BAND_INK = ["#e8eef2", "#e8eef2", "#e8eef2", "#e8eef2", "#f5f1ea", "#1c2630", "#1c2630"];
+/** Zigzag offsets in px, repeating: centre, right, far right, right, centre, left, far left, left. */
+const ZIG = [0, 52, 78, 52, 0, -52, -78, -52];
 
-type NodeState = "done" | "current" | "upcoming";
+const KIND_ICON: Record<Unit["kind"], NodeIconName> = {
+  session: "lesson",
+  apply: "apply",
+  review: "review",
+  practice: "practice",
+  targeted: "review",
+  graduation: "trophy",
+};
+const KIND_NAME: Record<Unit["kind"], string> = {
+  session: "Lesson",
+  apply: "Real-world task",
+  review: "Weekly review",
+  practice: "Practice",
+  targeted: "Review",
+  graduation: "Graduation",
+};
 
-function NodeIcon({ kind, state }: { kind: Unit["kind"] | "plan"; state: NodeState }) {
-  const fill = state === "done" ? "var(--c-dawn)" : state === "current" ? "var(--c-surface)" : "transparent";
-  const stroke = state === "upcoming" ? "currentColor" : "var(--c-dawn-edge, #8c6220)";
-  const common = { fill, stroke, strokeWidth: 3 } as const;
-  switch (kind) {
-    case "apply":
-      return (
-        <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden>
-          <path d="M14 42V8" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-          <path d="M15 9h20l-5 7 5 7H15z" {...common} strokeLinejoin="round" />
-        </svg>
-      );
-    case "review":
-      return (
-        <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden>
-          <path d="M18 42l3-26h6l3 26z" {...common} strokeLinejoin="round" />
-          <rect x="19" y="9" width="10" height="7" rx="2" {...common} />
-          <path d="M24 5v4" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-        </svg>
-      );
-    case "practice":
-    case "targeted":
-      return (
-        <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden>
-          <path d="M24 8c9 0 16 8 16 18 0 7-4 12-16 12S8 33 8 26C8 16 15 8 24 8z" {...common} />
-          <path d="M24 12v24M17 15l3 20M31 15l-3 20" stroke="currentColor" strokeWidth="2" opacity="0.6" />
-        </svg>
-      );
-    case "graduation":
-      return (
-        <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden>
-          <circle cx="24" cy="24" r="12" {...common} />
-          <path d="M24 3v6M24 39v6M3 24h6M39 24h6M9 9l4 4M35 35l4 4M39 9l-4 4M9 39l4-4" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-        </svg>
-      );
-    default:
-      return (
-        <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden>
-          <circle cx="24" cy="24" r="18" {...common} />
-          <circle cx="24" cy="24" r="8" fill="none" stroke={state === "upcoming" ? "currentColor" : stroke} strokeWidth="3" />
-          <path d="M24 6v10M24 32v10M6 24h10M32 24h10" stroke={state === "upcoming" ? "currentColor" : stroke} strokeWidth="3" />
-        </svg>
-      );
-  }
-}
+type Picked = { u: Unit; state: NodeState; color: string; when: string | null; level: string };
 
 export default function Course() {
   const { raw, d } = useAppData();
   const course = d.course;
-  const [preview, setPreview] = useState<{ title: string; when: string } | null>(null);
-  const currentRef = useRef<HTMLLIElement>(null);
+  const [picked, setPicked] = useState<Picked | null>(null);
+  const currentRef = useRef<HTMLDivElement>(null);
+  // Which unit's banner has scrolled under the top edge; null while the first banner is in view.
+  const [inUnit, setInUnit] = useState<number | null>(null);
   useEffect(() => {
     currentRef.current?.scrollIntoView({ block: "center" });
+    const onScroll = () => {
+      let found: number | null = null;
+      document.querySelectorAll<HTMLElement>("[data-unit-banner]").forEach((el) => {
+        if (el.getBoundingClientRect().bottom < 8) found = Number(el.dataset.unitBanner);
+      });
+      setInUnit(found);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
   if (!course) return null;
   const order = moduleOrderOf(course);
   const finish = nextFinishLine(course);
   const projected = projectedDays(course, d.today);
   const title = (u: Unit) => unitTitle(u, (m, n) => getSession(m, n).title);
+  const doneToday = course.unitDays.at(-1) === d.today && !course.halfDone;
+  const canStartNow = !d.paused && !course.graduatedDay && (!doneToday || d.canStart);
 
-  // Group units by place, in course order; graduation is its own last group.
-  const groups: { key: string; module: ModuleNumber | null; band: number; units: { u: Unit; idx: number }[] }[] = [];
+  // Group units by unit (module) in course order; graduation is its own last group.
+  const groups: { key: string; module: ModuleNumber | null; n: number; units: { u: Unit; idx: number }[] }[] = [];
   course.units.forEach((u, idx) => {
     const key = u.kind === "graduation" ? "grad" : `m${u.module}`;
-    let g = groups.find((x) => x.key === key && x === groups.at(-1));
-    if (!g) {
-      const band = u.kind === "graduation" ? 6 : Math.max(0, order.indexOf(u.module as ModuleNumber));
-      g = { key, module: u.kind === "graduation" ? null : (u.module as ModuleNumber), band, units: [] };
+    let g = groups.at(-1);
+    if (!g || g.key !== key) {
+      g = { key, module: u.kind === "graduation" ? null : (u.module as ModuleNumber), n: u.kind === "graduation" ? 7 : order.indexOf(u.module as ModuleNumber) + 1, units: [] };
       groups.push(g);
     }
     g.units.push({ u, idx });
   });
 
-  const stateOf = (idx: number): NodeState => (course.completed[course.units[idx].id] ? "done" : idx === course.position ? "current" : "upcoming");
+  const stateOf = (idx: number): NodeState => (course.completed[course.units[idx].id] ? "done" : idx === course.position ? "current" : "locked");
+  const colorOf = (n: number) => UNIT_COLORS[Math.min(n, 7) - 1];
+  const curGroup = inUnit == null ? null : groups[inUnit];
+  const curColor = curGroup ? colorOf(curGroup.n) : UNIT_COLORS[0];
+  let zig = 0;
 
   return (
     <div className="pb-40">
-      <header className="sticky top-0 z-30 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur">
-        <div className="mx-auto max-w-[34rem]">
-          <h1 className="font-display text-xl">Your voyage</h1>
-          <p className="text-[0.9375rem] text-muted">
-            {course.graduatedDay ? "Course complete. You're on the Coastline now." : finish ? `${finish.count} ${finish.count === 1 ? "session" : "sessions"} to ${finish.label}` : ""}
-          </p>
+      {/* Sticky banner for the unit you're in, like a chapter heading. */}
+      <header
+        className={`sticky top-0 z-30 px-3 pt-3 pb-2 transition-opacity duration-200 ${curGroup ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        style={{ background: "var(--c-course-bg)", marginBottom: -72 }}
+        aria-hidden={!curGroup}
+      >
+        <div className="mx-auto flex max-w-[34rem] items-center justify-between gap-3 rounded-2xl px-4 py-3 text-white" style={{ background: curColor, boxShadow: `0 4px 0 0 ${edgeOf(curColor)}` }}>
+          <div className="min-w-0">
+            <p className="text-[0.8125rem] font-extrabold tracking-wide uppercase opacity-90">
+              {curGroup?.module ? `Unit ${curGroup.n}` : "Finish line"}
+            </p>
+            <p className="font-display truncate text-lg leading-tight">{curGroup?.module ? PLACES[curGroup.module].place : "Graduation"}</p>
+          </div>
+          {finish && <p className="shrink-0 text-right text-[0.8125rem] font-semibold opacity-90">{finish.count} {finish.count === 1 ? "level" : "levels"}<br />to {finish.label}</p>}
         </div>
       </header>
-      <ol className="flex flex-col-reverse" aria-label="Course path, first stop at the bottom">
-        {/* First node: Your plan, already done. */}
-        <li style={{ background: BANDS[0], color: BAND_INK[0] }} className="py-8">
-          <div className="mx-auto flex max-w-[34rem] items-center gap-4 px-6">
-            <NodeIcon kind="plan" state="done" />
-            <div>
-              <p className="font-display text-lg">Your plan</p>
-              <p className="text-sm opacity-80">Built {formatDay(d.start)}</p>
-            </div>
-          </div>
-        </li>
-        {groups.map((g, gi) => (
-          <li key={`${g.key}-${gi}`} style={{ background: BANDS[g.band], color: BAND_INK[g.band] }}>
-            <ol className="mx-auto flex max-w-[34rem] flex-col-reverse px-6 py-6">
-              <li className="mb-2">
-                <div className="rounded-[var(--radius-card)] border-2 border-current/20 p-4">
-                  <p className="text-xs font-bold tracking-wider uppercase opacity-75">{g.module ? `Module ${g.band + 1}` : "Dawn"}</p>
-                  <p className="font-display text-xl">{g.module ? PLACES[g.module].place : "Graduation"}</p>
-                  <p className="text-sm opacity-80">{g.module ? PLACES[g.module].idea : "What changed, in numbers"}</p>
-                </div>
-              </li>
-              {g.units.map(({ u, idx }, k) => {
-                const st = stateOf(idx);
-                const offset = ["ml-0", "ml-16", "ml-28", "ml-16"][k % 4];
-                const label = `${title(u)}, ${st === "done" ? "done" : st === "current" ? "current" : "upcoming"}`;
-                const inner = (
-                  <span className={`flex items-center gap-3 ${st === "current" ? "anim-bob" : ""}`}>
-                    <NodeIcon kind={u.kind} state={st} />
-                    <span className="text-left">
-                      <span className="block font-semibold">{title(u)}</span>
-                      {st === "upcoming" && projected[idx - course.position] && <span className="block text-sm opacity-75">{formatDay(projected[idx - course.position])}</span>}
-                      {st === "current" && <span className="block text-sm font-bold">Today</span>}
+
+      <div className="mx-auto max-w-[34rem] px-4">
+        {/* Day one: building the plan already counts. */}
+        <div className="mt-6 flex flex-col items-center">
+          <PathNode state="done" color={UNIT_COLORS[0]} icon="plan" label={`Your plan, built ${formatDay(d.start)}. Done`} size={64} href="/plan" />
+          <p className="mt-3 text-center text-[0.875rem] font-semibold text-muted">Your plan · built {formatDay(d.start, { month: "short", day: "numeric" })}</p>
+        </div>
+
+        {groups.map((g, gi) => {
+          const color = colorOf(g.n);
+          const doneCount = g.units.filter(({ idx }) => stateOf(idx) === "done").length;
+          return (
+            <section key={`${g.key}-${gi}`} className="mt-10" aria-label={g.module ? `Unit ${g.n}, ${PLACES[g.module].place}` : "Graduation"}>
+              <div data-unit-banner={gi} className="rounded-2xl px-5 py-4 text-white" style={{ background: color, boxShadow: `0 5px 0 0 ${edgeOf(color)}` }}>
+                <p className="text-[0.8125rem] font-extrabold tracking-wide uppercase opacity-90">{g.module ? `Unit ${g.n}` : "Finish line"}</p>
+                <h2 className="font-display text-[1.375rem] leading-tight">{g.module ? PLACES[g.module].place : "Graduation"}</h2>
+                <p className="mt-0.5 text-[0.9375rem] opacity-95">{g.module ? PLACES[g.module].idea : "See what changed, in your own numbers"}</p>
+                {g.module && (
+                  <div className="mt-3 flex items-center gap-2">
+                    <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/30">
+                      <div className="h-full rounded-full bg-white" style={{ width: `${(doneCount / g.units.length) * 100}%` }} />
+                    </div>
+                    <span className="text-[0.8125rem] font-bold">
+                      {doneCount}/{g.units.length}
                     </span>
-                    {st === "current" && raw.settings.milo && <Milo pose="paddling" size={56} />}
-                  </span>
-                );
-                const doneHref = u.kind === "session" && u.sessions ? `/learn#m${u.module}s${u.sessions[0]}` : null;
-                return (
-                  <li key={u.id} ref={st === "current" ? currentRef : undefined} className={`my-2 ${offset}`}>
-                    {st === "current" && !course.graduatedDay ? (
-                      <Link href="/session" aria-label={label} className="inline-flex min-h-12 items-center">
-                        {inner}
-                      </Link>
-                    ) : st === "done" && doneHref ? (
-                      <Link href={doneHref} aria-label={`${label}. Reopen in Learn`} className="inline-flex min-h-12 items-center">
-                        {inner}
-                      </Link>
-                    ) : (
-                      <button
-                        type="button"
-                        aria-label={label}
-                        className="inline-flex min-h-12 items-center"
-                        onClick={() => setPreview({ title: title(u), when: st === "done" ? "Done" : projected[idx - course.position] ? `Planned for ${formatDay(projected[idx - course.position])}` : "" })}
-                      >
-                        {inner}
-                      </button>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-          </li>
-        ))}
-      </ol>
-      <Sheet open={!!preview} onClose={() => setPreview(null)} title={preview?.title ?? ""}>
-        <p className="text-muted">{preview?.when}</p>
-        <p className="mt-2">The course opens one stop a day. Missed days never count against you: it waits.</p>
+                  </div>
+                )}
+              </div>
+
+              <ol className="relative mt-10 flex flex-col items-center gap-9">
+                {g.units.map(({ u, idx }, k) => {
+                  const st = stateOf(idx);
+                  const x = ZIG[zig++ % ZIG.length];
+                  const when = st === "locked" && projected[idx - course.position] ? formatDay(projected[idx - course.position]) : null;
+                  const level = `${KIND_NAME[u.kind]} · level ${k + 1} of ${g.units.length}`;
+                  const isNext = st === "current";
+                  const startable = isNext && canStartNow;
+                  const label = `${title(u)}. ${st === "done" ? "Done" : isNext ? (startable ? "Start" : "Up next") : "Locked"}`;
+                  return (
+                    <li key={u.id} className="relative flex flex-col items-center" style={{ transform: `translateX(${x}px)` }}>
+                      <div ref={isNext ? currentRef : undefined} className={isNext ? "mt-6" : ""}>
+                        <PathNode
+                          state={st}
+                          color={color}
+                          icon={KIND_ICON[u.kind]}
+                          label={label}
+                          size={u.kind === "graduation" ? 88 : 76}
+                          bubble={isNext ? (startable ? "START" : course.graduatedDay ? undefined : "TOMORROW") : undefined}
+                          href={startable ? "/session" : undefined}
+                          onClick={startable ? undefined : () => setPicked({ u, state: st, color, when, level })}
+                        />
+                      </div>
+                      {isNext && (
+                        <p className="mt-4 max-w-[15rem] text-center text-[0.9375rem] font-bold" style={{ color: "var(--c-text)" }}>
+                          {title(u)}
+                        </p>
+                      )}
+                      {isNext && raw.settings.milo && (
+                        <span className="pointer-events-none absolute top-6" style={{ [x > 0 ? "right" : "left"]: "calc(100% + 18px)" }} aria-hidden>
+                          <Milo pose="paddling" size={64} />
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          );
+        })}
+      </div>
+
+      <Sheet open={!!picked} onClose={() => setPicked(null)} title={picked ? title(picked.u) : ""}>
+        {picked && (
+          <>
+            <p className="text-[0.8125rem] font-extrabold tracking-wide uppercase" style={{ color: picked.color }}>
+              {picked.level}
+            </p>
+            {picked.state === "done" ? (
+              <>
+                <p className="mt-2">Done. You can reread the lessons any time.</p>
+                {picked.u.kind === "session" && picked.u.sessions && (
+                  <ButtonLink href={`/learn#m${picked.u.module}s${picked.u.sessions[0]}`} full tone="secondary" className="mt-4">
+                    Reread in Learn
+                  </ButtonLink>
+                )}
+              </>
+            ) : picked.state === "current" ? (
+              <p className="mt-2">{d.paused ? "The course is paused. Resume it in Me." : "You've done today's level. This one opens tomorrow."}</p>
+            ) : (
+              <p className="mt-2">
+                Locked. Finish the levels before it first.{picked.when ? ` Planned for ${picked.when}.` : ""} One level opens a day, and missed days never count against you.
+              </p>
+            )}
+          </>
+        )}
       </Sheet>
     </div>
   );
