@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/base";
 import Link from "next/link";
 import Image from "next/image";
 import { LANDING } from "@content/landing";
@@ -49,7 +50,7 @@ export default function Landing() {
             <div className="absolute -bottom-10 left-1/2 w-[46%] max-w-[220px] -translate-x-1/2 md:left-auto md:right-6 md:translate-x-0">
               <div className="rounded-[28px] bg-[#0F1720] p-2">
                 <Image
-                  src="/screens/today.png"
+                  src={withBase("/screens/today.png")}
                   alt="The Today screen: a morning check-in card, today's session, and counters for practice days and clean days."
                   width={390}
                   height={844}

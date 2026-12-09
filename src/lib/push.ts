@@ -1,4 +1,5 @@
 "use client";
+import { withBase } from "@/lib/base";
 /**
  * Reminders through the push service. SPEC.md fix: the service stores only the push address,
  * reminder times, and time zone. The device decides what each reminder says.
@@ -48,7 +49,7 @@ export async function disableNotifications(): Promise<void> {
     const reg = await navigator.serviceWorker?.getRegistration();
     const sub = await reg?.pushManager.getSubscription();
     if (sub) {
-      await fetch("/api/push/subscribe", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(() => undefined);
+      await fetch(withBase("/api/push/subscribe"), { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(() => undefined);
       await sub.unsubscribe();
     }
   } catch {
@@ -86,7 +87,7 @@ export async function syncReminders(list: Reminder[], local: { wording: "neutral
   const h = hash(sub.endpoint + times.join(",") + tz);
   const prev = await getMeta("reminderSync");
   if (prev?.hash === h) return;
-  const res = await fetch("/api/push/subscribe", {
+  const res = await fetch(withBase("/api/push/subscribe"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ subscription: sub.toJSON(), times, tz }),

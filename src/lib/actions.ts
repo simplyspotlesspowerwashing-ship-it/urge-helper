@@ -1,4 +1,5 @@
 "use client";
+import { withBase } from "@/lib/base";
 /**
  * Every write the app makes. Each action keeps the adaptive rules and anonymous events in step.
  */
@@ -42,7 +43,7 @@ let flagsCache: Flags | null = null;
 export async function loadFlags(): Promise<Flags | null> {
   if (flagsCache) return flagsCache;
   try {
-    const res = await fetch("/flags.json", { cache: "no-store" });
+    const res = await fetch(withBase("/flags.json"), { cache: "no-store" });
     if (res.ok) flagsCache = (await res.json()) as Flags;
   } catch {
     /* offline: no experiments */

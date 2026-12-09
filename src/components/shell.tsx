@@ -1,4 +1,5 @@
 "use client";
+import { withBase } from "@/lib/base";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
@@ -51,7 +52,7 @@ export function applyDisplay(s: Pick<Settings, "theme" | "textSize" | "reduceMot
     /* storage blocked */
   }
   const link = document.querySelector<HTMLLinkElement>("link[rel=manifest]");
-  const want = s.discreet ? "/manifest-discreet.webmanifest" : "/manifest.webmanifest";
+  const want = withBase(s.discreet ? "/manifest-discreet.webmanifest" : "/manifest.webmanifest");
   if (link && !link.href.endsWith(want)) link.href = want;
   const apple = document.querySelector<HTMLMetaElement>("meta[name=apple-mobile-web-app-title]");
   if (apple) apple.content = s.discreet ? "Helper" : "Urge Helper";
@@ -61,7 +62,7 @@ export function applyDisplay(s: Pick<Settings, "theme" | "textSize" | "reduceMot
 export function GlobalEffects({ settings }: { settings?: Settings }) {
   useEffect(() => {
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
-      navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => undefined);
+      navigator.serviceWorker.register(withBase("/sw.js"), { scope: withBase("/"), updateViaCache: "none" }).catch(() => undefined);
     }
     const onBip = (e: Event) => {
       e.preventDefault();

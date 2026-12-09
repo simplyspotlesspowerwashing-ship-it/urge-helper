@@ -1,5 +1,5 @@
 import { test } from "@playwright/test";
-import { onboard } from "./helpers";
+import { onboard, u } from "./helpers";
 
 // Screenshot tour of the main screens. Run with: TOUR=/path/to/dir npx playwright test tour
 const dir = process.env.TOUR;
@@ -11,7 +11,7 @@ test("tour", async ({ page }) => {
     await page.waitForTimeout(700);
     await page.screenshot({ path: `${dir}/${name}.png`, fullPage: true });
   };
-  await page.goto("/");
+  await page.goto(u("/"));
   await shot("01-landing");
   await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { get: () => true }));
   await onboard(page);
@@ -26,7 +26,7 @@ test("tour", async ({ page }) => {
     ["09-help", "/help"],
     ["10-session", "/session"],
   ] as const) {
-    await page.goto(path);
+    await page.goto(u(path));
     await shot(n);
   }
 });

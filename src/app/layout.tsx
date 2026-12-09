@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/base";
 import type { Metadata, Viewport } from "next";
 import { Inter, Nunito } from "next/font/google";
 import "./globals.css";
@@ -12,8 +13,8 @@ export const metadata: Metadata = {
   applicationName: "Helper",
   appleWebApp: { capable: true, title: "Helper", statusBarStyle: "default" },
   icons: {
-    icon: [{ url: "/icons/leaf-192.png", sizes: "192x192", type: "image/png" }],
-    apple: [{ url: "/icons/leaf-180.png", sizes: "180x180" }],
+    icon: [{ url: withBase("/icons/leaf-192.png"), sizes: "192x192", type: "image/png" }],
+    apple: [{ url: withBase("/icons/leaf-180.png"), sizes: "180x180" }],
   },
   formatDetection: { telephone: false },
   referrer: "no-referrer",
@@ -38,14 +39,14 @@ const bootScript = `(function(){try{var d=document.documentElement;var g=functio
 var t=g('uh-theme','system');var dark=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);
 d.dataset.theme=dark?'dark':'light';d.dataset.text=g('uh-text','default');var m=g('uh-motion','device');
 if(m==='on')d.dataset.motion='reduce';if(m==='off')d.dataset.motion='full';
-if(g('uh-discreet','1')==='0'){var l=document.querySelector('link[rel=manifest]');if(l)l.href='/manifest.webmanifest';
+if(g('uh-discreet','1')==='0'){var l=document.querySelector('link[rel=manifest]');if(l)l.href='${withBase("/manifest.webmanifest")}';
 var a=document.querySelector('meta[name=apple-mobile-web-app-title]');if(a)a.content='Urge Helper';}}catch(e){}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${nunito.variable} ${inter.variable}`} data-theme="light" suppressHydrationWarning>
       <head>
-        <link rel="manifest" href="/manifest-discreet.webmanifest" />
+        <link rel="manifest" href={withBase("/manifest-discreet.webmanifest")} />
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
       <body>

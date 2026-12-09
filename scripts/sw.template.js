@@ -1,10 +1,12 @@
 /* Urge Helper service worker. Generated from scripts/sw.template.js by scripts/build-sw.mjs. */
 const VERSION = "__VERSION__";
 const CACHE = `uh-${VERSION}`;
-const ROUTES = __ROUTES__;
-const ASSETS = ["/manifest.webmanifest", "/manifest-discreet.webmanifest", "/flags.json", "/screens/today.png", "/icons/leaf-192.png", "/icons/wave-192.png", "/icons/badge-72.png"];
+// BASE is the path the site is served under ("" normally, "/urge-helper" on the Pages preview).
+const BASE = "__BASE__";
+const ROUTES = __ROUTES__.map((r) => BASE + r);
+const ASSETS = ["/manifest.webmanifest", "/manifest-discreet.webmanifest", "/flags.json", "/screens/today.png", "/icons/leaf-192.png", "/icons/wave-192.png", "/icons/badge-72.png"].map((a) => BASE + a);
 
-const STATIC_RE = /\/_next\/static\/[^"'\s)]+/g;
+const STATIC_RE = new RegExp(BASE.replace(/[/]/g, "\\/") + "\\/_next\\/static\\/[^\"'\\s)]+", "g");
 
 async function precache() {
   const cache = await caches.open(CACHE);
@@ -55,9 +57,9 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname.startsWith(BASE + "/api/")) return;
 
-  if (url.pathname.startsWith("/_next/static/")) {
+  if (url.pathname.startsWith(BASE + "/_next/static/")) {
     event.respondWith(
       caches.match(req).then(
         (hit) =>
@@ -90,8 +92,10 @@ self.addEventListener("fetch", (event) => {
           return (
             (await cache.match(url.pathname)) ||
             (await cache.match(url.pathname.replace(/\/$/, ""))) ||
-            (url.pathname.startsWith("/urge") ? await cache.match("/urge") : null) ||
-            (await cache.match("/today")) ||
+            (await cache.match(url.pathname + "/")) ||
+            (url.pathname.startsWith(BASE + "/urge") ? (await cache.match(BASE + "/urge")) || (await cache.match(BASE + "/urge/")) : null) ||
+            (await cache.match(BASE + "/today")) ||
+            (await cache.match(BASE + "/today/")) ||
             new Response("<h1>Offline</h1><p>Open the app again when you have a connection.</p>", { headers: { "Content-Type": "text/html" } })
           );
         }
@@ -148,12 +152,12 @@ self.addEventListener("push", (event) => {
       let body = kind === "milestone" ? `${pick.value} days. That's real progress.` : TEXT[kind] || TEXT.fallback;
       if (kind === "session" && data && data.sessionMinutes) body = `Today's ${data.sessionMinutes}-minute session is ready.`;
       if (data && data.wording === "personal" && data.valueWord && kind !== "milestone") body = `${body} For ${data.valueWord.toLowerCase()}.`;
-      const url = (data && data.urls && data.urls[kind]) || "/today";
+      const url = BASE + ((data && data.urls && data.urls[kind]) || "/today");
       await self.registration.showNotification(data && data.appName ? data.appName : "Helper", {
         body,
         tag: kind,
-        icon: "/icons/leaf-192.png",
-        badge: "/icons/badge-72.png",
+        icon: BASE + "/icons/leaf-192.png",
+        badge: BASE + "/icons/badge-72.png",
         data: { url },
       });
     })(),
@@ -162,7 +166,7 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || "/today";
+  const url = (event.notification.data && event.notification.data.url) || BASE + "/today";
   event.waitUntil(
     (async () => {
       const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });

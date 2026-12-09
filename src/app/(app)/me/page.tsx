@@ -1,4 +1,5 @@
 "use client";
+import { withBase } from "@/lib/base";
 /** Me: every setting (SPEC.md "Settings and toggles"), partner link, notifications, and data controls. */
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
@@ -420,7 +421,7 @@ export default function Me() {
             await disableNotifications().catch(() => undefined);
             await deleteEverything();
             // A full load, so nothing from the old session stays in memory.
-            window.location.replace("/");
+            window.location.replace(withBase("/"));
           }}
         >
           Delete everything

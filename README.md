@@ -84,3 +84,19 @@ Vercel Hobby only runs crons once a day, so use an external scheduler (for examp
 - `src/components`: shared UI, skill runners, course exercises, charts
 - `src/lib`: data model, scheduling, scoring, and other logic (unit tested)
 - `src/server`: push service
+
+## Preview on GitHub Pages
+
+`.github/workflows/pages.yml` builds a static version and publishes it to `https://<owner>.github.io/urge-helper/` on each push. It has no server, so reminders are off; everything else works, including offline use and installing to the home screen.
+
+One-time setup: repository Settings → Pages → Source: **GitHub Actions**.
+
+Test the static build locally:
+
+```bash
+rm -rf src/app/api && STATIC_EXPORT=1 PAGES_BASE_PATH=/urge-helper npm run build && git checkout src/app/api
+```
+
+```bash
+E2E_BASE=/urge-helper npx playwright test -c playwright.pages.config.ts --trace off
+```

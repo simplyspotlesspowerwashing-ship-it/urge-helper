@@ -1,9 +1,15 @@
 import type { NextConfig } from "next";
 
+// STATIC_EXPORT=1 builds the static preview (GitHub Pages): no server routes, served under PAGES_BASE_PATH.
+const staticExport = process.env.STATIC_EXPORT === "1";
+const basePath = staticExport ? process.env.PAGES_BASE_PATH ?? "" : "";
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  ...(staticExport ? { output: "export" as const, basePath, trailingSlash: true, images: { unoptimized: true } } : {}),
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
+  // Not supported with output: "export", so the static preview builds without them.
+  cacheComponents: !staticExport,
+  partialPrefetching: !staticExport,
   turbopack: {
     rules: {
       "*.css": {

@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { onboard } from "./helpers";
+import { onboard, u } from "./helpers";
 
 test("landing page explains and links to start, with no fake numbers", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(u("/"));
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const text = await page.locator("body").innerText();
   expect(text).not.toMatch(/!/);
@@ -12,11 +12,11 @@ test("landing page explains and links to start, with no fake numbers", async ({ 
 });
 
 test("under-18 sees teen resources and no access", async ({ page }) => {
-  await page.goto("/start");
+  await page.goto(u("/start"));
   await page.getByLabel("Year you were born").selectOption({ index: 5 });
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("This program is for adults")).toBeVisible();
-  await page.goto("/today");
+  await page.goto(u("/today"));
   await expect(page).toHaveURL(/\/start/);
 });
 
@@ -52,7 +52,7 @@ test("urge review: rating drops to a win and is logged", async ({ page }) => {
 test("urge review: still strong leads to escalation, second skill, then compassion and help", async ({ page }) => {
   await onboard(page);
   await page.clock.install();
-  await page.goto("/urge");
+  await page.goto(u("/urge"));
   await page.getByRole("button", { name: "Start" }).click();
   await page.getByRole("button", { name: "Skip" }).click();
   await page.getByRole("radio", { name: "9" }).click();
@@ -79,7 +79,7 @@ test("urge review: still strong leads to escalation, second skill, then compassi
 
 test("leaving the urge review asks one optional tap", async ({ page }) => {
   await onboard(page);
-  await page.goto("/urge");
+  await page.goto(u("/urge"));
   await page.getByRole("button", { name: "Start" }).click();
   await page.getByRole("button", { name: "Leave" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
@@ -89,7 +89,7 @@ test("leaving the urge review asks one optional tap", async ({ page }) => {
 
 test("slip protocol keeps clean days, saves a plan, and marks the evening", async ({ page }) => {
   await onboard(page);
-  await page.goto("/urge");
+  await page.goto(u("/urge"));
   await page.getByRole("link", { name: "I already slipped" }).click();
   await expect(page.getByText("A slip is part of most recoveries.")).toBeVisible();
   await expect(page.getByText(/doesn.t erase your progress/)).toBeVisible();
@@ -107,15 +107,15 @@ test("slip protocol keeps clean days, saves a plan, and marks the evening", asyn
   await expect(page.getByText("Back on track.")).toBeVisible();
   const body = await page.locator("body").innerText();
   expect(body).not.toMatch(/start over|reset to 0|0 days/i);
-  await page.goto("/plan");
+  await page.goto(u("/plan"));
   await expect(page.getByText(/I'm in the bedroom/).first()).toBeVisible();
-  await page.goto("/checkin/evening");
+  await page.goto(u("/checkin/evening"));
   await expect(page.getByRole("radio", { name: "Yes" })).toHaveAttribute("aria-checked", "true");
 });
 
 test("morning and evening check-ins complete", async ({ page }) => {
   await onboard(page);
-  await page.goto("/checkin/evening");
+  await page.goto(u("/checkin/evening"));
   await page.getByRole("radio", { name: "No" }).click();
   await page.getByRole("radio", { name: "0" }).click();
   await page.getByRole("button", { name: /Save|Done|Finish/ }).first().click();
@@ -124,7 +124,7 @@ test("morning and evening check-ins complete", async ({ page }) => {
 
 test("first session runs lesson, exercise, reflection, rating", async ({ page }) => {
   await onboard(page);
-  await page.goto("/session");
+  await page.goto(u("/session"));
   await page.getByRole("button", { name: "To the exercise" }).click();
   // Night/bedroom profile starts with Module 1 regardless; session 1 is the jobs exercise.
   await page.getByRole("button", { name: "Stress relief" }).click();
@@ -146,26 +146,27 @@ test("first session runs lesson, exercise, reflection, rating", async ({ page })
   await page.getByRole("button", { name: "Save" }).click();
   await page.getByRole("radio", { name: "Useful" }).click();
   await expect(page.getByText("Session done.")).toBeVisible();
-  await page.goto("/session");
+  await page.goto(u("/session"));
   await expect(page.getByText("Done for today.")).toBeVisible();
-  await page.goto("/learn");
+  await page.goto(u("/learn"));
   await expect(page.getByText("What it does for you")).toBeVisible();
 });
 
 test("settings: delete everything returns to a fresh start", async ({ page }) => {
   await onboard(page);
-  await page.goto("/me");
+  await page.goto(u("/me"));
   await page.getByRole("button", { name: "Delete everything" }).click();
   await page.getByLabel('Type "delete" to confirm').fill("delete");
   await page.getByRole("dialog").getByRole("button", { name: "Delete everything" }).click();
-  await expect(page).toHaveURL(/\/$/);
-  await page.goto("/today");
+  // Exactly the landing page (with trailing slashes, "/me/" would also end in "/").
+  await expect(page).toHaveURL((url) => url.pathname === u("/"));
+  await page.goto(u("/today"));
   await expect(page).toHaveURL(/\/start/);
 });
 
 test("PIN lock: app asks for it, urge tool and help do not", async ({ page }) => {
   await onboard(page);
-  await page.goto("/me");
+  await page.goto(u("/me"));
   await page.getByRole("switch", { name: /App lock/ }).click();
   const dialog = page.getByRole("dialog");
   for (const k of ["1", "2", "3", "4"]) await dialog.getByRole("button", { name: k, exact: true }).click();
@@ -174,17 +175,17 @@ test("PIN lock: app asks for it, urge tool and help do not", async ({ page }) =>
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("switch", { name: /App lock/ })).toBeChecked();
   await page.evaluate(() => sessionStorage.clear());
-  await page.goto("/today");
+  await page.goto(u("/today"));
   await expect(page.getByText("Enter your PIN")).toBeVisible();
   for (const k of ["9", "9", "9", "9"]) await page.getByRole("button", { name: k, exact: true }).click();
   await expect(page.getByText("That PIN didn't match. Try again.")).toBeVisible();
   for (const k of ["1", "2", "3", "4"]) await page.getByRole("button", { name: k, exact: true }).click();
   await expect(page.getByRole("link", { name: "Today" }).first()).toBeVisible();
   await page.evaluate(() => sessionStorage.clear());
-  await page.goto("/urge");
+  await page.goto(u("/urge"));
   await expect(page.getByText("You’ve got this. Let’s ride it out.")).toBeVisible();
   // Crisis lines are never behind the PIN.
-  await page.goto("/help");
+  await page.goto(u("/help"));
   await expect(page.getByText("988 Suicide & Crisis Lifeline").first()).toBeVisible();
   await expect(page.getByText("Enter your PIN")).toHaveCount(0);
 });
@@ -198,13 +199,13 @@ test("works offline once loaded: urge tool and today", async ({ page, context })
   });
   await page.waitForTimeout(1500);
   await context.setOffline(true);
-  await page.goto("/urge");
+  await page.goto(u("/urge"));
   await expect(page.getByText("You’ve got this. Let’s ride it out.")).toBeVisible();
   // Crisis lines are never behind the PIN.
-  await page.goto("/help");
+  await page.goto(u("/help"));
   await expect(page.getByText("988 Suicide & Crisis Lifeline").first()).toBeVisible();
   await expect(page.getByText("Enter your PIN")).toHaveCount(0);
-  await page.goto("/today");
+  await page.goto(u("/today"));
   await expect(page.getByRole("link", { name: "Start", exact: true })).toBeVisible();
   await context.setOffline(false);
 });
