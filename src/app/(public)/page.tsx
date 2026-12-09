@@ -1,15 +1,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { IconBrain, IconCloudOff, IconEyeOff, IconFlask, IconTarget, IconTrash, IconUserOff, IconWifiOff } from "@tabler/icons-react";
 import { LANDING } from "@content/landing";
-import { Milo } from "@/components/art";
 import { DawnHero } from "./dawn-hero";
-import { PathNode } from "@/components/path";
-import { UNIT_COLORS } from "@/lib/unit-colors";
+import { ChartArt, HarbourArt, NightBand, PhoneArt, SwellArt } from "./landing-art";
 import { LandingClient } from "./landing-client";
 
 const cta =
   "pressable font-display inline-flex min-h-14 items-center justify-center rounded-[var(--radius-btn)] bg-tide px-10 text-[1.1875rem] font-extrabold text-on-tide [--edge:var(--c-tide-edge)]";
+
+const eyebrow = "text-[0.8125rem] font-extrabold tracking-[0.12em] text-tide-ink uppercase";
 
 export default function Landing() {
   return (
@@ -19,84 +18,82 @@ export default function Landing() {
 
         <LandingClient />
 
-        {/* How it works: three steps, each with a small picture of the real screen element. */}
-        <section id="how" className="scroll-mt-[72px] bg-course py-16" aria-labelledby="how-h">
+        {/* How it works: three rows, text beside a picture. */}
+        <section id="how" className="scroll-mt-[72px] py-20 md:py-28" aria-labelledby="how-h">
           <div className="mx-auto max-w-6xl px-5">
-            <h2 id="how-h" className="text-center text-[2rem]">
-              How it works
+            <p className={eyebrow}>How it works</p>
+            <h2 id="how-h" className="mt-2 max-w-[22ch] text-[2rem] leading-tight md:text-[2.5rem]">
+              A few minutes a day, and a plan for the hard moments.
             </h2>
-            <ol className="mt-10 grid gap-6 md:grid-cols-3">
-              <Step n={1} title={LANDING.steps[0].title} body={LANDING.steps[0].body} art={<QuizArt />} />
-              <Step n={2} title={LANDING.steps[1].title} body={LANDING.steps[1].body} art={<PathArt />} />
-              <Step n={3} title={LANDING.steps[2].title} body={LANDING.steps[2].body} art={<UrgeArt />} full />
+            <ol className="mt-14 space-y-16 md:space-y-24">
+              <Row n={1} title={LANDING.steps[0].title} body={LANDING.steps[0].body} art={<ChartArt />} />
+              <Row n={2} title={LANDING.steps[1].title} body={LANDING.steps[1].body} art={<HarbourArt />} flip />
+              <Row n={3} title={LANDING.steps[2].title} body={LANDING.steps[2].body} art={<SwellArt />} />
             </ol>
           </div>
         </section>
 
-        {/* Slips line, with Milo. */}
-        <section className="mx-auto max-w-3xl px-5 py-16">
-          <div className="flex flex-col items-center gap-5 rounded-[var(--radius-card)] bg-dawn-soft p-7 text-center sm:flex-row sm:text-left">
-            <Milo pose="cheer" size={96} />
-            <p className="font-display text-[1.375rem] leading-snug">{LANDING.slips}</p>
-          </div>
+        {/* Slips: one line, set as a quote. */}
+        <section className="border-y border-line bg-surface">
+          <blockquote className="font-display mx-auto max-w-4xl px-5 py-16 text-center text-[1.5rem] leading-snug md:py-20 md:text-[2rem]">{LANDING.slips}</blockquote>
         </section>
 
-        {/* Science: three cards, then the full page. */}
-        <section className="mx-auto max-w-6xl px-5 pb-16" aria-labelledby="sci">
-          <h2 id="sci" className="text-center text-[2rem]">
-            Built on what works
+        {/* Science: three short facts, divided by rules. */}
+        <section className="mx-auto max-w-6xl px-5 py-20 md:py-28" aria-labelledby="sci">
+          <p className={eyebrow}>The methods</p>
+          <h2 id="sci" className="mt-2 max-w-[24ch] text-[2rem] leading-tight md:text-[2.5rem]">
+            Taken from programs that have been tested, not invented here.
           </h2>
-          <p className="mx-auto mt-3 max-w-[40rem] text-center text-muted">{LANDING.science}</p>
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            <Fact icon={<IconFlask size={26} />} color={UNIT_COLORS[0]} big="6 units" title="The best-tested online program">
-              Its structure comes from Hands-off, the online program for problematic porn use with the strongest trial result. In that trial most people quit early, so this app adds short daily
+          <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+            <Fact big="6 units" title="The best-tested online program">
+              The structure follows Hands-off, the online program for problematic porn use with the strongest trial result. Most people in that trial stopped early, so this adds short daily
               levels, reminders, and progress you can see.
             </Fact>
-            <Fact icon={<IconTarget size={26} />} color={UNIT_COLORS[1]} big="94 studies" title="If-then plans">
-              Deciding ahead &ldquo;if this happens, then I&rsquo;ll do that&rdquo; has a medium-to-large effect across 94 studies. The course helps you build yours.
+            <Fact big="94 studies" title="If-then plans">
+              Deciding ahead &ldquo;if this happens, then I&rsquo;ll do that&rdquo; has a medium-to-large effect across 94 studies. The course helps you write yours.
             </Fact>
-            <Fact icon={<IconBrain size={26} />} color={UNIT_COLORS[2]} big="CBT" title="Skills you practise calm">
+            <Fact big="CBT" title="Skills you practise while calm">
               Chain analysis, urge surfing, and values work from CBT, mindfulness, and ACT. You practise each one before you need it.
             </Fact>
           </div>
-          <p className="mt-8 text-center">
+          <p className="mt-12">
             <Link href="/science" className="inline-flex min-h-12 items-center font-semibold text-tide-ink underline underline-offset-4">
               {LANDING.scienceLink}: every method and every source
             </Link>
           </p>
         </section>
 
-        {/* Privacy: four tiles. */}
-        <section className="bg-surface py-16" aria-labelledby="privacy">
-          <div className="mx-auto max-w-6xl px-5">
-            <h2 id="privacy" className="text-center text-[2rem]">
-              Private by design
-            </h2>
-            <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Tile icon={<IconUserOff size={26} />} title="No account">
-                No email, no phone number, no sign-up.
-              </Tile>
-              <Tile icon={<IconCloudOff size={26} />} title="Stays on your device">
-                Everything you enter is stored here. Nothing is uploaded.
-              </Tile>
-              <Tile icon={<IconEyeOff size={26} />} title="Discreet">
-                On your home screen it&rsquo;s just &ldquo;Helper&rdquo; with a leaf.
-              </Tile>
-              <Tile icon={<IconTrash size={26} />} title="Yours to delete">
-                Export or erase everything in two taps. No ads, no trackers.
-              </Tile>
-            </ul>
+        {/* Privacy: the phone picture beside a plain list. */}
+        <section className="bg-surface py-20 md:py-28" aria-labelledby="privacy">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 md:grid-cols-[2fr_3fr]">
+            <div className="mx-auto h-[300px] w-full max-w-[260px] md:h-[400px] md:max-w-[320px]">
+              <PhoneArt />
+            </div>
+            <div>
+              <p className={eyebrow}>Privacy</p>
+              <h2 id="privacy" className="mt-2 text-[2rem] leading-tight md:text-[2.5rem]">
+                It stays on your phone.
+              </h2>
+              <dl className="mt-8 divide-y divide-line border-y border-line">
+                <Point title="No account">No email, no phone number, no sign-up.</Point>
+                <Point title="Nothing uploaded">Everything you enter is stored on this device.</Point>
+                <Point title="Discreet">On your home screen it&rsquo;s just &ldquo;Helper&rdquo; with a leaf.</Point>
+                <Point title="Yours to delete">Export or erase everything in two taps. No ads, no trackers.</Point>
+              </dl>
+            </div>
           </div>
         </section>
 
-        {/* Final call. */}
-        <section className="mx-auto max-w-3xl px-5 py-16 text-center">
-          <h2 className="text-[2rem]">Start with a few questions.</h2>
-          <p className="mx-auto mt-3 max-w-[32rem] text-muted">About 8 minutes. You get a plan of 4, 6, or 10 weeks that fits your pattern.</p>
-          <Link href="/onboarding" className={`${cta} mt-7`}>
-            {LANDING.start}
-          </Link>
-          <p className="mx-auto mt-8 max-w-[34rem] text-[0.875rem] text-muted">{LANDING.notTherapy}</p>
+        {/* Final call, back at night with the lighthouse. */}
+        <section className="relative overflow-hidden text-white">
+          <NightBand />
+          <div className="relative mx-auto max-w-6xl px-5 pt-20 pb-60 md:pb-64">
+            <h2 className="max-w-[18ch] text-[2rem] leading-tight md:text-[2.5rem]">Start with a few questions.</h2>
+            <p className="mt-3 max-w-[32rem] text-white/80">About 8 minutes. You get a plan of 4, 6, or 10 weeks that fits your pattern.</p>
+            <Link href="/onboarding" className={`${cta} mt-7`}>
+              {LANDING.start}
+            </Link>
+          </div>
         </section>
       </main>
 
@@ -108,117 +105,44 @@ export default function Landing() {
           <Link href="/help" className="underline underline-offset-4">
             Help and crisis lines
           </Link>
-          <span className="inline-flex items-center gap-1">
-            <IconWifiOff size={16} aria-hidden /> Works offline. No cookies. No trackers.
-          </span>
+          <span>Works offline. No cookies. No trackers.</span>
+        </div>
+        <div className="mx-auto max-w-6xl px-5 pb-8 text-[0.8125rem] text-muted">
+          <p className="max-w-[40rem]">{LANDING.notTherapy}</p>
         </div>
       </footer>
     </div>
   );
 }
 
-function Step({ n, title, body, art, full }: { n: number; title: string; body: string; art: ReactNode; full?: boolean }) {
+function Row({ n, title, body, art, flip }: { n: number; title: string; body: string; art: ReactNode; flip?: boolean }) {
   return (
-    <li className="flex flex-col overflow-hidden rounded-[var(--radius-card)] border-2 border-line bg-surface">
-      <div className={`flex h-52 items-center justify-center bg-bg ${full ? "" : "px-6"}`}>{art}</div>
-      <div className="p-6">
-        <p className="text-[0.8125rem] font-extrabold tracking-wider text-tide-ink uppercase">Step {n}</p>
-        <h3 className="mt-1 text-[1.375rem]">{title}</h3>
-        <p className="mt-2 text-muted">{body}</p>
+    <li className="grid items-center gap-8 md:grid-cols-2 md:gap-16">
+      <div className={`aspect-[3/2] overflow-hidden rounded-2xl ${flip ? "md:order-2" : ""}`}>{art}</div>
+      <div className="max-w-[30rem]">
+        <p className="font-display text-[0.9375rem] text-tide-ink tabular-nums">0{n}</p>
+        <h3 className="mt-2 text-[1.625rem] leading-tight md:text-[2rem]">{title}</h3>
+        <p className="mt-3 text-[1.0625rem] leading-relaxed text-muted">{body}</p>
       </div>
     </li>
   );
 }
 
-function Fact({ icon, color, big, title, children }: { icon: ReactNode; color: string; big: string; title: string; children: ReactNode }) {
+function Fact({ big, title, children }: { big: string; title: string; children: ReactNode }) {
   return (
-    <div className="rounded-[var(--radius-card)] border-2 border-line bg-surface p-6">
-      <span className="flex h-12 w-12 items-center justify-center rounded-full text-white" style={{ background: color }}>
-        {icon}
-      </span>
-      <p className="font-display mt-4 text-[2rem] leading-none" style={{ color }}>
-        {big}
-      </p>
-      <h3 className="mt-2 text-xl">{title}</h3>
-      <p className="mt-2 text-[0.9375rem] text-muted">{children}</p>
+    <div className="border-t-2 border-text pt-5">
+      <p className="font-display text-[2.5rem] leading-none">{big}</p>
+      <h3 className="mt-3 text-xl">{title}</h3>
+      <p className="mt-2 leading-relaxed text-muted">{children}</p>
     </div>
   );
 }
 
-function Tile({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+function Point({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <li className="rounded-[var(--radius-card)] bg-bg p-5">
-      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-tide-soft text-tide-ink">{icon}</span>
-      <h3 className="mt-3 text-lg">{title}</h3>
-      <p className="mt-1 text-[0.9375rem] text-muted">{children}</p>
-    </li>
-  );
-}
-
-/* Small pictures of the real screen elements. Decorative: the step text says the same thing. */
-
-function QuizArt() {
-  return (
-    <div className="w-full max-w-[15rem]" aria-hidden>
-      <div className="h-2.5 overflow-hidden rounded-full bg-surface-2">
-        <div className="h-full w-2/5 rounded-full bg-tide" />
-      </div>
-      <p className="font-display mt-3 text-[1rem] leading-tight">How risky does today look?</p>
-      {["Calm", "A few risky moments", "Risky"].map((t, i) => (
-        <div
-          key={t}
-          className={`mt-2 rounded-xl border-2 px-3 py-1.5 text-[0.8125rem] font-semibold ${i === 1 ? "border-tide bg-tide-soft text-tide-ink" : "border-line bg-surface"}`}
-          style={{ boxShadow: `0 3px 0 0 ${i === 1 ? "var(--c-tide)" : "var(--c-line)"}` }}
-        >
-          {t}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function PathArt() {
-  return (
-    <div className="flex items-center gap-5 pt-10" aria-hidden>
-      <span className="-translate-y-4">
-        <PathNode state="done" color={UNIT_COLORS[0]} icon="lesson" label="" size={52} />
-      </span>
-      <span className="translate-y-3">
-        <PathNode state="current" color={UNIT_COLORS[0]} icon="lesson" label="" size={62} bubble="START" />
-      </span>
-      <span className="-translate-y-4">
-        <PathNode state="locked" color={UNIT_COLORS[0]} icon="lesson" label="" size={52} />
-      </span>
-    </div>
-  );
-}
-
-function UrgeArt() {
-  // Two copies of the wave side by side, scrolled by half their width, loop seamlessly.
-  const wave = (y: number, amp: number) => {
-    let d = `M0 ${y}`;
-    for (let x = 0; x < 640; x += 80) d += ` q20 ${-amp} 40 0 t40 0`;
-    return `${d} V160 H0 Z`;
-  };
-  return (
-    <div className="relative h-full w-full overflow-hidden" aria-hidden>
-      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, #cfe3f0, #f3ddb8 70%, #f6c38a)" }} />
-      <div className="absolute top-6 right-8 h-12 w-12 rounded-full bg-[#f7c552]" />
-      <svg className="anim-wave-slow absolute bottom-0 left-0 h-[46%] w-[200%]" viewBox="0 0 640 160" preserveAspectRatio="none">
-        <path d={wave(40, 22)} fill="#8bd3c6" />
-      </svg>
-      <div className="anim-surf absolute bottom-[26%] left-[30%]">
-        <Milo pose="surfing" size={92} />
-      </div>
-      <svg className="anim-wave-fast absolute bottom-0 left-0 h-[30%] w-[200%]" viewBox="0 0 640 160" preserveAspectRatio="none">
-        <path d={wave(50, 26)} fill="#1f8a7a" />
-      </svg>
-      <span
-        className="font-display absolute right-4 bottom-3 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[0.9375rem] font-extrabold text-white"
-        style={{ background: "var(--c-ember)", boxShadow: "0 4px 0 0 color-mix(in oklab, var(--c-ember) 70%, black)" }}
-      >
-        Urge
-      </span>
+    <div className="grid gap-1 py-4 sm:grid-cols-[11rem_1fr] sm:gap-6">
+      <dt className="font-bold">{title}</dt>
+      <dd className="text-muted">{children}</dd>
     </div>
   );
 }
