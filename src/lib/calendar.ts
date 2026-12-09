@@ -5,6 +5,7 @@
  */
 import type { ModuleNumber } from "@content/types";
 import { PLACES } from "@content/course";
+import { hasProgram, sessionNumbers as programSessions } from "@content/program";
 import { addDays, diffDays, type DayKey } from "./appday";
 import type { CourseState, PlanWeights, Track, Unit } from "./types";
 
@@ -13,6 +14,11 @@ const LIGHT_MERGED: ModuleNumber[] = [1, 5, 6];
 
 function moduleUnits(m: ModuleNumber, track: Track, w: PlanWeights, isFirst: boolean): Unit[] {
   const units: Unit[] = [];
+  // Units written as full daily sessions: one session a day, reviews built in (days 7 and 15).
+  if (hasProgram(m)) {
+    for (const n of programSessions(m)) units.push({ id: `m${m}-s${n}`, kind: "session", module: m, sessions: [n] });
+    return units;
+  }
   const merged = track === "light" && LIGHT_MERGED.includes(m);
   const sessionNumbers: number[][] = merged ? [[1, 2], [3], [4], [5]] : [[1], [2], [3], [4], [5]];
   sessionNumbers.forEach((sessions, i) => {
@@ -96,7 +102,7 @@ export function rebuildCalendar(state: CourseState, track: Track, order: ModuleN
   // Apply days and reviews of modules already finished stay behind.
   const finishedModules = new Set<number>();
   for (const m of [1, 2, 3, 4, 5, 6] as ModuleNumber[]) {
-    if ([1, 2, 3, 4, 5].every((s) => doneSessions.has(`${m}.${s}`))) finishedModules.add(m);
+    if (programSessions(m).every((s) => doneSessions.has(`${m}.${s}`))) finishedModules.add(m);
   }
   const lastDoneModule = doneUnits.length ? doneUnits[doneUnits.length - 1].module : null;
   const kept = fixed.filter(
@@ -136,8 +142,12 @@ export function lastUnitDay(state: CourseState): DayKey | null {
   return state.unitDays.length ? state.unitDays[state.unitDays.length - 1] : null;
 }
 
-/** Levels are short (a few minutes), so several can be done in a day, up to this many. */
-export const DAILY_LEVELS = 3;
+/**
+ * One full session a day. Spacing practice over days is what the daily-program trials used
+ * (Hands-off over six weeks; Smoke Free's daily missions), and it keeps the program from
+ * being finished in a few sittings.
+ */
+export const DAILY_LEVELS = 1;
 
 export function levelsDoneOn(state: CourseState, day: DayKey): number {
   return state.unitDays.filter((d) => d === day).length;
@@ -155,6 +165,8 @@ export function canStartNext(state: CourseState, today: DayKey, earlyFinish = fa
   if (state.halfDone === unit.id) return true;
   if (levelsDoneOn(state, today) < DAILY_LEVELS) return true;
   if (!earlyFinish) return false;
+  // Daily-program days stay one a day: the spacing is part of the method.
+  if (unit.module && hasProgram(unit.module)) return false;
   const prev = state.units[state.position - 1];
   return !!prev && prev.module === unit.module && unit.kind !== "graduation";
 }

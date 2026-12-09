@@ -24,6 +24,7 @@ import {
 } from "@content/lists";
 import { DEVICE_GUIDES, DEVICE_STEPS } from "@content/device-setup";
 import type { ExerciseKind } from "@content/types";
+import type { ProgramDay } from "@content/program";
 import { Button, Card, ListBuilder, Segmented, Slider, TagPicker, TextArea, TextInput, Tiles, TimeField, Toggle } from "./ui";
 import { Delay, ThoughtCheck, UrgeSurfing } from "./skill-runner";
 import { Ring } from "./wave";
@@ -39,6 +40,8 @@ export interface ExProps {
   onDone: () => void;
   /** Practice days and targeted reviews repeat an exercise: start from a blank entry. */
   repeat?: boolean;
+  /** The program day, for the generic formats (reflect, pick, ruler). */
+  day?: ProgramDay;
 }
 
 const now = () => new Date().toISOString();
@@ -1144,6 +1147,108 @@ function MaintenanceSetup({ raw, onDone }: ExProps) {
   );
 }
 
+/* ---------------- Generic program-day formats ---------------- */
+
+function dayId(day?: ProgramDay) {
+  return day ? `m${day.module}s${day.n}` : "unknown";
+}
+
+async function saveNote(day: ProgramDay | undefined, note: Omit<NonNullable<Raw["meta"]["dayNotes"]>[string], "at">) {
+  await updateMeta("dayNotes", (prev) => ({ ...(prev ?? {}), [dayId(day)]: { ...note, at: now() } }));
+}
+
+function Reflect({ raw, onDone, day }: ExProps) {
+  const ex = day?.exercise;
+  const [text, setText] = useState(raw.meta.dayNotes?.[dayId(day)]?.text ?? "");
+  return (
+    <div>
+      <TextArea label="Your answer" value={text} onChange={setText} rows={4} placeholder={ex && "placeholder" in ex ? ex.placeholder : undefined} />
+      <Save
+        disabled={!text.trim()}
+        onClick={async () => {
+          await saveNote(day, { text: text.trim() });
+          onDone();
+        }}
+      />
+    </div>
+  );
+}
+
+function Pick({ raw, onDone, day }: ExProps) {
+  const ex = day?.exercise.kind === "pick" ? day.exercise : null;
+  const [picked, setPicked] = useState<string[]>(raw.meta.dayNotes?.[dayId(day)]?.picked ?? []);
+  const [shown, setShown] = useState(false);
+  if (!ex) return null;
+  if (shown && ex.followUp)
+    return (
+      <div>
+        <Card tint="tide">
+          <p className="font-semibold">You picked {picked.length === 1 ? "one" : picked.length}.</p>
+          <p className="mt-1">{ex.followUp}</p>
+        </Card>
+        <Save onClick={onDone}>Continue</Save>
+      </div>
+    );
+  return (
+    <div>
+      {ex.multi ? (
+        <TagPicker label="Pick all that fit" hideLabel options={ex.options} value={picked} onChange={setPicked} />
+      ) : (
+        <Tiles label="Pick one" options={ex.options} value={picked[0] ?? null} onChange={(v) => setPicked([v])} />
+      )}
+      <Save
+        disabled={!picked.length}
+        onClick={async () => {
+          await saveNote(day, { picked });
+          if (ex.followUp) setShown(true);
+          else onDone();
+        }}
+      />
+    </div>
+  );
+}
+
+function Ruler({ raw, onDone, day }: ExProps) {
+  const ex = day?.exercise.kind === "ruler" ? day.exercise : null;
+  const prev = raw.meta.dayNotes?.[dayId(day)];
+  const [score, setScore] = useState<number | null>(prev?.score ?? null);
+  const [low, setLow] = useState(prev?.low ?? "");
+  const [up, setUp] = useState(prev?.up ?? "");
+  if (!ex) return null;
+  return (
+    <div>
+      <div role="radiogroup" aria-label="0 to 10" className="grid grid-cols-6 gap-2 sm:grid-cols-11">
+        {Array.from({ length: 11 }, (_, i) => (
+          <button
+            key={i}
+            type="button"
+            role="radio"
+            aria-checked={score === i}
+            aria-label={String(i)}
+            onClick={() => setScore(i)}
+            className={`pressable font-display min-h-12 rounded-[var(--radius-btn)] border-2 text-[1.125rem] font-extrabold ${score === i ? "border-tide bg-tide text-on-tide" : "border-line bg-surface"}`}
+          >
+            {i}
+          </button>
+        ))}
+      </div>
+      {score !== null && (
+        <div className="mt-5 space-y-4">
+          <TextArea label={score === 0 ? "What would make it a 1?" : ex.lowQ} value={low} onChange={setLow} rows={2} />
+          <TextArea label={ex.upQ} value={up} onChange={setUp} rows={2} />
+        </div>
+      )}
+      <Save
+        disabled={score === null || !low.trim()}
+        onClick={async () => {
+          await saveNote(day, { score: score ?? 0, low: low.trim(), up: up.trim() });
+          onDone();
+        }}
+      />
+    </div>
+  );
+}
+
 /* ---------------- Registry ---------------- */
 
 const REGISTRY: Record<ExerciseKind, (p: ExProps) => ReactNode> = {
@@ -1178,6 +1283,9 @@ const REGISTRY: Record<ExerciseKind, (p: ExProps) => ReactNode> = {
   rpPlan: RpPlan,
   futurePlans: FuturePlans,
   maintenanceSetup: MaintenanceSetup,
+  reflect: Reflect,
+  pick: Pick,
+  ruler: Ruler,
 };
 
 export function Exercise({ kind, ...p }: ExProps & { kind: ExerciseKind }) {

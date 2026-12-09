@@ -5,7 +5,7 @@ import { PPCS6_CUTOFF } from "@content/ppcs6";
 import { BarChart, Heatmap, LineChart } from "@/components/charts";
 import { BackLink, Button, Card, PageTitle, Screen } from "@/components/ui";
 import { CourseRing, DayCalendar, GhostChart, StatTile } from "@/components/progress-viz";
-import { DAILY_LEVELS, isModuleComplete, moduleOrderOf } from "@/lib/calendar";
+import { isModuleComplete, moduleOrderOf } from "@/lib/calendar";
 import { SunIcon, WaveIcon } from "@/components/art";
 import { useAppData } from "@/components/shell";
 import { addDays, appDay, diffDays, formatDay } from "@/lib/appday";
@@ -48,8 +48,8 @@ export default function Progress() {
           <CourseRing
             done={levelsDone}
             total={course.units.length}
-            title={course.graduatedDay ? "Course complete" : `${levelsDone} of ${course.units.length} levels`}
-            sub={course.graduatedDay ? "You finished all six units." : `${unitsDone} of 6 units done. Up to ${DAILY_LEVELS} levels a day.`}
+            title={course.graduatedDay ? "Course complete" : `${levelsDone} of ${course.units.length} sessions`}
+            sub={course.graduatedDay ? "You finished all six units." : `${unitsDone} of 6 units done. One session a day.`}
           />
         </Card>
       )}
@@ -100,9 +100,9 @@ export default function Progress() {
 
       <Card className="mt-4">
         {hasPractice ? (
-          <BarChart title="Practice days per week" summary="Days you checked in, did a level, or used a tool." labels={labels} values={weeks.map((w) => w.practiceDays)} max={7} unit="Practice days" />
+          <BarChart title="Practice days per week" summary="Days you checked in, did a session, or used a tool." labels={labels} values={weeks.map((w) => w.practiceDays)} max={7} unit="Practice days" />
         ) : (
-          <GhostChart kind="bar" title="Practice days per week">Fills in as you check in, do levels, and use tools.</GhostChart>
+          <GhostChart kind="bar" title="Practice days per week">Fills in as you check in, do sessions, and use tools.</GhostChart>
         )}
       </Card>
 

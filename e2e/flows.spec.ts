@@ -149,36 +149,39 @@ test("morning and evening check-ins complete", async ({ page }) => {
   await expect(page.getByRole("img", { name: /: clean$/ })).toHaveCount(1);
 });
 
-test("first session runs lesson, exercise, reflection, rating", async ({ page }) => {
+test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; one a day", async ({ page }) => {
   await onboard(page);
   await page.goto(u("/session"));
+  await expect(page.getByRole("heading", { name: "How this works" })).toBeVisible();
+  // Lesson cards, one at a time.
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Next", exact: true }).click();
+  // Card 5 sets the key line apart.
+  await expect(page.getByText("Behavior usually changes faster than cravings do.")).toBeVisible();
+  for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByRole("button", { name: "Quick question" }).click();
+  // Recall question: a wrong pick shows the right answer and why.
+  await page.getByRole("radio", { name: "Both change on the same day" }).click();
+  await expect(page.getByText("Not quite.")).toBeVisible();
   await page.getByRole("button", { name: "To the exercise" }).click();
-  // Night/bedroom profile starts with Module 1 regardless; session 1 is the jobs exercise.
-  await page.getByRole("button", { name: "Stress relief" }).click();
-  await page.getByRole("button", { name: "Boredom" }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  // Two picked: both are the top jobs already, in the order tapped.
-  await expect(page.getByRole("button", { name: /Stress relief/ })).toHaveAttribute("aria-pressed", "true");
+  await page.getByLabel("Your answer").fill("Tired of losing my evenings.");
   await page.getByRole("button", { name: "Save and continue" }).click();
-  // Light pace folds sessions 1 and 2 into one unit: lesson 2, then the grid.
-  await page.getByRole("button", { name: "To the exercise" }).click();
-  const boxes = page.getByPlaceholder("Add one");
-  await expect(boxes).toHaveCount(4);
-  for (let i = 0; i < 4; i++) {
-    await boxes.nth(i).fill(`item ${i}`);
-    await boxes.nth(i).press("Enter");
-  }
-  await page.getByRole("button", { name: "Save and continue" }).click();
-  await page.getByLabel("One line is enough").fill("Stress relief");
+  // Today's mission, then the reflection and rating.
+  await expect(page.getByRole("heading", { name: "Put the Urge button within reach" })).toBeVisible();
+  await page.getByRole("button", { name: "Got it" }).click();
+  await page.getByLabel("One line is enough").fill("Sleep before midnight");
   await page.getByRole("button", { name: "Save" }).click();
   await page.getByRole("radio", { name: "Useful" }).click();
-  await expect(page.getByText("Level done.")).toBeVisible();
-  await expect(page.getByText("The next level is open if you want to keep going.")).toBeVisible();
-  // Several levels a day: the next one opens straight away.
+  await expect(page.getByText("Day 1 done.")).toBeVisible();
+  // One session a day: the next one waits for tomorrow.
   await page.goto(u("/session"));
-  await expect(page.getByRole("button", { name: "To the exercise" })).toBeVisible();
+  await expect(page.getByText("Done for today.")).toBeVisible();
+  // The mission sits on the Me tab until ticked off.
+  await page.goto(u("/me"));
+  await expect(page.getByText("Put the Urge button within reach")).toBeVisible();
+  await page.getByRole("button", { name: "Mark done" }).click();
+  await expect(page.getByRole("button", { name: "Done · undo" })).toBeVisible();
   await page.goto(u("/learn"));
-  await expect(page.getByText("What it does for you")).toBeVisible();
+  await expect(page.getByText("How this works")).toBeVisible();
 });
 
 test("settings: delete everything returns to a fresh start", async ({ page }) => {

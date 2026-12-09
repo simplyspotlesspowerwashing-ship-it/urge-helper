@@ -610,10 +610,11 @@
   },
   "sources": [
     {
-      "label": "Hands-off RCT (app with MI, CBT, mindfulness, and wise social-psychological techniques; d = 1.32; high dropout)"
+      "label": "Hands-off RCT (6-week web program with MI, CBT, mindfulness, and wise social-psychological techniques; 264 people; less frequent use, d = 1.65; high dropout)",
+      "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8987418/"
     },
     {
-      "label": "Meta-analysis on digital interventions",
+      "label": "Psychotherapy for problematic pornography use, meta-analysis (20 studies, 2,021 people)",
       "href": "https://pubmed.ncbi.nlm.nih.gov/40126561/"
     },
     {
@@ -661,7 +662,8 @@
       "href": "https://clinicaltrials.gov/study/NCT06099522"
     },
     {
-      "label": "PornLoS (abstinence vs reduction goals)"
+      "label": "PornLoS (abstinence vs reduction goals; trial protocol, results pending)",
+      "href": "https://real.mtak.hu/210288"
     }
   ]
 }

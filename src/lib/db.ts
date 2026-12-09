@@ -67,6 +67,10 @@ export interface MetaShape {
   warningSigns: string[];
   balance: { ratings: Record<string, number>; area: string; action: string; at: string }[];
   rpNotes: Record<string, string>;
+  /** Answers to program-day exercises, by session id (m1s3). */
+  dayNotes: Record<string, { text?: string; picked?: string[]; score?: number; low?: string; up?: string; at: string }>;
+  /** Today's real-world mission from the last session done. */
+  mission: { id: string; day: DayKey; title: string; detail: string; done: boolean };
   reasons: string[];
   valueCard: string;
   hiddenSkills: SkillId[];

@@ -296,7 +296,7 @@ export default function Me() {
         {s.partner ? (
           <>
             <p>
-              Partner: <strong>{s.partner.name}</strong>. They see a weekly summary by link: practice days, check-ins, and levels done. Never details.
+              Partner: <strong>{s.partner.name}</strong>. They see a weekly summary by link: practice days, check-ins, and sessions done. Never details.
             </p>
             <Toggle label="Include slips" hint="Off by default." checked={s.partner.shareLapses} onChange={(v) => set({ partner: { ...s.partner!, shareLapses: v } })} />
             {(
@@ -505,7 +505,7 @@ function PartnerSheet({ open, onClose, defaultName }: { open: boolean; onClose: 
   const [name, setName] = useState(defaultName);
   return (
     <Sheet open={open} onClose={onClose} title="Add a partner">
-      <p className="text-muted">They get a link you send them each week. Practice days, check-ins, and levels done. Never lapses unless you turn that on, and never triggers or anything you write.</p>
+      <p className="text-muted">They get a link you send them each week. Practice days, check-ins, and sessions done. Never lapses unless you turn that on, and never triggers or anything you write.</p>
       <div className="mt-4">
         <TextInput label="Their name (stays on this device)" value={name} onChange={setName} maxLength={60} />
       </div>

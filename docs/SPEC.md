@@ -1283,10 +1283,16 @@ Every event also carries the user's experiment variant, if any.
 
 **Biggest risk:** building everything before knowing if people stay past day 7. The soft launch exists to answer that cheaply.
 
+## Daily program (90 days)
+
+The course is being rebuilt as a 90-day daily program: six units of 15 days, one session a day (5 to 8 minutes: lesson cards, one recall question, an exercise, one real-world mission, a reflection), followed by maintenance for the rest of the year. Units written at full depth live in `content/program/` (Unit 1 so far) and replace that unit's five short sessions below; the rest still use the sessions in this spec until they're written.
+
+Why this length: the porn-specific trials gave far more than short daily cards (Hands-off: six weeks of modules; PornLoS: 24 individual and 6 group sessions), and the longest-running digital programs for other habits run for months (Smoke Free daily missions; Quit Genius, 52 weeks). No porn-specific trial has tested a 90-day app; that length is an inference from those programs and from the continuing-care evidence, not a direct finding.
+
 ## Sources
 
-- Hands-off RCT (app with MI, CBT, mindfulness, and wise social-psychological techniques; d = 1.32; high dropout)
-- Meta-analysis on digital interventions: https://pubmed.ncbi.nlm.nih.gov/40126561/
+- Hands-off RCT (6-week web program with MI, CBT, mindfulness, and wise social-psychological techniques; 264 people; less frequent use, d = 1.65; high dropout): https://pmc.ncbi.nlm.nih.gov/articles/PMC8987418/
+- Psychotherapy for problematic pornography use, meta-analysis (20 studies, 2,021 people): https://pubmed.ncbi.nlm.nih.gov/40126561/
 - ACT for problematic pornography viewing: https://pubmed.ncbi.nlm.nih.gov/27157029/
 - Mindfulness-based relapse prevention: https://pmc.ncbi.nlm.nih.gov/articles/PMC8533446/
 - Exercise and cravings meta-analysis: https://pubmed.ncbi.nlm.nih.gov/22861822/
@@ -1299,6 +1305,6 @@ Every event also carries the user's experiment variant, if any.
 - PPCS-6 validation (26 languages)
 - Gambling iCBT plus self-exclusion: https://pmc.ncbi.nlm.nih.gov/articles/PMC8997228/
 - Spelpaus self-exclusion trial: https://clinicaltrials.gov/study/NCT06099522
-- PornLoS (abstinence vs reduction goals)
+- PornLoS (abstinence vs reduction goals; trial protocol, results pending): https://real.mtak.hu/210288
 
 All prices, funnel targets, and retention numbers in this plan are assumptions to test, not findings.

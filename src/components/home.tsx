@@ -135,10 +135,26 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
         </Card>
       )}
 
+      {meta.mission && meta.mission.day === d.today && (
+        <Card tint={meta.mission.done ? undefined : "dawn"} className="mb-4">
+          <p className="text-[0.8125rem] font-bold tracking-wider text-muted uppercase">Today&rsquo;s mission</p>
+          <p className={`font-display mt-1 text-[1.25rem] leading-snug ${meta.mission.done ? "text-muted line-through" : ""}`}>{meta.mission.title}</p>
+          {!meta.mission.done && <p className="mt-1 text-[0.9375rem]">{meta.mission.detail}</p>}
+          <Button
+            small
+            tone={meta.mission.done ? "quiet" : "primary"}
+            className="mt-3"
+            onClick={() => setMeta("mission", { ...meta.mission!, done: !meta.mission!.done })}
+          >
+            {meta.mission.done ? "Done · undo" : "Mark done"}
+          </Button>
+        </Card>
+      )}
+
       {L && welcome && (
         <Card tint="tide" className="anim-rise mb-4">
           <p className="font-display text-xl">Your plan is ready.</p>
-          <p className="mt-1">Tap START below for your first level. Your morning and evening check-ins are in the Me tab.</p>
+          <p className="mt-1">Tap START below for Day 1. It takes about five minutes. Your morning and evening check-ins are in the Me tab.</p>
         </Card>
       )}
 
@@ -164,7 +180,7 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
       {L && d.paused && (
         <Card className="mb-4">
           <h2 className="text-xl">Course paused</h2>
-          <p className="text-muted">Your levels stay where you left them. Check-ins, tools, and the Urge button still work.</p>
+          <p className="text-muted">Your sessions stay where you left them. Check-ins, tools, and the Urge button still work.</p>
           <ButtonLink href="/me#program" small tone="secondary" className="mt-3">
             Resume in Settings
           </ButtonLink>

@@ -6,6 +6,7 @@
  */
 import generated from "./course.generated.json";
 import type { ExerciseKind, GeneratedCourse, ModuleNumber, ModuleText, SessionText } from "./types";
+import { programDay, sessionNumbers, type ProgramDay } from "./program";
 
 const course = generated as GeneratedCourse;
 
@@ -104,6 +105,8 @@ export interface SessionContent extends SessionText {
   kind: ExerciseKind;
   keyLine: string;
   id: string;
+  /** Set for units written as full daily sessions. */
+  day?: ProgramDay;
 }
 
 export function getModule(n: ModuleNumber): ModuleText {
@@ -113,6 +116,22 @@ export function getModule(n: ModuleNumber): ModuleText {
 }
 
 export function getSession(module: ModuleNumber, n: number): SessionContent {
+  const day = programDay(module, n);
+  if (day) {
+    return {
+      module,
+      n,
+      id: `m${module}s${n}`,
+      title: day.title,
+      lesson: day.cards.join(" "),
+      exercise: day.exercise.prompt,
+      reflection: day.reflection,
+      saved: "",
+      kind: day.exercise.kind,
+      keyLine: day.keyLine,
+      day,
+    };
+  }
   if (n === 6) {
     const extra = getModule(5).extra;
     if (module !== 5 || !extra) throw new Error(`No extra session in module ${module}`);
@@ -167,5 +186,5 @@ export function lessonParagraphs(lesson: string, keyLine?: string): { text: stri
 }
 
 export const ALL_SESSIONS: SessionContent[] = ([1, 2, 3, 4, 5, 6] as ModuleNumber[]).flatMap((m) =>
-  [1, 2, 3, 4, 5].map((n) => getSession(m, n)),
+  sessionNumbers(m).map((n) => getSession(m, n)),
 );

@@ -32,7 +32,11 @@ export type ExerciseKind =
   | "balance"
   | "rpPlan"
   | "futurePlans"
-  | "maintenanceSetup";
+  | "maintenanceSetup"
+  // Generic formats used by program days.
+  | "reflect"
+  | "pick"
+  | "ruler";
 
 export interface SessionText {
   n: number;

@@ -4,9 +4,11 @@
  * 5-minute parts, with a folded weekly review on Light), practice days, apply days, weekly
  * reviews, targeted module reviews, and graduation.
  */
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { CORE_EXERCISE, getModule, getSession, lessonParagraphs, PLACES, PRACTICE_WEEKS_TEXT, PRACTICE_WEEK_NAMES } from "@content/course";
+import { hasProgram, programDay, sessionCount, type ProgramDay } from "@content/program";
 import type { ModuleNumber } from "@content/types";
 import { PPCS6_CUTOFF } from "@content/ppcs6";
 import { BackLink, Button, ButtonLink, Card, Eyebrow, Progress, Screen, Segmented, TextArea, TextInput } from "@/components/ui";
@@ -25,7 +27,9 @@ import type { Unit, UnitLog } from "@/lib/types";
 type Step =
   | { t: "intro" }
   | { t: "lesson"; s: number }
+  | { t: "check"; s: number }
   | { t: "exercise"; s: number }
+  | { t: "mission"; s: number }
   | { t: "weekly" }
   | { t: "practiceIntro" }
   | { t: "practice" }
@@ -39,6 +43,15 @@ function stepsFor(unit: Unit, half: boolean, split: boolean, faith: boolean): St
   switch (unit.kind) {
     case "session": {
       const sessions = unit.sessions ?? [1];
+      const m = unit.module as ModuleNumber;
+      if (hasProgram(m)) {
+        // A full program day: lesson cards, recall question, exercise, today's mission, reflection.
+        const s = sessions[0];
+        const out: Step[] = [{ t: "lesson", s }, { t: "check", s }, { t: "exercise", s }, { t: "mission", s }, { t: "reflection" }];
+        if (faith && s === sessionCount(m)) out.push({ t: "faith" });
+        out.push({ t: "rating" });
+        return out;
+      }
       const lessonsAndEx: Step[] = sessions.flatMap((s) => [{ t: "lesson", s } as Step, { t: "exercise", s } as Step]);
       const last = sessions.at(-1)!;
       const closing: Step[] = [{ t: "reflection" }];
@@ -93,7 +106,13 @@ export default function SessionPage() {
       <Screen className="pt-6">
         <BackLink href="/course" />
         <h1 className="font-display mt-6 text-2xl">{d.paused ? "The course is paused." : "Done for today."}</h1>
-        <p className="mt-2 text-muted">{d.paused ? "Resume it in Settings on the Me tab when you're ready." : `You've done ${DAILY_LEVELS} levels today. The next one opens tomorrow.`}</p>
+        <p className="mt-2 text-muted">
+          {d.paused
+            ? "Resume it in Settings on the Me tab when you're ready."
+            : DAILY_LEVELS === 1
+              ? "Today's session is done. The next one opens tomorrow. Spacing it out is part of how it works."
+              : `You've done ${DAILY_LEVELS} sessions today. The next one opens tomorrow.`}
+        </p>
       </Screen>
     );
   }
@@ -125,7 +144,16 @@ export default function SessionPage() {
       </div>
       <Progress value={(i + 1) / (steps.length + 1)} label={`${title}, step ${i + 1} of ${steps.length}`} />
       <div ref={topRef} tabIndex={-1} className="outline-none">
-        {step.t === "lesson" && <Lesson module={mod} s={step.s} onNext={next} first={i === 0 || (unit.foldedReview && i === 1)} />}
+        {step.t === "lesson" &&
+          (programDay(mod, step.s) ? (
+            <DayLesson day={programDay(mod, step.s)!} onNext={next} />
+          ) : (
+            <Lesson module={mod} s={step.s} onNext={next} first={i === 0 || (unit.foldedReview && i === 1)} />
+          ))}
+
+        {step.t === "check" && <Check day={programDay(mod, step.s)!} onNext={next} />}
+
+        {step.t === "mission" && <Mission day={programDay(mod, step.s)!} today={d.today} onNext={next} />}
 
         {step.t === "exercise" && (
           <ExerciseStep module={mod} s={step.s} onDone={next} raw={raw} />
@@ -263,6 +291,140 @@ function Lesson({ module, s, onNext, first }: { module: ModuleNumber; s: number;
   );
 }
 
+/** A program day's lesson: one card at a time, the key line set apart. */
+function DayLesson({ day, onNext }: { day: ProgramDay; onNext: () => void }) {
+  const [c, setC] = useState(0);
+  const total = day.cards.length;
+  const card = day.cards[c];
+  const at = card.indexOf(day.keyLine);
+  const last = c === total - 1;
+  return (
+    <article className="mt-6">
+      {c === 0 && day.n === 1 && (
+        <div className="mb-6 overflow-hidden rounded-[var(--radius-card)]">
+          <ModuleScene module={day.module} />
+        </div>
+      )}
+      <Eyebrow>
+        Day {dayNumber(day)} · Unit {day.module}
+      </Eyebrow>
+      <h1 className="font-display text-[1.75rem] leading-tight">{day.title}</h1>
+      <div key={c} className="anim-rise mt-5 min-h-[12rem] text-[1.125rem] leading-relaxed" aria-live="polite">
+        {at >= 0 ? (
+          <>
+            {card.slice(0, at)}
+            <span className="font-display mt-3 mb-3 block border-l-4 border-dawn py-1 pl-4 text-[1.3125rem] leading-snug">{day.keyLine}</span>
+            {card.slice(at + day.keyLine.length)}
+          </>
+        ) : (
+          card
+        )}
+      </div>
+      <div className="mt-6 flex items-center justify-center gap-1.5" aria-label={`Card ${c + 1} of ${total}`}>
+        {day.cards.map((_, k) => (
+          <span key={k} className={`h-2 rounded-full transition-all ${k === c ? "w-6 bg-tide" : k < c ? "w-2 bg-tide/50" : "w-2 bg-line"}`} />
+        ))}
+      </div>
+      {last && day.sources.length > 0 && (
+        <p className="mt-6 text-[0.8125rem] text-muted">
+          Based on: {day.sources.join("; ")}. Full list in{" "}
+          <Link href="/science" className="underline underline-offset-2">
+            The science
+          </Link>
+          .
+        </p>
+      )}
+      <div className="mt-6 flex gap-3">
+        {c > 0 && (
+          <Button tone="secondary" onClick={() => setC(c - 1)}>
+            Back
+          </Button>
+        )}
+        <Button full onClick={() => (last ? onNext() : setC(c + 1))}>
+          {last ? "Quick question" : "Next"}
+        </Button>
+      </div>
+    </article>
+  );
+}
+
+/** Day number across the program, counting the units written as daily sessions before this one. */
+function dayNumber(day: ProgramDay): number {
+  let n = 0;
+  for (let m = 1; m < day.module; m++) n += sessionCount(m as ModuleNumber);
+  return n + day.n;
+}
+
+/** One recall question: answering from memory is what makes a lesson stick. */
+function Check({ day, onNext }: { day: ProgramDay; onNext: () => void }) {
+  const [picked, setPicked] = useState<number | null>(null);
+  const right = picked === day.check.answer;
+  return (
+    <div className="mt-6">
+      <Eyebrow>Quick question</Eyebrow>
+      <h2 className="font-display text-[1.5rem] leading-snug">{day.check.q}</h2>
+      <div className="mt-5 space-y-3" role="radiogroup" aria-label={day.check.q}>
+        {day.check.options.map((o, k) => {
+          const chosen = picked === k;
+          const isAnswer = k === day.check.answer;
+          const reveal = picked !== null;
+          return (
+            <button
+              key={o}
+              type="button"
+              role="radio"
+              aria-checked={chosen}
+              disabled={reveal}
+              onClick={() => {
+                setPicked(k);
+                feedback(k === day.check.answer ? "done" : "tap");
+              }}
+              className={`pressable flex min-h-14 w-full items-center rounded-[var(--radius-card)] border-2 px-4 py-3 text-left font-semibold ${
+                reveal && isAnswer ? "border-tide bg-tide-soft" : reveal && chosen ? "border-ember bg-surface" : "border-line bg-surface"
+              }`}
+            >
+              {o}
+            </button>
+          );
+        })}
+      </div>
+      {picked !== null && (
+        <div className="anim-rise mt-5" role="status">
+          <p className="font-semibold">{right ? "That's it." : "Not quite."}</p>
+          <p className="mt-1">{day.check.why}</p>
+          <Button full className="mt-6" onClick={onNext}>
+            To the exercise
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Today's mission: one thing to try in real life before tomorrow. Shown on the Me tab until done. */
+function Mission({ day, today, onNext }: { day: ProgramDay; today: string; onNext: () => void }) {
+  return (
+    <div className="mt-6">
+      <Eyebrow>Today&rsquo;s mission</Eyebrow>
+      <Card tint="dawn" className="mt-2">
+        <h2 className="font-display text-[1.5rem] leading-snug">{day.mission.title}</h2>
+        <p className="mt-2 text-[1.0625rem]">{day.mission.detail}</p>
+      </Card>
+      <p className="mt-3 text-[0.9375rem] text-muted">It stays on your Me tab today. Tick it off when it&rsquo;s done.</p>
+      <Button
+        full
+        className="mt-6"
+        onClick={async () => {
+          await setMeta("mission", { id: `m${day.module}s${day.n}`, day: today, title: day.mission.title, detail: day.mission.detail, done: false });
+          onNext();
+        }}
+      >
+        Got it
+      </Button>
+    </div>
+  );
+}
+
 function ExerciseStep({ module, s, onDone, raw }: { module: ModuleNumber; s: number; onDone: () => void; raw: ReturnType<typeof useAppData>["raw"] }) {
   const session = getSession(module, s);
   return (
@@ -270,7 +432,7 @@ function ExerciseStep({ module, s, onDone, raw }: { module: ModuleNumber; s: num
       <Eyebrow>Exercise</Eyebrow>
       <p className="text-[1.0625rem]">{session.exercise}</p>
       <div className="mt-4">
-        <Exercise kind={session.kind} raw={raw} onDone={onDone} />
+        <Exercise kind={session.kind} raw={raw} onDone={onDone} day={session.day} />
       </div>
     </div>
   );
@@ -434,13 +596,13 @@ function EndScreen({ moduleDone, unit }: { moduleDone: ModuleNumber | null; unit
           <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>
-      <h1 className="font-display mt-6 text-[2rem]">{unit.kind === "review" ? "Review done." : "Level done."}</h1>
+      <h1 className="font-display mt-6 text-[2rem]">{unit.kind === "review" ? "Review done." : unit.kind === "session" && unit.module && hasProgram(unit.module) ? `Day ${unit.sessions?.[0] ?? ""} done.` : "Session done."}</h1>
       <p className="mt-2 text-muted">
         {d.streak > 0 ? `${d.streak} ${d.streak === 1 ? "day" : "days"} of practice in a row.` : "Practice logged."}
       </p>
       {d.unit && !d.paused && (
         <p className="mt-4 text-[0.9375rem]">
-          {d.canStart ? "The next level is open if you want to keep going." : "That's today's levels done. More tomorrow."}
+          {d.canStart ? "The next session is open if you want to keep going." : "That's today's session done. The next one opens tomorrow."}
         </p>
       )}
       <ButtonLink href="/course" full className="mt-10">

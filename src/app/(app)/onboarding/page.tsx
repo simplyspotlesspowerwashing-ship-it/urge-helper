@@ -400,7 +400,7 @@ function PlanScreen({
         </div>
         <div>
           <dt className="font-semibold">Each day</dt>
-          <dd className="text-muted">A morning check-in (30 seconds), one or more short levels, and an evening check-in (30 seconds).</dd>
+          <dd className="text-muted">A morning check-in (30 seconds), one session of about five minutes, and an evening check-in (30 seconds).</dd>
         </div>
         <div>
           <dt className="font-semibold">Reminders</dt>

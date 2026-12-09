@@ -10,7 +10,7 @@ import { ButtonLink, Sheet } from "@/components/ui";
 import { PathNode, UNIT_COLORS, edgeOf, type NodeIconName, type NodeState } from "@/components/path";
 import { useAppData } from "@/components/shell";
 import { Home } from "@/components/home";
-import { DAILY_LEVELS, moduleOrderOf, nextFinishLine, projectedDays, unitTitle } from "@/lib/calendar";
+import { moduleOrderOf, nextFinishLine, projectedDays, unitTitle } from "@/lib/calendar";
 import { formatDay } from "@/lib/appday";
 import type { Unit } from "@/lib/types";
 
@@ -97,7 +97,7 @@ export default function Course() {
             </p>
             <p className="font-display truncate text-lg leading-tight">{curGroup?.module ? PLACES[curGroup.module].place : "Graduation"}</p>
           </div>
-          {finish && <p className="shrink-0 text-right text-[0.8125rem] font-semibold opacity-90">{finish.count} {finish.count === 1 ? "level" : "levels"}<br />to {finish.label}</p>}
+          {finish && <p className="shrink-0 text-right text-[0.8125rem] font-semibold opacity-90">{finish.count} {finish.count === 1 ? "day" : "days"}<br />to {finish.label}</p>}
         </div>
       </header>
 
@@ -137,7 +137,7 @@ export default function Course() {
                   const st = stateOf(idx);
                   const x = ZIG[zig++ % ZIG.length];
                   const when = st === "locked" && projected[idx - course.position] ? formatDay(projected[idx - course.position]) : null;
-                  const level = `${KIND_NAME[u.kind]} · level ${k + 1} of ${g.units.length}`;
+                  const level = `${KIND_NAME[u.kind]} · ${k + 1} of ${g.units.length}`;
                   const isNext = st === "current";
                   const startable = isNext && canStartNow;
                   const label = `${title(u)}. ${st === "done" ? "Done" : isNext ? (startable ? "Start" : "Up next") : "Locked"}`;
@@ -185,10 +185,10 @@ export default function Course() {
                 )}
               </>
             ) : picked.state === "current" ? (
-              <p className="mt-2">{d.paused ? "The course is paused. Resume it in Settings on the Me tab." : `You've done ${DAILY_LEVELS} levels today. This one opens tomorrow.`}</p>
+              <p className="mt-2">{d.paused ? "The course is paused. Resume it in Settings on the Me tab." : "Today's session is done. This one opens tomorrow."}</p>
             ) : (
               <p className="mt-2">
-                Locked. Finish the level before it to open this one. You can do up to {DAILY_LEVELS} levels a day, and missed days never count against you.
+                Locked. Each day opens after the one before it, one a day. Missed days never count against you: the program waits.
               </p>
             )}
           </>

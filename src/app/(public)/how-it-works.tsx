@@ -15,10 +15,10 @@ const STEPS = [
     alt: "An intake question with answers from Never to All the time",
   },
   {
-    title: "Do a short level",
-    body: "Each level takes a few minutes. Do one a day, or up to three. You practice each skill while you're calm, so it's there when you need it.",
+    title: "One session a day",
+    body: "About five minutes: a short lesson, a question, an exercise, and one thing to try today. You practice each skill while you're calm, so it's there when you need it.",
     img: "/landing/path.webp",
-    alt: "The course path: Unit 1, The Lighthouse, with the first level ready to start",
+    alt: "The course path: Unit 1, The Lighthouse, with the first day ready to start",
   },
   {
     title: "Check in, morning and evening",
