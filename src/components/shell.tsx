@@ -10,6 +10,8 @@ import { verifyPin } from "@/lib/pin";
 import { maintainProgram, markInstalled } from "@/lib/actions";
 import type { Settings } from "@/lib/types";
 import { TabIcon, type TabIconName } from "./art";
+import { Moon, Sun } from "@phosphor-icons/react/dist/ssr";
+import { patchSettings } from "@/lib/db";
 import { ReminderSync } from "./reminder-sync";
 import { Loading } from "./ui";
 
@@ -379,5 +381,24 @@ export function AppProvider({ children, quiet }: { children: ReactNode; quiet?: 
         </AppCtx.Provider>
       )}
     </>
+  );
+}
+
+/** One tap between light and dark. The full choice, including "match the device", is in Me › Display. */
+export function ThemeToggle() {
+  const { raw } = useAppData();
+  const dark = raw.settings.theme === "dark" || (raw.settings.theme === "system" && typeof document !== "undefined" && document.documentElement.dataset.theme === "dark");
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        feedback("tap");
+        void patchSettings({ theme: dark ? "light" : "dark" });
+      }}
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      className="pressable flex h-11 w-11 items-center justify-center rounded-full border-2 border-line bg-surface"
+    >
+      {dark ? <Sun size={22} weight="fill" color="var(--c-dawn)" aria-hidden /> : <Moon size={22} weight="fill" color="var(--c-tide)" aria-hidden />}
+    </button>
   );
 }

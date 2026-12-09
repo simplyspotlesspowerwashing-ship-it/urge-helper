@@ -5,7 +5,7 @@
  */
 import type { ModuleNumber } from "@content/types";
 import { PLACES } from "@content/course";
-import { hasProgram, sessionNumbers as programSessions } from "@content/program";
+import { INTRO_ID, hasProgram, sessionNumbers as programSessions } from "@content/program";
 import { addDays, diffDays, type DayKey } from "./appday";
 import type { CourseState, PlanWeights, Track, Unit } from "./types";
 
@@ -16,6 +16,8 @@ function moduleUnits(m: ModuleNumber, track: Track, w: PlanWeights, isFirst: boo
   const units: Unit[] = [];
   // Units written as full daily sessions: one session a day, reviews built in (days 7 and 15).
   if (hasProgram(m)) {
+    // The introduction comes first, done on the same day as Day 1.
+    if (m === 1) units.push({ id: INTRO_ID, kind: "session", module: 1, sessions: [0] });
     for (const n of programSessions(m)) units.push({ id: `m${m}-s${n}`, kind: "session", module: m, sessions: [n] });
     return units;
   }
@@ -90,6 +92,8 @@ export function rebuildCalendar(state: CourseState, track: Track, order: ModuleN
   const doneSessions = new Set(doneUnits.flatMap((u) => (u.kind === "session" ? (u.sessions ?? []).map((s) => `${u.module}.${s}`) : [])));
   const remaining = fresh.filter((u) => {
     if (doneIds.has(u.id)) return false;
+    // Someone already past the start doesn't get the introduction inserted mid-course.
+    if (isIntro(u) && doneUnits.length) return false;
     if (u.kind === "session") return !(u.sessions ?? []).every((s) => doneSessions.has(`${u.module}.${s}`));
     return true;
   });
@@ -149,8 +153,14 @@ export function lastUnitDay(state: CourseState): DayKey | null {
  */
 export const DAILY_LEVELS = 1;
 
+/** The introduction is done on the same day as Day 1, so it doesn't count toward the limit. */
+export function isIntro(u: Pick<Unit, "id">): boolean {
+  return u.id === INTRO_ID;
+}
+
 export function levelsDoneOn(state: CourseState, day: DayKey): number {
-  return state.unitDays.filter((d) => d === day).length;
+  const intro = state.completed[INTRO_ID]?.day === day ? 1 : 0;
+  return state.unitDays.filter((d) => d === day).length - intro;
 }
 
 /**
@@ -230,7 +240,7 @@ export function nextFinishLine(state: CourseState): { count: number; label: stri
   const order = moduleOrderOf(state);
   const m = currentModule(state);
   if (!m) return null;
-  const remaining = state.units.slice(state.position).filter((u) => u.module === m && u.kind === "session").length;
+  const remaining = state.units.slice(state.position).filter((u) => u.module === m && u.kind === "session" && !isIntro(u)).length;
   const idx = order.indexOf(m);
   if (remaining === 0) {
     const left = state.units.length - state.position;
@@ -262,7 +272,12 @@ export function unitTitle(u: Unit, getTitle: (m: ModuleNumber, n: number) => str
 export function projectedDays(state: CourseState, today: DayKey): DayKey[] {
   const out: DayKey[] = [];
   // At one level a day (the slowest pace), counting what's already done today.
-  const startOffset = lastUnitDay(state) === today ? 1 : 0;
-  for (let i = state.position; i < state.units.length; i++) out.push(addDays(today, startOffset + i - state.position));
+  const startOffset = levelsDoneOn(state, today) >= DAILY_LEVELS ? 1 : 0;
+  let k = startOffset;
+  for (let i = state.position; i < state.units.length; i++) {
+    out.push(addDays(today, k));
+    // The introduction shares its day with Day 1.
+    if (!isIntro(state.units[i])) k++;
+  }
   return out;
 }

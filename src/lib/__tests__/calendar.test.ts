@@ -6,7 +6,10 @@ import {
   completeUnit,
   currentUnit,
   insertSlowdown,
+  isIntro,
   isModuleComplete,
+  levelsDoneOn,
+  projectedDays,
   isPausedOn,
   newCourseState,
   nextFinishLine,
@@ -14,15 +17,57 @@ import {
   rebuildCalendar,
   resume,
 } from "../calendar";
-import type { PlanWeights } from "../types";
+import type { PlanWeights, Track } from "../types";
 
 const none: PlanWeights = { valueConflict: false, lossOfControl: false, nightBedroom: false, stressMood: false };
 const order = [1, 2, 3, 4, 5, 6] as const;
+/** The calendar without the introduction, which shares its day with Day 1. */
+const days = (track: Track, o: readonly (1 | 2 | 3 | 4 | 5 | 6)[], w: PlanWeights) => buildCalendar(track, [...o], w).filter((u) => !isIntro(u));
+
+describe("introduction", () => {
+  it("comes first on every track, as day 0 of Unit 1", () => {
+    for (const track of ["light", "standard", "intensive"] as const) {
+      const c = buildCalendar(track, [...order], none);
+      expect(c[0]).toMatchObject({ id: "m1-s0", kind: "session", module: 1, sessions: [0] });
+      expect(c.filter(isIntro)).toHaveLength(1);
+    }
+  });
+  it("is done on the same day as Day 1 and doesn't count toward the daily limit", () => {
+    let s = newCourseState(buildCalendar("standard", [...order], none), "2026-01-01");
+    s = completeUnit(s, "m1-s0", "2026-01-01");
+    expect(levelsDoneOn(s, "2026-01-01")).toBe(0);
+    expect(canStartNext(s, "2026-01-01")).toBe(true);
+    expect(currentUnit(s)?.id).toBe("m1-s1");
+    s = completeUnit(s, "m1-s1", "2026-01-01");
+    expect(canStartNext(s, "2026-01-01")).toBe(false);
+    expect(canStartNext(s, "2026-01-02")).toBe(true);
+  });
+  it("projects Day 1 on the same date as the introduction", () => {
+    const s = newCourseState(buildCalendar("standard", [...order], none), "2026-01-01");
+    const p = projectedDays(s, "2026-01-01");
+    expect(p[0]).toBe("2026-01-01");
+    expect(p[1]).toBe("2026-01-01");
+    expect(p[2]).toBe("2026-01-02");
+    const after = completeUnit(s, "m1-s0", "2026-01-01");
+    expect(projectedDays(after, "2026-01-01")[0]).toBe("2026-01-01");
+  });
+  it("isn't counted in the finish line", () => {
+    const s = newCourseState(buildCalendar("standard", [...order], none), "2026-01-01");
+    expect(nextFinishLine(s)?.count).toBe(14);
+  });
+  it("isn't inserted mid-course when the pace changes", () => {
+    let s = newCourseState(days("standard", order, none), "2026-01-01");
+    s = completeUnit(s, "m1-s1", "2026-01-01");
+    const r = rebuildCalendar(s, "light", [...order], none);
+    expect(r.units.some(isIntro)).toBe(false);
+    expect(currentUnit(r)?.id).toBe("m1-s2");
+  });
+});
 
 describe("calendar lengths", () => {
   it("Unit 1 is 14 one-a-day sessions (two 7-day weeks) with reviews built in, on every track", () => {
     for (const track of ["light", "standard", "intensive"] as const) {
-      const c = buildCalendar(track, [...order], none);
+      const c = days(track, order, none);
       const m1 = c.filter((u) => u.module === 1);
       expect(m1).toHaveLength(14);
       expect(m1.every((u) => u.kind === "session" && u.sessions?.length === 1)).toBe(true);
@@ -31,13 +76,13 @@ describe("calendar lengths", () => {
     }
   });
   it("Standard: Unit 1 then one module a week", () => {
-    const c = buildCalendar("standard", [...order], none);
+    const c = days("standard", [...order], none);
     expect(c).toHaveLength(14 + 4 * 7 + 6 + 1);
     expect(c.slice(14, 21).map((u) => u.kind)).toEqual(["session", "session", "session", "session", "session", "apply", "review"]);
     expect(c.slice(-7).map((u) => u.kind)).toEqual(["session", "session", "session", "session", "session", "apply", "graduation"]);
   });
   it("Light: Unit 1 in full, later units merged with no apply days", () => {
-    const c = buildCalendar("light", [...order], none);
+    const c = days("light", [...order], none);
     expect(c).toHaveLength(14 + 5 + 5 + 5 + 4 + 4 + 1);
     expect(c.filter((u) => u.kind === "apply" || u.kind === "review")).toHaveLength(0);
     expect(c[0].sessions).toEqual([1]);
@@ -48,31 +93,31 @@ describe("calendar lengths", () => {
     expect(c.at(-1)!.kind).toBe("graduation");
   });
   it("Intensive adds practice weeks after modules 2-5", () => {
-    const c = buildCalendar("intensive", [...order], none);
+    const c = days("intensive", [...order], none);
     expect(c).toHaveLength(14 + 4 * 14 + 6 + 1);
     const after2 = c.slice(21, 28);
     expect(after2.every((u) => u.module === 2 && (u.kind === "practice" || u.kind === "apply" || u.kind === "review"))).toBe(true);
     expect(c.at(-1)!.kind).toBe("graduation");
   });
   it("reorders modules 2 and 3 for night and bedroom risks", () => {
-    const c = buildCalendar("standard", [1, 3, 2, 4, 5, 6], { ...none, nightBedroom: true });
+    const c = days("standard", [1, 3, 2, 4, 5, 6], { ...none, nightBedroom: true });
     expect(c[14].module).toBe(3);
     expect(c[21].module).toBe(2);
   });
   it("adds the value-conflict sixth session to Module 5", () => {
-    const c = buildCalendar("standard", [...order], { ...none, valueConflict: true });
+    const c = days("standard", [...order], { ...none, valueConflict: true });
     expect(c.find((u) => u.id === "m5-s6")).toBeTruthy();
     expect(c).toHaveLength(14 + 4 * 7 + 6 + 1 + 1);
   });
   it("adds coping sessions in week 4 for stress triggers", () => {
-    const c = buildCalendar("standard", [...order], { ...none, stressMood: true });
+    const c = days("standard", [...order], { ...none, stressMood: true });
     const m4 = c.filter((u) => u.module === 4);
     expect(m4.filter((u) => u.practiceLabel === "Coping practice")).toHaveLength(2);
   });
 });
 
 describe("course progress", () => {
-  const units = buildCalendar("standard", [...order], none);
+  const units = days("standard", [...order], none);
   it("allows up to DAILY_LEVELS units per app day", () => {
     let s = newCourseState(units, "2026-01-01");
     for (let i = 0; i < DAILY_LEVELS; i++) {
@@ -153,7 +198,7 @@ describe("course progress", () => {
 describe("maintenance return offer", () => {
   it("queues one targeted review after graduation", async () => {
     const { insertTargeted } = await import("../calendar");
-    const units = buildCalendar("light", [...order], none);
+    const units = days("light", [...order], none);
     let s = newCourseState(units, "2026-01-01");
     units.forEach((u, i) => (s = completeUnit(s, u.id, `2026-02-${String(i + 1).padStart(2, "0")}`)));
     expect(s.graduatedDay).toBe(`2026-02-${String(units.length).padStart(2, "0")}`);

@@ -750,7 +750,7 @@ Saved: distraction list (shown inside the Delay skill).
 
 **Session 3: Move**
 
-Lesson: Short bursts of exercise reduce cravings. Most of that research is on smoking, where even brief exercise clearly lowered the urge to smoke. The same idea is applied here. Moving also gets you out of the place where the urge started, which breaks the cue. That's why "stand up, leave the room" is the first step of the urge review.
+Lesson: Short bursts of exercise reduce cravings. Most of that research is on quitting other habits, where even brief exercise clearly lowered cravings. The same idea is applied here. Moving also gets you out of the place where the urge started, which breaks the cue. That's why "stand up, leave the room" is the first step of the urge review.
 
 Exercise: rate your energy 1–10, do 2 minutes of movement right now (squats, a walk, stairs), then rate again.
 
@@ -1021,7 +1021,7 @@ Each skill unlocks when the course teaches it, has a practice mode for calm mome
 
 | Skill | What it is | Length | Unlocks | Evidence basis |
 | --- | --- | --- | --- | --- |
-| Move | Stand up, leave the room, 20 squats or a brisk walk | 20 sec to 5 min | Day 1 | Exercise reduces cravings (smoking research) |
+| Move | Stand up, leave the room, 20 squats or a brisk walk | 20 sec to 5 min | Day 1 | Exercise reduces cravings (research on quitting other habits) |
 | Urge surfing | Watch the urge rise and fall without acting | 3–5 min | Module 4 | Mindfulness-based relapse prevention |
 | Box breathing | 4 seconds in, hold, out, hold | 2 min | Day 1 | Common calming exercise; supports surfing |
 | Delay | Commit to waiting 10 minutes before deciding anything | 10 min | Module 4 | Cravings rise and fall over time |
@@ -1075,7 +1075,7 @@ Notifications work once the user saves the site to their home screen; the app pr
 | Notification | When | Example wording (neutral) |
 | --- | --- | --- |
 | Morning check-in | User's morning time | "Good morning. 30 seconds to set up your day." |
-| Today's session | Two hours after check-in if not done | "Today's 5-minute session is ready." |
+| Today's session | Two hours after check-in if not done | "Today's 3-minute session is ready." |
 | Risky window | Start of the user's riskiest time | "Heads up: this is usually a harder time. Your plan is ready." |
 | Evening check-in | User's evening time | "How did today go?" |
 | Re-entry | After 3 missed days | "Welcome back whenever you're ready. 2 minutes to catch up." |
@@ -1285,7 +1285,7 @@ Every event also carries the user's experiment variant, if any.
 
 ## Daily program (90 days)
 
-The course is being rebuilt as a 90-day daily program: six units of two weeks (14 days) plus a closing week, 91 days, one session a day in 7-day weeks (5 to 8 minutes: mixed lesson cards, one recall question, an exercise, one real-world mission, a reflection; day 7 of each week is a review), followed by maintenance for the rest of the year. Units written at full depth live in `content/program/` (Unit 1 so far) and replace that unit's five short sessions below; the rest still use the sessions in this spec until they're written.
+The course is being rebuilt as a 90-day daily program: six units of two weeks (14 days) plus a closing week, 91 days, one session a day in 7-day weeks (about 3 minutes: mixed lesson cards, one recall question, an exercise, one real-world mission, a reflection; day 7 of each week is a review), followed by maintenance for the rest of the year. Units written at full depth live in `content/program/` (Unit 1 so far) and replace that unit's five short sessions below; the rest still use the sessions in this spec until they're written.
 
 Engagement and its limits. Each day mixes reading with interactive cards (guess first, true or false, flip cards, a number from the research), because guessing before learning and answering from memory help lessons stick. Practice earns light (10 per session, 5 per right answer, 5 for a mission done); days 7 and 14 of each unit end with a weekly chest (20 to 40 light, varying by week, and a streak shield if you hold fewer than 2); the end screen shows tomorrow's topic; the next session starts by asking about the last mission ("Not yet" costs nothing). Rules: rewards follow practice only, never clean days; nothing is ever taken away; a shield covers a missed day automatically; one session a day; no buying, countdowns, or leaderboards. Settings can start the program over from Day 1; a Tester mode switch (also `/me?tester=1`) lifts the one-a-day lock.
 
@@ -1311,5 +1311,7 @@ Why this length: the porn-specific trials gave far more than short daily cards (
 - Smoke Free daily missions trial (28,112 people; adjusted odds of quitting 1.90 with missions; low follow-up, app originator is an author): https://pubmed.ncbi.nlm.nih.gov/30728950/
 - Testing and pretesting effects (retrieval practice; guessing before learning)
 - Spacing effect (distributed practice meta-analysis, Cepeda et al. 2006): https://pubmed.ncbi.nlm.nih.gov/16719566/
+- Pornography use motivations (Bőthe et al. 2021; 3 samples, about 2,600 people; pleasure, stress reduction, emotional distraction, boredom avoidance and fantasy each linked to problematic use): https://pubmed.ncbi.nlm.nih.gov/32730047/
+- Giving advice raises motivation (Eskreis-Winkler, Fishbach and Duckworth 2018; 2,274 people; givers more motivated than receivers, opposite of what people predicted): https://pubmed.ncbi.nlm.nih.gov/30281402/
 
 All prices, funnel targets, and retention numbers in this plan are assumptions to test, not findings.

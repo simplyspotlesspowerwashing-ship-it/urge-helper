@@ -384,11 +384,11 @@ function PlanScreen({
     <Frame title="Your plan" why={WHY[8]}>
       <Card tint="tide">
         <p className="font-display text-2xl">
-          {info.weeks} weeks, {d.dailyMinutes} minutes a day
+          {info.weeks} weeks, about 3 minutes a day
         </p>
         <p className="mt-2">
-          {track === "light" && "Your answers point to a lighter pattern, so the course is compact: four weeks covering every skill."}
-          {track === "standard" && "Your answers point to a pattern worth working on steadily: one unit a week for six weeks."}
+          {track === "light" && "Your answers point to a lighter pattern, so the course is compact and still covers every skill."}
+          {track === "standard" && "Your answers point to a pattern worth working on steadily: one short day at a time, unit by unit."}
           {track === "intensive" &&
             "Your answers point to a pattern that's been hard to shift, so this plan builds in extra practice weeks. Repetition is how skills become automatic."}
         </p>
@@ -400,7 +400,7 @@ function PlanScreen({
         </div>
         <div>
           <dt className="font-semibold">Each day</dt>
-          <dd className="text-muted">A morning check-in (30 seconds), one session of about five minutes, and an evening check-in (30 seconds).</dd>
+          <dd className="text-muted">A morning check-in (30 seconds), one session of about three minutes, and an evening check-in (30 seconds).</dd>
         </div>
         <div>
           <dt className="font-semibold">Reminders</dt>
@@ -420,15 +420,6 @@ function PlanScreen({
           value={track}
           onChange={(v) => set("track", v)}
           options={(["light", "standard", "intensive"] as Track[]).map((t) => ({ value: t, label: `${TRACK_INFO[t].name}, ${TRACK_INFO[t].weeks} wk` }))}
-        />
-        <Segmented
-          label="Daily time"
-          value={d.dailyMinutes}
-          onChange={(v) => set("dailyMinutes", v)}
-          options={[
-            { value: 5, label: "5 min (split in two)" },
-            { value: 10, label: "10 min" },
-          ]}
         />
       </div>
 

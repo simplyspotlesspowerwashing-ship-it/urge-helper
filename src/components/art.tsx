@@ -5,6 +5,8 @@
  * image reveals what the app is for.
  */
 import type { ModuleNumber } from "@content/types";
+import { ChartLineUp, Flame, House, Lifebuoy, Lighthouse, Path, Sun, Toolbox, User, Waves } from "@phosphor-icons/react/dist/ssr";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 
 const C = {
   night: "#0F1720",
@@ -267,90 +269,33 @@ export function CheckinScene({ kind }: { kind: "morning" | "evening" }) {
   );
 }
 
-/* ---- Icons: custom filled, rounded (tab bar and Today header). ---- */
+/* ---- Icons: Phosphor (MIT), filled for stats, regular/filled for the tab bar. ---- */
 
 export function WaveIcon({ size = 28, className = "" }: { size?: number; className?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden>
-      <path d="M3 19c3-4 6-4 9 0s6 4 9 0 6-4 8-1v8H3z" fill="var(--c-tide)" />
-      <path d="M3 13c3-4 6-4 9 0s6 4 9 0 6-4 8-1" fill="none" stroke="var(--c-tide)" strokeWidth="3" strokeLinecap="round" />
-    </svg>
-  );
+  return <Waves size={size} weight="fill" color="var(--c-tide)" className={className} aria-hidden />;
 }
 
 export function SunIcon({ size = 28, className = "" }: { size?: number; className?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden>
-      <circle cx="16" cy="16" r="7" fill="var(--c-dawn)" />
-      {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
-        <rect key={a} x="14.5" y="2" width="3" height="5" rx="1.5" fill="var(--c-dawn)" transform={`rotate(${a} 16 16)`} />
-      ))}
-    </svg>
-  );
+  return <Sun size={size} weight="fill" color="var(--c-dawn)" className={className} aria-hidden />;
+}
+
+export function FlameIcon({ size = 28, className = "" }: { size?: number; className?: string }) {
+  return <Flame size={size} weight="fill" color="var(--c-dawn)" className={className} aria-hidden />;
 }
 
 export function BuoyIcon({ size = 28, className = "" }: { size?: number; className?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden>
-      <polygon points="9,26 23,26 20,8 12,8" fill="var(--c-ember)" />
-      <rect x="9.5" y="15" width="13" height="4" rx="2" fill="var(--c-surface)" />
-      <circle cx="16" cy="6" r="3.5" fill="var(--c-dawn)" />
-      <rect x="4" y="26" width="24" height="3" rx="1.5" fill="var(--c-tide)" />
-    </svg>
-  );
+  return <Lifebuoy size={size} weight="fill" color="var(--c-ember)" className={className} aria-hidden />;
 }
 
 export function LeafIcon({ size = 28, className = "" }: { size?: number; className?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden>
-      <path d="M6 26C6 14 14 6 27 5c0 13-8 21-20 21z" fill="var(--c-tide)" />
-      <path d="M7 25L20 12" stroke="var(--c-surface)" strokeWidth="2.2" strokeLinecap="round" />
-    </svg>
-  );
+  return <Lighthouse size={size} weight="fill" color="var(--c-tide)" className={className} aria-hidden />;
 }
 
 export type TabIconName = "today" | "course" | "tools" | "progress" | "me";
 
+const TAB_ICONS: Record<TabIconName, PhosphorIcon> = { today: House, course: Path, tools: Toolbox, progress: ChartLineUp, me: User };
+
 export function TabIcon({ name, active, size = 26 }: { name: TabIconName; active: boolean; size?: number }) {
-  const fill = active ? "var(--c-tide)" : "var(--c-muted)";
-  const soft = active ? "var(--c-tide-soft)" : "transparent";
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
-      {name === "today" && (
-        <>
-          <rect x="4" y="6" width="24" height="22" rx="6" fill={soft} stroke={fill} strokeWidth="2.5" />
-          <rect x="4" y="6" width="24" height="7" rx="3.5" fill={fill} />
-          <circle cx="16" cy="20" r="3.5" fill={fill} />
-        </>
-      )}
-      {name === "course" && (
-        <>
-          <path d="M8 27c0-6 16-4 16-10S8 13 8 7" fill="none" stroke={fill} strokeWidth="3" strokeLinecap="round" strokeDasharray="0.1 6" />
-          <circle cx="8" cy="27" r="3.5" fill={fill} />
-          <circle cx="24" cy="17" r="3.5" fill={fill} />
-          <circle cx="8" cy="6" r="3.5" fill={soft} stroke={fill} strokeWidth="2.5" />
-        </>
-      )}
-      {name === "tools" && (
-        <>
-          <rect x="4" y="11" width="24" height="16" rx="5" fill={soft} stroke={fill} strokeWidth="2.5" />
-          <rect x="11" y="5" width="10" height="7" rx="3" fill="none" stroke={fill} strokeWidth="2.5" />
-          <rect x="4" y="16" width="24" height="3.5" fill={fill} />
-        </>
-      )}
-      {name === "progress" && (
-        <>
-          <rect x="5" y="17" width="5.5" height="10" rx="2.75" fill={fill} />
-          <rect x="13.25" y="11" width="5.5" height="16" rx="2.75" fill={fill} />
-          <rect x="21.5" y="5" width="5.5" height="22" rx="2.75" fill={active ? fill : soft} stroke={fill} strokeWidth="2.5" />
-        </>
-      )}
-      {name === "me" && (
-        <>
-          <circle cx="16" cy="11" r="6" fill={soft} stroke={fill} strokeWidth="2.5" />
-          <path d="M5 28c1.5-6 5.5-9 11-9s9.5 3 11 9z" fill={fill} />
-        </>
-      )}
-    </svg>
-  );
+  const I = TAB_ICONS[name];
+  return <I size={size} weight={active ? "fill" : "bold"} color={active ? "var(--c-tide)" : "var(--c-muted)"} aria-hidden />;
 }

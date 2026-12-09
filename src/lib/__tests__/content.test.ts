@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { ALL_SESSIONS, BOOSTERS, getSession, lessonParagraphs, MODULES } from "@content/course";
-import { cardText, isWeekEnd, sessionCount } from "@content/program";
+import { cardText, INTRO, isWeekEnd, programDay, sessionCount } from "@content/program";
 import { UNIT_1 } from "@content/program/unit1";
 import { SOURCES } from "@content/science";
 
@@ -115,6 +115,23 @@ describe("daily program days", () => {
   });
   it("pick exercises have options", () => {
     for (const d of DAYS) if (d.exercise.kind === "pick") expect(d.exercise.options.length).toBeGreaterThan(2);
+  });
+});
+
+describe("introduction and lesson wording", () => {
+  it("the introduction is day 0, has a valid key line and a check, and isn't a week end", () => {
+    expect(programDay(1, 0)).toBe(INTRO);
+    expect(isWeekEnd(INTRO)).toBe(false);
+    expect(INTRO.cards.filter((c) => typeof c === "string" && c.includes(INTRO.keyLine))).toHaveLength(1);
+    expect(INTRO.check.answer).toBeLessThan(INTRO.check.options.length);
+    for (const src of INTRO.sources) expect(SOURCES.some((x) => x.label.startsWith(src))).toBe(true);
+  });
+  it("lesson text names no trial or app, never says smoking, and quotes about three minutes", () => {
+    const texts = [...[INTRO, ...UNIT_1].flatMap((d) => d.cards.map(cardText)), ...LEGACY.map((l) => `${l.lesson} ${l.exercise}`)];
+    for (const t of texts) {
+      expect(t, t.slice(0, 60)).not.toMatch(/hands-off|smok|smoke free/i);
+      expect(t, t.slice(0, 60)).not.toMatch(/(five|5|eight|8) (to (eight|8) )?minutes a day|about (five|5) (to (eight|8) )?minutes/i);
+    }
   });
 });
 

@@ -2,9 +2,11 @@
 import type { ModuleNumber } from "../types";
 import type { LessonCard, ProgramDay } from "./types";
 import { UNIT_1 } from "./unit1";
+import { INTRO, INTRO_ID } from "./intro";
 
 export type { ProgramDay, DayExercise, DayExerciseKind, LessonCard } from "./types";
 export { LIGHT } from "./types";
+export { INTRO, INTRO_ID };
 
 const PROGRAM: Partial<Record<ModuleNumber, ProgramDay[]>> = { 1: UNIT_1 };
 
@@ -13,7 +15,9 @@ export function hasProgram(m: ModuleNumber): boolean {
   return !!PROGRAM[m]?.length;
 }
 
+/** A program day; day 0 of Unit 1 is the introduction. */
 export function programDay(m: ModuleNumber, n: number): ProgramDay | undefined {
+  if (m === 1 && n === 0) return INTRO;
   return PROGRAM[m]?.find((d) => d.n === n);
 }
 
@@ -43,5 +47,5 @@ export function cardText(c: LessonCard): string {
 
 /** Days 7 and 14 close a week: a review, and the weekly chest. */
 export function isWeekEnd(day: Pick<ProgramDay, "n">): boolean {
-  return day.n % 7 === 0;
+  return day.n > 0 && day.n % 7 === 0;
 }

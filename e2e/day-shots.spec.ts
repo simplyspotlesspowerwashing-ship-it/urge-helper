@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { onboard, runProgramDay, u } from "./helpers";
+import { onboard, runIntro, runProgramDay, u } from "./helpers";
 
 // Screenshots of program days, for review. Skipped unless SHOTS is set.
 test.skip(!process.env.SHOTS, "set SHOTS=dir to capture");
@@ -18,9 +18,16 @@ test("day shots", async ({ page }) => {
   await page.goto(u("/course"));
   await shot("00-path");
   await page.goto(u("/session"));
-  await shot("01-card1");
+  await shot("01-intro");
+  await page.locator('button[aria-pressed="false"]').first().click().catch(() => {});
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.locator('button[aria-pressed="false"]').first().click();
+  await shot("01b-intro-flip");
+  await page.goto(u("/session"));
+  await runIntro(page);
+  await shot("01c-intro-end");
+  await page.getByRole("button", { name: "Start Day 1" }).click();
   const next = page.getByRole("button", { name: "Next", exact: true });
-  await next.click();
   await shot("02-truefalse");
   await page.getByRole("button", { name: "True", exact: true }).first().click();
   await page.getByRole("button", { name: "False", exact: true }).first().click();

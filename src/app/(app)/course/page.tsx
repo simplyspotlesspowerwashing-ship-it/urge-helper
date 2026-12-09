@@ -9,9 +9,9 @@ import { hasProgram, sessionCount } from "@content/program";
 import type { ModuleNumber } from "@content/types";
 import { ButtonLink, Sheet } from "@/components/ui";
 import { PathNode, UNIT_COLORS, edgeOf, type NodeIconName, type NodeState } from "@/components/path";
-import { useAppData } from "@/components/shell";
+import { ThemeToggle, useAppData } from "@/components/shell";
 import { Home } from "@/components/home";
-import { moduleOrderOf, nextFinishLine, projectedDays, unitTitle } from "@/lib/calendar";
+import { isIntro, moduleOrderOf, nextFinishLine, projectedDays, unitTitle } from "@/lib/calendar";
 import { formatDay } from "@/lib/appday";
 import type { Unit } from "@/lib/types";
 
@@ -105,10 +105,13 @@ export default function Course() {
       <div className="mx-auto max-w-[34rem] px-4">
         {d.tester && (
           <p className="mt-4 rounded-xl border-2 border-dashed border-dawn px-4 py-2 text-center text-[0.875rem] font-semibold text-dawn-ink" role="note">
-            Tester mode: the one-a-day lock is off. Turn it off in Me › Program.
+            Tester mode: every level is open. Levels other than the next one are previews and don&rsquo;t count. Turn it off in Me › Program.
           </p>
         )}
-        <div className="pt-4">
+        <div className="flex justify-end pt-3">
+          <ThemeToggle />
+        </div>
+        <div className="pt-2">
           <Home part="learn" />
         </div>
         {/* Day one: building the plan already counts. */}
@@ -119,7 +122,9 @@ export default function Course() {
 
         {groups.map((g, gi) => {
           const color = colorOf(g.n);
-          const doneCount = g.units.filter(({ idx }) => stateOf(idx) === "done").length;
+          // The introduction isn't one of the unit's days.
+          const counted = g.units.filter(({ u }) => !isIntro(u));
+          const doneCount = counted.filter(({ idx }) => stateOf(idx) === "done").length;
           return (
             <section key={`${g.key}-${gi}`} className="mt-10" aria-label={g.module ? `Unit ${g.n}, ${PLACES[g.module].place}` : "Graduation"}>
               <div data-unit-banner={gi} className="rounded-2xl px-5 py-4 text-white" style={{ background: color, boxShadow: `0 5px 0 0 ${edgeOf(color)}` }}>
@@ -129,10 +134,10 @@ export default function Course() {
                 {g.module && (
                   <div className="mt-3 flex items-center gap-2">
                     <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/30">
-                      <div className="h-full rounded-full bg-white" style={{ width: `${(doneCount / g.units.length) * 100}%` }} />
+                      <div className="h-full rounded-full bg-white" style={{ width: `${(doneCount / counted.length) * 100}%` }} />
                     </div>
                     <span className="text-[0.8125rem] font-bold">
-                      {doneCount}/{g.units.length}
+                      {doneCount}/{counted.length}
                     </span>
                   </div>
                 )}
@@ -143,15 +148,18 @@ export default function Course() {
                   const st = stateOf(idx);
                   const prog = u.kind === "session" && !!g.module && hasProgram(g.module);
                   const dayN = prog ? (u.sessions?.[0] ?? 1) : 0;
-                  const weekEnd = prog && dayN % 7 === 0;
+                  const intro = isIntro(u);
+                  const weekEnd = prog && dayN > 0 && dayN % 7 === 0;
                   const x = ZIG[zig++ % ZIG.length];
                   const when = st === "locked" && projected[idx - course.position] ? formatDay(projected[idx - course.position]) : null;
-                  const level = prog ? `${weekEnd ? "Week review · chest" : "Day"} · ${dayN} of ${sessionCount(g.module!)}` : `${KIND_NAME[u.kind]} · ${k + 1} of ${g.units.length}`;
+                  const level = intro ? "Introduction · before Day 1" : prog ? `${weekEnd ? "Week review · chest" : "Day"} · ${dayN} of ${sessionCount(g.module!)}` : `${KIND_NAME[u.kind]} · ${k + 1} of ${g.units.length}`;
                   // Program units are split into weeks of seven days, with a header before each week.
                   const weekHeader = prog && dayN % 7 === 1 ? Math.ceil(dayN / 7) : null;
                   const isNext = st === "current";
                   const startable = isNext && canStartNow;
-                  const label = `${title(u)}. ${st === "done" ? "Done" : isNext ? (startable ? "Start" : "Up next") : "Locked"}`;
+                  // Tester mode: every level is open, to try any of them in any order.
+                  const testOpen = d.tester && !isNext && !course.graduatedDay;
+                  const label = `${title(u)}. ${st === "done" ? "Done" : isNext ? (startable ? "Start" : "Up next") : testOpen ? "Open in tester mode" : "Locked"}`;
                   return (
                     <li key={u.id} className="relative flex flex-col items-center">
                       {weekHeader && (
@@ -164,14 +172,14 @@ export default function Course() {
                       <div className="flex flex-col items-center" style={{ transform: `translateX(${x}px)` }}>
                       <div ref={isNext ? currentRef : undefined} className={isNext ? "mt-6" : ""}>
                         <PathNode
-                          state={st}
+                          state={testOpen && st === "locked" ? "open" : st}
                           color={color}
-                          icon={weekEnd ? "chest" : KIND_ICON[u.kind]}
+                          icon={weekEnd ? "chest" : intro ? "plan" : KIND_ICON[u.kind]}
                           label={label}
                           size={u.kind === "graduation" || weekEnd ? 88 : 76}
                           bubble={isNext ? (startable ? "START" : course.graduatedDay ? undefined : "TOMORROW") : undefined}
-                          href={startable ? "/session" : undefined}
-                          onClick={startable ? undefined : () => setPicked({ u, state: st, color, when, level })}
+                          href={startable ? "/session" : testOpen ? `/session?unit=${u.id}` : undefined}
+                          onClick={startable || testOpen ? undefined : () => setPicked({ u, state: st, color, when, level })}
                         />
                       </div>
                       {isNext && (

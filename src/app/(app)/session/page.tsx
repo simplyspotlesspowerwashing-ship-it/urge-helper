@@ -5,8 +5,8 @@
  * reviews, targeted module reviews, and graduation.
  */
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CORE_EXERCISE, getModule, getSession, lessonParagraphs, PLACES, PRACTICE_WEEKS_TEXT, PRACTICE_WEEK_NAMES } from "@content/course";
 import { hasProgram, isWeekEnd, LIGHT, programDay, sessionCount, type ProgramDay } from "@content/program";
 import type { ModuleNumber } from "@content/types";
@@ -22,6 +22,7 @@ import { DAILY_LEVELS, unitTitle } from "@/lib/calendar";
 import { findInsight } from "@/lib/trends";
 import type { ChestReward } from "@/lib/rewards";
 import { setMeta } from "@/lib/db";
+import { Check as CheckMark, ShieldCheck, Sparkle, TreasureChest } from "@phosphor-icons/react/dist/ssr";
 import { feedback } from "@/lib/feel";
 import { weekNumbers } from "@/lib/review";
 import { skill } from "@/lib/skills";
@@ -51,6 +52,8 @@ function stepsFor(unit: Unit, half: boolean, split: boolean, faith: boolean, fol
       if (hasProgram(m)) {
         // A full program day: lesson cards, recall question, exercise, today's mission, reflection.
         const s = sessions[0];
+        // The introduction: the lesson and one question, then straight on to Day 1.
+        if (s === 0) return [{ t: "lesson", s }, { t: "check", s }, { t: "rating" }];
         const out: Step[] = [...(followUp ? [{ t: "followup" } as Step] : []), { t: "lesson", s }, { t: "check", s }, { t: "exercise", s }, { t: "mission", s }, { t: "reflection" }];
         if (faith && s === sessionCount(m)) out.push({ t: "faith" });
         out.push({ t: "rating" });
@@ -79,37 +82,82 @@ function stepsFor(unit: Unit, half: boolean, split: boolean, faith: boolean, fol
   }
 }
 
+const PROGRESS_KEY = "uh-session-progress";
+type SavedProgress = { unitId: string; day: string; i: number; earned: number; alreadySaved: number };
+
+function readProgress(unitId: string | undefined, day: string): SavedProgress | null {
+  if (!unitId || typeof window === "undefined") return null;
+  try {
+    const p = JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? "null") as SavedProgress | null;
+    return p && p.unitId === unitId && p.day === day ? p : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function SessionPage() {
+  // A new key starts a fresh run, e.g. going from the introduction straight into Day 1.
+  const [run, setRun] = useState(0);
+  const router = useRouter();
+  return (
+    <Suspense>
+      <SessionRun
+        key={run}
+        onAgain={() => {
+          router.replace("/session");
+          setRun((r) => r + 1);
+          window.scrollTo({ top: 0 });
+        }}
+      />
+    </Suspense>
+  );
+}
+
+function SessionRun({ onAgain }: { onAgain: () => void }) {
   const { raw, d } = useAppData();
   const router = useRouter();
   // Freeze the unit when the page opens, so finishing it doesn't swap the screen underneath.
-  const [unit] = useState(d.unit);
+  // Tester mode can open any unit with ?unit=<id>; anything but the next unit is a preview.
+  const wanted = useSearchParams().get("unit");
+  const [unit] = useState(() => {
+    const u = d.tester && wanted ? d.course?.units.find((x) => x.id === wanted) : undefined;
+    return u ?? d.unit;
+  });
+  // Fixed at open: once the unit is saved, the next unit becomes current.
+  const [preview] = useState(() => !!unit && unit.id !== d.unit?.id);
   const course = d.course;
+  // Leaving mid-session keeps your place for the rest of the day.
+  const [saved] = useState(() => (preview ? null : readProgress(unit?.id, d.today)));
   const [partTwo, setPartTwo] = useState(false);
   const half = !!unit && (partTwo || course?.halfDone === unit.id);
-  const split = raw.settings.dailyMinutes === 5;
+  // The split 5-minute mode is retired: program days take about three minutes.
+  const split = false;
   // Ask about the last mission once, at the start of the next program day.
   const [askFollowUp] = useState(() => {
     const m = raw.meta.mission;
-    return !!m && m.day !== d.today && !m.done && !m.followedUp;
+    return !preview && !saved && !!m && m.day !== d.today && !m.done && !m.followedUp;
   });
   const steps = useMemo(
     () => (unit ? stepsFor(unit, half, split, raw.settings.faith, askFollowUp) : []),
     [unit, half, split, raw.settings.faith, askFollowUp],
   );
   // Light earned so far in this session; saved when the session is finished.
-  const [earned, setEarned] = useState(0);
+  const [earned, setEarned] = useState(saved?.earned ?? 0);
   // Part of it may already be saved (the mission follow-up saves its own light at once).
-  const [alreadySaved, setAlreadySaved] = useState(0);
+  const [alreadySaved, setAlreadySaved] = useState(saved?.alreadySaved ?? 0);
   const addLight = useCallback((n: number, saved = false) => {
     setEarned((x) => x + n);
     if (saved) setAlreadySaved((x) => x + n);
   }, []);
-  const [i, setI] = useState(0);
+  const [i, setI] = useState(() => Math.min(saved?.i ?? 0, Math.max(steps.length - 1, 0)));
+  useEffect(() => {
+    if (!unit || preview || i === 0) return;
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify({ unitId: unit.id, day: d.today, i, earned, alreadySaved } satisfies SavedProgress));
+  }, [unit, preview, i, earned, alreadySaved, d.today]);
   const [reflection, setReflection] = useState("");
   const [faithText, setFaithText] = useState("");
   const [end, setEnd] = useState<null | { moduleDone: ModuleNumber | null; gained: number }>(null);
-  const [startedWithCanStart] = useState(d.canStart);
+  const [startedWithCanStart] = useState(d.canStart || preview);
   const topRef = useRef<HTMLDivElement>(null);
 
   if (!course || !unit) {
@@ -120,7 +168,7 @@ export default function SessionPage() {
       </Screen>
     );
   }
-  if (end) return <EndScreen moduleDone={end.moduleDone} unit={unit} gained={end.gained} />;
+  if (end) return <EndScreen moduleDone={end.moduleDone} unit={unit} gained={end.gained} preview={preview} onAgain={onAgain} />;
   if (!startedWithCanStart) {
     return (
       <Screen className="pt-6">
@@ -151,6 +199,12 @@ export default function SessionPage() {
     });
   };
   const finish = async (rating: UnitLog["rating"]) => {
+    if (preview) {
+      // Tester preview: nothing is saved.
+      setEnd({ moduleDone: null, gained: isProgram ? LIGHT.session + earned : 0 });
+      return;
+    }
+    localStorage.removeItem(PROGRESS_KEY);
     const res = await completeUnit(unit.id, { rating, reflection: reflection.trim(), faith: faithText.trim() });
     // Light for showing up, plus what was earned on the way. Nothing here depends on clean days.
     const gained = isProgram ? LIGHT.session + earned : 0;
@@ -188,7 +242,7 @@ export default function SessionPage() {
 
         {step.t === "check" && <Check day={programDay(mod, step.s)!} onNext={next} onLight={addLight} />}
 
-        {step.t === "mission" && <Mission day={programDay(mod, step.s)!} today={d.today} onNext={next} />}
+        {step.t === "mission" && <Mission day={programDay(mod, step.s)!} today={d.today} onNext={next} save={!preview} />}
 
         {step.t === "exercise" && (
           <ExerciseStep module={mod} s={step.s} onDone={next} raw={raw} />
@@ -342,13 +396,13 @@ function DayLesson({ day, onNext, onLight }: { day: ProgramDay; onNext: () => vo
   );
   return (
     <article className="mt-6">
-      {c === 0 && day.n === 1 && (
+      {c === 0 && day.n <= 1 && (
         <div className="mb-6 overflow-hidden rounded-[var(--radius-card)]">
           <ModuleScene module={day.module} />
         </div>
       )}
       <Eyebrow>
-        Day {dayNumber(day)} · Week {weekOf(day)} · {isWeekEnd(day) ? "Review" : `Unit ${day.module}`}
+        {day.n === 0 ? "Introduction" : <>Day {dayNumber(day)} · Week {weekOf(day)} · {isWeekEnd(day) ? "Review" : `Unit ${day.module}`}</>}
       </Eyebrow>
       <h1 className="font-display text-[1.75rem] leading-tight">{day.title}</h1>
       <div className="mt-5 min-h-[12rem]" aria-live="polite">
@@ -365,7 +419,7 @@ function DayLesson({ day, onNext, onLight }: { day: ProgramDay; onNext: () => vo
       </div>
       {last && day.sources.length > 0 && (
         <p className="mt-6 text-[0.8125rem] text-muted">
-          Based on: {day.sources.join("; ")}. Full list in{" "}
+          Based on published research. Sources are in{" "}
           <Link href="/science" className="underline underline-offset-2">
             The science
           </Link>
@@ -502,7 +556,7 @@ function Check({ day, onNext, onLight }: { day: ProgramDay; onNext: () => void; 
           </p>
           <p className="mt-1">{day.check.why}</p>
           <Button full className="mt-6" onClick={onNext}>
-            To the exercise
+            {day.n === 0 ? "Continue" : "To the exercise"}
           </Button>
         </div>
       )}
@@ -511,7 +565,7 @@ function Check({ day, onNext, onLight }: { day: ProgramDay; onNext: () => void; 
 }
 
 /** Today's mission: one thing to try in real life before tomorrow. Shown on the Me tab until done. */
-function Mission({ day, today, onNext }: { day: ProgramDay; today: string; onNext: () => void }) {
+function Mission({ day, today, onNext, save }: { day: ProgramDay; today: string; onNext: () => void; save: boolean }) {
   return (
     <div className="mt-6">
       <Eyebrow>Today&rsquo;s mission</Eyebrow>
@@ -524,7 +578,7 @@ function Mission({ day, today, onNext }: { day: ProgramDay; today: string; onNex
         full
         className="mt-6"
         onClick={async () => {
-          await setMeta("mission", { id: `m${day.module}s${day.n}`, day: today, title: day.mission.title, detail: day.mission.detail, done: false });
+          if (save) await setMeta("mission", { id: `m${day.module}s${day.n}`, day: today, title: day.mission.title, detail: day.mission.detail, done: false });
           onNext();
         }}
       >
@@ -675,10 +729,22 @@ function ApplyScreen({ unit }: { unit: Unit }) {
   );
 }
 
-function EndScreen({ moduleDone, unit, gained }: { moduleDone: ModuleNumber | null; unit: Unit; gained: number }) {
+function EndScreen({ moduleDone, unit, gained, preview, onAgain }: { moduleDone: ModuleNumber | null; unit: Unit; gained: number; preview: boolean; onAgain: () => void }) {
   const { d } = useAppData();
   const day = unit.kind === "session" && unit.module && hasProgram(unit.module) ? programDay(unit.module, unit.sessions?.[0] ?? 1) : undefined;
-  if (day) return <ProgramEnd day={day} unit={unit} gained={gained} moduleDone={moduleDone} />;
+  if (preview) {
+    return (
+      <Screen className="pt-16 pb-16 text-center">
+        <Eyebrow>Tester preview</Eyebrow>
+        <h1 className="font-display text-[2rem]">{day ? (day.n === 0 ? "Introduction" : `Day ${dayNumber(day)}`) : "Level"} previewed.</h1>
+        <p className="mt-2 text-muted">Nothing was saved. This run would have earned {gained} light.</p>
+        <ButtonLink href="/course" full className="mt-10">
+          Back to the path
+        </ButtonLink>
+      </Screen>
+    );
+  }
+  if (day) return <ProgramEnd day={day} unit={unit} gained={gained} moduleDone={moduleDone} onAgain={onAgain} />;
   if (moduleDone) {
     const p = PLACES[moduleDone];
     const nextPlace = d.unit?.module && d.unit.module !== moduleDone ? PLACES[d.unit.module as ModuleNumber] : null;
@@ -703,9 +769,7 @@ function EndScreen({ moduleDone, unit, gained }: { moduleDone: ModuleNumber | nu
   return (
     <Screen className="pt-16 pb-16 text-center">
       <span className="anim-rise mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-tide text-on-tide" aria-hidden>
-        <svg viewBox="0 0 24 24" className="h-10 w-10">
-          <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <CheckMark size={40} weight="bold" />
       </span>
       <h1 className="font-display mt-6 text-[2rem]">{unit.kind === "review" ? "Review done." : unit.kind === "session" && unit.module && hasProgram(unit.module) ? `Day ${unit.sessions?.[0] ?? ""} done.` : "Session done."}</h1>
       <p className="mt-2 text-muted">
@@ -841,7 +905,7 @@ function useCountUp(n: number, ms = 900): number {
  * End of a program day: light earned (animated), the streak, the weekly chest on days 7 and 14,
  * and tomorrow's teaser. Rewards follow practice only; nothing here depends on clean days.
  */
-function ProgramEnd({ day, unit, gained, moduleDone }: { day: ProgramDay; unit: Unit; gained: number; moduleDone: ModuleNumber | null }) {
+function ProgramEnd({ day, unit, gained, moduleDone, onAgain }: { day: ProgramDay; unit: Unit; gained: number; moduleDone: ModuleNumber | null; onAgain: () => void }) {
   const { raw, d } = useAppData();
   const shown = useCountUp(gained);
   const tomorrow = programDay(day.module, day.n + 1);
@@ -857,13 +921,11 @@ function ProgramEnd({ day, unit, gained, moduleDone }: { day: ProgramDay; unit: 
       )}
       {!moduleDone && (
         <span className="anim-pop mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-tide text-on-tide" aria-hidden>
-          <svg viewBox="0 0 24 24" className="h-10 w-10">
-            <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <CheckMark size={40} weight="bold" />
         </span>
       )}
       {moduleDone && <Eyebrow>Unit complete · {PLACES[moduleDone].place}</Eyebrow>}
-      <h1 className="font-display mt-4 text-[2rem]">Day {dayNumber(day)} done.</h1>
+      <h1 className="font-display mt-4 text-[2rem]">{day.n === 0 ? "Introduction done." : `Day ${dayNumber(day)} done.`}</h1>
       <p className="mt-1 text-muted">{d.streak > 0 ? `${d.streak} ${d.streak === 1 ? "day" : "days"} of practice in a row.` : "Practice logged."}</p>
 
       <div className="mt-6 grid grid-cols-2 gap-3 text-left">
@@ -876,15 +938,34 @@ function ProgramEnd({ day, unit, gained, moduleDone }: { day: ProgramDay; unit: 
         <div className="rounded-[var(--radius-card)] bg-surface p-4">
           <p className="text-[0.8125rem] font-bold tracking-wider text-muted uppercase">Total</p>
           <p className="font-display mt-1 text-[2rem] leading-none">{d.light}</p>
-          <p className="mt-1 text-[0.8125rem] text-muted">
-            Shields: {d.shields} of 2
-          </p>
+          {d.shields > 0 && (
+            <p className="mt-1 text-[0.8125rem] text-muted">
+              {d.shields} streak {d.shields === 1 ? "shield" : "shields"}
+            </p>
+          )}
         </div>
       </div>
 
       {weekEnd && !chestOpenedBefore && <Chest unitId={unit.id} week={weekOf(day)} />}
 
-      {tomorrow && (
+      {day.n > 0 && raw.meta.mission?.day === d.today && (
+        <div data-end-mission className="mt-6">
+        <Card tint="dawn" className="text-left">
+          <p className="text-[0.8125rem] font-extrabold tracking-wider text-dawn-ink uppercase">Today&rsquo;s mission</p>
+          <p className="font-display mt-1 text-[1.25rem] leading-snug">{raw.meta.mission.title}</p>
+          <p className="mt-1 text-[0.9375rem]">{raw.meta.mission.detail}</p>
+          <p className="mt-2 text-[0.8125rem] text-muted">It stays at the top of Learn today. Tick it off there when it&rsquo;s done for +{LIGHT.mission} light.</p>
+        </Card>
+        </div>
+      )}
+
+      {day.n === 0 && tomorrow ? (
+        <Card className="mt-6 text-left">
+          <p className="text-[0.8125rem] font-extrabold tracking-wider text-tide-ink uppercase">Up next · Day 1</p>
+          <p className="font-display mt-1 text-[1.25rem] leading-snug">{tomorrow.title}</p>
+          <p className="mt-1 text-[0.9375rem]">{tomorrow.hook}</p>
+        </Card>
+      ) : tomorrow && (
         <Card className="mt-6 text-left">
           <p className="text-[0.8125rem] font-extrabold tracking-wider text-tide-ink uppercase">Tomorrow · Day {dayNumber(tomorrow)}</p>
           <p className="font-display mt-1 text-[1.25rem] leading-snug">{tomorrow.title}</p>
@@ -898,12 +979,25 @@ function ProgramEnd({ day, unit, gained, moduleDone }: { day: ProgramDay; unit: 
           <p className="mt-1 text-[0.9375rem]">{PLACES[nextModule].idea}.</p>
         </Card>
       )}
-      <p className="mt-4 text-[0.9375rem] text-muted">
-        {d.canStart ? (d.tester ? "Tester mode: the next day is open now." : "The next session is open.") : "It opens tomorrow. Spacing it out is part of how it works."}
-      </p>
-      <ButtonLink href="/course" full className="mt-8">
-        Continue
-      </ButtonLink>
+      {day.n === 0 && d.canStart ? (
+        <>
+          <Button full className="mt-8" onClick={onAgain}>
+            Start Day 1
+          </Button>
+          <ButtonLink href="/course" full tone="quiet" className="mt-2">
+            Later
+          </ButtonLink>
+        </>
+      ) : (
+        <>
+          <p className="mt-4 text-[0.9375rem] text-muted">
+            {d.canStart ? (d.tester ? "Tester mode: the next day is open now." : "The next session is open.") : "It opens tomorrow. Spacing it out is part of how it works."}
+          </p>
+          <ButtonLink href="/course" full className="mt-8">
+            Continue
+          </ButtonLink>
+        </>
+      )}
     </Screen>
   );
 }
@@ -971,30 +1065,14 @@ function Chest({ unitId, week }: { unitId: string; week: number }) {
 }
 
 function ShieldIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden className="mt-0.5 shrink-0">
-      <path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z" fill="var(--c-tide)" />
-      <path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
+  return <ShieldCheck size={22} weight="fill" color="var(--c-tide)" className="mt-0.5 shrink-0" aria-hidden />;
 }
 
 function ChestArt({ open }: { open: boolean }) {
   return (
-    <svg viewBox="0 0 120 100" aria-hidden className="w-full">
-      {open && (
-        <g className="anim-fade">
-          <path d="M60 10l4 14 14 4-14 4-4 14-4-14-14-4 14-4z" fill="var(--c-dawn)" />
-          <circle cx="30" cy="22" r="3" fill="var(--c-dawn)" />
-          <circle cx="92" cy="18" r="2.5" fill="var(--c-dawn)" />
-        </g>
-      )}
-      <rect x="14" y="52" width="92" height="42" rx="8" fill="var(--c-dawn)" />
-      <rect x="14" y="66" width="92" height="6" fill="var(--c-dawn-ink)" opacity="0.5" />
-      <g style={{ transformOrigin: "14px 52px", transform: open ? "rotate(-28deg)" : "none", transition: "transform 400ms var(--ease-calm)" }}>
-        <path d="M14 52v-10a18 18 0 0 1 18-18h56a18 18 0 0 1 18 18v10z" fill="var(--c-dawn)" stroke="var(--c-dawn-ink)" strokeWidth="3" />
-      </g>
-      <rect x="52" y="58" width="16" height="16" rx="3" fill="var(--c-dawn-ink)" />
-    </svg>
+    <span className="relative mx-auto flex w-full justify-center" aria-hidden>
+      {open && <Sparkle size={36} weight="fill" color="var(--c-dawn)" className="anim-pop absolute -top-3 right-2" />}
+      <TreasureChest size={128} weight="duotone" color="var(--c-dawn-ink)" />
+    </span>
   );
 }

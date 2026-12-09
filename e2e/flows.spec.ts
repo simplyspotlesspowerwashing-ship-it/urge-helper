@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { onboard, u } from "./helpers";
+import { onboard, u, runIntro } from "./helpers";
 
 test("landing page explains and links to start, with no fake numbers", async ({ page }) => {
   await page.goto(u("/"));
@@ -152,9 +152,12 @@ test("morning and evening check-ins complete", async ({ page }) => {
 test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; one a day", async ({ page }) => {
   await onboard(page);
   await page.goto(u("/session"));
+  // The introduction comes first, on the same day, and leads straight into Day 1.
+  await expect(page.getByRole("heading", { name: "Start here" })).toBeVisible();
+  await expect(page.getByText(/about three minutes/)).toBeVisible();
+  await runIntro(page, { startDay1: true });
   await expect(page.getByRole("heading", { name: "How this works" })).toBeVisible();
   const next = page.getByRole("button", { name: "Next", exact: true });
-  await next.click();
   // True or false: Next waits until every statement is answered; a wrong answer shows why.
   await expect(next).toBeDisabled();
   await page.getByRole("button", { name: "True", exact: true }).first().click();
@@ -164,8 +167,9 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   await expect(page.getByLabel("10 light earned this session")).toBeVisible();
   await next.click();
   await next.click();
-  // A number from the research, with its source.
-  await expect(page.getByText("Source: Psychotherapy for problematic pornography use")).toBeVisible();
+  // A number from the research; sources live on The science page, not in the card.
+  await expect(page.getByText(/studies with over 2,000 people/)).toBeVisible();
+  await expect(page.getByText(/^Source:/)).toHaveCount(0);
   await next.click();
   await next.click();
   // The key line is set apart.
@@ -187,6 +191,8 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   await expect(page.getByText("Day 1 done.")).toBeVisible();
   await expect(page.getByLabel("20 light")).toBeVisible();
   await expect(page.getByText("Tomorrow · Day 2")).toBeVisible();
+  // Today's mission is repeated on the end screen.
+  await expect(page.locator("[data-end-mission]")).toContainText("Put the Urge button within reach");
   await expect(page.getByRole("button", { name: "Open your weekly chest" })).toHaveCount(0);
   // One session a day: the next one waits for tomorrow.
   await page.goto(u("/session"));
@@ -198,7 +204,8 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   await expect(page.getByRole("button", { name: "Done · undo" })).toBeVisible();
   await page.getByRole("button", { name: "Done · undo" }).click();
   await page.getByRole("button", { name: "Mark done" }).click();
-  await expect(page.locator("dd", { hasText: /^25$/ })).toBeVisible();
+  // Introduction 15 (10 + one right answer), Day 1 20, mission 5.
+  await expect(page.locator("dd", { hasText: /^40$/ })).toBeVisible();
   await page.goto(u("/learn"));
   await expect(page.getByText("How this works")).toBeVisible();
 });

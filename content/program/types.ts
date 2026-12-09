@@ -1,7 +1,7 @@
 import type { ExerciseKind, ModuleNumber } from "../types";
 
 /**
- * One day of the daily program: about 5 to 8 minutes. Weeks are 7 days; day 7 of each week is a
+ * One day of the daily program: about 3 minutes. Weeks are 7 days; day 7 of each week is a
  * review. A day is a lesson made of mixed cards (reading, predicting, true-or-false, flip cards,
  * a number from the research), one recall question, an exercise, one real-world mission, and a
  * reflection. Predicting before learning (the pretesting effect) and answering from memory (the
@@ -10,7 +10,7 @@ import type { ExerciseKind, ModuleNumber } from "../types";
  */
 export interface ProgramDay {
   module: ModuleNumber;
-  /** Day within the unit, 1 to 14. Days 7 and 14 close a week. */
+  /** Day within the unit, 1 to 14 (0 is the introduction). Days 7 and 14 close a week. */
   n: number;
   title: string;
   /** One line shown the day before as tomorrow's teaser. */

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { PLACES } from "@content/course";
 import { BOOSTERS } from "@content/course";
 import { Button, ButtonLink, Card, Eyebrow } from "@/components/ui";
-import { WaveIcon } from "@/components/art";
+import { FlameIcon } from "@/components/art";
 import { DayPath, type DayStep } from "@/components/path";
 import { Celebration } from "@/components/celebrate";
 import { useAppData } from "@/components/shell";
@@ -112,7 +112,7 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
                 )}
               </p>
             </div>
-            <WaveIcon size={40} />
+            <FlameIcon size={40} />
           </div>
           <WeekDots today={d.today} active={d.activeDays} />
           {streakMark && d.streak > 0 && (
@@ -167,7 +167,7 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
       {L && welcome && (
         <Card tint="tide" className="anim-rise mb-4">
           <p className="font-display text-xl">Your plan is ready.</p>
-          <p className="mt-1">Tap START below for Day 1. It takes about five minutes. Your morning and evening check-ins are in the Me tab.</p>
+          <p className="mt-1">Tap START for a short introduction, then Day 1. Each takes about three minutes. Your morning and evening check-ins are in the Me tab.</p>
         </Card>
       )}
 

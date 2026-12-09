@@ -5,8 +5,8 @@ import { PPCS6_CUTOFF } from "@content/ppcs6";
 import { BarChart, Heatmap, LineChart } from "@/components/charts";
 import { BackLink, Button, Card, PageTitle, Screen } from "@/components/ui";
 import { CourseRing, DayCalendar, GhostChart, StatTile } from "@/components/progress-viz";
-import { isModuleComplete, moduleOrderOf } from "@/lib/calendar";
-import { SunIcon, WaveIcon } from "@/components/art";
+import { isIntro, isModuleComplete, moduleOrderOf } from "@/lib/calendar";
+import { FlameIcon, SunIcon, WaveIcon } from "@/components/art";
 import { useAppData } from "@/components/shell";
 import { addDays, appDay, diffDays, formatDay } from "@/lib/appday";
 import { HEAT_DAYS, HEAT_TIMES, riskHeatmap, weeklySeries } from "@/lib/progress";
@@ -35,7 +35,9 @@ export default function Progress() {
   const trend = d.trend;
   const insight = useMemo(() => findInsight(d.mornings, d.evenings), [d.mornings, d.evenings]);
   const course = d.course;
-  const levelsDone = course ? course.units.filter((u) => course.completed[u.id]).length : 0;
+  // Days of the program; the introduction shares Day 1's day and isn't counted.
+  const dayUnits = course ? course.units.filter((u) => !isIntro(u)) : [];
+  const levelsDone = course ? dayUnits.filter((u) => course.completed[u.id]).length : 0;
   const unitsDone = course ? moduleOrderOf(course).filter((m) => isModuleComplete(course, m)).length : 0;
 
   return (
@@ -47,15 +49,15 @@ export default function Progress() {
         <Card className="mt-4">
           <CourseRing
             done={levelsDone}
-            total={course.units.length}
-            title={course.graduatedDay ? "Course complete" : `${levelsDone} of ${course.units.length} sessions`}
+            total={dayUnits.length}
+            title={course.graduatedDay ? "Course complete" : `${levelsDone} of ${dayUnits.length} days`}
             sub={course.graduatedDay ? "You finished all six units." : `${unitsDone} of 6 units done. One session a day.`}
           />
         </Card>
       )}
 
       <div className="mt-4 grid grid-cols-2 gap-3">
-        <StatTile icon={<WaveIcon />} color="var(--c-tide)" value={d.streak || "New"} label={d.streak ? (d.streak === 1 ? "practice day" : "practice days in a row") : "practice starts today"} />
+        <StatTile icon={<FlameIcon />} color="var(--c-dawn)" value={d.streak || "New"} label={d.streak ? (d.streak === 1 ? "practice day" : "practice days in a row") : "practice starts today"} />
         <StatTile icon={<SunIcon />} color="var(--c-dawn)" value={d.totalClean || "New"} label={d.totalClean ? (d.totalClean === 1 ? "clean day" : "total clean days") : "clean days start tonight"} />
         {d.practiceDays > d.streak && <StatTile icon={<CalIcon />} color="#5b5fa8" value={d.practiceDays} label={d.practiceDays === 1 ? "day practiced" : "days practiced"} />}
         {d.urgesRidden > 0 && <StatTile icon={<WaveIcon />} color="var(--c-ember)" value={d.urgesRidden} label={d.urgesRidden === 1 ? "urge ridden out" : "urges ridden out"} />}

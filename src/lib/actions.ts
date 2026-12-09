@@ -382,7 +382,7 @@ export async function openChest(unitId: string, now = new Date()): Promise<Chest
  * streak shields cover missed days.
  */
 /** Raise to send every device back to Day 1 once on next open (used for the preview). */
-export const PROGRAM_RESET = 1;
+export const PROGRAM_RESET = 2;
 
 export async function maintainProgram(now = new Date()): Promise<void> {
   const today = appDay(now);

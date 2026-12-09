@@ -8,13 +8,10 @@ import { useEffect, useState } from "react";
 import type { LessonCard } from "@content/program";
 import { LIGHT } from "@content/program";
 import { feedback } from "@/lib/feel";
+import { Sparkle } from "@phosphor-icons/react/dist/ssr";
 
 export function LightIcon({ size = 18, className = "" }: { size?: number; className?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className={className}>
-      <path d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5-.6-5.6-4.9-9.9-10.5-10.5C7.1 11.4 11.4 7.1 12 1.5z" fill="var(--c-dawn)" />
-    </svg>
-  );
+  return <Sparkle size={size} weight="fill" color="var(--c-dawn)" className={className} aria-hidden />;
 }
 
 /** "+5" that pops in next to an answer. */
@@ -221,7 +218,6 @@ function StatCard({ card, onReady, active }: { card: Extract<LessonCard, { t: "s
         {card.suffix}
       </p>
       <p className="mt-3 text-[1.0625rem] leading-relaxed">{card.label}</p>
-      <p className="mt-3 text-[0.8125rem] text-muted">Source: {card.source}</p>
     </div>
   );
 }

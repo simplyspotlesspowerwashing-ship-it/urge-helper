@@ -2,7 +2,7 @@
  * Unit 1, The Lighthouse: why you're here. Two weeks, days 1 to 14; days 7 and 14 are reviews.
  * Methods: motivational interviewing (reasons, values, discrepancy, importance and confidence),
  * CBT self-monitoring and functional analysis, psychoeducation on cravings, wise
- * social-psychological techniques (as in Hands-off), and social support.
+ * social-psychological techniques, and social support. The app introduction is in intro.ts.
  * The guilt-versus-shame day moved to Unit 5 (thoughts and slips): see unit5-draft.txt.
  * `hook` is shown on the previous day's end screen as "Tomorrow: ...".
  */
@@ -16,7 +16,6 @@ export const UNIT_1: ProgramDay[] = [
     title: "How this works",
     hook: "What the research says actually works, and what doesn't.",
     cards: [
-      "Welcome. For the next 13 weeks you'll do one short session a day, about five to eight minutes. Each one has a lesson like this, a quick question, an exercise, and one small mission to try in real life before tomorrow.",
       {
         t: "truefalse",
         items: [
@@ -27,9 +26,9 @@ export const UNIT_1: ProgramDay[] = [
       },
       "This program is built on cognitive behavioral therapy (CBT) and motivational interviewing, the methods tested most in research on problematic porn use.",
       { t: "stat", value: 20, label: "studies with over 2,000 people, pooled in a 2025 review. Therapy like this cut use and loss of control by a large amount.", source: "Psychotherapy for problematic pornography use" },
-      "A web program much like this one, called Hands-off, was tested with 264 people over six weeks. People who used it watched less often, felt less hooked, and felt more able to say no than people who waited. Many also dropped out early, so this program is built around coming back each day.",
+      "A web program much like this one was tested in a trial with 264 people over six weeks. People who used it watched less often and felt more in control than people who waited. Many also dropped out early, so this program is built around coming back each day.",
       "The research also shows something worth knowing on day one. Behavior usually changes faster than cravings do. Cravings fade with time and practice, just more slowly than habits change.",
-      { t: "stat", value: 1.9, suffix: "×", label: "the odds of quitting smoking for people given a small daily mission, in a trial of 28,112 people. Few answered the follow-up, so treat it as a strong hint, not a promise.", source: "Smoke Free daily missions trial" },
+      { t: "stat", value: 1.9, suffix: "×", label: "the odds of quitting a habit for people given a small daily mission, in a trial of 28,112 people. Few answered the follow-up, so treat it as a strong hint, not a promise.", source: "Smoke Free daily missions trial" },
     ],
     keyLine: "Behavior usually changes faster than cravings do.",
     check: {
@@ -58,10 +57,10 @@ export const UNIT_1: ProgramDay[] = [
     cards: [
       {
         t: "predict",
-        q: "Guess: when people look closely at why they watch, what usually turns out to be the main reason?",
-        options: ["Mostly sexual desire", "Relief from stress, boredom, loneliness, or trouble sleeping", "Pure habit, no reason at all"],
+        q: "Guess: in studies of why people watch, which reasons are linked to use becoming a problem?",
+        options: ["Only sexual desire", "Desire, plus stress relief, boredom, and escaping bad feelings", "None; it's just habit"],
         answer: 1,
-        reveal: "For most people the habit is doing other jobs: switching off, filling empty time, or easing a bad feeling. Desire is part of it, but often not the main driver.",
+        reveal: "Pleasure is a real reason. But a study of about 2,600 people found stress relief, boredom, and escaping feelings were also each linked to problem use. The habit is usually doing more than one job.",
       },
       "This habit isn't random. It does jobs for you. Those are real needs. The problem is that one habit is handling too many of them, and it costs more than it gives.",
       "In CBT this is called a functional analysis: before changing a behavior, you work out what it's doing for you. People who skip this step often stop, feel the gap it leaves, and the habit quietly fills the gap again.",
@@ -90,7 +89,7 @@ export const UNIT_1: ProgramDay[] = [
       detail: "Next time you notice the pull today, ask: which job is it trying to do right now? Stress, boredom, loneliness, sleep, or something else. Just name it.",
     },
     reflection: "Which of these jobs would be hardest to give up?",
-    sources: ["Psychotherapy for problematic pornography use"],
+    sources: ["Pornography use motivations", "Psychotherapy for problematic pornography use"],
   },
   {
     module: 1,
@@ -192,11 +191,11 @@ export const UNIT_1: ProgramDay[] = [
         t: "truefalse",
         items: [
           { s: "If you don't give in, an urge keeps getting stronger until you do.", true: false, why: "Urges rise, peak, and fade on their own. The feeling that it only gets worse is part of the urge, not a fact about it." },
-          { s: "Each urge you ride out makes the next one a little weaker.", true: true, why: "Each time a cue isn't followed by the habit, the learned link weakens." },
+          { s: "Riding out urges tends to make later ones weaker over time.", true: true, why: "When a cue keeps not being followed by the habit, the learned link tends to weaken. It's gradual, not one urge at a time." },
           { s: "Strong urges mean you secretly want it more than anything.", true: false, why: "They mean the cue is well learned. That's about practice, not about who you are." },
         ],
       },
-      "Each time an urge passes without the habit, the learned link gets a little weaker. Each time it's followed by the habit, it gets stronger. That's the whole game in two sentences.",
+      "When urges pass without the habit, the learned link tends to weaken over time. When they're followed by the habit, it gets stronger. That's the whole game in two sentences.",
       {
         t: "predict",
         q: "Alex's urges hit hardest the moment he lay down with his phone. Which change would weaken them most?",
@@ -457,13 +456,13 @@ export const UNIT_1: ProgramDay[] = [
     cards: [
       {
         t: "predict",
-        q: "Guess: what happens when people give advice about a change they're trying to make themselves?",
-        options: ["Nothing; advice only helps the listener", "They tend to believe it more and act on it more", "They feel like hypocrites and give up"],
+        q: "Guess: people stuck on a goal could either get advice from experts or give advice to someone else. Which motivated them more?",
+        options: ["Getting expert advice", "Giving advice to someone else", "Both the same"],
         answer: 1,
-        reveal: "It's sometimes called the saying-is-believing effect. Explaining how to change makes your own case stronger.",
+        reveal: "In a study of over 2,000 people, giving advice motivated them more than getting it, and most people guessed the opposite. Explaining how to change seems to strengthen your own case.",
       },
-      "Hands-off included techniques like this, called wise social-psychological interventions. They're small, and they work by changing how you see yourself and your situation, not by adding rules.",
-      "A related idea. Self-control isn't a fixed trait you have or don't. It's a set of skills, and skills grow with practice. People who see it that way tend to keep going after setbacks, because a hard day becomes practice instead of proof.",
+      "Psychologists call small techniques like this wise interventions. They work by changing how you see yourself and your situation, not by adding rules.",
+      "A related idea. Self-control isn't a fixed trait you have or don't. It works more like a set of skills, and skills grow with practice. People who see it that way tend to keep going after setbacks, because a hard day becomes practice instead of proof.",
       {
         t: "truefalse",
         items: [
@@ -474,7 +473,7 @@ export const UNIT_1: ProgramDay[] = [
       "You're also not unusual. Large surveys find that a meaningful share of adults say their porn use feels out of control or causes them distress. Wanting to change it is common, and so is finding it hard at first.",
       "So today you're the coach. Imagine a friend, or a younger you, just starting this: nervous, a bit ashamed, not sure it's possible. What would you tell them about the hard nights? About slips? About why it's worth it?",
     ],
-    keyLine: "Self-control isn't a fixed trait you have or don't. It's a set of skills, and skills grow with practice.",
+    keyLine: "It works more like a set of skills, and skills grow with practice.",
     check: {
       q: "How does this program treat self-control?",
       options: ["As a trait you're born with or without", "As a set of skills that grow with practice", "As something only willpower can fix"],
@@ -491,7 +490,7 @@ export const UNIT_1: ProgramDay[] = [
       detail: "Reread what you wrote and pick one line to follow today.",
     },
     reflection: "Was it easier to be kind to them than to yourself?",
-    sources: ["Hands-off RCT"],
+    sources: ["Giving advice raises motivation", "Hands-off RCT"],
   },
   {
     module: 1,

@@ -6,17 +6,18 @@
 import { useEffect, useState } from "react";
 import { withBase } from "@/lib/base";
 import { useClientValue } from "@/lib/hooks";
+import { TRACK_INFO } from "@/lib/plan";
 
 const STEPS = [
   {
     title: "Answer a few questions",
-    body: "About 8 minutes. Your answers set a plan of 4, 6, or 10 weeks, shaped to when and why urges show up for you.",
+    body: `About 8 minutes. Your answers set a plan of ${TRACK_INFO.light.weeks}, ${TRACK_INFO.standard.weeks}, or ${TRACK_INFO.intensive.weeks} weeks, shaped to when and why urges show up for you.`,
     img: "/landing/quiz.webp",
     alt: "An intake question with answers from Never to All the time",
   },
   {
     title: "One session a day",
-    body: "About five minutes: a short lesson, a question, an exercise, and one thing to try today. You practice each skill while you're calm, so it's there when you need it.",
+    body: "About three minutes: a short lesson, a question, an exercise, and one thing to try today. You practice each skill while you're calm, so it's there when you need it.",
     img: "/landing/path.webp",
     alt: "The course path: Unit 1, The Lighthouse, with the first day ready to start",
   },

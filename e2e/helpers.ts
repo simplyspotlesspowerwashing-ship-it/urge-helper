@@ -40,7 +40,25 @@ export async function runProgramDay(page: Page, opts: { followUp?: "Yes" | "Not 
     await page.getByRole("button", { name: opts.followUp ?? "Yes", exact: true }).click();
     await page.getByRole("button", { name: "Today’s lesson" }).click();
   }
-  // Lesson cards.
+  await playLessonCards(page);
+  // Recall question.
+  await page.getByRole("radiogroup").getByRole("radio").first().click();
+  await page.getByRole("button", { name: "To the exercise" }).click();
+  await finishExercise(page);
+}
+
+/** The introduction (done on the same day as Day 1): lesson, one question, rating, then Start Day 1. */
+export async function runIntro(page: Page, opts: { startDay1?: boolean } = {}) {
+  await expect(page.getByText("Introduction", { exact: true })).toBeVisible();
+  await playLessonCards(page);
+  await page.getByRole("radiogroup").getByRole("radio").first().click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("radio", { name: "Useful" }).click();
+  await expect(page.getByText("Introduction done.")).toBeVisible();
+  if (opts.startDay1) await page.getByRole("button", { name: "Start Day 1" }).click();
+}
+
+export async function playLessonCards(page: Page) {
   for (let i = 0; i < 10; i++) {
     const card = page.locator("[data-card]:not([hidden])");
     const guess = card.getByRole("radio");
@@ -56,9 +74,9 @@ export async function runProgramDay(page: Page, opts: { followUp?: "Yes" | "Not 
     }
     await page.getByRole("button", { name: "Next", exact: true }).click();
   }
-  // Recall question.
-  await page.getByRole("radiogroup").getByRole("radio").first().click();
-  await page.getByRole("button", { name: "To the exercise" }).click();
+}
+
+async function finishExercise(page: Page) {
   // Exercise: keep filling until it hands over to the mission.
   const ex = page.locator('[data-step="exercise"]');
   const mission = page.getByRole("button", { name: "Got it" });
@@ -90,5 +108,5 @@ export async function runProgramDay(page: Page, opts: { followUp?: "Yes" | "Not 
   await mission.click();
   await page.getByRole("button", { name: "Skip" }).click();
   await page.getByRole("radio", { name: "Useful" }).click();
-  await expect(page.getByText(/^Day \d+ done\.$/)).toBeVisible();
+  await expect(page.getByText(/^Day \d+ (done|previewed)\.$/)).toBeVisible();
 }

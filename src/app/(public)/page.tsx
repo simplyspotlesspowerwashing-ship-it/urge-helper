@@ -36,7 +36,7 @@ export default function Landing() {
               Built from programs that have been tested, not invented here.
             </h2>
             <dl className="mt-10 grid gap-8 sm:grid-cols-3">
-              <Stat big="6 units" label="Structure from Hands-off, the online program for problematic porn use with the strongest trial result." />
+              <Stat big="6 units" label="Structure modeled on the online program for problematic porn use with the strongest trial result." />
               <Stat big="94 studies" label="Behind if-then plans: deciding ahead what you'll do when an urge hits. You write yours in the course." />
               <Stat big="CBT + ACT" label="Chain analysis, urge surfing, and values work, practiced while you're calm." />
             </dl>

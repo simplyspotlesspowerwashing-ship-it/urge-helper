@@ -183,17 +183,8 @@ export default function Me() {
             setSheet("pace");
           }}
         />
-        <Segmented
-          label="Daily time"
-          options={[
-            { value: 5 as const, label: "5 min" },
-            { value: 10 as const, label: "10 min" },
-          ]}
-          value={s.dailyMinutes}
-          onChange={(v) => set({ dailyMinutes: v })}
-        />
         <Toggle label="Pause the course" hint="For travel or illness. Nothing counts as missed; you come back to a 2-minute catch-up." checked={d.paused} onChange={(v) => setPaused(v)} />
-        <Toggle label="Tester mode" hint="Lifts the one-session-a-day lock, for trying the program out. Turn it off for real use: spacing is part of how it works." checked={d.tester} onChange={(v) => setTester(v)} />
+        <Toggle label="Tester mode" hint="Opens every level at once so you can try any of them. Levels other than your next one are previews and aren't saved. Turn it off for real use." checked={d.tester} onChange={(v) => setTester(v)} />
         <Button tone="secondary" full onClick={() => setSheet("restart")}>
           Start the program over from Day 1
         </Button>

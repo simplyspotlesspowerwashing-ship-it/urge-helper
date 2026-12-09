@@ -10,89 +10,29 @@ import type { CSSProperties, ReactNode } from "react";
 export type NodeState = "done" | "current" | "open" | "locked";
 
 import { UNIT_COLORS, edgeOf } from "@/lib/unit-colors";
+import { ArrowsClockwise, Barbell, BookOpen, Check, Compass, LockSimple, Moon, Sun, Target, TreasureChest, Trophy } from "@phosphor-icons/react/dist/ssr";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 export { UNIT_COLORS, edgeOf };
 
 export type NodeIconName = "lesson" | "practice" | "review" | "apply" | "trophy" | "plan" | "sun" | "moon" | "check" | "lock" | "chest";
 
+const NODE_ICONS: Record<NodeIconName, PhosphorIcon> = {
+  lesson: BookOpen,
+  practice: Barbell,
+  review: ArrowsClockwise,
+  apply: Target,
+  trophy: Trophy,
+  plan: Compass,
+  sun: Sun,
+  moon: Moon,
+  check: Check,
+  lock: LockSimple,
+  chest: TreasureChest,
+};
+
 export function NodeGlyph({ name, size = 34, color = "currentColor" }: { name: NodeIconName; size?: number; color?: string }) {
-  const p = { width: size, height: size, viewBox: "0 0 32 32", "aria-hidden": true, fill: "none", stroke: color, strokeWidth: 3, strokeLinecap: "round", strokeLinejoin: "round" } as const;
-  switch (name) {
-    case "check":
-      return (
-        <svg {...p}>
-          <path d="M7 16.5l6 6L25 10" strokeWidth="4" />
-        </svg>
-      );
-    case "lock":
-      return (
-        <svg {...p}>
-          <rect x="8" y="14" width="16" height="12" rx="3" fill={color} stroke="none" />
-          <path d="M11 14v-3a5 5 0 0 1 10 0v3" />
-        </svg>
-      );
-    case "lesson":
-      return (
-        <svg {...p}>
-          <path d="M16 4l3.6 7.4 8.1 1.2-5.9 5.7 1.4 8.1L16 22.6l-7.2 3.8 1.4-8.1-5.9-5.7 8.1-1.2z" fill={color} stroke="none" />
-        </svg>
-      );
-    case "practice":
-      return (
-        <svg {...p}>
-          <path d="M3 16c3-5 6-5 9 0s6 5 9 0 6-5 8-2" strokeWidth="3.5" />
-          <path d="M3 23c3-5 6-5 9 0s6 5 9 0 6-5 8-2" strokeWidth="3.5" opacity="0.6" />
-        </svg>
-      );
-    case "review":
-      return (
-        <svg {...p}>
-          <path d="M26 16a10 10 0 1 1-3-7.1" strokeWidth="3.5" />
-          <path d="M26 5v6h-6" strokeWidth="3.5" />
-        </svg>
-      );
-    case "apply":
-      return (
-        <svg {...p}>
-          <path d="M9 28V5" strokeWidth="3.5" />
-          <path d="M10 6h15l-4 5 4 5H10z" fill={color} stroke="none" />
-        </svg>
-      );
-    case "chest":
-      return (
-        <svg {...p}>
-          <path d="M5 14v-2a6 6 0 0 1 6-6h10a6 6 0 0 1 6 6v2z" fill={color} stroke="none" />
-          <rect x="5" y="15" width="22" height="12" rx="2.5" fill={color} stroke="none" />
-          <rect x="14" y="13" width="4" height="6" rx="1" fill={color === "#fff" ? "rgba(0,0,0,0.25)" : "#fff"} stroke="none" />
-        </svg>
-      );
-    case "trophy":
-      return (
-        <svg {...p}>
-          <path d="M10 5h12v7a6 6 0 0 1-12 0z" fill={color} stroke="none" />
-          <path d="M10 8H6a4 4 0 0 0 4 5M22 8h4a4 4 0 0 1-4 5M16 18v5M11 27h10" />
-        </svg>
-      );
-    case "plan":
-      return (
-        <svg {...p}>
-          <rect x="7" y="5" width="18" height="23" rx="3" />
-          <path d="M11 12h10M11 17h10M11 22h6" />
-        </svg>
-      );
-    case "sun":
-      return (
-        <svg {...p}>
-          <circle cx="16" cy="16" r="6" fill={color} stroke="none" />
-          <path d="M16 3v3M16 26v3M3 16h3M26 16h3M6.8 6.8l2.1 2.1M23.1 23.1l2.1 2.1M25.2 6.8l-2.1 2.1M8.9 23.1l-2.1 2.1" />
-        </svg>
-      );
-    case "moon":
-      return (
-        <svg {...p}>
-          <path d="M24 20.5A10 10 0 0 1 11.5 8 10 10 0 1 0 24 20.5z" fill={color} stroke="none" />
-        </svg>
-      );
-  }
+  const I = NODE_ICONS[name];
+  return <I size={size} weight={name === "check" ? "bold" : "fill"} color={color} aria-hidden />;
 }
 
 /** The bouncing speech bubble over the next level. */

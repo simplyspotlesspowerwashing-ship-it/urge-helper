@@ -6,6 +6,7 @@
 import type { ModuleNumber } from "@content/types";
 import { PPCS6_CUTOFF } from "@content/ppcs6";
 import type { Intake, Plan, PlanWeights, RiskMap, Track } from "./types";
+import { buildCalendar, isIntro } from "./calendar";
 
 /** Values-check items are rated 1–5. 4 or 5 counts as high. */
 export const HIGH = 4;
@@ -98,8 +99,15 @@ export function generatePlan(intake: Intake, now: Date = new Date(), dailyMinute
   };
 }
 
+/** Length of each track at one day a day, from the calendar itself so it can't drift. */
+function trackInfo(track: Track, name: string): { name: string; weeks: number; days: number } {
+  const none: PlanWeights = { valueConflict: false, lossOfControl: false, nightBedroom: false, stressMood: false };
+  const days = buildCalendar(track, [1, 2, 3, 4, 5, 6], none).filter((u) => !isIntro(u)).length;
+  return { name, weeks: Math.ceil(days / 7), days };
+}
+
 export const TRACK_INFO: Record<Track, { name: string; weeks: number; days: number }> = {
-  light: { name: "Light", weeks: 4, days: 28 },
-  standard: { name: "Standard", weeks: 6, days: 42 },
-  intensive: { name: "Intensive", weeks: 10, days: 70 },
+  light: trackInfo("light", "Light"),
+  standard: trackInfo("standard", "Standard"),
+  intensive: trackInfo("intensive", "Intensive"),
 };
