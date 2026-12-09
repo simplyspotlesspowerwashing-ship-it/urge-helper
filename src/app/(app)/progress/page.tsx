@@ -6,7 +6,7 @@ import { BarChart, Heatmap, LineChart } from "@/components/charts";
 import { Button, Card, Empty, PageTitle, Screen, Stat } from "@/components/ui";
 import { SunIcon, WaveIcon } from "@/components/art";
 import { useAppData } from "@/components/shell";
-import { formatDay } from "@/lib/appday";
+import { addDays, appDay, diffDays, formatDay } from "@/lib/appday";
 import { HEAT_DAYS, HEAT_TIMES, riskHeatmap, weeklySeries } from "@/lib/progress";
 import { weekNumbers } from "@/lib/review";
 import { skill } from "@/lib/skills";
@@ -14,7 +14,15 @@ import type { SkillId } from "@/lib/types";
 
 export default function Progress() {
   const { raw, d } = useAppData();
-  const weeks = useMemo(() => weeklySeries(raw, d.activeDays, d.today, 8), [raw, d.activeDays, d.today]);
+  // Only weeks since the person started: no empty history before day one.
+  const weeks = useMemo(() => {
+    let start = raw.meta.intake ? appDay(new Date(raw.meta.intake.completedAt)) : d.today;
+    for (const c of raw.checkins) if (diffDays(c.day, start) > 0) start = c.day;
+    for (const sl of raw.slips) if (diffDays(sl.day, start) > 0) start = sl.day;
+    return weeklySeries(raw, d.activeDays, d.today, 8).filter((w) => diffDays(start, addDays(w.start, 6)) >= 0);
+  }, [raw, d.activeDays, d.today]);
+  const hasPractice = weeks.some((w) => w.practiceDays > 0);
+  const hasEvenings = raw.checkins.some((c) => c.kind === "evening") || raw.slips.length > 0;
   const heat = useMemo(() => riskHeatmap(raw), [raw]);
   const labels = weeks.map((w) => formatDay(w.start, { month: "short", day: "numeric" }));
   const hasUrges = weeks.some((w) => w.urge != null);
@@ -29,8 +37,8 @@ export default function Progress() {
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Stat icon={<WaveIcon />} value={d.streak || "New"} label={d.streak ? "practice days in a row" : "practice starts today"} />
         <Stat icon={<SunIcon />} value={d.totalClean || "New"} label={d.totalClean ? "total clean days" : "clean days start tonight"} />
-        <Stat value={d.practiceDays} label="practice days in all" small />
-        <Stat value={d.urgesRidden} label="urges ridden out" small />
+        {d.practiceDays > 0 && <Stat value={d.practiceDays} label="practice days in all" small />}
+        {d.urgesRidden > 0 && <Stat value={d.urgesRidden} label="urges ridden out" small />}
       </div>
 
       <Card className="mt-6">
@@ -51,11 +59,19 @@ export default function Progress() {
       </Card>
 
       <Card className="mt-4">
-        <BarChart title="Lapses per week" summary="Days with a lapse. Fewer is the direction, not zero overnight." labels={labels} values={weeks.map((w) => w.lapses)} max={7} unit="Lapse days" color="var(--c-mist)" />
+        {hasEvenings ? (
+          <BarChart title="Lapses per week" summary="Days with a lapse. Fewer is the direction, not zero overnight." labels={labels} values={weeks.map((w) => w.lapses)} max={7} unit="Lapse days" color="var(--c-mist)" />
+        ) : (
+          <Empty title="Lapses per week">Appears after your first evening check-in.</Empty>
+        )}
       </Card>
 
       <Card className="mt-4">
-        <BarChart title="Practice days per week" summary="Days you checked in, did a session, or used a tool." labels={labels} values={weeks.map((w) => w.practiceDays)} max={7} unit="Practice days" />
+        {hasPractice ? (
+          <BarChart title="Practice days per week" summary="Days you checked in, did a session, or used a tool." labels={labels} values={weeks.map((w) => w.practiceDays)} max={7} unit="Practice days" />
+        ) : (
+          <Empty title="Practice days per week">Fills in as you check in, do sessions, and use tools.</Empty>
+        )}
       </Card>
 
       <Card className="mt-4">
@@ -122,6 +138,13 @@ function Postcard() {
   const { raw, d } = useAppData();
   const [busy, setBusy] = useState(false);
   const n = weekNumbers(raw, d.today);
+  const rows = (
+    [
+      ["practice days in a row", d.streak],
+      ["check-ins this week", n.checkins],
+      ["total clean days", d.totalClean],
+    ] as const
+  ).filter(([, v]) => v > 0);
   const save = async () => {
     setBusy(true);
     try {
@@ -149,9 +172,7 @@ function Postcard() {
         g.font = "500 40px system-ui, sans-serif";
         g.fillText(label, 80, y + 56);
       };
-      row("practice days in a row", String(d.streak), 320);
-      row("check-ins this week", String(n.checkins), 520);
-      row("total clean days", String(d.totalClean), 720);
+      rows.forEach(([label, v], i) => row(label, String(v), 320 + i * 200));
       const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/png"));
       if (!blob) return;
       const file = new File([blob], `week-${d.today}.png`, { type: "image/png" });
@@ -168,11 +189,12 @@ function Postcard() {
       setBusy(false);
     }
   };
+  if (rows.length === 0) return null;
   return (
     <Card className="mt-4" tint="dawn">
       <h2 className="font-semibold">This week&rsquo;s postcard</h2>
       <p className="mt-1 text-[0.9375rem]">
-        {d.streak} practice days in a row · {n.checkins} check-ins · {d.totalClean} total clean days
+        {rows.map(([label, v]) => `${v} ${label}`).join(" · ")}
       </p>
       <p className="mt-1 text-sm text-muted">Saved as an image. It shows only these counts.</p>
       <Button small tone="secondary" className="mt-3" disabled={busy} onClick={save}>
