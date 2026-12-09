@@ -295,6 +295,18 @@ h3,
   animation: foam 1000ms ease-out both;
 }
 
+@keyframes step-timer {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+.anim-step-timer {
+  animation: step-timer linear both;
+}
+
 html[data-motion="reduce"] *,
 html[data-motion="reduce"] *::before,
 html[data-motion="reduce"] *::after {
