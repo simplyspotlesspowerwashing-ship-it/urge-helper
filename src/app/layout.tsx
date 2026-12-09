@@ -9,7 +9,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 
 export const metadata: Metadata = {
   title: "Urge Helper",
-  description: "A free, private program to quit or cut back, built on what therapy does. No account. Your data stays on your device.",
+  description: "A free, private program to quit or cut back, based in science. No account. Your data stays on your device.",
   applicationName: "Helper",
   appleWebApp: { capable: true, title: "Helper", statusBarStyle: "default" },
   icons: {

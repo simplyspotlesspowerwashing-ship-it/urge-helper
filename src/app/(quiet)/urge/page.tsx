@@ -10,6 +10,7 @@ import { ESCALATIONS } from "@content/lists";
 import { Button, ButtonLink, Card, NumberPad, Screen, Sheet } from "@/components/ui";
 import { Delay, IfThen, Move, ReachOut, SkillRunner, ValuesCard } from "@/components/skill-runner";
 import { Ring } from "@/components/wave";
+import { WaveCrash } from "@/components/wave-crash";
 import { useAppData } from "@/components/shell";
 import { saveReview } from "@/lib/actions";
 import { matchPlan } from "@/lib/derive";
@@ -115,6 +116,7 @@ export default function Urge() {
 
   return (
     <Screen className="flex min-h-dvh flex-col pt-4 pb-10">
+      <WaveCrash />
       <div className="flex items-center justify-between">
         <span className="text-sm text-muted">{practice ? "Practice run" : ""}</span>
         {step === "win" || step === "hard" ? (

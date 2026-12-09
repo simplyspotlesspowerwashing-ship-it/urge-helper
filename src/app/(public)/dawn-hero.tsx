@@ -1,10 +1,10 @@
 "use client";
 /**
  * Landing hero, driven by scroll: it opens at night; as you scroll the lighthouse lamp comes on and
- * its beam sweeps and lights the sky, then the sun rises and the sky turns to dawn.
+ * its glow fills the screen with warm colour and the beam sweeps up across the sky.
  * The scene sticks to the screen for the length of the section; three CSS variables carry progress:
- * --beam (0→1 early), --dawn (0→1 later) and --end (the closing line).
- * With reduced motion the section is one screen tall and shows the dawn state.
+ * --beam (0→1) carries progress.
+ * With reduced motion the section is one screen tall and shows the lit state.
  */
 import Link from "next/link";
 import { useEffect, useRef, type CSSProperties } from "react";
@@ -60,9 +60,7 @@ export function DawnHero() {
     if (!el || !sc) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches && document.documentElement.dataset.motion !== "full";
     const set = (p: number) => {
-      sc.style.setProperty("--beam", String(clamp(p / 0.35)));
-      sc.style.setProperty("--dawn", String(clamp((p - 0.3) / 0.6)));
-      sc.style.setProperty("--end", String(clamp((p - 0.75) / 0.2)));
+      sc.style.setProperty("--beam", String(clamp(p / 0.85)));
     };
     if (reduce) {
       el.dataset.still = "1";
@@ -116,41 +114,27 @@ export function DawnHero() {
           </nav>
         </div>
       </header>
-    <section ref={section} className="relative h-[260svh] data-[still=1]:h-[100svh]" aria-label="Introduction">
+    <section ref={section} className="relative h-[200svh] data-[still=1]:h-[100svh]" aria-label="Introduction">
       <div
         ref={scene}
         className="sticky top-0 h-[100svh] overflow-hidden text-white"
-        style={{ "--beam": 0, "--dawn": 0, "--end": 0 } as CSSProperties}
+        style={{ "--beam": 0 } as CSSProperties}
       >
-        {/* Sky: night underneath, dawn fades in over it. */}
+        {/* Night sky. */}
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, #070d14 0%, #111c28 45%, #1f3245 80%, #2a4157 100%)" }} />
-        <div
-          className="absolute inset-0"
-          style={{ opacity: v("dawn"), background: "linear-gradient(180deg, #2b4d70 0%, #5f82a6 38%, #c99a8a 66%, #f3c28c 82%, #f8d9a4 100%)" }}
-        />
         {/* Once the lamp is on the night lifts into colour: indigo up top, violet and coral near the sea. */}
         <div
           className="absolute inset-0"
           style={{
-            opacity: `calc(${v("beam")} * (1 - ${v("dawn")}))`,
+            opacity: v("beam"),
             background: "linear-gradient(180deg, #16254d 0%, #2d3a7a 35%, #6b4a8c 62%, #c46f7a 84%, #e79a72 100%)",
           }}
         />
-        {/* Stars fade as it gets light. */}
-        <div className="absolute inset-0" style={{ opacity: `calc(1 - ${v("dawn")} * 1.3)` }} aria-hidden>
+        {/* Stars dim as the light comes up. */}
+        <div className="absolute inset-0" style={{ opacity: `calc(1 - ${v("beam")} * 0.5)` }} aria-hidden>
           {STARS.map(([x, y, r]) => (
             <span key={`${x}-${y}`} className="absolute rounded-full bg-[#f6f4ef]" style={{ left: `${x}%`, top: `${y}%`, width: r * 2, height: r * 2, opacity: 0.85 }} />
           ))}
-        </div>
-
-        {/* Sun: rises from behind the sea. */}
-        <div
-          className="absolute left-[46%] h-[min(34vw,220px)] w-[min(34vw,220px)] -translate-x-1/2 md:left-[42%]"
-          style={{ bottom: `calc(19% - min(34vw,220px) * 1.2 + ${v("dawn")} * min(34vw,220px) * 1.32)` }}
-          aria-hidden
-        >
-          <div className="absolute -inset-[120%] rounded-full" style={{ opacity: v("dawn"), background: "radial-gradient(circle, rgba(255,222,150,0.75), rgba(255,222,150,0) 60%)" }} />
-          <div className="absolute inset-0 rounded-full bg-[#f7c552]" />
         </div>
 
         {/* Lighthouse on its rock, with the lamp and the sweeping beam. */}
@@ -159,7 +143,7 @@ export function DawnHero() {
           <div
             className="absolute top-[9%] left-1/2 h-[320vmax] w-[320vmax] -translate-x-1/2 -translate-y-1/2 rounded-full"
             style={{
-              opacity: `calc(${v("beam")} * (1 - ${v("dawn")} * 0.7))`,
+              opacity: v("beam"),
               background:
                 "radial-gradient(circle, rgba(255,246,214,0.95) 0%, rgba(255,214,140,0.7) 3%, rgba(255,170,110,0.42) 9%, rgba(240,120,130,0.22) 18%, rgba(150,110,220,0.1) 30%, rgba(150,110,220,0) 45%)",
             }}
@@ -169,7 +153,7 @@ export function DawnHero() {
             className="absolute top-[9%] left-1/2 h-[200vh] w-[240vw] origin-left"
             style={{
               transform: `translateY(-50%) rotate(calc(168deg + ${v("beam")} * 30deg))`,
-              opacity: `calc(${v("beam")} * (1 - ${v("dawn")} * 0.8) * 0.75)`,
+              opacity: `calc(${v("beam")} * 0.75)`,
               clipPath: "polygon(0 50%, 100% 0, 100% 100%)",
               background: "linear-gradient(90deg, rgba(255,214,150,0.7), rgba(255,170,130,0.3) 40%, rgba(220,140,200,0) 80%)",
             }}
@@ -178,7 +162,7 @@ export function DawnHero() {
             className="absolute top-[9%] left-1/2 h-[70vh] w-[240vw] origin-left"
             style={{
               transform: `translateY(-50%) rotate(calc(168deg + ${v("beam")} * 30deg))`,
-              opacity: `calc(${v("beam")} * (1 - ${v("dawn")} * 0.75))`,
+              opacity: v("beam"),
               clipPath: "polygon(0 50%, 100% 0, 100% 100%)",
               background: "linear-gradient(90deg, rgba(255,250,225,1), rgba(255,226,160,0.55) 35%, rgba(255,200,150,0) 80%)",
             }}
@@ -205,18 +189,13 @@ export function DawnHero() {
           <path d="M0 22 Q75 8 150 22 T300 22 T450 22 T600 22 T750 22 T900 22 T1050 22 T1200 22 V200 H0 Z" fill="#2f9a8b" opacity="0.7" />
           <path d="M0 36 Q100 20 200 36 T400 36 T600 36 T800 36 T1000 36 T1200 36 V200 H0 Z" fill="url(#dh-sea)" />
         </svg>
-        <div className="absolute inset-x-0 bottom-0 h-[22%]" style={{ opacity: v("dawn") }} aria-hidden>
-          <div className="absolute top-[22%] left-[46%] h-1.5 w-[18%] -translate-x-1/2 rounded-full bg-[#ffe7a8]/80 md:left-[42%]" />
-          <div className="absolute top-[34%] left-[46%] h-1 w-[10%] -translate-x-1/2 rounded-full bg-[#ffe7a8]/50 md:left-[42%]" />
-        </div>
-
         {/* Header and text over the scene. */}
         <div className="relative mx-auto flex h-full max-w-6xl flex-col px-5">
           <div className="h-[72px]" aria-hidden />
 
           <div
             className="mt-[4vh] max-w-xl pr-[12%] md:mt-[10vh] md:pr-0"
-            style={{ textShadow: "0 2px 16px rgba(0,0,0,0.35)", opacity: `calc(1 - ${v("dawn")} * 1.6)`, transform: `translateY(calc(${v("dawn")} * -40px))` }}
+            style={{ textShadow: "0 1px 2px rgba(10,15,40,0.45), 0 2px 18px rgba(10,15,40,0.55)" }}
           >
             <h1 className="text-[2rem] leading-[1.1] md:text-[3.25rem]">{LANDING.promise}</h1>
             <p className="mt-4 max-w-[32rem] text-[1.0625rem] text-white/85 md:text-[1.125rem]">{LANDING.sub}</p>
@@ -234,15 +213,6 @@ export function DawnHero() {
               </a>
             </div>
           </div>
-
-          {/* Closing line, at full dawn. */}
-          <p
-            className="font-display pointer-events-none absolute inset-x-5 top-[30%] text-center text-[1.75rem] md:top-[32%] md:text-[2.5rem]"
-            style={{ opacity: v("end"), transform: `translateY(calc((1 - ${v("end")}) * 16px))`, color: "#1c2630" }}
-            aria-hidden
-          >
-            A little more light each day.
-          </p>
 
           {/* Scroll hint, gone once the lamp is on. */}
           <p className="absolute inset-x-0 bottom-[6%] text-center text-[0.875rem] font-semibold text-white/80" style={{ opacity: `calc(1 - ${v("beam")} * 3)` }} aria-hidden>

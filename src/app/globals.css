@@ -257,6 +257,44 @@ h3,
   animation: tabbounce 280ms var(--ease-calm);
 }
 
+/* Urge tool opening: a wave rolls up from the bottom, covers the screen for a beat, and washes off the top. */
+@keyframes wave-crash {
+  0% {
+    transform: translateY(100vh);
+  }
+  40% {
+    transform: translateY(-90px);
+  }
+  52% {
+    transform: translateY(-90px);
+  }
+  100% {
+    transform: translateY(-160vh);
+  }
+}
+.anim-wave-crash {
+  transform: translateY(-160vh);
+  animation: wave-crash 1000ms cubic-bezier(0.55, 0.05, 0.35, 1) both;
+}
+@keyframes foam {
+  0%,
+  35% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.6);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-10px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-24px) scale(1.2);
+  }
+}
+.anim-foam {
+  animation: foam 1000ms ease-out both;
+}
+
 html[data-motion="reduce"] *,
 html[data-motion="reduce"] *::before,
 html[data-motion="reduce"] *::after {

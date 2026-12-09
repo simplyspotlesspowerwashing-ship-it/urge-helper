@@ -167,7 +167,7 @@ export default function Onboarding() {
         <Frame title="Welcome" why={null}>
           {raw.settings.milo && <Milo pose="hello" size={140} className="mx-auto" title="Milo, a small otter, waving hello" />}
           <p className="mt-4 text-[1.1875rem]">
-            Hi, I&apos;m Milo. This is a short daily course that helps you change a habit by doing what therapy does, a few minutes at a time.
+            Hi, I&apos;m Milo. This is a short daily course that helps you change a habit with methods based in science, a few minutes at a time.
           </p>
           <Card tint="tide" className="mt-6">
             <p className="font-semibold">No account needed. Everything you enter stays on this device.</p>
