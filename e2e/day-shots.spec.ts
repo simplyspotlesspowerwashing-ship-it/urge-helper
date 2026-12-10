@@ -12,7 +12,7 @@ test("day shots", async ({ page }) => {
     await page.screenshot({ path: `${dir}/${n}.png` });
   };
   await onboard(page);
-  await page.goto(u("/me?tester=1"));
+  await page.goto(u("/settings?tester=1"));
   await page.locator("summary", { hasText: "Program" }).click();
   await expect(page.getByRole("switch", { name: /Tester mode/ })).toBeChecked();
   await page.goto(u("/course"));

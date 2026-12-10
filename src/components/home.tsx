@@ -194,7 +194,7 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
         <Card className="mb-4">
           <h2 className="text-xl">Course paused</h2>
           <p className="text-muted">Your sessions stay where you left them. Check-ins, tools, and the Urge button still work.</p>
-          <ButtonLink href="/me#program" small tone="secondary" className="mt-3">
+          <ButtonLink href="/settings#program" small tone="secondary" className="mt-3">
             Resume in Settings
           </ButtonLink>
         </Card>
@@ -313,7 +313,7 @@ export function Home({ part }: { part: "learn" | "checkins" }) {
           <p className="font-semibold">Monthly backup</p>
           <p className="text-[0.9375rem] text-muted">Your data is only on this device. A backup file keeps it safe if the browser is cleared.</p>
           <div className="mt-3 flex gap-2">
-            <ButtonLink href="/me#data" small tone="secondary">
+            <ButtonLink href="/settings#data" small tone="secondary">
               Make a backup
             </ButtonLink>
             <Button small tone="quiet" onClick={() => setMeta("lastBackupPrompt", new Date().toISOString())}>

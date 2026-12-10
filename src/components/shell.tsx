@@ -257,6 +257,7 @@ const TABS: { href: string; label: string; icon: TabIconName }[] = [
 
 const TAB_SECTIONS: Record<string, string> = {
   "/plan": "/me",
+  "/settings": "/me",
   "/learn": "/course",
   "/session": "/course",
   "/booster": "/course",
@@ -384,7 +385,7 @@ export function AppProvider({ children, quiet }: { children: ReactNode; quiet?: 
   );
 }
 
-/** One tap between light and dark. The full choice, including "match the device", is in Me › Display. */
+/** One tap between light and dark. The full choice, including "match the device", is in Settings › Display. */
 export function ThemeToggle() {
   const { raw } = useAppData();
   const dark = raw.settings.theme === "dark" || (raw.settings.theme === "system" && typeof document !== "undefined" && document.documentElement.dataset.theme === "dark");

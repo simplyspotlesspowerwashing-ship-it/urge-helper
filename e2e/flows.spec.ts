@@ -212,7 +212,7 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
 
 test("settings: delete everything returns to a fresh start", async ({ page }) => {
   await onboard(page);
-  await page.goto(u("/me"));
+  await page.goto(u("/settings"));
   await page.getByText("Backup, import, delete").click();
   await page.getByRole("button", { name: "Delete everything" }).click();
   await page.getByLabel('Type "delete" to confirm').fill("delete");
@@ -225,7 +225,7 @@ test("settings: delete everything returns to a fresh start", async ({ page }) =>
 
 test("PIN lock: app asks for it, urge tool and help do not", async ({ page }) => {
   await onboard(page);
-  await page.goto(u("/me"));
+  await page.goto(u("/settings"));
   await page.locator("summary", { hasText: "Privacy" }).click();
   await page.getByRole("switch", { name: /App lock/ }).click();
   const dialog = page.getByRole("dialog");
@@ -273,8 +273,12 @@ test("works offline once loaded: urge tool and learn", async ({ page, context })
 test("Me: settings sections start closed and open from a #link", async ({ page }) => {
   await onboard(page);
   await page.goto(u("/me"));
+  // Settings live behind the gear, not on Me itself.
+  await expect(page.locator("summary", { hasText: "Program" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Settings", level: 1 })).toBeVisible();
   await expect(page.getByRole("button", { name: "Delete everything" })).toBeHidden();
-  await page.goto(u("/me#data"));
+  await page.goto(u("/settings#data"));
   await expect(page.getByRole("button", { name: "Delete everything" })).toBeVisible();
   await page.locator("summary", { hasText: "Program" }).click();
   await expect(page.getByRole("switch", { name: /Pause the course/ })).toBeVisible();

@@ -176,7 +176,7 @@ function SessionRun({ onAgain }: { onAgain: () => void }) {
         <h1 className="font-display mt-6 text-2xl">{d.paused ? "The course is paused." : "Done for today."}</h1>
         <p className="mt-2 text-muted">
           {d.paused
-            ? "Resume it in Settings on the Me tab when you're ready."
+            ? "Resume it in Settings (the gear on the Me tab) when you're ready."
             : DAILY_LEVELS === 1
               ? "Today's session is done. The next one opens tomorrow. Spacing it out is part of how it works."
               : `You've done ${DAILY_LEVELS} sessions today. The next one opens tomorrow.`}
@@ -573,7 +573,7 @@ function Mission({ day, today, onNext, save }: { day: ProgramDay; today: string;
         <h2 className="font-display text-[1.5rem] leading-snug">{day.mission.title}</h2>
         <p className="mt-2 text-[1.0625rem]">{day.mission.detail}</p>
       </Card>
-      <p className="mt-3 text-[0.9375rem] text-muted">It stays on your Me tab today. Tick it off when it&rsquo;s done.</p>
+      <p className="mt-3 text-[0.9375rem] text-muted">It stays at the top of Learn and Me today. Tick it off when it&rsquo;s done.</p>
       <Button
         full
         className="mt-6"

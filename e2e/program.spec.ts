@@ -4,7 +4,7 @@ import { onboard, playLessonCards, runIntro, runProgramDay, u } from "./helpers"
 test("tester mode: all 14 days of Unit 1 run, two 7-day weeks with a chest each; start over returns to Day 1", async ({ page }) => {
   test.setTimeout(240_000);
   await onboard(page);
-  await page.goto(u("/me?tester=1"));
+  await page.goto(u("/settings?tester=1"));
   await page.locator("summary", { hasText: "Program" }).click();
   await expect(page.getByRole("switch", { name: /Tester mode/ })).toBeChecked();
   await page.goto(u("/course"));
@@ -36,7 +36,7 @@ test("tester mode: all 14 days of Unit 1 run, two 7-day weeks with a chest each;
   await expect(page.getByText("Next stop")).toBeVisible();
 
   // Start over from Day 1.
-  await page.goto(u("/me"));
+  await page.goto(u("/settings"));
   await page.locator("summary", { hasText: "Program" }).click();
   await page.getByRole("button", { name: "Start the program over from Day 1" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Start over" }).click();
@@ -52,7 +52,7 @@ test("tester mode: all 14 days of Unit 1 run, two 7-day weeks with a chest each;
 
 test("tester mode opens every level; a level other than the next one is a preview and saves nothing", async ({ page }) => {
   await onboard(page);
-  await page.goto(u("/me?tester=1"));
+  await page.goto(u("/settings?tester=1"));
   await page.locator("summary", { hasText: "Program" }).click();
   await expect(page.getByRole("switch", { name: /Tester mode/ })).toBeChecked();
   await page.goto(u("/course"));

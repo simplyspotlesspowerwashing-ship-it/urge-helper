@@ -105,7 +105,7 @@ export default function Course() {
       <div className="mx-auto max-w-[34rem] px-4">
         {d.tester && (
           <p className="mt-4 rounded-xl border-2 border-dashed border-dawn px-4 py-2 text-center text-[0.875rem] font-semibold text-dawn-ink" role="note">
-            Tester mode: every level is open. Levels other than the next one are previews and don&rsquo;t count. Turn it off in Me › Program.
+            Tester mode: every level is open. Levels other than the next one are previews and don&rsquo;t count. Turn it off in Settings › Program.
           </p>
         )}
         <div className="flex justify-end pt-3">
@@ -213,7 +213,7 @@ export default function Course() {
                 )}
               </>
             ) : picked.state === "current" ? (
-              <p className="mt-2">{d.paused ? "The course is paused. Resume it in Settings on the Me tab." : "Today's session is done. This one opens tomorrow."}</p>
+              <p className="mt-2">{d.paused ? "The course is paused. Resume it in Settings (the gear on the Me tab)." : "Today's session is done. This one opens tomorrow."}</p>
             ) : (
               <p className="mt-2">
                 {picked.level.includes("chest")
