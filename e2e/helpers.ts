@@ -4,7 +4,7 @@ import { expect, type Page } from "@playwright/test";
 export const u = (path: string) => (process.env.E2E_BASE ?? "") + path;
 
 /** The full intake, choosing low-distress answers. Ends on Learn. */
-export async function onboard(page: Page, opts: { reasons?: string } = {}) {
+export async function onboard(page: Page, opts: { reasons?: string; minutes?: 5 | 10 | 20 } = {}) {
   await page.goto(u("/onboarding"));
   await page.getByRole("button", { name: "Start" }).click();
   for (let q = 0; q < 6; q++) await page.getByRole("radio", { name: "Sometimes" }).click();
@@ -19,6 +19,7 @@ export async function onboard(page: Page, opts: { reasons?: string } = {}) {
   await page.getByLabel("Reason 1").fill(opts.reasons ?? "I want to sleep before midnight");
   await page.getByRole("radio", { name: "Health" }).click();
   await page.getByRole("button", { name: "See my plan" }).click();
+  if (opts.minutes) await page.getByRole("radiogroup", { name: "Time most days" }).getByRole("radio", { name: `${opts.minutes} min` }).click();
   await page.getByRole("button", { name: "This looks right" }).click();
   await page.getByRole("button", { name: "Continue" }).click(); // discreet
   await page.getByRole("button", { name: /I'll do it later|Continue/ }).click(); // install
@@ -76,8 +77,8 @@ export async function playLessonCards(page: Page) {
   }
 }
 
-async function finishExercise(page: Page) {
-  // Exercise: keep filling until it hands over to the mission.
+/** Fills the day's exercise until it hands over to the next step (a practice block or the mission). */
+export async function doExercise(page: Page) {
   const ex = page.locator('[data-step="exercise"]');
   const mission = page.getByRole("button", { name: "Got it" });
   for (let round = 0; round < 6; round++) {
@@ -104,6 +105,17 @@ async function finishExercise(page: Page) {
     const save = ex.getByRole("button", { name: /^(Save and continue|Continue|Seal the letter)$/ });
     await expect(save).toBeEnabled();
     await save.click();
+  }
+}
+
+async function finishExercise(page: Page) {
+  const mission = page.getByRole("button", { name: "Got it" });
+  await doExercise(page);
+  // Practice blocks (10 or 20 minutes a day) can each be skipped.
+  const skipBlock = page.getByRole("button", { name: "Skip this one" });
+  for (let k = 0; k < 3 && !(await mission.isVisible()); k++) {
+    if (await skipBlock.isVisible()) await skipBlock.click();
+    await page.waitForTimeout(150);
   }
   await mission.click();
   await page.getByRole("button", { name: "Skip" }).click();

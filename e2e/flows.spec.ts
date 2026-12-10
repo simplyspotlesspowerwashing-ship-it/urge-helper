@@ -182,6 +182,9 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   await page.getByRole("button", { name: "To the exercise" }).click();
   await page.getByLabel("Your answer").fill("Tired of losing my evenings.");
   await page.getByRole("button", { name: "Save and continue" }).click();
+  // The default plan is 10 minutes a day: one practice block, which can be skipped.
+  await expect(page.locator('[data-step="practice"]')).toBeVisible();
+  await page.getByRole("button", { name: "Skip this one" }).click();
   // Today's mission, then the reflection and rating.
   await expect(page.getByRole("heading", { name: "Put the Urge button within reach" })).toBeVisible();
   await page.getByRole("button", { name: "Got it" }).click();

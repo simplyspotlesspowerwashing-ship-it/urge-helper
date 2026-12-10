@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { onboard, playLessonCards, runIntro, runProgramDay, u } from "./helpers";
+import { doExercise, onboard, playLessonCards, runIntro, runProgramDay, u } from "./helpers";
 
 test("tester mode: all 14 days of Unit 1 run, two 7-day weeks with a chest each; start over returns to Day 1", async ({ page }) => {
   test.setTimeout(240_000);
@@ -76,4 +76,82 @@ test("Save and leave keeps your place for the rest of the day", async ({ page })
   await page.goto(u("/session"));
   await expect(page.getByRole("heading", { name: "What earns light?" })).toBeVisible();
   await expect(page.getByLabel(/light earned this session/)).not.toHaveAccessibleName("0 light earned this session");
+});
+
+test("20 minutes a day: Day 1 adds three practice blocks that earn light; skipping goes straight to the mission", async ({ page }) => {
+  await onboard(page, { minutes: 20 });
+  await page.goto(u("/session"));
+  await runIntro(page, { startDay1: true });
+  await playLessonCards(page);
+  await page.getByRole("radiogroup").getByRole("radio").first().click();
+  await page.getByRole("button", { name: "To the exercise" }).click();
+  await doExercise(page);
+  const light = page.getByLabel(/light earned this session/);
+  const before = Number((await light.textContent())?.trim());
+
+  // Block 1: two minutes of movement.
+  await expect(page.getByText("Practice 1 of 3 · about 3 min")).toBeVisible();
+  await expect(page.locator('[data-practice="move"]')).toBeVisible();
+  await page.getByRole("button", { name: /^Start/ }).click();
+  await page.getByRole("radiogroup", { name: "Movement" }).getByRole("radio").first().click();
+  for (const r of await page.locator("input[type=range]:visible").all()) await r.fill("4");
+  await page.getByRole("button", { name: "Start 2 minutes" }).click();
+  await page.getByRole("button", { name: "Finished early" }).click();
+  for (const r of await page.locator("input[type=range]:visible").all()) await r.fill("7");
+  await expect(page.getByText("Up 3.")).toBeVisible();
+  await page.getByRole("button", { name: "Save and continue" }).click();
+
+  // Block 2: plan something good.
+  await expect(page.locator('[data-practice="activity"]')).toBeVisible();
+  await page.getByRole("button", { name: /^Start/ }).click();
+  await expect(page.getByRole("button", { name: "Save the plan" })).toBeDisabled();
+  await page.getByRole("radio", { name: "Music" }).click();
+  await page.getByRole("radio", { name: "Late night" }).click();
+  await page.getByRole("button", { name: "Save the plan" }).click();
+
+  // Block 3: values in action. "Skip practice today" is gone on the last block.
+  await expect(page.locator('[data-practice="values"]')).toBeVisible();
+  await expect(page.getByRole("button", { name: "Skip practice today" })).toHaveCount(0);
+  await page.getByRole("button", { name: /^Start/ }).click();
+  await page.getByRole("radiogroup", { name: "One thing that matters to you" }).getByRole("radio").first().click();
+  await page.getByLabel(/One small thing/).fill("Called my brother");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  await expect(page.getByRole("button", { name: "Got it" })).toBeVisible();
+  await expect(light).toHaveText(String(before + 15));
+
+  // Settings shows the choice, and switching to 5 minutes drops the blocks next time.
+  await page.goto(u("/settings#program"));
+  await expect(page.getByText(/· 20 min a day/)).toBeVisible();
+  const time = page.getByRole("radiogroup", { name: "Time most days" });
+  await expect(time.getByRole("radio", { name: "20 min" })).toHaveAttribute("aria-checked", "true");
+  await time.getByRole("radio", { name: "10 min" }).click();
+  await expect(time.getByRole("radio", { name: "10 min" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByText(/· 10 min a day/)).toBeVisible();
+});
+
+test("10 minutes a day: 'Skip practice today' is offered only with more blocks to come; one block skips to the mission", async ({ page }) => {
+  await onboard(page, { minutes: 10 });
+  await page.goto(u("/session"));
+  await runIntro(page, { startDay1: true });
+  await playLessonCards(page);
+  await page.getByRole("radiogroup").getByRole("radio").first().click();
+  await page.getByRole("button", { name: "To the exercise" }).click();
+  await doExercise(page);
+  await expect(page.getByText("Practice 1 of 1 · about 3 min")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Skip practice today" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Skip this one" }).click();
+  await expect(page.getByRole("button", { name: "Got it" })).toBeVisible();
+});
+
+test("5 minutes a day: no practice blocks", async ({ page }) => {
+  await onboard(page, { minutes: 5 });
+  await page.goto(u("/session"));
+  await runIntro(page, { startDay1: true });
+  await playLessonCards(page);
+  await page.getByRole("radiogroup").getByRole("radio").first().click();
+  await page.getByRole("button", { name: "To the exercise" }).click();
+  await doExercise(page);
+  await expect(page.getByRole("button", { name: "Got it" })).toBeVisible();
+  await expect(page.locator('[data-step="practice"]')).toHaveCount(0);
 });

@@ -82,7 +82,7 @@ export function isSevereDistress(intake: Pick<Intake, "ppcsScore" | "valuesConfl
   return intake.ppcsScore >= SEVERE_PPCS || (intake.valuesConflict === 5 && intake.lossOfControl === 5);
 }
 
-export function generatePlan(intake: Intake, now: Date = new Date(), dailyMinutes: 5 | 10 = 10): Plan {
+export function generatePlan(intake: Intake, now: Date = new Date(), dailyMinutes: 5 | 10 | 20 = 10): Plan {
   const weights = weightsFor(intake);
   return {
     track: chooseTrack(intake),

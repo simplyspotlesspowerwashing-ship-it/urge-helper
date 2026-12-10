@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CORE_EXERCISE, getModule, getSession, lessonParagraphs, PLACES, PRACTICE_WEEKS_TEXT, PRACTICE_WEEK_NAMES } from "@content/course";
-import { hasProgram, isWeekEnd, LIGHT, programDay, sessionCount, type ProgramDay } from "@content/program";
+import { hasProgram, isWeekEnd, LIGHT, practiceFor, programDay, sessionCount, type DailyMinutes, type PracticeKind, type ProgramDay } from "@content/program";
 import type { ModuleNumber } from "@content/types";
 import { PPCS6_CUTOFF } from "@content/ppcs6";
 import { BackLink, Button, ButtonLink, Card, Eyebrow, Progress, Screen, Segmented, TextArea, TextInput } from "@/components/ui";
@@ -16,6 +16,7 @@ import { ModuleScene } from "@/components/art";
 import { Exercise } from "@/components/exercises";
 import { LessonCardView, LightIcon, LightPop } from "@/components/lesson-cards";
 import { PpcsForm } from "@/components/ppcs";
+import { PracticeBlock } from "@/components/practice-block";
 import { useAppData } from "@/components/shell";
 import { awardLight, completeUnit, markHalfDone, openChest, saveScore, saveWeeklyAnswers, setMissionDone, skipMissionFollowUp } from "@/lib/actions";
 import { DAILY_LEVELS, unitTitle } from "@/lib/calendar";
@@ -35,6 +36,7 @@ type Step =
   | { t: "check"; s: number }
   | { t: "exercise"; s: number }
   | { t: "mission"; s: number }
+  | { t: "block"; s: number; k: PracticeKind; idx: number; of: number }
   | { t: "weekly" }
   | { t: "practiceIntro" }
   | { t: "practice" }
@@ -44,7 +46,7 @@ type Step =
   | { t: "rating" }
   | { t: "split" };
 
-function stepsFor(unit: Unit, half: boolean, split: boolean, faith: boolean, followUp = false): Step[] {
+function stepsFor(unit: Unit, half: boolean, split: boolean, faith: boolean, followUp = false, minutes: DailyMinutes = 5): Step[] {
   switch (unit.kind) {
     case "session": {
       const sessions = unit.sessions ?? [1];
@@ -54,7 +56,18 @@ function stepsFor(unit: Unit, half: boolean, split: boolean, faith: boolean, fol
         const s = sessions[0];
         // The introduction: the lesson and one question, then straight on to Day 1.
         if (s === 0) return [{ t: "lesson", s }, { t: "check", s }, { t: "rating" }];
-        const out: Step[] = [...(followUp ? [{ t: "followup" } as Step] : []), { t: "lesson", s }, { t: "check", s }, { t: "exercise", s }, { t: "mission", s }, { t: "reflection" }];
+        // Extra practice blocks for the time the user chose (10 or 20 minutes), after the exercise.
+        const blocks = practiceFor(s, minutes);
+        const practice: Step[] = blocks.map((k, j) => ({ t: "block", s, k, idx: j + 1, of: blocks.length }));
+        const out: Step[] = [
+          ...(followUp ? [{ t: "followup" } as Step] : []),
+          { t: "lesson", s },
+          { t: "check", s },
+          { t: "exercise", s },
+          ...practice,
+          { t: "mission", s },
+          { t: "reflection" },
+        ];
         if (faith && s === sessionCount(m)) out.push({ t: "faith" });
         out.push({ t: "rating" });
         return out;
@@ -83,7 +96,7 @@ function stepsFor(unit: Unit, half: boolean, split: boolean, faith: boolean, fol
 }
 
 const PROGRESS_KEY = "uh-session-progress";
-type SavedProgress = { unitId: string; day: string; i: number; earned: number; alreadySaved: number };
+type SavedProgress = { unitId: string; day: string; i: number; earned: number; alreadySaved: number; minutes?: DailyMinutes };
 
 function readProgress(unitId: string | undefined, day: string): SavedProgress | null {
   if (!unitId || typeof window === "undefined") return null;
@@ -137,9 +150,11 @@ function SessionRun({ onAgain }: { onAgain: () => void }) {
     const m = raw.meta.mission;
     return !preview && !saved && !!m && m.day !== d.today && !m.done && !m.followedUp;
   });
+  // Fixed at open (or taken from the saved place), so changing it in Settings can't shift the steps.
+  const [minutes] = useState<DailyMinutes>(() => saved?.minutes ?? raw.settings.dailyMinutes ?? 10);
   const steps = useMemo(
-    () => (unit ? stepsFor(unit, half, split, raw.settings.faith, askFollowUp) : []),
-    [unit, half, split, raw.settings.faith, askFollowUp],
+    () => (unit ? stepsFor(unit, half, split, raw.settings.faith, askFollowUp, minutes) : []),
+    [unit, half, split, raw.settings.faith, askFollowUp, minutes],
   );
   // Light earned so far in this session; saved when the session is finished.
   const [earned, setEarned] = useState(saved?.earned ?? 0);
@@ -152,8 +167,8 @@ function SessionRun({ onAgain }: { onAgain: () => void }) {
   const [i, setI] = useState(() => Math.min(saved?.i ?? 0, Math.max(steps.length - 1, 0)));
   useEffect(() => {
     if (!unit || preview || i === 0) return;
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify({ unitId: unit.id, day: d.today, i, earned, alreadySaved } satisfies SavedProgress));
-  }, [unit, preview, i, earned, alreadySaved, d.today]);
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify({ unitId: unit.id, day: d.today, i, earned, alreadySaved, minutes } satisfies SavedProgress));
+  }, [unit, preview, i, earned, alreadySaved, d.today, minutes]);
   const [reflection, setReflection] = useState("");
   const [faithText, setFaithText] = useState("");
   const [end, setEnd] = useState<null | { moduleDone: ModuleNumber | null; gained: number }>(null);
@@ -193,6 +208,14 @@ function SessionRun({ onAgain }: { onAgain: () => void }) {
   const place = PLACES[mod];
   const next = () => {
     setI((x) => Math.min(x + 1, steps.length - 1));
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: 0 });
+      topRef.current?.focus();
+    });
+  };
+  const jump = (to: number) => {
+    if (to < 0) return next();
+    setI(to);
     requestAnimationFrame(() => {
       window.scrollTo({ top: 0 });
       topRef.current?.focus();
@@ -246,6 +269,21 @@ function SessionRun({ onAgain }: { onAgain: () => void }) {
 
         {step.t === "exercise" && (
           <ExerciseStep module={mod} s={step.s} onDone={next} raw={raw} />
+        )}
+
+        {step.t === "block" && (
+          <PracticeBlock
+            key={`${step.s}-${step.idx}`}
+            kind={step.k}
+            dayN={step.s}
+            index={step.idx}
+            of={step.of}
+            raw={raw}
+            onLight={addLight}
+            onDone={next}
+            onSkip={next}
+            onSkipAll={step.idx < step.of ? () => jump(steps.findIndex((x) => x.t === "mission")) : undefined}
+          />
         )}
 
         {step.t === "split" && (

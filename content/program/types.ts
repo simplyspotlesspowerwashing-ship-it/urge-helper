@@ -47,5 +47,5 @@ export type DayExercise =
   | { kind: "pick"; prompt: string; options: string[]; multi?: boolean; followUp?: string }
   | { kind: "ruler"; prompt: string; lowQ: string; upQ: string };
 
-/** Light (points) a day can earn: finishing, each interactive card answered right, the mission. */
-export const LIGHT = { session: 10, correct: 5, mission: 5, weekBonus: 20 } as const;
+/** Light (points) a day can earn: finishing, each interactive card answered right, the mission, each practice block. */
+export const LIGHT = { session: 10, correct: 5, mission: 5, weekBonus: 20, practice: 5 } as const;

@@ -17,7 +17,7 @@ const STEPS = [
   },
   {
     title: "One session a day",
-    body: "About three minutes: a short lesson, a question, an exercise, and one thing to try today. You practice each skill while you're calm, so it's there when you need it.",
+    body: "A three-minute core: a short lesson, a question, an exercise, and one thing to try today. Choose 10 or 20 minutes and practice blocks follow: urge surfing, if-then plans, thought records, recall from earlier days. You practice each skill while you're calm, so it's there when you need it.",
     img: "/landing/path.webp",
     alt: "The course path: Unit 1, The Lighthouse, with the first day ready to start",
   },

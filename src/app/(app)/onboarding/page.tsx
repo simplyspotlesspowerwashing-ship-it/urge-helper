@@ -8,6 +8,7 @@ import { Button, Card, Eyebrow, Progress, Screen, Segmented, TagPicker, TextInpu
 import { applyDisplay, getInstallPrompt, isStandalone, onInstallPromptChange, onboardingExit } from "@/components/shell";
 import { finishOnboarding } from "@/lib/actions";
 import { generatePlan, TRACK_INFO } from "@/lib/plan";
+import { TIME_CHOICES } from "@content/program";
 import { patchSettings } from "@/lib/db";
 import type { Goal, Intake, RiskMap, Track } from "@/lib/types";
 import { useAppData } from "@/components/shell";
@@ -25,7 +26,7 @@ interface Draft {
   risk: RiskMap;
   reasons: string[];
   valueCard: string | null;
-  dailyMinutes: 5 | 10;
+  dailyMinutes: 5 | 10 | 20;
   track: Track | null;
   escalation: EscalationId;
   discreet: boolean;
@@ -382,9 +383,17 @@ function PlanScreen({
   const info = TRACK_INFO[track];
   return (
     <Frame title="Your plan" why={WHY[8]}>
+      <div className="mb-6">
+        <p className="font-semibold">How much time can you give most days?</p>
+        <p className="mb-3 text-[0.9375rem] text-muted">Every day has the same core. More time adds practice, not more reading. You can change this in Settings.</p>
+        <Segmented label="Time most days" value={d.dailyMinutes} onChange={(v) => set("dailyMinutes", v)} options={TIME_CHOICES.map((c) => ({ value: c.value, label: c.label }))} />
+        <p className="mt-2 text-[0.9375rem] text-muted" data-time-detail>
+          {TIME_CHOICES.find((c) => c.value === d.dailyMinutes)?.detail}
+        </p>
+      </div>
       <Card tint="tide">
         <p className="font-display text-2xl">
-          {info.weeks} weeks, about 3 minutes a day
+          {info.weeks} weeks, {d.dailyMinutes === 5 ? "about 5" : `up to ${d.dailyMinutes}`} minutes a day
         </p>
         <p className="mt-2">
           {track === "light" && "Your answers point to a lighter pattern, so the course is compact and still covers every skill."}
@@ -400,7 +409,9 @@ function PlanScreen({
         </div>
         <div>
           <dt className="font-semibold">Each day</dt>
-          <dd className="text-muted">A morning check-in (30 seconds), one session of about three minutes, and an evening check-in (30 seconds).</dd>
+          <dd className="text-muted">
+            A morning check-in (30 seconds), one session of {d.dailyMinutes === 5 ? "three to five minutes" : `up to ${d.dailyMinutes} minutes, with practice you can skip`}, and an evening check-in (30 seconds).
+          </dd>
         </div>
         <div>
           <dt className="font-semibold">Reminders</dt>

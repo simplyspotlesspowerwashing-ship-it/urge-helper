@@ -470,7 +470,7 @@ Eight screens, about 8 minutes, one question per screen where possible. A progre
 | Both high | Both sets, at the Intensive pace |
 | Mostly night and bedroom risks | Environment module moves to week 2 |
 | Mostly stress or mood triggers | Extra coping-skills sessions in week 4 |
-| Daily time: 5 or 10 minutes | Sessions split into shorter parts for 5 |
+| Daily time: 5, 10 or 20 minutes (asked on the plan screen) | 5 is the core day only; 10 adds one practice block after the exercise; 20 adds three |
 
 The app shows a non-judgmental summary, never a scary "dependency score." If answers suggest severe distress, it shows the Help page before starting.
 
@@ -1043,7 +1043,7 @@ Every option a user can change, with its default.
 | --- | --- | --- | --- |
 | Program | Goal | Quit entirely / Cut back to a limit | Quit entirely |
 | Program | Pace | Light 4 wk / Standard 6 wk / Intensive 10 wk | From intake |
-| Program | Daily time | 5 min / 10 min | 10 min |
+| Program | Daily time | 5 min / 10 min / 20 min | 10 min |
 | Program | Pause course | On / Off (for travel, illness) | Off |
 | Content | Tone | Gentle / Direct | Gentle |
 | Content | Faith-based reflections | On / Off | Off |
@@ -1285,11 +1285,30 @@ Every event also carries the user's experiment variant, if any.
 
 ## Daily program (90 days)
 
-The course is being rebuilt as a 90-day daily program: six units of two weeks (14 days) plus a closing week, 91 days, one session a day in 7-day weeks (about 3 minutes: mixed lesson cards, one recall question, an exercise, one real-world mission, a reflection; day 7 of each week is a review), followed by maintenance for the rest of the year. Units written at full depth live in `content/program/` (Unit 1 so far) and replace that unit's five short sessions below; the rest still use the sessions in this spec until they're written.
+The course is being rebuilt as a 90-day daily program: six units of two weeks (14 days) plus a closing week, 91 days, one session a day in 7-day weeks (about 3 minutes: mixed lesson cards, one recall question, an exercise, one real-world mission, a reflection; day 7 of each week is a review), followed by maintenance for the rest of the year. Users who choose 10 or 20 minutes a day get one or three practice blocks after the exercise (see "Practice blocks"). Units written at full depth live in `content/program/` (Unit 1 so far) and replace that unit's five short sessions below; the rest still use the sessions in this spec until they're written.
 
 Engagement and its limits. Each day mixes reading with interactive cards (guess first, true or false, flip cards, a number from the research), because guessing before learning and answering from memory help lessons stick. Practice earns light (10 per session, 5 per right answer, 5 for a mission done); days 7 and 14 of each unit end with a weekly chest (20 to 40 light, varying by week, and a streak shield if you hold fewer than 2); the end screen shows tomorrow's topic; the next session starts by asking about the last mission ("Not yet" costs nothing). Rules: rewards follow practice only, never clean days; nothing is ever taken away; a shield covers a missed day automatically; one session a day; no buying, countdowns, or leaderboards. Settings can start the program over from Day 1; a Tester mode switch (also `/me?tester=1`) lifts the one-a-day lock.
 
 Why this length: the porn-specific trials gave far more than short daily cards (Hands-off: six weeks of modules; PornLoS: 24 individual and 6 group sessions), and the longest-running digital programs for other habits run for months (Smoke Free daily missions; Quit Genius, 52 weeks). No porn-specific trial has tested a 90-day app; that length is an inference from those programs and from the continuing-care evidence, not a direct finding.
+
+## Practice blocks
+
+Asked on the plan screen and changeable in Settings: "How much time can you give most days?" 5, 10 or 20 minutes (default 10). Every day keeps the same core (about 3 to 5 minutes). 10 minutes adds one practice block after the exercise; 20 adds three. Blocks come from `content/program/practice.ts`, scheduled per day so each skill is practiced on spaced days:
+
+| Block | What you do | About | Source |
+|---|---|---|---|
+| Urge surfing | Watch a pictured urge rise and fall for 3 minutes (from Day 5, when cravings are taught) | 4 min | Mindfulness-based relapse prevention; Home practice in mindfulness programs |
+| Two minutes of movement | Rate energy, move, rate again | 3 min | Exercise and cravings meta-analysis |
+| Recall from earlier days | 3 questions from earlier days: one from yesterday, the rest older | 2 min | Testing and pretesting effects; Spacing effect |
+| One new if-then plan | One risky moment, one exact response | 3 min | Implementation intentions meta-analysis |
+| Trace one urge | Chain of links before a recent urge, earliest exit point | 5 min | Psychotherapy for problematic pornography use |
+| Thought record | One thought, rated, answered, rated again | 5 min | Homework in CBT |
+| Values in action | One value, one small act today | 3 min | ACT for problematic pornography viewing |
+| Plan something good | One enjoyable activity for tomorrow at a risky time | 3 min | Hands-off RCT (module 3, feeling better without porn) |
+
+Rules: each block earns 5 light when finished; every block can be skipped, and "Skip practice today" goes straight to the mission. The time choice is fixed when a session opens, so changing it mid-day can't move a saved place.
+
+Why this design: the Hands-off modules took 45 to 60 minutes a week and users named "too much reading" and "too many questions and typing tasks" as the weakest parts, with steep dropout. The 2025 meta-analysis found the number of sessions did not predict results. What does go with better results is practice between sessions (Homework in CBT; Home practice in mindfulness programs), both correlational. So more time buys practice, never more reading, and is always optional.
 
 ## Sources
 
@@ -1310,6 +1329,8 @@ Why this length: the porn-specific trials gave far more than short daily cards (
 - PornLoS (abstinence vs reduction goals; trial protocol, results pending): https://real.mtak.hu/210288
 - Smoke Free daily missions trial (28,112 people; adjusted odds of quitting 1.90 with missions; low follow-up, app originator is an author): https://pubmed.ncbi.nlm.nih.gov/30728950/
 - Testing and pretesting effects (retrieval practice; guessing before learning)
+- Home practice in mindfulness programs (Parsons et al. 2017; 43 studies, 1,427 people; participants did about 64% of assigned practice, about 30 minutes a day; more practice went with better outcomes, a small association, r = 0.26): https://pubmed.ncbi.nlm.nih.gov/28527330/
+- Homework in CBT (Kazantzis et al. 2016; 17 studies, 2,312 clients; doing more between-session practice, and doing it well, went with better outcomes; correlational): https://pubmed.ncbi.nlm.nih.gov/27816086/
 - Spacing effect (distributed practice meta-analysis, Cepeda et al. 2006): https://pubmed.ncbi.nlm.nih.gov/16719566/
 - Pornography use motivations (Bőthe et al. 2021; 3 samples, about 2,600 people; pleasure, stress reduction, emotional distraction, boredom avoidance and fantasy each linked to problematic use): https://pubmed.ncbi.nlm.nih.gov/32730047/
 - Giving advice raises motivation (Eskreis-Winkler, Fishbach and Duckworth 2018; 2,274 people; givers more motivated than receivers, opposite of what people predicted): https://pubmed.ncbi.nlm.nih.gov/30281402/

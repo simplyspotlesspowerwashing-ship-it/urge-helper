@@ -15,6 +15,7 @@ import { setSounds } from "@/lib/feel";
 import { encodeSummary, weekSummary } from "@/lib/partner";
 import { hashPin, isValidPin } from "@/lib/pin";
 import { TRACK_INFO } from "@/lib/plan";
+import { TIME_CHOICES } from "@content/program";
 import { clock } from "@/lib/appday";
 import { skill } from "@/lib/skills";
 import { disableNotifications, enableNotifications, pushConfigured, pushSupported } from "@/lib/push";
@@ -134,7 +135,7 @@ export default function SettingsPage() {
         </Card>
       )}
       <Card className="mt-3 overflow-hidden p-0!">
-      <Group title="Program" id="program" summary={`${s.goal === "quit" ? "Quit" : "Cut back"} · ${TRACK_INFO[s.track].name}, ${TRACK_INFO[s.track].weeks} weeks${d.paused ? " · paused" : ""}`}>
+      <Group title="Program" id="program" summary={`${s.goal === "quit" ? "Quit" : "Cut back"} · ${TRACK_INFO[s.track].name}, ${TRACK_INFO[s.track].weeks} weeks · ${s.dailyMinutes ?? 10} min a day${d.paused ? " · paused" : ""}`}>
         <Segmented
           label="Goal"
           options={[
@@ -145,6 +146,13 @@ export default function SettingsPage() {
           onChange={(v) => set({ goal: v })}
         />
         {s.goal === "cutback" && <TextInput label="Your limit" value={s.limit} onChange={(v) => set({ limit: v })} />}
+        <Segmented
+          label="Time most days"
+          options={TIME_CHOICES.map((c) => ({ value: c.value, label: c.label }))}
+          value={s.dailyMinutes ?? 10}
+          onChange={(v) => set({ dailyMinutes: v })}
+        />
+        <p className="text-[0.9375rem] text-muted">{TIME_CHOICES.find((c) => c.value === (s.dailyMinutes ?? 10))?.detail} Takes effect from your next session.</p>
         <Segmented
           label="Pace"
           options={(Object.keys(TRACK_INFO) as Track[]).map((t) => ({ value: t, label: `${TRACK_INFO[t].name} ${TRACK_INFO[t].weeks} wk` }))}

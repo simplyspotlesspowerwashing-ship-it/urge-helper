@@ -63,7 +63,7 @@ export async function track<N extends EventName>(name: N, props: EventProps[N]):
 
 /* ---------------- Onboarding ---------------- */
 
-export async function finishOnboarding(intake: Intake, opts: { dailyMinutes: 5 | 10; track: Track; escalation: Settings["escalation"]; discreet: boolean }): Promise<void> {
+export async function finishOnboarding(intake: Intake, opts: { dailyMinutes: 5 | 10 | 20; track: Track; escalation: Settings["escalation"]; discreet: boolean }): Promise<void> {
   const now = new Date();
   const plan = { ...generatePlan(intake, now, opts.dailyMinutes), track: opts.track };
   const today = appDay(now);

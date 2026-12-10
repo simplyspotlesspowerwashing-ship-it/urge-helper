@@ -51,7 +51,7 @@ export interface PlanWeights {
 
 export interface Plan {
   track: Track;
-  dailyMinutes: 5 | 10;
+  dailyMinutes: 5 | 10 | 20;
   moduleOrder: ModuleNumber[];
   weights: PlanWeights;
   focusAreas: string[];
@@ -100,7 +100,7 @@ export interface Settings {
   goal: Goal;
   limit: string;
   track: Track;
-  dailyMinutes: 5 | 10;
+  dailyMinutes: 5 | 10 | 20;
   paused: boolean;
   tone: "gentle" | "direct";
   faith: boolean;

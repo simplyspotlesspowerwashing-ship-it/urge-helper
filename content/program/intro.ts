@@ -11,7 +11,7 @@ export const INTRO: ProgramDay = {
   title: "Start here",
   hook: "How the program works, in under a minute. Then Day 1.",
   cards: [
-    "Welcome. This is the introduction, and Day 1 comes right after it, today. Each day takes about three minutes: a short lesson, a quick question, an exercise, and one small mission to try before tomorrow.",
+    "Welcome. This is the introduction, and Day 1 comes right after it, today. The core of each day takes about three minutes: a short lesson, a quick question, an exercise, and one small mission to try before tomorrow. If you chose 10 or 20 minutes, short practice blocks come after the exercise.",
     {
       t: "flip",
       prompt: "Tap each one to see how it works.",
