@@ -1,12 +1,12 @@
 /**
- * Illustrations and icons. Unit and milestone scenes live in scenes.tsx; the check-in header
+ * Illustrations and icons. Milestone scenes live in scenes.tsx; the check-in header
  * art is here. Nothing in any image reveals what the app is for.
  */
 import { ChartLineUp, Flame, House, Lifebuoy, Path, Sun, Toolbox, User, Waves } from "@phosphor-icons/react/dist/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 
 
-export { ModuleScene, MilestoneScene } from "./scenes";
+export { MilestoneScene } from "./scenes";
 
 /** Small sunrise or sunset at the top of each check-in sheet. */
 /** Smooth wave band across a scene: a sine-like path from x=0 to w at height y. */

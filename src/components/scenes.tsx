@@ -1,10 +1,9 @@
 /**
- * Scene illustrations for unit title cards and milestones. One drawing kit: gradient skies,
+ * Scene illustrations for the clean-day milestones. One drawing kit: gradient skies,
  * soft light, layered sea, and a landmark per place. Nothing in any image reveals what the
  * app is for. Gradient ids are prefixed per scene so several scenes can share a page.
  */
 import type { ReactNode } from "react";
-import type { ModuleNumber } from "@content/types";
 
 type Stops = [string, string, string];
 
@@ -231,125 +230,6 @@ function LighthouseScene({ id, w, h, mood = "night" }: { id: string; w: number; 
   );
 }
 
-function ChartRoomScene({ id, w, h }: { id: string; w: number; h: number }) {
-  // Inside, looking out: a round window on the sea at blue hour, a lamp, and a chart on the desk.
-  const cx = w * 0.62;
-  const cy = h * 0.4;
-  const r = h * 0.3;
-  const deskY = h * 0.74;
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="block w-full" aria-hidden preserveAspectRatio="xMidYMid slice" data-scene={id}>
-      <defs>
-        <linearGradient id={`${id}-wall`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1C2A3A" />
-          <stop offset="1" stopColor="#2C3B4C" />
-        </linearGradient>
-        <linearGradient id={`${id}-out`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1F3554" />
-          <stop offset="0.6" stopColor="#4F6F92" />
-          <stop offset="1" stopColor="#D9997E" />
-        </linearGradient>
-        <linearGradient id={`${id}-desk`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#8A5E3B" />
-          <stop offset="1" stopColor="#5A3B24" />
-        </linearGradient>
-        <radialGradient id={`${id}-lamp`}>
-          <stop offset="0" stopColor="#FFE2A0" stopOpacity="0.75" />
-          <stop offset="1" stopColor="#FFE2A0" stopOpacity="0" />
-        </radialGradient>
-        <clipPath id={`${id}-win`}>
-          <circle cx={cx} cy={cy} r={r} />
-        </clipPath>
-      </defs>
-      <rect width={w} height={h} fill={`url(#${id}-wall)`} />
-      <circle cx={w * 0.2} cy={h * 0.42} r={h * 0.55} fill={`url(#${id}-lamp)`} />
-      <g clipPath={`url(#${id}-win)`}>
-        <rect x={cx - r} y={cy - r} width={r * 2} height={r * 2} fill={`url(#${id}-out)`} />
-        <circle cx={cx + r * 0.35} cy={cy + r * 0.3} r="6" fill="#FBE3B0" />
-        <rect x={cx - r} y={cy + r * 0.38} width={r * 2} height={r} fill="#2B5566" />
-        <rect x={cx - r} y={cy + r * 0.38} width={r * 2} height="2" fill="#6E9AA6" />
-        <rect x={cx + r * 0.18} y={cy + r * 0.5} width="18" height="1.5" rx="0.75" fill="#FBE3B0" opacity="0.7" />
-        <rect x={cx + r * 0.24} y={cy + r * 0.64} width="10" height="1.5" rx="0.75" fill="#FBE3B0" opacity="0.5" />
-        <circle cx={cx - r * 0.5} cy={cy - r * 0.55} r="0.9" fill="#F4EEDC" />
-        <circle cx={cx - r * 0.1} cy={cy - r * 0.75} r="1.1" fill="#F4EEDC" />
-        <circle cx={cx + r * 0.45} cy={cy - r * 0.5} r="0.8" fill="#F4EEDC" />
-      </g>
-      <circle cx={cx} cy={cy} r={r} fill="none" stroke="#9C7A52" strokeWidth="7" />
-      <circle cx={cx} cy={cy} r={r + 3.5} fill="none" stroke="#5E4630" strokeWidth="1.5" />
-      {Array.from({ length: 8 }, (_, i) => {
-        const a = (i / 8) * Math.PI * 2;
-        return <circle key={i} cx={cx + Math.cos(a) * r} cy={cy + Math.sin(a) * r} r="1.6" fill="#E8C98E" />;
-      })}
-      {/* Lamp */}
-      <rect x={w * 0.2 - 1} y={0} width="2" height={h * 0.26} fill="#3C2E22" />
-      <path d={`M${w * 0.2 - 16} ${h * 0.36} L${w * 0.2 - 8} ${h * 0.25} H${w * 0.2 + 8} L${w * 0.2 + 16} ${h * 0.36} Z`} fill="#B9832F" />
-      <ellipse cx={w * 0.2} cy={h * 0.36} rx="14" ry="3" fill="#FFE2A0" />
-      {/* Desk and chart */}
-      <rect x="0" y={deskY} width={w} height={h - deskY} fill={`url(#${id}-desk)`} />
-      <rect x="0" y={deskY} width={w} height="2.5" fill="#A87A52" />
-      <path d={`M${w * 0.08} ${h - 2} L${w * 0.16} ${deskY + 6} H${w * 0.6} L${w * 0.68} ${h - 2} Z`} fill="#EFE4CB" />
-      <path d={`M${w * 0.08} ${h - 2} L${w * 0.16} ${deskY + 6} H${w * 0.6} L${w * 0.68} ${h - 2} Z`} fill="none" stroke="#C9B48C" strokeWidth="1" />
-      <path d={`M${w * 0.2} ${h - 8} C${w * 0.28} ${deskY + 14} ${w * 0.38} ${h - 6} ${w * 0.48} ${deskY + 14}`} fill="none" stroke="#C8513F" strokeWidth="1.6" strokeDasharray="4 3" strokeLinecap="round" />
-      <path d={`M${w * 0.48 - 3} ${deskY + 11} l6 6 m0 -6 l-6 6`} stroke="#C8513F" strokeWidth="1.6" strokeLinecap="round" />
-      <path d={`M${w * 0.3} ${deskY + 12} c6 -2 10 2 16 0`} fill="none" stroke="#7FA7C9" strokeWidth="1.2" />
-      <path d={`M${w * 0.36} ${h - 12} c8 -3 12 2 20 -1`} fill="none" stroke="#7FA7C9" strokeWidth="1.2" />
-      {/* Compass */}
-      <g transform={`translate(${w * 0.82} ${deskY + (h - deskY) * 0.5})`}>
-        <ellipse rx="16" ry="7" fill="#3B2A1C" opacity="0.5" transform="translate(0 4)" />
-        <ellipse rx="15" ry="7" fill="#C9A15E" />
-        <ellipse rx="11.5" ry="5" fill="#F4EEDC" />
-        <path d="M-9 0 L0 -1.4 L9 0 L0 1.4 Z" fill="#C8513F" />
-      </g>
-    </svg>
-  );
-}
-
-function HarborScene({ id, w, h }: { id: string; w: number; h: number }) {
-  const hy = h * 0.66;
-  return (
-    <Frame
-      id={id}
-      w={w}
-      h={h}
-      mood="storm"
-      horizon={hy}
-      calm
-      behind={
-        <>
-          <g filter={`url(#${id}-soft)`}>
-            <ellipse cx={w * 0.78} cy={h * 0.16} rx="80" ry="18" fill="#1C2532" opacity="0.8" />
-            <ellipse cx={w * 0.95} cy={h * 0.3} rx="60" ry="14" fill="#202A38" opacity="0.7" />
-            <ellipse cx={w * 0.3} cy={h * 0.12} rx="70" ry="12" fill="#3A4757" opacity="0.6" />
-          </g>
-          <path d={`M0 ${hy} V${hy - 10} C${w * 0.1} ${hy - 16} ${w * 0.22} ${hy - 12} ${w * 0.32} ${hy - 6} C${w * 0.4} ${hy - 4} ${w * 0.46} ${hy - 2} ${w * 0.5} ${hy} Z`} fill="#2B3644" />
-          {[0.06, 0.12, 0.2, 0.27].map((p, i) => (
-            <g key={p}>
-              <rect x={w * p} y={hy - 18 + (i % 2) * 3} width="12" height="10" fill="#334050" />
-              <path d={`M${w * p - 1} ${hy - 18 + (i % 2) * 3} l7 -6 l7 6 Z`} fill="#334050" />
-              <rect x={w * p + 4} y={hy - 15 + (i % 2) * 3} width="3" height="3" fill="#F5C978" />
-            </g>
-          ))}
-        </>
-      }
-    >
-      <Reflection x={w * 0.1 + 6} y={hy} h={18} spread={0.5} color="#F5C978" />
-      {/* Pier */}
-      <rect x={w * 0.52} y={hy + 6} width={w * 0.48} height="6" rx="1.5" fill="#5A3E28" />
-      <rect x={w * 0.52} y={hy + 6} width={w * 0.48} height="1.5" fill="#8A6444" />
-      {[0.55, 0.67, 0.79, 0.91].map((p) => (
-        <rect key={p} x={w * p} y={hy + 4} width="4" height={h - hy} rx="1" fill="#3E2A1A" />
-      ))}
-      {/* Harbor lamp */}
-      <circle cx={w * 0.94} cy={hy - 26} r="22" fill={`url(#${id}-warm)`} />
-      <rect x={w * 0.94 - 1} y={hy - 24} width="2" height="30" fill="#1E2833" />
-      <rect x={w * 0.94 - 3.5} y={hy - 31} width="7" height="7" rx="1.5" fill="#FFE3A0" />
-      {/* Moored boat, lines to the posts */}
-      <path d={`M${w * 0.67 + 2} ${hy + 8} Q${w * 0.6} ${hy + 22} ${w * 0.5} ${hy + 18}`} fill="none" stroke="#E9E1CF" strokeWidth="0.9" opacity="0.7" />
-      <Sailboat x={w * 0.4} y={hy + 16} s={h / 170} sail="#E9E2D3" hull="#1C2733" shadow="#A79F90" />
-    </Frame>
-  );
-}
-
 function SurfScene({ id, w, h }: { id: string; w: number; h: number }) {
   const hy = h * 0.6;
   return (
@@ -401,45 +281,6 @@ function SurfScene({ id, w, h }: { id: string; w: number; h: number }) {
         ].map(([x, y, r]) => (
           <circle key={`${x}-${y}`} cx={w * x} cy={h * y} r={r} opacity="0.9" />
         ))}
-      </g>
-    </Frame>
-  );
-}
-
-function FogScene({ id, w, h }: { id: string; w: number; h: number }) {
-  const hy = h * 0.64;
-  return (
-    <Frame
-      id={id}
-      w={w}
-      h={h}
-      mood="fog"
-      horizon={hy}
-      calm
-      behind={
-        <>
-          <circle cx={w * 0.7} cy={h * 0.36} r="30" fill="#FFF7E2" opacity="0.5" />
-          <circle cx={w * 0.7} cy={h * 0.36} r="13" fill="#FFF7E2" opacity="0.85" />
-          <g opacity="0.3">
-            <Lighthouse id={id} x={w * 0.2} base={hy} h={h * 0.3} lit={false} />
-          </g>
-        </>
-      }
-    >
-      <g transform={`translate(${w * 0.44} ${hy + (h - hy) * 0.45})`}>
-        <circle cy="-24" r="10" fill={`url(#${id}-warm)`} />
-        <path d="M-7 4 L-4 -16 H4 L7 4 Z" fill="#C8513F" />
-        <rect x="-5.5" y="-8" width="11" height="3.5" fill="#F4EEDC" />
-        <rect x="-0.8" y="-24" width="1.6" height="8" fill="#3A4652" />
-        <circle cy="-25" r="2.4" fill="#FFE3A0" />
-        <ellipse cy="5" rx="12" ry="2.5" fill="#557B7E" />
-      </g>
-      <g filter={`url(#${id}-soft)`} fill="#F3F1EA">
-        <rect x={-20} y={hy - 30} width={w * 0.7} height="12" rx="6" opacity="0.75" />
-        <rect x={w * 0.35} y={hy - 12} width={w * 0.8} height="14" rx="7" opacity="0.8" />
-        <rect x={-30} y={hy + 6} width={w * 0.6} height="12" rx="6" opacity="0.7" />
-        <rect x={w * 0.4} y={hy + 28} width={w * 0.7} height="14" rx="7" opacity="0.6" />
-        <rect x={-10} y={h * 0.18} width={w * 0.5} height="10" rx="5" opacity="0.5" />
       </g>
     </Frame>
   );
@@ -504,21 +345,6 @@ function BuoyScene({ id, w, h }: { id: string; w: number; h: number }) {
 
 /* ---------- Exports ---------- */
 
-const UNIT_SCENES: Record<ModuleNumber, (p: { id: string; w: number; h: number }) => ReactNode> = {
-  1: LighthouseScene,
-  2: ChartRoomScene,
-  3: HarborScene,
-  4: SurfScene,
-  5: FogScene,
-  6: DawnScene,
-};
-
-/** Unit title card scene. Wide format, 320x150. */
-export function ModuleScene({ module, className = "" }: { module: ModuleNumber; className?: string }) {
-  const S = UNIT_SCENES[module] ?? LighthouseScene;
-  return <div className={`block w-full ${className}`}>{S({ id: `unit${module}`, w: 320, h: 150 })}</div>;
-}
-
 const MILESTONES: Record<number, (p: { id: string; w: number; h: number }) => ReactNode> = {
   7: BuoyScene,
   30: (p) => LighthouseScene({ ...p, mood: "blue" }),
@@ -534,4 +360,4 @@ export function MilestoneScene({ days, className = "" }: { days: number; classNa
 }
 
 /** Every scene, for the art review page and tests. */
-export const SCENE_KEYS = { units: [1, 2, 3, 4, 5, 6] as ModuleNumber[], milestones: [7, 30, 90, 180, 365] };
+export const SCENE_KEYS = { milestones: [7, 30, 90, 180, 365] };

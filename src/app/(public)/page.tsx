@@ -54,7 +54,7 @@ export default function Landing() {
           <div className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2">
             <Point title="A slip doesn't reset you">Your total clean days never go back to zero. When a lapse happens, the course helps you look at what led up to it, as information rather than failure.</Point>
             <Point title="Quit or cut back">You choose the goal. The plan, the check-ins, and the progress you see all follow it.</Point>
-            <Point title="Private by default">No sign-up needed. Everything stays on this device, and you can export or erase it in two taps. If you want a backup, an optional account encrypts it on your phone before it&rsquo;s sent.</Point>
+            <Point title="Private by default">What you write stays private. You can export or erase it in two taps, and backups are encrypted on your phone before they&rsquo;re sent.</Point>
             <Point title="Works offline, discreetly">Add it to your home screen and it opens full screen, with or without signal. The icon is just &ldquo;Helper&rdquo; with a leaf.</Point>
           </div>
         </section>
@@ -70,9 +70,9 @@ export default function Landing() {
                 No download or app store. It&rsquo;s a website that works like an app: open it in your phone&rsquo;s browser, then add it to your home screen. From there it opens full screen and works
                 offline.
               </Faq>
-              <Faq q="What does it cost?">Nothing. There&rsquo;s no subscription, no trial, and no ads.</Faq>
+              <Faq q="What does it cost?">The program is free: every lesson, skill, and check-in.</Faq>
               <Faq q="Can anyone see what I write?">
-                No. Everything is stored in your browser on this device. If you choose to make an account for backup, your data is encrypted on your device first, so the server only holds a locked copy it can&rsquo;t read. You can add a PIN, export a copy, or delete it all from the Me tab.
+                No. What you write is stored in your browser on this device. Backups are encrypted on your device first, so the server only holds a locked copy it can&rsquo;t read. You can add a PIN, export a copy, or delete it all from the Me tab.
               </Faq>
               <Faq q="How much time does it take?">
                 About 8 minutes to set up. Then a level of a few minutes a day, up to three if you want to move faster, and two 30-second check-ins.
@@ -88,7 +88,7 @@ export default function Landing() {
           <DawnBand />
           <div className="relative mx-auto max-w-6xl px-5 pt-20 pb-60 md:pb-64">
             <h2 className="max-w-[18ch] text-[2rem] leading-tight md:text-[2.5rem]">Start with a few questions.</h2>
-            <p className="mt-3 max-w-[32rem] text-white/80">About 8 minutes. Free, no sign-up, and it runs right here in your browser.</p>
+            <p className="mt-3 max-w-[32rem] text-white/80">About 8 minutes. Free, and it runs right here in your browser.</p>
             <Link href="/onboarding" className={`${cta} mt-7`}>
               {LANDING.start}
             </Link>

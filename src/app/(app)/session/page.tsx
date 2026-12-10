@@ -12,7 +12,6 @@ import { hasProgram, isWeekEnd, LIGHT, practiceFor, programDay, sessionCount, ty
 import type { ModuleNumber } from "@content/types";
 import { PPCS6_CUTOFF } from "@content/ppcs6";
 import { BackLink, Button, ButtonLink, Card, Eyebrow, Progress, Screen, Segmented, TextArea, TextInput } from "@/components/ui";
-import { ModuleScene } from "@/components/art";
 import { Exercise } from "@/components/exercises";
 import { LessonCardView, LightIcon, LightPop } from "@/components/lesson-cards";
 import { PpcsForm } from "@/components/ppcs";
@@ -260,7 +259,7 @@ function SessionRun({ onAgain }: { onAgain: () => void }) {
           (programDay(mod, step.s) ? (
             <DayLesson day={programDay(mod, step.s)!} onNext={next} onLight={addLight} />
           ) : (
-            <Lesson module={mod} s={step.s} onNext={next} first={i === 0 || (unit.foldedReview && i === 1)} />
+            <Lesson module={mod} s={step.s} onNext={next} />
           ))}
 
         {step.t === "followup" && raw.meta.mission && <FollowUp mission={raw.meta.mission} onNext={next} onLight={addLight} />}
@@ -388,16 +387,11 @@ function SessionRun({ onAgain }: { onAgain: () => void }) {
   );
 }
 
-function Lesson({ module, s, onNext, first }: { module: ModuleNumber; s: number; onNext: () => void; first?: boolean }) {
+function Lesson({ module, s, onNext }: { module: ModuleNumber; s: number; onNext: () => void }) {
   const session = getSession(module, s);
   const paras = lessonParagraphs(session.lesson, session.keyLine);
   return (
     <article className="mt-6">
-      {first && s === 1 && (
-        <div className="mb-6 overflow-hidden rounded-[var(--radius-card)]">
-          <ModuleScene module={module} />
-        </div>
-      )}
       <Eyebrow>
         Unit {module}, lesson {s}
       </Eyebrow>
@@ -436,11 +430,6 @@ function DayLesson({ day, onNext, onLight }: { day: ProgramDay; onNext: () => vo
   );
   return (
     <article className="mt-6">
-      {c === 0 && day.n <= 1 && (
-        <div className="mb-6 overflow-hidden rounded-[var(--radius-card)]">
-          <ModuleScene module={day.module} />
-        </div>
-      )}
       <Eyebrow>
         {day.n === 0 ? "Introduction" : <>Day {dayNumber(day)} · Week {weekOf(day)} · {isWeekEnd(day) ? "Review" : `Unit ${day.module}`}</>}
       </Eyebrow>
@@ -790,9 +779,6 @@ function EndScreen({ moduleDone, unit, gained, preview, onAgain }: { moduleDone:
     const nextPlace = d.unit?.module && d.unit.module !== moduleDone ? PLACES[d.unit.module as ModuleNumber] : null;
     return (
       <Screen className="pt-8 pb-16 text-center">
-        <div className="anim-fade overflow-hidden rounded-[var(--radius-card)]">
-          <ModuleScene module={moduleDone} />
-        </div>
         <Eyebrow>Unit complete</Eyebrow>
         <h1 className="font-display text-[2rem]">{p.place}</h1>
         <p className="mt-2 text-muted">{getModule(moduleDone).title}. {p.idea}.</p>
@@ -954,11 +940,6 @@ function ProgramEnd({ day, unit, gained, moduleDone, onAgain }: { day: ProgramDa
   const [chestOpenedBefore] = useState(() => (raw.meta.chests ?? []).includes(unit.id));
   return (
     <Screen className="pt-10 pb-16 text-center">
-      {moduleDone && (
-        <div className="anim-fade mb-6 overflow-hidden rounded-[var(--radius-card)]">
-          <ModuleScene module={moduleDone} />
-        </div>
-      )}
       {!moduleDone && (
         <span className="anim-pop mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-tide text-on-tide" aria-hidden>
           <CheckMark size={40} weight="bold" />

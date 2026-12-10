@@ -153,6 +153,10 @@ export default function SettingsPage() {
       <BackLink href="/me">Me</BackLink>
       <h1 id="account" className="font-display mt-4 text-[2rem]">Settings</h1>
       <p className="text-muted">Everything stays on this device.</p>
+      <Link href="/" className="pressable mt-4 flex min-h-14 items-center justify-between rounded-2xl border-2 border-line bg-surface px-5 font-bold" data-home-link>
+        Go to the home page
+        <span aria-hidden className="text-muted">›</span>
+      </Link>
       {msg && (
         <Card className="mt-4" tint="tide" as="div">
           <p role="status">{msg}</p>

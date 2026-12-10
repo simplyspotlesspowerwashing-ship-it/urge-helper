@@ -44,3 +44,12 @@ test("coin tap in the evening shows 'Check in instead' while the morning check-i
   await expect(page).toHaveURL(/\/urge\/?\?src=coin/);
   await expect(page.getByRole("link", { name: "Check in instead" })).toBeVisible();
 });
+
+test("Settings links back to the home page, and the home page doesn't promise no ads or no sign-up", async ({ page }) => {
+  await onboard(page);
+  await page.goto(u("/settings"));
+  await page.getByRole("link", { name: "Go to the home page" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  const body = await page.locator("body").innerText();
+  expect(body).not.toMatch(/no ads|no sign-up|no account/i);
+});

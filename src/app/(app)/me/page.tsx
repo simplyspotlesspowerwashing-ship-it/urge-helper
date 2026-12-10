@@ -37,7 +37,7 @@ export default function Me() {
     <Screen className="pt-4 pb-40">
       <Dashboard />
       <h2 className="mt-8 text-[0.8125rem] font-bold tracking-wider text-muted uppercase">More</h2>
-      <Card className="mt-2 overflow-hidden p-0!">
+      <Card className="mt-2 overflow-hidden border-2 border-line p-0!">
         <LinkRow href="/tools" icon={Barbell} title="Practice tools" sub="Every skill from the course, any time" />
         <LinkRow href="/account" icon={UserCircle} title="Account" sub="Optional encrypted backup and sync" />
         <LinkRow href="/help" icon={Lifebuoy} title="Help and support" sub="Finding a therapist, and people to talk to" />

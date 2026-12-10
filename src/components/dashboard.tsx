@@ -64,30 +64,32 @@ export function Dashboard() {
 
   return (
     <>
-      <header className="mb-5 flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[0.9375rem] text-muted">{formatDay(d.today, { weekday: "long", month: "long", day: "numeric" })}</p>
-          <h1 className="font-display text-[2rem] leading-tight">{greeting(now)}</h1>
+      <header className="mb-5 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[0.875rem] font-semibold text-muted">{formatDay(d.today, { weekday: "long", month: "long", day: "numeric" })}</p>
+          <h1 className="font-display text-[1.75rem] leading-tight">{greeting(now)}</h1>
         </div>
-        <Link
-          href="/settings"
-          aria-label="Settings"
-          className="pressable mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-line bg-surface"
-        >
-          <GearSix size={24} weight="fill" color="var(--c-muted)" aria-hidden />
-        </Link>
+        <div className="flex shrink-0 items-center gap-3">
+          <span className="flex items-center gap-1 font-display text-[1.0625rem]" aria-label={`${d.streak}-day practice streak`}>
+            <Flame size={22} weight="fill" color={d.streak > 0 ? "#F28C28" : "var(--c-line)"} aria-hidden />
+            {d.streak}
+          </span>
+          <Link href="/settings" aria-label="Settings" className="pressable flex h-10 w-10 items-center justify-center rounded-full">
+            <GearSix size={24} weight="fill" color="var(--c-muted)" aria-hidden />
+          </Link>
+        </div>
       </header>
 
-      <Hero total={d.totalClean} streak={d.streak} light={d.light} units={grad ? "Done" : `${modulesDone}/6`} />
+      <Hero total={d.totalClean} light={d.light} units={grad ? "Done" : `${modulesDone}/6`} />
 
-      <nav aria-label="Quick actions" className="mt-4 grid grid-cols-4 gap-2">
+      <nav aria-label="Quick actions" className="mt-5 grid grid-cols-4 gap-2">
         <Quick href="/tools?practice=boxBreathing" icon={Wind} label="Breathe" tint="tide" />
         <Quick href="/plan" icon={Compass} label="My plan" tint="dawn" />
         <Quick href="/progress" icon={ChartLineUp} label="Progress" tint="mist" />
         <Quick href="/learn" icon={BookOpen} label="Lessons" tint="ember" />
       </nav>
 
-      <Card className="mt-6">
+      <Card className="mt-6 border-2 border-line">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-[1.375rem]">Today</h2>
           <p className="text-[0.875rem] font-semibold text-muted">
@@ -109,7 +111,7 @@ export function Dashboard() {
         )}
       </Card>
 
-      <Card className="mt-4">
+      <Card className="mt-4 border-2 border-line">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-[1.375rem]">This week</h2>
           <Link href="/progress" className="inline-flex min-h-11 items-center text-[0.9375rem] font-semibold text-tide-ink">
@@ -285,42 +287,26 @@ export function Dashboard() {
 }
 
 /** Clean days in a ring that fills toward the next milestone (7, 30, 90, 180, 365). */
-function Hero({ total, streak, light, units }: { total: number; streak: number; light: number; units: string }) {
+function Hero({ total, light, units }: { total: number; light: number; units: string }) {
   const next = CLEAN_MILESTONES.find((m) => m > total) ?? null;
   const prev = [...CLEAN_MILESTONES].reverse().find((m) => m <= total) ?? 0;
   const frac = next ? (total - prev) / (next - prev) : 1;
-  // The sky warms from night toward dawn over the first year.
-  const dawn = Math.min(1, Math.log1p(total) / Math.log1p(365));
-  const R = 54;
+  const R = 46;
   const CIRC = 2 * Math.PI * R;
   return (
-    <section
-      aria-label="Clean days"
-      className="relative overflow-hidden rounded-[28px] text-white shadow-[0_10px_30px_-12px_rgba(15,23,32,0.55)]"
-      style={{
-        background: `linear-gradient(172deg, #0E1A2B 0%, #18304D 52%, color-mix(in oklab, #2C4766 ${Math.round(100 - dawn * 70)}%, #E09A74) 100%)`,
-      }}
-      data-hero
-    >
-      <HeroBackdrop />
-      <div className="relative flex items-center gap-5 px-5 pt-6">
-        <div className="relative h-[132px] w-[132px] shrink-0">
-          <svg viewBox="0 0 132 132" className="h-full w-full -rotate-90" aria-hidden>
-            <circle cx="66" cy="66" r={R} fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="10" />
-            <defs>
-              <linearGradient id="hero-ring" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#7FE0CF" />
-                <stop offset="1" stopColor="#F7CF7C" />
-              </linearGradient>
-            </defs>
+    <section aria-label="Clean days" className="rounded-2xl border-2 border-line bg-surface p-5" data-hero>
+      <div className="flex items-center gap-5">
+        <div className="relative h-[112px] w-[112px] shrink-0">
+          <svg viewBox="0 0 112 112" className="h-full w-full -rotate-90" aria-hidden>
+            <circle cx="56" cy="56" r={R} fill="none" stroke="var(--c-surface-2)" strokeWidth="11" />
             {frac > 0 && (
               <circle
-                cx="66"
-                cy="66"
+                cx="56"
+                cy="56"
                 r={R}
                 fill="none"
-                stroke="url(#hero-ring)"
-                strokeWidth="10"
+                stroke="var(--c-tide)"
+                strokeWidth="11"
                 strokeLinecap="round"
                 strokeDasharray={`${Math.max(0.02, frac) * CIRC} ${CIRC}`}
                 className="transition-[stroke-dasharray] duration-700"
@@ -329,35 +315,28 @@ function Hero({ total, streak, light, units }: { total: number; streak: number; 
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
             {total > 0 ? (
-              <>
-                <span className="font-display text-[2.75rem] leading-none" data-clean-days>
-                  {total}
-                </span>
-                <span className="mt-1 text-[0.8125rem] font-semibold text-white/80">{total === 1 ? "clean day" : "clean days"}</span>
-              </>
+              <span className="font-display text-[2.5rem] leading-none" data-clean-days>
+                {total}
+              </span>
             ) : (
-              <>
-                <Moon size={30} weight="fill" color="#F4EEDC" aria-hidden />
-                <span className="mt-1 text-[0.8125rem] font-semibold text-white/85">Day 1 tonight</span>
-              </>
+              <Moon size={30} weight="fill" color="var(--c-mist)" aria-hidden />
             )}
           </div>
         </div>
         <div className="min-w-0">
-          <p className="text-[0.75rem] font-bold tracking-[0.12em] text-white/70 uppercase">Clean days</p>
-          <p className="font-display mt-1 text-[1.25rem] leading-snug">
+          <p className="text-[0.75rem] font-extrabold tracking-[0.1em] text-muted uppercase">Clean days</p>
+          <p className="font-display mt-1 text-[1.1875rem] leading-snug">
             {total === 0
-              ? "Your first one counts at tonight's check-in."
+              ? "Day 1 counts at tonight's check-in"
               : next
                 ? `${next - total} ${next - total === 1 ? "day" : "days"} to your ${next}-day mark`
                 : "Past a full year"}
           </p>
-          <p className="mt-1.5 text-[0.875rem] text-white/70">They add up and never reset.</p>
+          <p className="mt-1 text-[0.875rem] text-muted">They add up and never reset.</p>
         </div>
       </div>
-      <dl className="relative mx-5 mt-5 mb-16 grid grid-cols-3 rounded-2xl bg-white/10 py-3 backdrop-blur-sm">
-        <HeroStat label="Day streak" icon={<Flame size={16} weight="fill" color="#F7B955" aria-hidden />} value={streak > 0 ? String(streak) : "New"} />
-        <HeroStat label="Light" icon={<LightIcon size={16} />} value={String(light)} border />
+      <dl className="mt-4 grid grid-cols-2 border-t-2 border-line pt-3">
+        <HeroStat label="Light" icon={<LightIcon size={16} />} value={String(light)} />
         <HeroStat label="Units done" value={units} border />
       </dl>
     </section>
@@ -366,9 +345,9 @@ function Hero({ total, streak, light, units }: { total: number; streak: number; 
 
 function HeroStat({ label, value, icon, border }: { label: string; value: string; icon?: ReactNode; border?: boolean }) {
   return (
-    <div className={`flex flex-col-reverse px-3 text-center ${border ? "border-l border-white/15" : ""}`}>
-      <dt className="mt-0.5 text-[0.75rem] font-semibold text-white/70">{label}</dt>
-      <dd className="font-display flex items-center justify-center gap-1 text-[1.375rem] leading-tight">
+    <div className={`flex flex-col-reverse items-center ${border ? "border-l-2 border-line" : ""}`}>
+      <dt className="text-[0.75rem] font-semibold text-muted">{label}</dt>
+      <dd className="font-display flex items-center gap-1 text-[1.25rem] leading-tight">
         {icon}
         {value}
       </dd>
@@ -376,51 +355,14 @@ function HeroStat({ label, value, icon, border }: { label: string; value: string
   );
 }
 
-/** Stars, a calm sea along the bottom edge, and a small lit lighthouse on the right. */
-function HeroBackdrop() {
-  return (
-    <div className="pointer-events-none absolute inset-0" aria-hidden>
-      <svg viewBox="0 0 360 120" preserveAspectRatio="xMaxYMin slice" className="absolute inset-x-0 top-0 h-[120px] w-full">
-        <g fill="#F4EEDC">
-          {[
-            [300, 18, 1.2], [330, 44, 0.8], [250, 30, 0.9], [210, 12, 0.7], [345, 90, 0.7], [180, 40, 0.6], [280, 70, 0.7],
-          ].map(([x, y, r]) => (
-            <circle key={`${x}-${y}`} cx={x} cy={y} r={r} opacity="0.7" />
-          ))}
-        </g>
-      </svg>
-      <svg viewBox="0 0 360 30" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-[30px] w-full">
-        <defs>
-          <linearGradient id="hero-sea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#1F4B63" />
-            <stop offset="1" stopColor="#0D2232" />
-          </linearGradient>
-        </defs>
-        <path d="M0 6 q30 -4 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 V30 H0 Z" fill="url(#hero-sea)" />
-      </svg>
-      <svg viewBox="0 0 80 64" className="absolute right-3 bottom-0 h-16 w-20">
-        <defs>
-          <radialGradient id="hero-lamp">
-            <stop offset="0" stopColor="#FFE6A3" stopOpacity="0.85" />
-            <stop offset="1" stopColor="#FFE6A3" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <circle cx="44" cy="20" r="24" fill="url(#hero-lamp)" />
-        <path d="M18 60 C24 50 34 47 44 49 C54 47 62 52 70 60 Z" fill="#0F1B28" />
-        <path d="M39 51 L41 26 H47 L49 51 Z" fill="#E9E4DA" />
-        <path d="M39.7 43 L40.3 37 H47.7 L48.3 43 Z" fill="#C8513F" />
-        <rect x="40" y="19" width="8" height="7" rx="1" fill="#FFE3A0" />
-        <path d="M39 19 Q44 12 49 19 Z" fill="#1A2633" />
-      </svg>
-    </div>
-  );
-}
-
 function Quick({ href, icon: I, label, tint }: { href: string; icon: PhosphorIcon; label: string; tint: "tide" | "dawn" | "mist" | "ember" }) {
   return (
-    <Link href={href} className="pressable flex flex-col items-center gap-1.5 rounded-2xl border-2 border-line bg-surface px-1 py-3 text-center">
-      <span className="flex h-11 w-11 items-center justify-center rounded-full" style={{ background: `color-mix(in oklab, var(--c-${tint}) 18%, transparent)` }}>
-        <I size={24} weight="fill" color={`var(--c-${tint})`} aria-hidden />
+    <Link href={href} className="group flex flex-col items-center gap-1.5 py-1 text-center">
+      <span
+        className="pressable flex h-14 w-14 items-center justify-center rounded-2xl group-active:translate-y-[3px]"
+        style={{ background: `var(--c-${tint})`, ["--edge" as string]: `color-mix(in oklab, var(--c-${tint}) 70%, black)` }}
+      >
+        <I size={28} weight="fill" color="#fff" aria-hidden />
       </span>
       <span className="text-[0.8125rem] font-bold leading-tight">{label}</span>
     </Link>
