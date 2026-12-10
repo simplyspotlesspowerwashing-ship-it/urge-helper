@@ -50,7 +50,7 @@ test("urge review: rating drops to a win and is logged", async ({ page }) => {
   // Two tabs: Learn and Me. Progress is reached from Me.
   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveCount(2);
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Me" }).click();
-  await page.getByRole("link", { name: /^Progress Charts/ }).click();
+  await page.getByRole("navigation", { name: "Quick actions" }).getByRole("link", { name: "Progress" }).click();
   await expect(page.getByText(/urges? ridden out/)).toBeVisible();
   await page.getByRole("link", { name: "Me", exact: true }).first().click();
   await expect(page).toHaveURL(/\/me/);
@@ -124,7 +124,8 @@ test("morning and evening check-ins complete", async ({ page }) => {
   await onboard(page);
   // Check-ins live in Me.
   await page.getByRole("link", { name: "Me", exact: true }).first().click();
-  await expect(page.getByRole("heading", { name: "Today's check-ins" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
+  await expect(page.locator("[data-hero]")).toBeVisible();
   await expect(page.locator('[data-step="morning"]')).toHaveAttribute("data-state", "current");
   // Morning: one question per screen, then the plan and Check in.
   await page.locator('[data-step="morning"]').getByRole("link", { name: "Check in" }).click();
@@ -134,7 +135,8 @@ test("morning and evening check-ins complete", async ({ page }) => {
   await page.getByRole("button", { name: "Check in" }).click();
   await expect(page).toHaveURL(/\/me/, { timeout: 10_000 });
   await expect(page.locator('[data-step="morning"]')).toHaveAttribute("data-state", "done");
-  await expect(page.locator('[data-step="evening"]')).toHaveAttribute("data-state", "current");
+  // Next up is today's lesson, or the evening check-in once the lesson is done.
+  await expect(page.locator('[data-state="current"]')).toHaveAttribute("data-step", /^(lesson|evening)$/);
   // Evening.
   await page.goto(u("/checkin/evening"));
   await page.getByRole("radio", { name: "No", exact: true }).click();

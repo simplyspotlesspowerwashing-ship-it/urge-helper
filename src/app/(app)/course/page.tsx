@@ -112,7 +112,7 @@ export default function Course() {
           <ThemeToggle />
         </div>
         <div className="pt-2">
-          <Home part="learn" />
+          <Home />
         </div>
         {/* Day one: building the plan already counts. */}
         <div className="mt-6 flex flex-col items-center">
