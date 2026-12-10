@@ -5,7 +5,7 @@
  * image reveals what the app is for.
  */
 import type { ModuleNumber } from "@content/types";
-import { ChartLineUp, Flame, House, Lifebuoy, Lighthouse, Path, Sun, Toolbox, User, Waves } from "@phosphor-icons/react/dist/ssr";
+import { ChartLineUp, Flame, House, Lifebuoy, Path, Sun, Toolbox, User, Waves } from "@phosphor-icons/react/dist/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 
 const C = {
@@ -287,8 +287,14 @@ export function BuoyIcon({ size = 28, className = "" }: { size?: number; classNa
   return <Lifebuoy size={size} weight="fill" color="var(--c-ember)" className={className} aria-hidden />;
 }
 
+/** The brand mark: the original leaf, kept as drawn. */
 export function LeafIcon({ size = 28, className = "" }: { size?: number; className?: string }) {
-  return <Lighthouse size={size} weight="fill" color="var(--c-tide)" className={className} aria-hidden />;
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden>
+      <path d="M6 26C6 14 14 6 27 5c0 13-8 21-20 21z" fill="var(--c-tide)" />
+      <path d="M7 25L20 12" stroke="var(--c-surface)" strokeWidth="2.2" strokeLinecap="round" />
+    </svg>
+  );
 }
 
 export type TabIconName = "today" | "course" | "tools" | "progress" | "me";
