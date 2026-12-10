@@ -1291,6 +1291,17 @@ Engagement and its limits. Each day mixes reading with interactive cards (guess 
 
 Why this length: the porn-specific trials gave far more than short daily cards (Hands-off: six weeks of modules; PornLoS: 24 individual and 6 group sessions), and the longest-running digital programs for other habits run for months (Smoke Free daily missions; Quit Genius, 52 weeks). No porn-specific trial has tested a 90-day app; that length is an inference from those programs and from the continuing-care evidence, not a direct finding.
 
+## Accounts
+
+Optional, offered once at the end of Day 1 ("Keep your progress"), and from Settings › Account and the first onboarding screen ("I already have an account"). No email, phone or real name: a username (3 to 32 characters) and a password (at least 10).
+
+- End-to-end encrypted. The browser derives two keys from the password (PBKDF2-SHA256, 310,000 rounds, salted with the username): one proves the password to the server, which stores only a scrypt hash of it; the other encrypts a random data key, which encrypts everything on the device (AES-GCM) before upload. The server stores the username, two verifiers, two wrapped copies of the data key, and one encrypted blob. It can't read check-ins, plans, notes or answers.
+- Recovery code: 20 characters, shown once at sign-up, required to confirm "I've saved it". It is a second key to the same data, and the only way to reset a forgotten password. Lose both and the data can't be recovered by anyone.
+- Sync: on app open, when the app is hidden, and right after each session. Unchanged here and newer on the account: download. Changed here: upload. Changed in both places: the person chooses which copy to keep; nothing is overwritten silently. The reminder schedule each device computes for itself is not synced.
+- Signing in on a device that has progress replaces it with the account's copy if the account has one, and says so before it happens. Signing out keeps the data on the device. Delete everything signs the device out and leaves the encrypted backup; Delete my account removes the account and backup from the server.
+- Throttling: 10 failed sign-ins or recovery attempts per username lock it for 15 minutes. Wrong password and unknown username get the same answer.
+- Static previews (GitHub Pages, the artifact) have no server: the Account page says so and nothing is sent anywhere.
+
 ## Practice blocks
 
 Asked on the plan screen and changeable in Settings: "How much time can you give most days?" 5, 10 or 20 minutes (default 10). Every day keeps the same core (about 3 to 5 minutes). 10 minutes adds one practice block after the exercise; 20 adds three. Blocks come from `content/program/practice.ts`, scheduled per day so each skill is practiced on spaced days:

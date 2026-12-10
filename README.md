@@ -52,7 +52,7 @@ All optional. Copy into `.env.local` or your host's settings.
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Reminder push: public key (browser) |
 | `VAPID_PRIVATE_KEY` | Reminder push: private key (server only) |
 | `VAPID_SUBJECT` | Reminder push: `mailto:` or `https:` contact for push services |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Stores push subscriptions. Without them an in-memory store is used, which is only fit for local testing |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Stores push subscriptions and accounts (encrypted backups). Without them an in-memory store is used, which is only fit for local testing: accounts vanish on restart |
 | `CRON_SECRET` | Bearer token the scheduler must send to `/api/push/tick` |
 | `PUSH_TICK_WINDOW_MS` | How far ahead each tick sends reminders (default 300000, 5 minutes). Match it to the cron interval |
 | `NEXT_PUBLIC_ANALYTICS_ENDPOINT`, `NEXT_PUBLIC_ANALYTICS_DOMAIN` | Cookieless page-level analytics (Plausible-compatible). Off when unset. Only the path and a fixed set of event names are sent |
@@ -70,6 +70,10 @@ node scripts/vapid.mjs
 3. Each tick sends an empty push to every subscription with a reminder due in the window. The service worker then builds the notification text from local data, so no wording ever leaves the device. Expired subscriptions are removed.
 
 Vercel Hobby only runs crons once a day, so use an external scheduler (for example, Upstash QStash or GitHub Actions on a schedule) for the 5-minute tick.
+
+## Accounts
+
+Optional, end-to-end encrypted (see "Accounts" in `docs/SPEC.md`). Routes: `src/app/api/account/[op]/route.ts`; server logic `src/server/accounts.ts`; client crypto and sync `src/lib/account.ts`. Production needs the Upstash variables above.
 
 ## Other scripts
 

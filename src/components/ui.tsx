@@ -115,6 +115,7 @@ export function TextInput({
   autoFocus,
   inputMode,
   hint,
+  autoComplete,
 }: {
   label: string;
   value: string;
@@ -125,6 +126,7 @@ export function TextInput({
   autoFocus?: boolean;
   inputMode?: "text" | "numeric" | "tel";
   hint?: string;
+  autoComplete?: string;
 }) {
   const id = useId();
   return (
@@ -137,6 +139,9 @@ export function TextInput({
         maxLength={maxLength}
         autoFocus={autoFocus}
         inputMode={inputMode}
+        autoComplete={autoComplete}
+        autoCapitalize={autoComplete === "username" ? "none" : undefined}
+        spellCheck={autoComplete ? false : undefined}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
         className="min-h-12 w-full rounded-[var(--radius-input)] border-2 border-line bg-surface px-4 text-text placeholder:text-muted focus:border-tide focus:outline-none"

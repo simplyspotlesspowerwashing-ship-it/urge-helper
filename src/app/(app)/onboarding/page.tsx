@@ -4,9 +4,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { PPCS6_ITEMS, PPCS6_PERIOD, PPCS6_SCALE, scorePPCS6 } from "@content/ppcs6";
 import { ATTEMPTS, DURATION, ESCALATIONS, FREQUENCY, INTAKE_VALUES, LONGEST_STREAK, RISK_GROUP_LABELS, RISK_MAP, type EscalationId, type RiskGroup } from "@content/lists";
-import { Button, Card, Eyebrow, Progress, Screen, Segmented, TagPicker, TextInput, Tiles } from "@/components/ui";
+import { Button, ButtonLink, Card, Eyebrow, Progress, Screen, Segmented, TagPicker, TextInput, Tiles } from "@/components/ui";
 import { applyDisplay, getInstallPrompt, isStandalone, onInstallPromptChange, onboardingExit } from "@/components/shell";
 import { finishOnboarding } from "@/lib/actions";
+import { accountsAvailable } from "@/lib/account";
 import { generatePlan, TRACK_INFO } from "@/lib/plan";
 import { TIME_CHOICES } from "@content/program";
 import { patchSettings } from "@/lib/db";
@@ -169,10 +170,15 @@ export default function Onboarding() {
             A short daily course that helps you quit or cut back, using methods based in science, a few minutes at a time.
           </p>
           <Card tint="tide" className="mt-6">
-            <p className="font-semibold">No account needed. Everything you enter stays on this device.</p>
+            <p className="font-semibold">No account needed. Everything you enter stays on this device unless you choose to back it up later.</p>
           </Card>
           <p className="mt-4 text-muted">The next screens take about 8 minutes. You can go back any time.</p>
           <Next onClick={next}>Start</Next>
+          {accountsAvailable() && (
+            <ButtonLink href="/account?mode=signin" full tone="quiet" className="mt-2">
+              I already have an account
+            </ButtonLink>
+          )}
         </Frame>
       )}
 

@@ -6,7 +6,8 @@ const basePath = staticExport ? process.env.PAGES_BASE_PATH ?? "" : "";
 
 const nextConfig: NextConfig = {
   ...(staticExport ? { output: "export" as const, basePath, trailingSlash: true, images: { unoptimized: true } } : {}),
-  env: { NEXT_PUBLIC_BASE_PATH: basePath },
+  // Accounts need the server routes, which the static previews don't have.
+  env: { NEXT_PUBLIC_BASE_PATH: basePath, NEXT_PUBLIC_ACCOUNTS: staticExport ? "0" : "1" },
   // Not supported with output: "export", so the static preview builds without them.
   cacheComponents: !staticExport,
   partialPrefetching: !staticExport,

@@ -4,8 +4,9 @@ import { withBase } from "@/lib/base";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ESCALATIONS, type EscalationId } from "@content/lists";
-import { BackLink, Button, Card, Screen, Segmented, Sheet, TextInput, TimeField, Toggle } from "@/components/ui";
+import { BackLink, Button, ButtonLink, Card, Screen, Segmented, Sheet, TextInput, TimeField, Toggle } from "@/components/ui";
 import { PinPad } from "@/components/shell";
+import { useAccount } from "@/components/account-sync";
 import { useAppData } from "@/components/shell";
 import { changePace, deleteEverything, restartProgram, setPaused, setTester } from "@/lib/actions";
 import { exportAll, importAll, parseBackup } from "@/lib/backup";
@@ -36,6 +37,29 @@ const EVENT_LIST: { name: EventName; what: string }[] = [
 ];
 
 /** A settings section, closed by default: a row with its title and current state; tap to open. */
+function DeleteAccountNote() {
+  const account = useAccount();
+  if (!account) return null;
+  return <p className="mt-2 text-[0.9375rem] text-muted">It also signs this device out. Your account&rsquo;s encrypted backup stays; sign in again to bring it back, or delete the account on the Account page.</p>;
+}
+
+function AccountGroup() {
+  const account = useAccount();
+  return (
+    <Group title="Account" id="account" summary={account ? `Signed in as ${account.username}` : "Not signed in · optional"}>
+      <p className="text-[0.9375rem] text-muted">An account backs up your progress, encrypted on this device first, and moves it to a new phone. No email needed.</p>
+      <ButtonLink href="/account" full tone={account ? "secondary" : "primary"}>
+        {account ? "Manage account" : "Create an account"}
+      </ButtonLink>
+      {!account && (
+        <ButtonLink href="/account?mode=signin" full tone="quiet">
+          I already have one
+        </ButtonLink>
+      )}
+    </Group>
+  );
+}
+
 function Group({ title, id, summary, children }: { title: string; id?: string; summary?: string; children: ReactNode }) {
   return (
     <details id={id} className="group scroll-mt-4 border-b border-line last:border-b-0">
@@ -342,6 +366,8 @@ export default function SettingsPage() {
         />
       </Group>
 
+      <AccountGroup />
+
       <Group title="Data" id="data" summary="Backup, import, delete">
         <p className="text-[0.9375rem] text-muted">Your data lives only in this browser. Clearing browser data erases it, so keep a backup.</p>
         <div className="grid grid-cols-2 gap-3">
@@ -443,6 +469,7 @@ export default function SettingsPage() {
 
       <Sheet open={sheet === "delete"} onClose={() => setSheet(null)} title="Delete everything?">
         <p>This permanently removes every check-in, plan, note, and setting from this device. It can&rsquo;t be undone.</p>
+        <DeleteAccountNote />
         <div className="mt-4">
           <TextInput label='Type "delete" to confirm' value={confirmText} onChange={setConfirmText} />
         </div>

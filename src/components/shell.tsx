@@ -13,6 +13,7 @@ import { TabIcon, type TabIconName } from "./art";
 import { Moon, Sun } from "@phosphor-icons/react/dist/ssr";
 import { patchSettings } from "@/lib/db";
 import { ReminderSync } from "./reminder-sync";
+import { AccountSync } from "./account-sync";
 import { Loading } from "./ui";
 
 /* ---------- Install prompt (Android/desktop Chrome) ---------- */
@@ -333,7 +334,7 @@ export function useAppData(): AppData {
   return v;
 }
 
-const NO_INTAKE_OK = ["/onboarding", "/help"];
+const NO_INTAKE_OK = ["/onboarding", "/help", "/account"];
 
 /**
  * Set by onboarding while it saves and navigates away, so the "already onboarded" redirect
@@ -375,6 +376,7 @@ export function AppProvider({ children, quiet }: { children: ReactNode; quiet?: 
       ) : (
         <AppCtx.Provider value={app!}>
           {app!.raw.meta.intake && <ReminderSync app={app!} />}
+          {app!.raw.meta.intake && <AccountSync />}
           <LockGate settings={app!.raw.settings} bypass={free}>
             {app!.raw.settings.quickHide && !quiet && <QuickHideButton />}
             {children}
