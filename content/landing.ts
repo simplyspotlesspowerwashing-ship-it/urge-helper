@@ -1,5 +1,6 @@
 /** Landing page copy. Under 120 words above the fold (SPEC.md "Landing page and marketing rules"). */
 export const LANDING = {
+  eyebrow: "Free · Private · Built on CBT",
   promise: "Quit or cut back on porn with a plan based in science.",
   sub: "Short daily levels, shaped to your pattern. When an urge hits, a 60-second review of the skills you've already practiced.",
   start: "Get started",

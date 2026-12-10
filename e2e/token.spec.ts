@@ -53,3 +53,12 @@ test("Settings links back to the home page, and the home page doesn't promise no
   const body = await page.locator("body").innerText();
   expect(body).not.toMatch(/no ads|no sign-up|no account/i);
 });
+
+test("landing: the hero's first question starts onboarding with the goal filled in", async ({ page }) => {
+  await page.goto(u("/"));
+  await page.getByRole("link", { name: "Cut back", exact: true }).click();
+  await expect(page).toHaveURL(/\/onboarding\/?\?goal=cutback/);
+  await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
+  const draft = await page.evaluate(() => Object.values(sessionStorage).map((v) => { try { return JSON.parse(v); } catch { return null; } }).find((v) => v?.d?.goal));
+  expect(draft.d.goal).toBe("cutback");
+});

@@ -105,7 +105,12 @@ export default function Onboarding() {
     }
   });
   const [i, setI] = useState(() => (saved ? Math.max(0, Math.min(saved.i, STEPS.length - 1)) : 0));
-  const [d, setD] = useState<Draft>(() => (saved ? { ...EMPTY, ...saved.d } : EMPTY));
+  // The landing page's first question (?goal=quit|cutback) fills in the goal.
+  const [d, setD] = useState<Draft>(() => {
+    if (saved) return { ...EMPTY, ...saved.d };
+    const g = typeof window === "undefined" ? null : new URLSearchParams(location.search).get("goal");
+    return g === "quit" || g === "cutback" ? { ...EMPTY, goal: g } : EMPTY;
+  });
   const [saving, setSaving] = useState(false);
   useEffect(() => {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ i, d }));

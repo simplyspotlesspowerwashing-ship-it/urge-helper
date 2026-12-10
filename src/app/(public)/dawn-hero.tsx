@@ -3,7 +3,8 @@
  * Landing hero, driven by scroll: Francis A. Silva's "Lighthouse at Sunset" (public domain, see
  * public/hero/CREDITS.md). It opens graded to night with the lamp lit; as you scroll the same
  * painting brightens into its sunrise colours, the stars and the lamp fade, and warm light rises
- * behind the lighthouse.
+ * behind the lighthouse. Over it: the first onboarding question (goal), and on wide screens three
+ * floating cards showing what the app does.
  * Two pre-graded copies are cross-faded (opacity and transform only, so it stays smooth on phones).
  * The crop is anchored on the lamp (LAMP), so the glow layers sit on it at every screen shape:
  * with object-fit: cover, the image point at object-position x% y% lands at x% y% of the box.
@@ -54,7 +55,11 @@ export function DawnHero() {
     const b = bar.current;
     if (!el || !b) return;
     const check = () => {
-      b.dataset.solid = el.getBoundingClientRect().bottom <= b.offsetHeight + 1 ? "1" : "0";
+      const bottom = el.getBoundingClientRect().bottom;
+      const solid = bottom <= b.offsetHeight + 1;
+      b.dataset.solid = solid ? "1" : "0";
+      // While the painting scrolls up under it, the bar gets a dark glass backing so the text never collides.
+      b.dataset.over = !solid && bottom < window.innerHeight - 4 ? "1" : "0";
     };
     check();
     window.addEventListener("scroll", check, { passive: true });
@@ -104,7 +109,7 @@ export function DawnHero() {
       {/* Top bar: fixed for the whole page; clear over the night sky, solid once the hero has scrolled away. */}
       <header
         ref={bar}
-        className="group fixed inset-x-0 top-0 z-40 text-white transition-colors duration-300 data-[solid=1]:border-b data-[solid=1]:border-line data-[solid=1]:bg-bg/95 data-[solid=1]:text-text data-[solid=1]:backdrop-blur-md"
+        className="group fixed inset-x-0 top-0 z-40 text-white transition-colors duration-300 data-[solid=1]:border-b data-[solid=1]:border-line data-[solid=1]:bg-bg/95 data-[solid=1]:text-text data-[solid=1]:backdrop-blur-md data-[over=1]:bg-[rgba(10,18,34,0.55)] data-[over=1]:backdrop-blur-md"
       >
         <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5">
           <span className="font-display flex items-center gap-2 text-xl">
@@ -140,7 +145,7 @@ export function DawnHero() {
             sizes={SIZES}
             alt=""
             className="absolute inset-0 h-full w-full object-cover"
-            style={{ objectPosition: POS }}
+            style={{ objectPosition: POS, filter: "brightness(1.45) saturate(1.15)" }}
             fetchPriority="high"
             draggable={false}
           />
@@ -184,32 +189,56 @@ export function DawnHero() {
         {/* Shade behind the headline so it reads at every stage. */}
         <div
           className="absolute inset-0"
-          style={{ opacity: `calc(1 - ${v("dawn")} * 0.3)`, background: "linear-gradient(180deg, rgba(8,14,28,0.62) 0%, rgba(8,14,28,0.38) 38%, rgba(8,14,28,0) 62%)" }}
+          style={{ opacity: `calc(1 - ${v("dawn")} * 0.3)`, background: "linear-gradient(180deg, rgba(8,14,28,0.55) 0%, rgba(8,14,28,0.3) 40%, rgba(8,14,28,0) 65%)" }}
           aria-hidden
         />
         {/* Header and text over the scene. */}
         <div className="relative mx-auto flex h-full max-w-6xl flex-col px-5">
           <div className="h-[72px]" aria-hidden />
 
-          <div
-            className="mt-[4vh] max-w-xl pr-[12%] md:mt-[10vh] md:pr-0"
-            style={{ textShadow: "0 1px 2px rgba(10,15,40,0.45), 0 2px 18px rgba(10,15,40,0.55)" }}
-          >
-            <h1 className="text-[2rem] leading-[1.1] md:text-[3.25rem]">{LANDING.promise}</h1>
-            <p className="mt-4 max-w-[32rem] text-[1.0625rem] text-white/85 md:text-[1.125rem]">{LANDING.sub}</p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link
-                href="/onboarding"
-                data-event="start"
-                className="pressable font-display inline-flex min-h-14 items-center justify-center rounded-[var(--radius-btn)] bg-tide px-10 text-[1.1875rem] font-extrabold text-on-tide [--edge:var(--c-tide-edge)]"
-                style={{ textShadow: "none" }}
-              >
-                {LANDING.start}
-              </Link>
-              <a href="#how" className="inline-flex min-h-14 items-center justify-center rounded-[var(--radius-btn)] px-6 font-bold text-white">
-                How it works
+          <div className="mt-[3vh] grid items-start gap-8 md:mt-[8vh] md:grid-cols-[1.15fr_1fr]">
+            <div style={{ textShadow: "0 1px 2px rgba(10,15,40,0.45), 0 2px 18px rgba(10,15,40,0.55)" }}>
+              <p className="inline-flex rounded-full border border-white/30 bg-white/10 px-3 py-1 text-[0.75rem] font-bold tracking-[0.12em] uppercase backdrop-blur-sm" style={{ textShadow: "none" }}>
+                {LANDING.eyebrow}
+              </p>
+              <h1 className="mt-4 text-[2.25rem] leading-[1.05] md:text-[3.75rem]">{LANDING.promise}</h1>
+              <p className="mt-4 max-w-[32rem] text-[1.0625rem] text-white/90 md:text-[1.25rem]">{LANDING.sub}</p>
+
+              {/* The first question, right here: one tap starts the plan with the goal filled in. */}
+              <div className="mt-6 max-w-[30rem] rounded-2xl border border-white/20 bg-[rgba(10,18,34,0.55)] p-4 backdrop-blur-md" style={{ textShadow: "none" }} data-hero-quiz>
+                <p className="text-[0.8125rem] font-semibold text-white/75">Question 1 · about 8 minutes to your plan</p>
+                <p className="font-display mt-1 text-[1.25rem]">What do you want to do?</p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <Link
+                    href="/onboarding?goal=quit"
+                    data-event="start"
+                    className="pressable font-display flex min-h-14 items-center justify-center rounded-[var(--radius-btn)] bg-tide px-4 text-[1.125rem] font-extrabold text-on-tide [--edge:var(--c-tide-edge)]"
+                  >
+                    Quit
+                  </Link>
+                  <Link
+                    href="/onboarding?goal=cutback"
+                    data-event="start-cutback"
+                    className="pressable font-display flex min-h-14 items-center justify-center rounded-[var(--radius-btn)] bg-white px-4 text-[1.125rem] font-extrabold text-[#12322e] [--edge:rgba(255,255,255,0.45)]"
+                  >
+                    Cut back
+                  </Link>
+                </div>
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/15" aria-hidden>
+                  <div className="h-full w-[8%] rounded-full bg-tide" />
+                </div>
+              </div>
+              <a href="#how" className="mt-3 inline-flex min-h-12 items-center font-bold text-white/90 underline-offset-4 hover:underline">
+                See how it works
               </a>
             </div>
+
+            {/* What's inside, as the app shows it: three cards floating over the painting. */}
+            <ul className="relative hidden h-[22rem] md:block" aria-label="What's inside">
+              <FloatCard className="top-4 right-10" delay={0} icon="sun" title="Morning check-in" body="3 questions · 30 seconds" tag="Done" />
+              <FloatCard className="top-[8.5rem] right-0" delay={1.2} icon="wave" title="Urge ridden out" body="Strength 8 → 3 in 4 minutes" />
+              <FloatCard className="top-[15.5rem] right-16" delay={2.4} icon="ring" title="12 clean days" body="They add up and never reset" />
+            </ul>
           </div>
 
           {/* Scroll hint, gone once the light starts to come up. */}
@@ -221,5 +250,31 @@ export function DawnHero() {
       </div>
     </section>
     </>
+  );
+}
+
+/** A small app card over the painting, drifting gently. */
+function FloatCard({ className, delay, icon, title, body, tag }: { className: string; delay: number; icon: "sun" | "wave" | "ring"; title: string; body: string; tag?: string }) {
+  return (
+    <li className={`anim-float absolute w-[19rem] rounded-2xl bg-white/95 p-3.5 text-[#18232b] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)] ${className}`} style={{ animationDelay: `${delay}s` }}>
+      <div className="flex items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ background: icon === "sun" ? "#FBEBC8" : icon === "wave" ? "#D5F0EB" : "#E3EAF2" }} aria-hidden>
+          {icon === "sun" && (
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="#C98A1E"><circle cx="12" cy="12" r="5" /><g stroke="#C98A1E" strokeWidth="2" strokeLinecap="round"><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></g></svg>
+          )}
+          {icon === "wave" && (
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="#1F8A7A" strokeWidth="2.2" strokeLinecap="round"><path d="M2 10c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1" /><path d="M2 16c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1" /></svg>
+          )}
+          {icon === "ring" && (
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" strokeWidth="3"><circle cx="12" cy="12" r="8.5" stroke="#C9D6E2" /><path d="M12 3.5a8.5 8.5 0 0 1 8.2 6.3" stroke="#1F8A7A" strokeLinecap="round" /></svg>
+          )}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-bold leading-tight whitespace-nowrap">{title}</p>
+          <p className="text-[0.8125rem] text-[#5b6770]">{body}</p>
+        </div>
+        {tag && <span className="rounded-full bg-[#D5F0EB] px-2 py-0.5 text-[0.75rem] font-bold text-[#17695F]">{tag}</span>}
+      </div>
+    </li>
   );
 }

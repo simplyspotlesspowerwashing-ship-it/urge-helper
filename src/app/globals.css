@@ -257,6 +257,18 @@ h3,
 .anim-lamp {
   animation: lamp 4s ease-in-out infinite;
 }
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.anim-float {
+  animation: float 6s ease-in-out infinite;
+}
 .anim-rise {
   animation: rise 500ms var(--ease-calm) both;
 }
