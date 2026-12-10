@@ -1117,7 +1117,13 @@ The token is the revenue product, launched once the web program works. It isn't 
 - **Milestone marker:** like a 12-step chip, it marks earned progress at 30, 90, 180, and 365 days.
 - **Future app key:** in the native app phase, tapping it unlocks blocked apps for a short window, pairing the course with self-exclusion the way gambling treatment trials do.
 
-**How it works technically:** each token has an NFC tag (NTAG213) holding a URL like urgehelper.com/t/\<code>. The site reads the code, checks the time of day and whether the user has checked in, and opens the right screen. No app or account needed for the web version.
+**How it works technically:** each token has an NFC tag (NTAG213) holding a plain URL, `https://<domain>/t?c=<code>` (the query form works on static hosting too). Phones open it in the browser with no app: iPhone XS and later read tags in the background, Android with NFC turned on. The site checks the time of day and whether the user has checked in, and opens the right screen: the morning check-in from 4:00 to 11:59 if it isn't done, otherwise the urge tool with a "Check in instead" link. A device that hasn't set up the program gets the urge tool, which needs no data. The first coin tapped on a set-up device pairs with it (stored on the device, `meta.token`). Built in `src/app/(quiet)/t` and `src/lib/token.ts`.
+
+**Limits of the web version:**
+- The domain written into the chips is permanent, so the production domain must be final before tags are programmed. A plain NTAG213 holds about 130 characters of URL, plenty for this.
+- On iPhone, a tag opens Safari, not a home-screen install, and the two keep separate data. Someone who installed to the home screen lands in Safari without their plan; the urge tool still works, and the optional account sync carries the rest.
+- A plain tag's URL can be copied, so a tap can't be proven physical. If that ever matters (e.g. the app-unlock key), NTAG 424 DNA tags sign each tap and a server checks it.
+- A website can't lock other apps. Lock mode needs the native app (or the user's own phone automations).
 
 **Design:** a 38mm matte metal or resin coin, no words or logo that reveal its purpose, a small wave mark on one side, the milestone number on the other. Discreet packaging with no product name on the outside.
 

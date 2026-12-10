@@ -71,6 +71,8 @@ export interface MetaShape {
   dayNotes: Record<string, { text?: string; picked?: string[]; score?: number; low?: string; up?: string; at: string }>;
   /** Notes from practice blocks after a program day (values in action, planned activities). */
   practiceNotes: { kind: string; text: string; detail?: string; at: string }[];
+  /** The NFC coin paired with this device, and how often it has been tapped. */
+  token: import("./token").TokenState;
   /** Today's real-world mission from the last session done. */
   mission: { id: string; day: DayKey; title: string; detail: string; done: boolean; rewarded?: boolean; followedUp?: boolean };
   /** Light: points earned only by practicing (sessions, right answers, missions, weekly chests). Never taken away. */

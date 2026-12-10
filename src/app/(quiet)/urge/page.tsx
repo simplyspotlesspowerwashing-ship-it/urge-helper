@@ -32,6 +32,8 @@ export default function Urge() {
   const router = useRouter();
   const { raw, d, now } = useAppData();
   const practice = useQueryParam("practice") === "1";
+  // Opened by a coin tap: offer the morning check-in as the other way in, if it isn't done.
+  const fromCoin = useQueryParam("src") === "coin";
   // Opened past the PIN: the user's own words stay hidden.
   const locked = useClientValue(() => sessionStorage.getItem("uh-unlocked") !== "1", true) && !!raw.settings.pin;
 
@@ -138,6 +140,11 @@ export default function Urge() {
             {!practice && raw.meta.intake && (
               <Link href="/slip" className="mt-6 block min-h-12 text-center text-muted underline underline-offset-4">
                 I already slipped
+              </Link>
+            )}
+            {fromCoin && raw.meta.intake && !d.morningToday && (
+              <Link href="/checkin/morning" className="block min-h-12 text-center text-muted underline underline-offset-4">
+                Check in instead
               </Link>
             )}
           </div>
