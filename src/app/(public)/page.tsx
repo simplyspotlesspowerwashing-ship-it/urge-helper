@@ -17,10 +17,10 @@ export default function Landing() {
 
         <LandingClient />
 
-        {/* How it works: the real screens, one step at a time. */}
+        {/* How it works: the real screens, one step at a time, captioned. */}
         <section id="how" className="scroll-mt-[72px] bg-course py-20 md:py-28" aria-labelledby="how-h">
           <div className="mx-auto max-w-5xl px-5">
-            <h2 id="how-h" className="max-w-[20ch] text-[2rem] leading-tight md:text-[2.75rem]">
+            <h2 id="how-h" className="mx-auto max-w-[20ch] text-center text-[2rem] leading-tight md:text-[2.75rem]">
               A few minutes a day, and a plan for the hard moments.
             </h2>
             <div className="mt-12">

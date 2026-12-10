@@ -61,17 +61,15 @@ test("landing: the hero's button starts onboarding", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
 });
 
-test("landing: How it works shows one step at a time", async ({ page }) => {
+test("landing: How it works shows one captioned step at a time and runs on its own", async ({ page }) => {
+  await page.clock.install();
   await page.goto(u("/"));
   const how = page.locator("[data-how]");
   await how.scrollIntoViewIfNeeded();
-  await how.getByRole("button", { name: "Step 1: Answer a few questions" }).click();
   await expect(how.getByRole("heading", { level: 3 })).toHaveCount(1);
   await expect(how.getByRole("heading", { level: 3 })).toHaveText("Answer a few questions");
-  await how.getByRole("button", { name: "Next" }).click();
+  await expect(how.getByRole("button")).toHaveCount(0);
+  await page.clock.runFor(5200);
   await expect(how.getByRole("heading", { level: 3 })).toHaveText("One session a day");
-  await how.getByRole("button", { name: "Back" }).click();
-  await how.getByRole("button", { name: "Back" }).click();
-  await expect(how.getByRole("heading", { level: 3 })).toHaveText("Tap Urge when it hits");
-  await expect(how.getByRole("button", { name: /^Step 4/ })).toHaveAttribute("aria-current", "step");
+  await expect(how.getByText("Step 2 of 4")).toBeVisible();
 });
