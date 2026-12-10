@@ -75,10 +75,6 @@ Vercel Hobby only runs crons once a day, so use an external scheduler (for examp
 
 Optional, end-to-end encrypted (see "Accounts" in `docs/SPEC.md`). Routes: `src/app/api/account/[op]/route.ts`; server logic `src/server/accounts.ts`; client crypto and sync `src/lib/account.ts`. Production needs the Upstash variables above.
 
-## Artwork
-
-The scene images in `public/art/` are public-domain 19th-century marine paintings and one chart from Wikimedia Commons, resized and lightly graded to webp. Titles, painters and source pages are in `public/art/CREDITS.md`. To add one, keep it public domain or CC0, record it there, and add it to the precache list in `scripts/sw.template.js`.
-
 ## Other scripts
 
 - `node scripts/make-icons.mjs`: renders the app icons in `public/icons` with Playwright.

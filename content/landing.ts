@@ -5,14 +5,14 @@ export const LANDING = {
   start: "Get started",
   science: "Built on CBT, motivational interviewing, and mindfulness.",
   scienceLink: "See the evidence",
-  privacy: "Free. No account. Your answers stay on this device.",
+  privacy: "Free. No sign-up needed. Your answers stay on this device.",
   steps: [
     { title: "Answer a few questions", body: "About 8 minutes. You get a plan of 4, 6, or 10 weeks, set by your answers. You can change the pace any time." },
     { title: "Practice while you're calm", body: "Levels take a few minutes. Do one a day or up to three, plus two 30-second check-ins. Skills you practice when calm are the ones that show up later." },
     { title: "Ride out urges", body: "Tap Urge on any screen. It works offline and walks you through what you've practiced: move, your best skill, your reasons, your plan." },
   ],
   privacyPoints: [
-    "No account, no email, no phone number.",
+    "No sign-up, no email, no phone number. An account is optional, and its backup is encrypted on your device first.",
     "Everything you enter is stored on this device. Export it or delete it any time.",
     "No ads, no tracking pixels, no third-party trackers.",
     "Anonymous usage counts only if you say yes, and never anything you write.",

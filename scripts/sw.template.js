@@ -4,7 +4,7 @@ const CACHE = `uh-${VERSION}`;
 // BASE is the path the site is served under ("" normally, "/urge-helper" on the Pages preview).
 const BASE = "__BASE__";
 const ROUTES = __ROUTES__.map((r) => BASE + r);
-const ASSETS = ["/manifest.webmanifest", "/manifest-discreet.webmanifest", "/flags.json", "/screens/today.png", "/icons/leaf-192.png", "/icons/wave-192.png", "/icons/badge-72.png"].map((a) => BASE + a);
+const ASSETS = ["/manifest.webmanifest", "/manifest-discreet.webmanifest", "/flags.json", "/screens/today.png", "/icons/leaf-192.png", "/icons/wave-192.png", "/icons/badge-72.png", "/hero/dawn-night-960.webp", "/hero/dawn-day-1280.webp"].map((a) => BASE + a);
 
 const STATIC_RE = new RegExp(BASE.replace(/[/]/g, "\\/") + "\\/_next\\/static\\/[^\"'\\s)]+", "g");
 
