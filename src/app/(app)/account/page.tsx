@@ -3,7 +3,7 @@
  * Account: create one, sign in, recover with the code, and manage sync. Data is encrypted in this
  * browser before it leaves (see src/lib/account.ts).
  */
-import { Suspense, useState, type FormEvent } from "react";
+import { Suspense, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { BackLink, Button, ButtonLink, Card, Eyebrow, Screen, Segmented, Sheet, TextInput } from "@/components/ui";
 import {
@@ -28,6 +28,29 @@ import { useAccount } from "@/components/account-sync";
 type Mode = "create" | "signin" | "recover";
 
 const FLASH = "uh-account-flash";
+const PENDING_CODE = "uh-account-new-code";
+const PENDING_EVENT = "uh-account-new-code";
+
+/**
+ * The new recovery code, held in this tab's sessionStorage until the person confirms they've saved
+ * it. Creating an account saves data, which can remount this page while createAccount is still
+ * running; a store outside React lets whichever copy of the page is mounted show the code.
+ */
+function setCode(c: string | null) {
+  if (c) sessionStorage.setItem(PENDING_CODE, c);
+  else sessionStorage.removeItem(PENDING_CODE);
+  window.dispatchEvent(new Event(PENDING_EVENT));
+}
+function usePendingCode(): string | null {
+  return useSyncExternalStore(
+    (cb) => {
+      window.addEventListener(PENDING_EVENT, cb);
+      return () => window.removeEventListener(PENDING_EVENT, cb);
+    },
+    () => sessionStorage.getItem(PENDING_CODE),
+    () => null,
+  );
+}
 
 const message = (e: unknown) => (e instanceof AccountError ? e.message : "Something went wrong. Try again.");
 
@@ -41,7 +64,7 @@ export default function AccountPage() {
 
 function AccountScreen() {
   const account = useAccount();
-  const [code, setCode] = useState<string | null>(null);
+  const code = usePendingCode();
   const asked = useSearchParams().get("mode");
   const [flash, setFlash] = useState<string | null>(() => {
     if (typeof window === "undefined") return null;
@@ -60,7 +83,7 @@ function AccountScreen() {
           <p className="font-semibold">Accounts aren&rsquo;t available in this preview.</p>
           <p className="mt-1">This preview has no server, so everything stays on this device. In the full app, an account backs up your progress, encrypted, and moves it to a new phone.</p>
         </Card>
-      ) : code ? (
+      ) : code && account ? (
         <RecoveryCode code={code} onDone={() => setCode(null)} />
       ) : account ? (
         <>

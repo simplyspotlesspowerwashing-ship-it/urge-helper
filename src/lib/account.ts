@@ -179,7 +179,9 @@ export async function createAccount(usernameRaw: string, password: string): Prom
     body: { username, auth: pw.auth, recoveryAuth: rc.auth, wrapped: await wrapKey(pw.kek, dataKey), wrappedRecovery: await wrapKey(rc.kek, dataKey) },
   });
   saveAccount({ username, token, key: toB64(dataKey), version: 0, hash: "", syncedAt: null });
-  await sync();
+  // The account exists now, so the code must reach the person even if this first backup fails;
+  // the next sync (page load, leaving the app, Back up now) retries it.
+  await sync().catch(() => undefined);
   return recoveryCode;
 }
 
@@ -237,7 +239,31 @@ export type SyncResult = "none" | "uploaded" | "downloaded" | "conflict" | "sign
  * Brings this device and the account level. Unchanged here and newer there: download.
  * Changed here: upload. Changed in both places: flag a conflict for the person to settle.
  */
-export async function sync(): Promise<SyncResult> {
+let running: Promise<SyncResult> | null = null;
+let queued: Promise<SyncResult> | null = null;
+
+/**
+ * One sync at a time: two at once would both upload on the same base version and one would fail.
+ * A call made while one runs waits for it and then runs once more, so it sees the latest changes;
+ * calls made meanwhile share that one follow-up run.
+ */
+export function sync(): Promise<SyncResult> {
+  if (!running) {
+    running = syncOnce().finally(() => (running = null));
+    return running;
+  }
+  if (!queued) {
+    queued = running
+      .catch(() => undefined)
+      .then(() => {
+        queued = null;
+        return sync();
+      });
+  }
+  return queued;
+}
+
+async function syncOnce(): Promise<SyncResult> {
   const a = getAccount();
   if (!a) return "none";
   try {
