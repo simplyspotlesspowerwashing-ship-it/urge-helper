@@ -242,32 +242,87 @@ h3,
 .anim-bob {
   animation: bob 3s ease-in-out infinite;
 }
-/* Landing hero: the lighthouse lamp turning, as a slow brighten and dim. */
-@keyframes lamp {
-  0%,
-  100% {
-    opacity: 0.65;
-    transform: scale(0.9);
+/* Landing hero: the lighthouse beam turning. Seen from the side, a turning beam stretches out one
+   way, shrinks to a flash as it faces you, stretches out the other way, and dims as it faces away.
+   scaleX follows a cosine (ease-in toward zero, ease-out away from it). */
+@keyframes beam {
+  0% {
+    transform: scaleX(1);
+    opacity: 0.95;
+    animation-timing-function: ease-in;
   }
-  50% {
+  25% {
+    transform: scaleX(0.01);
     opacity: 1;
-    transform: scale(1.06);
-  }
-}
-.anim-lamp {
-  animation: lamp 4s ease-in-out infinite;
-}
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
+    animation-timing-function: ease-out;
   }
   50% {
-    transform: translateY(-8px);
+    transform: scaleX(-1);
+    opacity: 0.95;
+    animation-timing-function: ease-in;
+  }
+  75% {
+    transform: scaleX(-0.01);
+    opacity: 0.15;
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0.95;
   }
 }
-.anim-float {
-  animation: float 6s ease-in-out infinite;
+.anim-beam {
+  animation: beam 12s infinite;
+}
+/* The flash when the beam faces you (a quarter of the way through the turn). */
+@keyframes beam-flash {
+  0%,
+  19%,
+  31%,
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.anim-beam-flash {
+  animation: beam-flash 12s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+.anim-twinkle {
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+/* A shooting star now and then: a quick streak, then a long wait. */
+@keyframes shoot {
+  0% {
+    opacity: 0;
+    transform: rotate(-24deg) translateX(0) scaleX(0.3);
+  }
+  2% {
+    opacity: 1;
+  }
+  7% {
+    opacity: 0;
+    transform: rotate(-24deg) translateX(-38vw) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-24deg) translateX(-38vw) scaleX(1);
+  }
+}
+.anim-shoot {
+  animation: shoot 11s ease-out infinite;
 }
 .anim-rise {
   animation: rise 500ms var(--ease-calm) both;

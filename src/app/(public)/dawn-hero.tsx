@@ -3,8 +3,8 @@
  * Landing hero, driven by scroll: Francis A. Silva's "Lighthouse at Sunset" (public domain, see
  * public/hero/CREDITS.md). It opens graded to night with the lamp lit; as you scroll the same
  * painting brightens into its sunrise colours, the stars and the lamp fade, and warm light rises
- * behind the lighthouse. Over it: a Get started button, and on wide screens three
- * floating cards showing what the app does.
+ * behind the lighthouse. At night the lamp's beam turns across the sky, flashing as it faces you,
+ * under twinkling stars and the odd shooting star. Over it: the headline and a Get started button.
  * Two pre-graded copies are cross-faded (opacity and transform only, so it stays smooth on phones).
  * The crop is anchored on the lamp (LAMP), so the glow layers sit on it at every screen shape:
  * with object-fit: cover, the image point at object-position x% y% lands at x% y% of the box.
@@ -23,26 +23,20 @@ const POS = `${LAMP.x}% ${LAMP.y}%`;
 /** On tall screens the painting is cropped to the height, so it needs far more pixels than the width suggests. */
 const SIZES = "(max-aspect-ratio: 1/1) 175vh, 100vw";
 
+/** The beam's cone: a soft-edged wedge opening from the lamp (angles from straight up, so 90deg points along the beam), tilted a touch upward. */
+const BEAM_MASK =
+  "conic-gradient(from 0deg at 0% 50%, transparent 77deg, rgba(0,0,0,0.3) 82deg, rgba(0,0,0,0.85) 85.5deg, #000 87.5deg, rgba(0,0,0,0.85) 89.5deg, rgba(0,0,0,0.3) 93deg, transparent 98deg)";
+
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 
-const STARS: [number, number, number][] = [
-  [6, 8, 2],
-  [14, 22, 1.5],
-  [22, 6, 2.5],
-  [31, 16, 1.5],
-  [38, 30, 2],
-  [47, 9, 1.5],
-  [55, 20, 2],
-  [63, 5, 1.5],
-  [70, 26, 2.5],
-  [78, 12, 1.5],
-  [86, 24, 2],
-  [93, 7, 1.5],
-  [10, 38, 1.5],
-  [60, 36, 1.5],
-  [27, 44, 1],
-  [82, 40, 1],
-];
+/** Stars as [x%, y% of the sky band, size px, twinkle delay s]: a fixed scatter, so server and client match. */
+const STARS: [number, number, number, number][] = Array.from({ length: 46 }, (_, i) => {
+  const r = (n: number) => {
+    const t = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453;
+    return t - Math.floor(t);
+  };
+  return [Math.round(r(1) * 1000) / 10, Math.round(r(2) * r(2) * 1000) / 10, 1 + Math.round(r(3) * 25) / 10, Math.round(r(4) * 32) / 10];
+});
 
 export function DawnHero() {
   const section = useRef<HTMLElement>(null);
@@ -169,11 +163,23 @@ export function DawnHero() {
           }}
           aria-hidden
         />
-        {/* The lamp: lit at night, fading as the sun comes up. A soft halo and a small bright core. */}
-        <div className="absolute inset-0" style={{ opacity: `calc(1 - ${v("dawn")} * 1.15)` }} aria-hidden>
+        {/* The lamp and its turning beam: lit at night, fading as the sun comes up. */}
+        <div className="pointer-events-none absolute inset-0" style={{ opacity: `calc(1 - ${v("dawn")} * 1.15)` }} aria-hidden>
+          {/* The beam: a long cone from the lamp, swept by scaleX (see .anim-beam). */}
+          <div className="absolute" style={{ left: `${LAMP.x}%`, top: `${LAMP.y}%` }}>
+            <div
+              className="anim-beam absolute top-0 left-0 h-[40vmax] w-[115vmax] origin-left -translate-y-1/2 mix-blend-screen"
+              style={{ background: "linear-gradient(90deg, rgba(255,242,205,0.95) 0%, rgba(255,232,180,0.55) 10%, rgba(255,224,168,0.28) 40%, rgba(255,222,165,0.1) 70%, rgba(255,222,165,0) 96%)", maskImage: BEAM_MASK, WebkitMaskImage: BEAM_MASK }}
+            />
+          </div>
+          {/* Flash as the beam faces you. */}
           <div
-            className="anim-lamp absolute h-[46vmin] w-[46vmin] -translate-x-1/2 -translate-y-1/2 rounded-full"
-            style={{ left: `${LAMP.x}%`, top: `${LAMP.y}%`, background: "radial-gradient(circle, rgba(255,232,170,0.55) 0%, rgba(255,210,130,0.22) 22%, rgba(255,200,120,0.07) 45%, rgba(255,200,120,0) 70%)" }}
+            className="anim-beam-flash absolute h-[60vmin] w-[60vmin] -translate-x-1/2 -translate-y-1/2 rounded-full mix-blend-screen"
+            style={{ left: `${LAMP.x}%`, top: `${LAMP.y}%`, background: "radial-gradient(circle, rgba(255,246,215,0.95) 0%, rgba(255,226,160,0.45) 14%, rgba(255,210,140,0.12) 38%, rgba(255,210,140,0) 65%)" }}
+          />
+          <div
+            className="absolute h-[34vmin] w-[34vmin] -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{ left: `${LAMP.x}%`, top: `${LAMP.y}%`, background: "radial-gradient(circle, rgba(255,232,170,0.5) 0%, rgba(255,210,130,0.18) 24%, rgba(255,200,120,0) 60%)" }}
           />
           <div
             className="absolute h-[2.2vmin] w-[2.2vmin] -translate-x-1/2 -translate-y-1/2 rounded-full"
@@ -181,10 +187,16 @@ export function DawnHero() {
           />
         </div>
         {/* Stars, only while it is still night. */}
-        <div className="absolute inset-x-0 top-0 h-[55%]" style={{ opacity: `calc(1 - ${v("dawn")} * 1.8)` }} aria-hidden>
-          {STARS.map(([x, y, r]) => (
-            <span key={`${x}-${y}`} className="absolute rounded-full bg-[#f6f4ef]" style={{ left: `${x}%`, top: `${y * 1.6}%`, width: r * 1.6, height: r * 1.6, opacity: 0.8 }} />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[55%]" style={{ opacity: `calc(1 - ${v("dawn")} * 1.8)` }} aria-hidden>
+          {STARS.map(([x, y, r, d]) => (
+            <span
+              key={`${x}-${y}`}
+              className="anim-twinkle absolute rounded-full bg-[#f6f4ef]"
+              style={{ left: `${x}%`, top: `${y}%`, width: r * 1.5, height: r * 1.5, animationDelay: `${d}s`, boxShadow: r > 2.6 ? "0 0 6px rgba(255,255,255,0.8)" : undefined }}
+            />
           ))}
+          {/* A shooting star now and then. */}
+          <span className="anim-shoot absolute top-[14%] right-[12%] h-[2px] w-[14vw] origin-right rounded-full" style={{ background: "linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.95))", animationDelay: "3s" }} />
         </div>
         {/* Shade behind the headline so it reads at every stage. */}
         <div
@@ -192,20 +204,30 @@ export function DawnHero() {
           style={{ opacity: `calc(1 - ${v("dawn")} * 0.3)`, background: "linear-gradient(180deg, rgba(8,14,28,0.55) 0%, rgba(8,14,28,0.3) 40%, rgba(8,14,28,0) 65%)" }}
           aria-hidden
         />
+        {/* Phones: a little shade under the bottom text. */}
+        <div className="absolute inset-x-0 bottom-0 h-[40%] md:hidden" style={{ background: "linear-gradient(0deg, rgba(8,14,28,0.6) 0%, rgba(8,14,28,0) 100%)" }} aria-hidden />
         {/* Header and text over the scene. */}
         <div className="relative mx-auto flex h-full max-w-6xl flex-col px-5">
           <div className="h-[72px]" aria-hidden />
 
-          <div className="mt-[3vh] grid items-start gap-8 md:mt-[8vh] md:grid-cols-[1.15fr_1fr]">
-            <div style={{ textShadow: "0 1px 2px rgba(10,15,40,0.45), 0 2px 18px rgba(10,15,40,0.55)" }}>
-              <p className="inline-flex rounded-full border border-white/30 bg-white/10 px-3 py-1 text-[0.75rem] font-bold tracking-[0.12em] uppercase backdrop-blur-sm" style={{ textShadow: "none" }}>
-                {LANDING.eyebrow}
+          {/* Phones: headline at the top, the rest at the bottom, so the lighthouse and its beam sit clear in between.
+              Wide screens: one block, top left. */}
+          <div
+            className="mt-[3vh] flex flex-1 flex-col pb-[7vh] md:mt-[10vh] md:max-w-[44rem] md:flex-none md:pb-0"
+            style={{ textShadow: "0 1px 2px rgba(10,15,40,0.45), 0 2px 18px rgba(10,15,40,0.55)" }}
+          >
+            <p className="anim-rise inline-flex self-start rounded-full border border-white/30 bg-white/10 px-3 py-1 text-[0.75rem] font-bold tracking-[0.12em] uppercase backdrop-blur-sm" style={{ textShadow: "none", animationDelay: "150ms" }}>
+              {LANDING.eyebrow}
+            </p>
+            <h1 className="anim-rise mt-4 text-[2.375rem] leading-[1.03] tracking-[-0.01em] md:text-[4.25rem]" style={{ animationDelay: "350ms" }}>
+              {LANDING.promise}
+            </h1>
+            <div className="mt-auto md:mt-0">
+              <p className="anim-rise mt-4 max-w-[32rem] text-[1.0625rem] text-white/90 md:text-[1.25rem]" style={{ animationDelay: "650ms" }}>
+                {LANDING.sub}
               </p>
-              <h1 className="mt-4 text-[2.25rem] leading-[1.05] md:text-[3.75rem]">{LANDING.promise}</h1>
-              <p className="mt-4 max-w-[32rem] text-[1.0625rem] text-white/90 md:text-[1.25rem]">{LANDING.sub}</p>
-
               {/* One clear start, and a way to look first. */}
-              <div className="mt-7 flex flex-wrap items-center gap-3" data-hero-cta>
+              <div className="anim-rise mt-6 flex flex-wrap items-center gap-3 md:mt-7" style={{ animationDelay: "900ms" }} data-hero-cta>
                 <Link
                   href="/onboarding"
                   data-event="start"
@@ -219,17 +241,10 @@ export function DawnHero() {
                 </a>
               </div>
             </div>
-
-            {/* What's inside, as the app shows it: three cards floating over the painting. */}
-            <ul className="relative hidden h-[22rem] md:block" aria-label="What's inside">
-              <FloatCard className="top-4 right-10" delay={0} icon="sun" title="Morning check-in" body="3 questions · 30 seconds" tag="Done" />
-              <FloatCard className="top-[8.5rem] right-0" delay={1.2} icon="wave" title="Urge ridden out" body="Strength 8 → 3 in 4 minutes" />
-              <FloatCard className="top-[15.5rem] right-16" delay={2.4} icon="ring" title="12 clean days" body="They add up and never reset" />
-            </ul>
           </div>
 
           {/* Scroll hint, gone once the light starts to come up. */}
-          <p className="absolute inset-x-0 bottom-[6%] text-center text-[0.875rem] font-semibold text-white/80" style={{ opacity: `calc(1 - ${v("dawn")} * 3)` }} aria-hidden>
+          <p className="absolute inset-x-0 bottom-[6%] hidden text-center text-[0.875rem] font-semibold text-white/80 md:block" style={{ opacity: `calc(1 - ${v("dawn")} * 3)` }} aria-hidden>
             Scroll
             <span className="anim-bob mt-1 block text-lg">↓</span>
           </p>
@@ -237,31 +252,5 @@ export function DawnHero() {
       </div>
     </section>
     </>
-  );
-}
-
-/** A small app card over the painting, drifting gently. */
-function FloatCard({ className, delay, icon, title, body, tag }: { className: string; delay: number; icon: "sun" | "wave" | "ring"; title: string; body: string; tag?: string }) {
-  return (
-    <li className={`anim-float absolute w-[19rem] rounded-2xl bg-white/95 p-3.5 text-[#18232b] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)] ${className}`} style={{ animationDelay: `${delay}s` }}>
-      <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ background: icon === "sun" ? "#FBEBC8" : icon === "wave" ? "#D5F0EB" : "#E3EAF2" }} aria-hidden>
-          {icon === "sun" && (
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="#C98A1E"><circle cx="12" cy="12" r="5" /><g stroke="#C98A1E" strokeWidth="2" strokeLinecap="round"><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></g></svg>
-          )}
-          {icon === "wave" && (
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="#1F8A7A" strokeWidth="2.2" strokeLinecap="round"><path d="M2 10c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1" /><path d="M2 16c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1" /></svg>
-          )}
-          {icon === "ring" && (
-            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" strokeWidth="3"><circle cx="12" cy="12" r="8.5" stroke="#C9D6E2" /><path d="M12 3.5a8.5 8.5 0 0 1 8.2 6.3" stroke="#1F8A7A" strokeLinecap="round" /></svg>
-          )}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="font-bold leading-tight whitespace-nowrap">{title}</p>
-          <p className="text-[0.8125rem] text-[#5b6770]">{body}</p>
-        </div>
-        {tag && <span className="rounded-full bg-[#D5F0EB] px-2 py-0.5 text-[0.75rem] font-bold text-[#17695F]">{tag}</span>}
-      </div>
-    </li>
   );
 }
