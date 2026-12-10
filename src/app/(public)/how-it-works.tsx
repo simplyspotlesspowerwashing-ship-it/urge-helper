@@ -1,6 +1,6 @@
 "use client";
 /**
- * How it works: four steps beside a phone showing the real screen for each.
+ * How it works: one step at a time beside a phone showing the real screen for it.
  * The steps advance on their own every few seconds until someone picks one; with reduced motion they don't.
  */
 import { useEffect, useState } from "react";
@@ -17,7 +17,7 @@ const STEPS = [
   },
   {
     title: "One session a day",
-    body: "A three-minute core: a short lesson, a question, an exercise, and one thing to try today. Choose 10 or 20 minutes and practice blocks follow: urge surfing, if-then plans, thought records, recall from earlier days. You practice each skill while you're calm, so it's there when you need it.",
+    body: "Three minutes: a short lesson, a question, an exercise, and one thing to try today. Pick 10 or 20 minutes for extra practice. You build each skill while you're calm, so it's there when you need it.",
     img: "/landing/path.webp",
     alt: "The course path: Unit 1, The Lighthouse, with the first day ready to start",
   },
@@ -41,52 +41,110 @@ export function HowItWorks() {
   const [active, setActive] = useState(0);
   const [auto, setAuto] = useState(true);
 
-  const still = useClientValue(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches && document.documentElement.dataset.motion !== "full", true);
+  const still = useClientValue(
+    () =>
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      document.documentElement.dataset.motion !== "full",
+    true,
+  );
   const running = auto && !still;
 
   useEffect(() => {
     if (!running) return;
-    const t = window.setTimeout(() => setActive((a) => (a + 1) % STEPS.length), AUTO_MS);
+    const t = window.setTimeout(
+      () => setActive((a) => (a + 1) % STEPS.length),
+      AUTO_MS,
+    );
     return () => window.clearTimeout(t);
   }, [active, running]);
 
-  return (
-    <div className="grid items-center gap-10 md:grid-cols-[1fr_auto] md:gap-20">
-      <ol className="order-2 space-y-2 md:order-1">
-        {STEPS.map((s, i) => {
-          const on = i === active;
-          return (
-            <li key={s.title}>
-              <button
-                type="button"
-                aria-current={on ? "step" : undefined}
-                onClick={() => {
-                  setActive(i);
-                  setAuto(false);
-                }}
-                className={`relative w-full overflow-hidden rounded-2xl px-5 py-4 text-left transition-colors ${on ? "bg-surface shadow-[0_1px_0_var(--c-line),0_8px_24px_-12px_rgba(20,32,43,0.25)]" : "hover:bg-surface/60"}`}
-              >
-                <span className="flex items-baseline gap-4">
-                  <span className={`font-display text-[0.9375rem] tabular-nums ${on ? "text-tide-ink" : "text-muted"}`}>0{i + 1}</span>
-                  <span>
-                    <span className={`block text-[1.25rem] font-extrabold ${on ? "" : "text-text/70"}`}>{s.title}</span>
-                    <span className={`grid transition-[grid-template-rows] duration-300 ${on ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
-                      <span className="overflow-hidden">
-                        <span className="block pt-1.5 leading-relaxed text-muted">{s.body}</span>
-                      </span>
-                    </span>
-                  </span>
-                </span>
-                {/* Timer line while the steps advance on their own. */}
-                {on && running && <span key={active} className="anim-step-timer absolute bottom-0 left-0 h-[3px] bg-tide" style={{ animationDuration: `${AUTO_MS}ms` }} aria-hidden />}
-              </button>
-            </li>
-          );
-        })}
-      </ol>
+  const step = STEPS[active];
+  const pick = (i: number) => {
+    setActive(i);
+    setAuto(false);
+  };
 
-      <div className="order-1 mx-auto md:order-2">
-        <div className="relative w-[250px] rounded-[42px] bg-[#14202b] p-[10px] shadow-[0_30px_60px_-25px_rgba(20,32,43,0.55)] sm:w-[280px]">
+  return (
+    <div className="grid items-center gap-8 md:grid-cols-[1fr_auto] md:gap-20">
+      <div className="md:order-1" data-how>
+        {/* Step picker: one segment per step; the current one fills while the steps advance. */}
+        <div className="grid grid-cols-4 gap-2" role="group" aria-label="Steps">
+          {STEPS.map((s, i) => {
+            const on = i === active;
+            return (
+              <button
+                key={s.title}
+                type="button"
+                aria-label={`Step ${i + 1}: ${s.title}`}
+                aria-current={on ? "step" : undefined}
+                onClick={() => pick(i)}
+                className="group flex min-h-12 flex-col justify-end gap-2 text-left"
+              >
+                <span
+                  className={`font-display text-[0.9375rem] tabular-nums ${on ? "text-tide-ink" : "text-muted group-hover:text-text"}`}
+                >
+                  0{i + 1}
+                </span>
+                <span
+                  className="relative block h-1 overflow-hidden rounded-full bg-line"
+                  aria-hidden
+                >
+                  {i < active && (
+                    <span className="absolute inset-0 bg-tide/45" />
+                  )}
+                  {on &&
+                    (running ? (
+                      <span
+                        key={active}
+                        className="anim-step-timer absolute inset-y-0 left-0 bg-tide"
+                        style={{ animationDuration: `${AUTO_MS}ms` }}
+                      />
+                    ) : (
+                      <span className="absolute inset-0 bg-tide" />
+                    ))}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Only the current step's text, then Back/Next. A minimum height keeps the page from jumping as steps change. */}
+        <div className="mt-6 min-h-[16.5rem] md:min-h-[14rem]">
+          <div aria-live="polite">
+            <h3
+              key={step.title}
+              className="anim-fade-in text-[1.5rem] font-extrabold leading-tight md:text-[1.75rem]"
+            >
+              {step.title}
+            </h3>
+            <p
+              key={`${step.title}-b`}
+              className="anim-fade-in mt-2 max-w-[34rem] leading-relaxed text-muted"
+            >
+              {step.body}
+            </p>
+          </div>
+          <div className="mt-5 flex gap-2">
+            <button
+              type="button"
+              onClick={() => pick((active + STEPS.length - 1) % STEPS.length)}
+              className="pressable flex min-h-11 items-center rounded-xl border-2 border-line bg-surface px-4 font-bold [--edge:var(--c-line)]"
+            >
+              Back
+            </button>
+            <button
+              type="button"
+              onClick={() => pick((active + 1) % STEPS.length)}
+              className="pressable flex min-h-11 items-center rounded-xl border-2 border-line bg-surface px-4 font-bold [--edge:var(--c-line)]"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto md:order-2">
+        <div className="relative w-[230px] rounded-[42px] bg-[#14202b] p-[10px] shadow-[0_30px_60px_-25px_rgba(20,32,43,0.55)] sm:w-[280px]">
           <div className="relative aspect-[1/2] overflow-hidden rounded-[32px] bg-bg">
             {STEPS.map((s, i) => (
               // eslint-disable-next-line @next/next/no-img-element

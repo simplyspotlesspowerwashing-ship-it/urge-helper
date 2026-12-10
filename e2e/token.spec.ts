@@ -54,11 +54,24 @@ test("Settings links back to the home page, and the home page doesn't promise no
   expect(body).not.toMatch(/no ads|no sign-up|no account/i);
 });
 
-test("landing: the hero's first question starts onboarding with the goal filled in", async ({ page }) => {
+test("landing: the hero's button starts onboarding", async ({ page }) => {
   await page.goto(u("/"));
-  await page.getByRole("link", { name: "Cut back", exact: true }).click();
-  await expect(page).toHaveURL(/\/onboarding\/?\?goal=cutback/);
+  await page.locator("[data-hero-cta]").getByRole("link", { name: "Get started" }).click();
+  await expect(page).toHaveURL(/\/onboarding\/?$/);
   await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
-  const draft = await page.evaluate(() => Object.values(sessionStorage).map((v) => { try { return JSON.parse(v); } catch { return null; } }).find((v) => v?.d?.goal));
-  expect(draft.d.goal).toBe("cutback");
+});
+
+test("landing: How it works shows one step at a time", async ({ page }) => {
+  await page.goto(u("/"));
+  const how = page.locator("[data-how]");
+  await how.scrollIntoViewIfNeeded();
+  await how.getByRole("button", { name: "Step 1: Answer a few questions" }).click();
+  await expect(how.getByRole("heading", { level: 3 })).toHaveCount(1);
+  await expect(how.getByRole("heading", { level: 3 })).toHaveText("Answer a few questions");
+  await how.getByRole("button", { name: "Next" }).click();
+  await expect(how.getByRole("heading", { level: 3 })).toHaveText("One session a day");
+  await how.getByRole("button", { name: "Back" }).click();
+  await how.getByRole("button", { name: "Back" }).click();
+  await expect(how.getByRole("heading", { level: 3 })).toHaveText("Tap Urge when it hits");
+  await expect(how.getByRole("button", { name: /^Step 4/ })).toHaveAttribute("aria-current", "step");
 });

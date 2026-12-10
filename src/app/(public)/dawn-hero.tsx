@@ -3,7 +3,7 @@
  * Landing hero, driven by scroll: Francis A. Silva's "Lighthouse at Sunset" (public domain, see
  * public/hero/CREDITS.md). It opens graded to night with the lamp lit; as you scroll the same
  * painting brightens into its sunrise colours, the stars and the lamp fade, and warm light rises
- * behind the lighthouse. Over it: the first onboarding question (goal), and on wide screens three
+ * behind the lighthouse. Over it: a Get started button, and on wide screens three
  * floating cards showing what the app does.
  * Two pre-graded copies are cross-faded (opacity and transform only, so it stays smooth on phones).
  * The crop is anchored on the lamp (LAMP), so the glow layers sit on it at every screen shape:
@@ -112,18 +112,18 @@ export function DawnHero() {
         className="group fixed inset-x-0 top-0 z-40 text-white transition-colors duration-300 data-[solid=1]:border-b data-[solid=1]:border-line data-[solid=1]:bg-bg/95 data-[solid=1]:text-text data-[solid=1]:backdrop-blur-md data-[over=1]:bg-[rgba(10,18,34,0.55)] data-[over=1]:backdrop-blur-md"
       >
         <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5">
-          <span className="font-display flex items-center gap-2 text-xl">
+          <span className="font-display flex items-center gap-2 whitespace-nowrap text-lg sm:text-xl">
             <LeafIcon size={26} />
             Urge Helper
           </span>
           <nav className="flex items-center gap-1 sm:gap-2">
-            <Link href="/science" className="flex min-h-12 items-center px-3 font-semibold opacity-90">
+            <Link href="/science" className="flex min-h-12 items-center px-2 font-semibold opacity-90 sm:px-3">
               Science
             </Link>
             <Link
               href="/onboarding"
               data-event="start-bar"
-              className="pressable font-display flex min-h-11 items-center rounded-xl bg-tide px-4 font-extrabold text-on-tide [--edge:var(--c-tide-edge)]"
+              className="pressable font-display flex min-h-11 items-center whitespace-nowrap rounded-xl bg-tide px-4 font-extrabold text-on-tide [--edge:var(--c-tide-edge)]"
             >
               {LANDING.start}
             </Link>
@@ -204,33 +204,20 @@ export function DawnHero() {
               <h1 className="mt-4 text-[2.25rem] leading-[1.05] md:text-[3.75rem]">{LANDING.promise}</h1>
               <p className="mt-4 max-w-[32rem] text-[1.0625rem] text-white/90 md:text-[1.25rem]">{LANDING.sub}</p>
 
-              {/* The first question, right here: one tap starts the plan with the goal filled in. */}
-              <div className="mt-6 max-w-[30rem] rounded-2xl border border-white/20 bg-[rgba(10,18,34,0.55)] p-4 backdrop-blur-md" style={{ textShadow: "none" }} data-hero-quiz>
-                <p className="text-[0.8125rem] font-semibold text-white/75">Question 1 · about 8 minutes to your plan</p>
-                <p className="font-display mt-1 text-[1.25rem]">What do you want to do?</p>
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  <Link
-                    href="/onboarding?goal=quit"
-                    data-event="start"
-                    className="pressable font-display flex min-h-14 items-center justify-center rounded-[var(--radius-btn)] bg-tide px-4 text-[1.125rem] font-extrabold text-on-tide [--edge:var(--c-tide-edge)]"
-                  >
-                    Quit
-                  </Link>
-                  <Link
-                    href="/onboarding?goal=cutback"
-                    data-event="start-cutback"
-                    className="pressable font-display flex min-h-14 items-center justify-center rounded-[var(--radius-btn)] bg-white px-4 text-[1.125rem] font-extrabold text-[#12322e] [--edge:rgba(255,255,255,0.45)]"
-                  >
-                    Cut back
-                  </Link>
-                </div>
-                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/15" aria-hidden>
-                  <div className="h-full w-[8%] rounded-full bg-tide" />
-                </div>
+              {/* One clear start, and a way to look first. */}
+              <div className="mt-7 flex flex-wrap items-center gap-3" data-hero-cta>
+                <Link
+                  href="/onboarding"
+                  data-event="start"
+                  className="pressable font-display inline-flex min-h-14 items-center justify-center rounded-[var(--radius-btn)] bg-tide px-10 text-[1.1875rem] font-extrabold text-on-tide [--edge:var(--c-tide-edge)]"
+                  style={{ textShadow: "none" }}
+                >
+                  {LANDING.start}
+                </Link>
+                <a href="#how" className="inline-flex min-h-14 items-center justify-center rounded-[var(--radius-btn)] px-6 font-bold text-white">
+                  How it works
+                </a>
               </div>
-              <a href="#how" className="mt-3 inline-flex min-h-12 items-center font-bold text-white/90 underline-offset-4 hover:underline">
-                See how it works
-              </a>
             </div>
 
             {/* What's inside, as the app shows it: three cards floating over the painting. */}
