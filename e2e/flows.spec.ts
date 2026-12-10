@@ -156,7 +156,7 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   await expect(page.getByRole("heading", { name: "Start here" })).toBeVisible();
   await expect(page.getByText(/about three minutes/)).toBeVisible();
   await runIntro(page, { startDay1: true });
-  await expect(page.getByRole("heading", { name: "How this works" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your first urge plan" })).toBeVisible();
   const next = page.getByRole("button", { name: "Next", exact: true });
   // True or false: Next waits until every statement is answered; a wrong answer shows why.
   await expect(next).toBeDisabled();
@@ -172,21 +172,29 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   await expect(page.getByText(/^Source:/)).toHaveCount(0);
   await next.click();
   await next.click();
-  // The key line is set apart.
-  await expect(page.locator("[data-card]:not([hidden]) [data-key-line]")).toHaveText("Behavior usually changes faster than cravings do.");
+  // Three moves that work from day one: flip each.
+  const flips = page.locator('[data-card]:not([hidden]) button[aria-pressed="false"]');
+  while (await flips.count()) await flips.first().click();
+  await expect(page.getByText(/Most urges have weakened or passed by then/)).toBeVisible();
   await next.click();
+  // The key line is set apart.
+  await expect(page.locator("[data-card]:not([hidden]) [data-key-line]")).toHaveText("A plan made now, while you're calm, beats a decision made at full strength.");
   await page.getByRole("button", { name: "Quick question" }).click();
   // Recall question: a wrong pick shows the right answer and why, and costs nothing.
-  await page.getByRole("radio", { name: "Both change on the same day" }).click();
+  await page.getByRole("radio", { name: "Make it go away" }).click();
   await expect(page.getByText("Not quite.")).toBeVisible();
   await page.getByRole("button", { name: "To the exercise" }).click();
-  await page.getByLabel("Your answer").fill("Tired of losing my evenings.");
-  await page.getByRole("button", { name: "Save and continue" }).click();
+  // The first if-then plan: riskiest moment plus first move, saved for the Urge button.
+  await expect(page.getByRole("button", { name: "Save my plan" })).toBeDisabled();
+  await page.getByRole("radio", { name: "Late at night, in bed" }).click();
+  await page.getByRole("radio", { name: "Phone goes in another room" }).click();
+  await expect(page.locator("[data-first-plan]")).toHaveText("If it's late and I'm in bed with my phone, then I put the phone in another room.");
+  await page.getByRole("button", { name: "Save my plan" }).click();
   // The default plan is 10 minutes a day: one practice block, which can be skipped.
   await expect(page.locator('[data-step="practice"]')).toBeVisible();
   await page.getByRole("button", { name: "Skip this one" }).click();
   // Today's mission, then the reflection and rating.
-  await expect(page.getByRole("heading", { name: "Put the Urge button within reach" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Get tonight's plan ready" })).toBeVisible();
   await page.getByRole("button", { name: "Got it" }).click();
   await page.getByLabel("One line is enough").fill("Sleep before midnight");
   await page.getByRole("button", { name: "Save" }).click();
@@ -195,14 +203,14 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   await expect(page.getByLabel("20 light")).toBeVisible();
   await expect(page.getByText("Tomorrow · Day 2")).toBeVisible();
   // Today's mission is repeated on the end screen.
-  await expect(page.locator("[data-end-mission]")).toContainText("Put the Urge button within reach");
+  await expect(page.locator("[data-end-mission]")).toContainText("Get tonight's plan ready");
   await expect(page.getByRole("button", { name: "Open your weekly chest" })).toHaveCount(0);
   // One session a day: the next one waits for tomorrow.
   await page.goto(u("/session"));
   await expect(page.getByText("Done for today.")).toBeVisible();
   // The mission sits on the Me tab until ticked off; doing it earns light once.
   await page.goto(u("/me"));
-  await expect(page.getByText("Put the Urge button within reach")).toBeVisible();
+  await expect(page.getByText("Get tonight's plan ready")).toBeVisible();
   await page.getByRole("button", { name: "Mark done" }).click();
   await expect(page.getByRole("button", { name: "Done · undo" })).toBeVisible();
   await page.getByRole("button", { name: "Done · undo" }).click();
@@ -210,7 +218,10 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   // Introduction 15 (10 + one right answer), Day 1 20, mission 5.
   await expect(page.locator("dd", { hasText: /^40$/ })).toBeVisible();
   await page.goto(u("/learn"));
-  await expect(page.getByText("How this works")).toBeVisible();
+  await expect(page.getByText("Your first urge plan")).toBeVisible();
+  // The plan from Day 1 is in My plan, ready for the Urge button.
+  await page.goto(u("/plan"));
+  await expect(page.getByText(/it's late and I'm in bed with my phone/).first()).toBeVisible();
 });
 
 test("settings: delete everything returns to a fresh start", async ({ page }) => {

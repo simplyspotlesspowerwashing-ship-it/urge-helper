@@ -1,8 +1,10 @@
 /**
  * Unit 1, The Lighthouse: why you're here. Two weeks, days 1 to 14; days 7 and 14 are reviews.
- * Methods: motivational interviewing (reasons, values, discrepancy, importance and confidence),
- * CBT self-monitoring and functional analysis, psychoeducation on cravings, wise
- * social-psychological techniques, and social support. The app introduction is in intro.ts.
+ * Week 1 starts with skills usable the same night (Day 1: an urge plan; Day 4: how cravings
+ * work; Day 5: changing cues), because many people only ever see the first days. Around them:
+ * motivational interviewing (jobs, costs, values, discrepancy, importance and confidence), CBT
+ * self-monitoring, wise social-psychological techniques, and social support. The app
+ * introduction is in intro.ts.
  * The guilt-versus-shame day moved to Unit 5 (thoughts and slips): see unit5-draft.txt.
  * `hook` is shown on the previous day's end screen as "Tomorrow: ...".
  */
@@ -13,8 +15,8 @@ export const UNIT_1: ProgramDay[] = [
   {
     module: 1,
     n: 1,
-    title: "How this works",
-    hook: "What the research says actually works, and what doesn't.",
+    title: "Your first urge plan",
+    hook: "Three moves that work on day one, and a plan for your hardest moment.",
     cards: [
       {
         t: "truefalse",
@@ -24,30 +26,34 @@ export const UNIT_1: ProgramDay[] = [
           { s: "You can still want it for a while even as you watch less.", true: true, why: "Behavior usually changes faster than cravings do. That's expected." },
         ],
       },
-      "This program is built on cognitive behavioral therapy (CBT) and motivational interviewing, the methods tested most in research on problematic porn use.",
+      "This program is built on cognitive behavioral therapy (CBT) and motivational interviewing, the methods tested most in research on problematic porn use. Day one starts with the part you can use tonight.",
       { t: "stat", value: 20, label: "studies with over 2,000 people, pooled in a 2025 review. Therapy like this cut use and loss of control by a large amount.", source: "Psychotherapy for problematic pornography use" },
-      "A web program much like this one was tested in a trial with 264 people over six weeks. People who used it watched less often and felt more in control than people who waited. Many also dropped out early, so this program is built around coming back each day.",
-      "The research also shows something worth knowing on day one. Behavior usually changes faster than cravings do. Cravings fade with time and practice, just more slowly than habits change.",
-      { t: "stat", value: 1.9, suffix: "×", label: "the odds of quitting a habit for people given a small daily mission, in a trial of 28,112 people. Few answered the follow-up, so treat it as a strong hint, not a promise.", source: "Smoke Free daily missions trial" },
+      "An urge works like a wave. It rises, peaks, and falls, usually within minutes, whether or not you act on it. You don't have to make it go away. You only have to not follow it until it passes.",
+      {
+        t: "flip",
+        prompt: "Three moves that work from day one. Tap each.",
+        items: [
+          { front: "Change the scene", back: "Stand up and leave the room, ideally to where other people are. Urges are tied to places, and moving breaks the link." },
+          { front: "Delay ten minutes", back: "Tell yourself 'not for ten minutes' and do something with your hands. Most urges have weakened or passed by then." },
+          { front: "Ride it out", back: "Breathe slowly and watch the urge rise and fall without acting on it. The Urge button walks you through it." },
+        ],
+      },
+      "The hardest moments are rarely a surprise: late at night, home alone, after a bad day. A plan made now, while you're calm, beats a decision made at full strength. Researchers call this an if-then plan. Across 94 studies, plans like this helped people follow through on goals they already had.",
     ],
-    keyLine: "Behavior usually changes faster than cravings do.",
+    keyLine: "A plan made now, while you're calm, beats a decision made at full strength.",
     check: {
-      q: "In the research, what usually changes first?",
-      options: ["Cravings disappear, then behavior follows", "Behavior changes, while cravings fade more slowly", "Both change on the same day"],
+      q: "An urge shows up at full strength. What do you actually have to do?",
+      options: ["Make it go away", "Not follow it until it passes", "Prove you have more willpower"],
       answer: 1,
-      why: "Use and loss of control dropped by a lot, while craving dropped less. Wanting it for a while is normal and doesn't mean you're failing.",
+      why: "Urges rise and fall on their own, usually within minutes. Your only job is not to follow it while it does.",
     },
-    exercise: {
-      kind: "reflect",
-      prompt: "In a sentence or two: what made you start today, and not some other day?",
-      placeholder: "For example: I'm tired of feeling like it controls my evenings.",
-    },
+    exercise: { kind: "firstPlan", prompt: "Make your first if-then plan: pick your riskiest moment, then your first move. It goes straight into the Urge button." },
     mission: {
-      title: "Put the Urge button within reach",
-      detail: "Add this app to your home screen so the Urge button is one tap away. If an urge shows up today, open it, even just to look.",
+      title: "Get tonight's plan ready",
+      detail: "Set up the first move now, while it's easy (for example, put the charger in the kitchen). Then add this app to your home screen so the Urge button is one tap away.",
     },
-    reflection: "What do you hope is different 90 days from now?",
-    sources: ["Psychotherapy for problematic pornography use", "Hands-off RCT", "Smoke Free daily missions trial"],
+    reflection: "What made you start today, and not some other day?",
+    sources: ["Psychotherapy for problematic pornography use", "Mindfulness-based relapse prevention", "Implementation intentions meta-analysis"],
   },
   {
     module: 1,
@@ -140,6 +146,94 @@ export const UNIT_1: ProgramDay[] = [
   {
     module: 1,
     n: 4,
+    title: "How a craving works",
+    hook: "What an urge actually is, and why it always passes.",
+    cards: [
+      "Your brain learns fast what predicts a reward. After enough repeats, the things that came before the habit, like a time of night, being alone with your phone, or a certain feeling, start to trigger the urge on their own. This is called cue reactivity.",
+      "That's why urges can show up out of nowhere. An urge is a learned prediction, not an order. Your brain is saying 'this usually happens now,' not 'you have to.'",
+      {
+        t: "truefalse",
+        items: [
+          { s: "If you don't give in, an urge keeps getting stronger until you do.", true: false, why: "Urges rise, peak, and fade on their own. The feeling that it only gets worse is part of the urge, not a fact about it." },
+          { s: "Riding out urges tends to make later ones weaker over time.", true: true, why: "When a cue keeps not being followed by the habit, the learned link tends to weaken. It's gradual, not one urge at a time." },
+          { s: "Strong urges mean you secretly want it more than anything.", true: false, why: "They mean the cue is well learned. That's about practice, not about who you are." },
+        ],
+      },
+      "When urges pass without the habit, the learned link tends to weaken over time. When they're followed by the habit, it gets stronger. That's the whole game in two sentences.",
+      "You don't have to win against an urge at full strength. Much of this program is about catching it early, changing the cues, and having something to do while it passes. Tomorrow: changing the cues.",
+    ],
+    keyLine: "An urge is a learned prediction, not an order.",
+    check: {
+      q: "What happens when an urge passes without the habit?",
+      options: ["Nothing; urges don't change", "The next urge will be stronger", "The learned link gets a little weaker"],
+      answer: 2,
+      why: "Each urge that passes unanswered teaches your brain the cue doesn't always lead there.",
+    },
+    exercise: {
+      kind: "pick",
+      prompt: "What does an urge feel like for you? Pick all that fit.",
+      options: ["Restless or fidgety", "Tight chest or stomach", "Racing thoughts", "Warmth or arousal", "Bored and empty", "A sudden 'just this once' thought", "Hard to focus", "Hard to tell"],
+      multi: true,
+      followUp: "Knowing your early signs lets you act before the urge builds.",
+    },
+    mission: {
+      title: "Ride out one urge",
+      detail: "Next time an urge shows up, open the Urge button and ride it out, noting when it starts and when it fades. Even watching it rise and fall once is practice.",
+    },
+    reflection: "Does thinking of an urge as a learned prediction change how it feels?",
+    sources: ["Mindfulness-based relapse prevention"],
+  },
+  {
+    module: 1,
+    n: 5,
+    title: "Change the cues",
+    hook: "Why changing the room beats fighting the urge.",
+    cards: [
+      {
+        t: "predict",
+        q: "Alex's urges hit hardest the moment he lay down with his phone. Which change would weaken them most?",
+        options: ["Promising himself to be stronger tonight", "Charging the phone in the kitchen", "Waiting until he's less stressed"],
+        answer: 1,
+        reveal: "Bed plus phone plus tired had become the cue. When Alex moved the phone out, he broke the cue instead of fighting the urge, and bedtime urges got weaker within a couple of weeks.",
+      },
+      "Changing the cue is easier than beating the urge. CBT calls this stimulus control: you change the setting so the habit is harder to start and urges get fewer chances to show up.",
+      {
+        t: "flip",
+        prompt: "Common cues, and a change for each. Tap to see.",
+        items: [
+          { front: "Phone in bed", back: "The phone charges outside the bedroom. An alarm clock costs a few dollars." },
+          { front: "Laptop alone behind a closed door", back: "Devices stay in a shared room, or the door stays open." },
+          { front: "Scrolling late at night", back: "A screen curfew, with the phone set to switch to grayscale or limit apps at that hour." },
+          { front: "One search away", back: "A content blocker, set up now while you're calm." },
+        ],
+      },
+      "Friction works even when it isn't airtight. Anyone can get around a blocker or walk to the kitchen for a phone. The point is the delay: a few extra steps give the urge time to pass, and you time to choose.",
+      {
+        t: "truefalse",
+        items: [
+          { s: "A blocker is only useful if it's impossible to get around.", true: false, why: "Delay is the point. Most urges weaken in minutes, so even a small obstacle often does the job." },
+          { s: "Setting things up while you're calm beats deciding in the moment.", true: true, why: "At full strength, an urge argues well. A room that's already set up doesn't need to win the argument." },
+        ],
+      },
+    ],
+    keyLine: "Changing the cue is easier than beating the urge.",
+    check: {
+      q: "Why set up your space while you're calm?",
+      options: ["So the setting does the work when the urge is strong", "Because urges never come back once you do", "So you can test your willpower"],
+      answer: 0,
+      why: "Decisions made at full strength tend to favor the urge. A setting that's already changed doesn't depend on that moment.",
+    },
+    exercise: { kind: "roomRules", prompt: "Pick at least 2 rules for your rooms and devices, or write your own." },
+    mission: {
+      title: "Do one setup tonight",
+      detail: "Pick one of your rules and make it real before bed: move the charger, set a screen curfew, or turn on a blocker.",
+    },
+    reflection: "Which room or moment would one change make the most difference to?",
+    sources: ["Psychotherapy for problematic pornography use", "Hands-off RCT"],
+  },
+  {
+    module: 1,
+    n: 6,
     title: "What it costs you",
     hook: "The costs most people never count.",
     cards: [
@@ -181,54 +275,57 @@ export const UNIT_1: ProgramDay[] = [
   },
   {
     module: 1,
-    n: 5,
-    title: "How a craving works",
-    hook: "What an urge actually is, and why it always passes.",
+    n: 7,
+    title: "Week 1 review",
+    hook: "Week 1 review, and your first weekly reward.",
     cards: [
-      "Your brain learns fast what predicts a reward. After enough repeats, the things that came before the habit, like a time of night, being alone with your phone, or a certain feeling, start to trigger the urge on their own. This is called cue reactivity.",
-      "That's why urges can show up out of nowhere. An urge is a learned prediction, not an order. Your brain is saying 'this usually happens now,' not 'you have to.'",
+      "One week in. Whatever this week looked like, you kept showing up, and that's the habit this program builds first.",
+      {
+        t: "flip",
+        prompt: "Quick recall. Try to answer before you tap.",
+        items: [
+          { front: "An urge is...", back: "a learned prediction, not an order. It rises, peaks, and falls." },
+          { front: "Your plan for the hardest moment", back: "An if-then plan, made while you're calm. It's in the Urge button." },
+          { front: "Why name the jobs the habit does?", back: "You can't replace something until you know what it's doing." },
+          { front: "Fight the urge, or change the cue?", back: "Change the cue. It's easier than beating the urge at full strength." },
+        ],
+      },
+      "Look back without grading yourself. Which days were easier? Which were harder? What was different: sleep, stress, being alone, a particular time of day?",
+      "Many people notice in week one that urges cluster: the same few times, places, and feelings. That's good news. A pattern you can see is a pattern you can plan for.",
+      "If you slipped, ask what led up to it, the way a coach reviews a game. There's a well-known trap after a slip, named by the psychologist Alan Marlatt: 'I've already blown it, so I might as well keep going.' Knowing the trap has a name makes it easier to spot.",
       {
         t: "truefalse",
         items: [
-          { s: "If you don't give in, an urge keeps getting stronger until you do.", true: false, why: "Urges rise, peak, and fade on their own. The feeling that it only gets worse is part of the urge, not a fact about it." },
-          { s: "Riding out urges tends to make later ones weaker over time.", true: true, why: "When a cue keeps not being followed by the habit, the learned link tends to weaken. It's gradual, not one urge at a time." },
-          { s: "Strong urges mean you secretly want it more than anything.", true: false, why: "They mean the cue is well learned. That's about practice, not about who you are." },
+          { s: "One slip means the week was wasted.", true: false, why: "That's the trap Marlatt described. One slip is one day. The skills you practiced this week are still yours." },
+          { s: "A missed day of practice resets your progress here.", true: false, why: "Nothing resets. The next day waits for you, and a streak shield covers a missed day on its own." },
+          { s: "Looking at what led up to a hard moment is more useful than asking why you're like this.", true: true, why: "The chain of events is something you can change. 'Why am I like this' has no next step." },
         ],
       },
-      "When urges pass without the habit, the learned link tends to weaken over time. When they're followed by the habit, it gets stronger. That's the whole game in two sentences.",
-      {
-        t: "predict",
-        q: "Alex's urges hit hardest the moment he lay down with his phone. Which change would weaken them most?",
-        options: ["Promising himself to be stronger tonight", "Charging the phone in the kitchen", "Waiting until he's less stressed"],
-        answer: 1,
-        reveal: "Bed plus phone plus tired had become the cue. When Alex moved the phone out, he broke the cue instead of fighting the urge, and bedtime urges got weaker within a couple of weeks.",
-      },
-      "You don't have to win against an urge at full strength. Much of this program is about catching it early, changing the cues, and having something to do while it passes.",
     ],
-    keyLine: "An urge is a learned prediction, not an order.",
+    keyLine: "A pattern you can see is a pattern you can plan for",
     check: {
-      q: "What happens when an urge passes without the habit?",
-      options: ["Nothing; urges don't change", "The next urge will be stronger", "The learned link gets a little weaker"],
-      answer: 2,
-      why: "Each urge that passes unanswered teaches your brain the cue doesn't always lead there.",
+      q: "What's the most useful question after a hard day?",
+      options: ["Why am I like this?", "What led up to it?", "How do I make up for it?"],
+      answer: 1,
+      why: "The chain of events before a slip is where change is easiest. Regret doesn't show you the chain.",
     },
     exercise: {
-      kind: "pick",
-      prompt: "What does an urge feel like for you? Pick all that fit.",
-      options: ["Restless or fidgety", "Tight chest or stomach", "Racing thoughts", "Warmth or arousal", "Bored and empty", "A sudden 'just this once' thought", "Hard to focus", "Hard to tell"],
-      multi: true,
-      followUp: "Knowing your early signs lets you act before the urge builds.",
+      kind: "reflect",
+      prompt: "What was one hard moment this week, and what came right before it?",
+      placeholder: "Time, place, feeling, what you were doing.",
     },
     mission: {
-      title: "Time one urge",
-      detail: "Next time an urge shows up, note the time it starts and the time it fades. The Urge button has a timer if you want one.",
+      title: "Name next week's hardest moment",
+      detail: "Look at the week ahead and pick the one time most likely to be hard. Just knowing it's coming helps.",
     },
-    reflection: "Does thinking of an urge as a learned prediction change how it feels?",
-    sources: ["Mindfulness-based relapse prevention"],
+    reflection: "What went better this week than you expected?",
+    sources: ["Abstinence violation effect", "Testing and pretesting effects"],
   },
+
+  /* ---------------- Week 2 ---------------- */
   {
     module: 1,
-    n: 6,
+    n: 8,
     title: "What matters to you",
     hook: "The one thing that holds up better than willpower at 1 AM.",
     cards: [
@@ -268,57 +365,7 @@ export const UNIT_1: ProgramDay[] = [
   },
   {
     module: 1,
-    n: 7,
-    title: "Week 1 review",
-    hook: "Week 1 review, and your first weekly reward.",
-    cards: [
-      "One week in. Whatever this week looked like, you kept showing up, and that's the habit this program builds first.",
-      {
-        t: "flip",
-        prompt: "Quick recall. Try to answer before you tap.",
-        items: [
-          { front: "An urge is...", back: "a learned prediction, not an order." },
-          { front: "Behavior or craving: which changes first?", back: "Behavior. Cravings fade more slowly." },
-          { front: "Why name the jobs the habit does?", back: "You can't replace something until you know what it's doing." },
-          { front: "Rules or values at 1 AM?", back: "Values. They point at what you want." },
-        ],
-      },
-      "Look back without grading yourself. Which days were easier? Which were harder? What was different: sleep, stress, being alone, a particular time of day?",
-      "Many people notice in week one that urges cluster: the same few times, places, and feelings. That's good news. A pattern you can see is a pattern you can plan for.",
-      "If you slipped, ask what led up to it, the way a coach reviews a game. There's a well-known trap after a slip, named by the psychologist Alan Marlatt: 'I've already blown it, so I might as well keep going.' Knowing the trap has a name makes it easier to spot.",
-      {
-        t: "truefalse",
-        items: [
-          { s: "One slip means the week was wasted.", true: false, why: "That's the trap Marlatt described. One slip is one day. The skills you practiced this week are still yours." },
-          { s: "A missed day of practice resets your progress here.", true: false, why: "Nothing resets. The next day waits for you, and a streak shield covers a missed day on its own." },
-          { s: "Looking at what led up to a hard moment is more useful than asking why you're like this.", true: true, why: "The chain of events is something you can change. 'Why am I like this' has no next step." },
-        ],
-      },
-    ],
-    keyLine: "A pattern you can see is a pattern you can plan for",
-    check: {
-      q: "What's the most useful question after a hard day?",
-      options: ["Why am I like this?", "What led up to it?", "How do I make up for it?"],
-      answer: 1,
-      why: "The chain of events before a slip is where change is easiest. Regret doesn't show you the chain.",
-    },
-    exercise: {
-      kind: "reflect",
-      prompt: "What was one hard moment this week, and what came right before it?",
-      placeholder: "Time, place, feeling, what you were doing.",
-    },
-    mission: {
-      title: "Name next week's hardest moment",
-      detail: "Look at the week ahead and pick the one time most likely to be hard. Just knowing it's coming helps.",
-    },
-    reflection: "What went better this week than you expected?",
-    sources: ["Abstinence violation effect", "Testing and pretesting effects"],
-  },
-
-  /* ---------------- Week 2 ---------------- */
-  {
-    module: 1,
-    n: 8,
+    n: 9,
     title: "The gap",
     hook: "One sentence that does more than a hundred rules.",
     cards: [
@@ -342,7 +389,7 @@ export const UNIT_1: ProgramDay[] = [
           { front: "Self-respect", back: "Keeping a secret that doesn't match who you want to be." },
         ],
       },
-      "Look back at your values from Day 6 and your costs from Day 4. Your gap sentence usually sits right where they meet.",
+      "Look back at your values from Day 8 and your costs from Day 6. Your gap sentence usually sits right where they meet.",
     ],
     keyLine: "It's the distance between where you are and where you want to be, and distances can be closed.",
     check: {
@@ -361,7 +408,7 @@ export const UNIT_1: ProgramDay[] = [
   },
   {
     module: 1,
-    n: 9,
+    n: 10,
     title: "How much it matters",
     hook: "The question that turns doubts into reasons.",
     cards: [
@@ -409,43 +456,6 @@ export const UNIT_1: ProgramDay[] = [
       detail: "Look at what you said would move it up one point. If it's something you can do today, do it.",
     },
     reflection: "Did anything surprise you about your answer to 'why isn't it lower'?",
-    sources: ["Psychotherapy for problematic pornography use"],
-  },
-  {
-    module: 1,
-    n: 10,
-    title: "Two minds about it",
-    hook: "A message to yourself for the worst moment of the night.",
-    cards: [
-      "Feeling two ways about quitting isn't a sign you're not serious. It's what changing a habit feels like. Researchers call it ambivalence, and nearly everyone goes through it.",
-      "Ambivalence becomes a problem only when one side does all the talking in the hard moment. At 1 AM, the side that wants it is loud and persuasive, and the side that wants to change is tired or asleep.",
-      {
-        t: "truefalse",
-        items: [
-          { s: "The part of you that wants the habit is the enemy.", true: false, why: "It wants relief, comfort, or a break. Those are real needs you can meet other ways. Fighting it as an enemy tends to make it louder." },
-          { s: "A message written while calm can help in a hard moment.", true: true, why: "It gives the side that wants to change a voice when it's hardest to find words." },
-        ],
-      },
-      "The fix is to hear both sides now, while you're calm, and write down what the side that wants to change would say if it got a turn at 1 AM. Not a lecture. A message from someone on your side.",
-      "An example: 'I know you're wired and lonely right now. Watching will feel good for ten minutes and bad for the rest of the night. Text Chris, put the phone in the kitchen, and see how you feel in twenty minutes.' Short, kind, specific.",
-    ],
-    keyLine: "Feeling two ways about quitting isn't a sign you're not serious.",
-    check: {
-      q: "Why write down the 'change' side while you're calm?",
-      options: ["Because in a hard moment, the side that wants it is the loudest", "To prove the other side wrong", "So you never feel the urge again"],
-      answer: 0,
-      why: "In the moment, one side does all the talking. A message written in advance gives the other side a voice.",
-    },
-    exercise: {
-      kind: "reflect",
-      prompt: "Write a short message from the part of you that wants to change, to read when an urge is at its strongest.",
-      placeholder: "Start with: Hey, I know you want relief right now...",
-    },
-    mission: {
-      title: "Keep the message where you'll see it",
-      detail: "Your message is saved here. If you'd like, copy it into a phone note too, so it's there at the hard time.",
-    },
-    reflection: "What does the side that wants the habit really want?",
     sources: ["Psychotherapy for problematic pornography use"],
   },
   {
@@ -509,7 +519,7 @@ export const UNIT_1: ProgramDay[] = [
           { front: "Thanks", back: "What would you want to thank yourself for?" },
         ],
       },
-      "Then you'll rate your confidence from 0 to 10, with the same two questions as Day 9: why isn't it lower, and what would move it up one point? Confidence often starts low. It grows from small wins.",
+      "Then you'll rate your confidence from 0 to 10, with the same two questions as Day 10: why isn't it lower, and what would move it up one point? Confidence often starts low. It grows from small wins.",
       {
         t: "predict",
         q: "Guess: which helps more in a hard moment?",

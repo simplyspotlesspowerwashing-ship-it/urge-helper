@@ -33,6 +33,8 @@ export type ExerciseKind =
   | "rpPlan"
   | "futurePlans"
   | "maintenanceSetup"
+  /** Day 1: the first if-then plan, saved to the Urge tool. */
+  | "firstPlan"
   // Generic formats used by program days.
   | "reflect"
   | "pick"

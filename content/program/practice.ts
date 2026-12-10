@@ -85,18 +85,18 @@ export const PRACTICE: Record<PracticeKind, PracticeDef> = {
 
 /**
  * Blocks for each day of Unit 1, most useful first. The 10-minute plan gets the first block;
- * the 20-minute plan gets all three. Urge surfing starts on Day 5, the day cravings are taught.
+ * the 20-minute plan gets all three. Urge surfing starts on Day 4, the day cravings are taught.
  */
 const SCHEDULE: Record<number, [PracticeKind, PracticeKind, PracticeKind]> = {
   1: ["move", "activity", "values"],
   2: ["activity", "move", "review"],
   3: ["chain", "review", "move"],
-  4: ["activity", "review", "values"],
-  5: ["surf", "review", "chain"],
-  6: ["values", "review", "surf"],
+  4: ["surf", "review", "activity"],
+  5: ["chain", "surf", "review"],
+  6: ["ifThen", "review", "surf"],
   7: ["review", "surf", "ifThen"],
-  8: ["ifThen", "review", "values"],
-  9: ["surf", "review", "activity"],
+  8: ["surf", "review", "activity"],
+  9: ["values", "review", "ifThen"],
   10: ["thought", "review", "move"],
   11: ["ifThen", "review", "surf"],
   12: ["thought", "review", "values"],

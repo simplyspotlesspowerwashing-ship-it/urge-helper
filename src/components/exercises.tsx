@@ -10,6 +10,8 @@ import {
   COMPASSION_SCRIPT,
   DISTRACTIONS,
   EXTRA_PLAN_SITUATIONS,
+  FIRST_PLAN_MOMENTS,
+  FIRST_PLAN_MOVES,
   FEED_ACTIONS,
   FUTURE_RISKS,
   HALT,
@@ -605,6 +607,48 @@ const WEAK_THEN: Record<string, string> = {
 };
 
 /** If-then plans: pre-filled from top chains' weak links. Practice days add one new plan. */
+/** Day 1: one if-then plan for the riskiest moment, saved where the Urge tool shows it. */
+function FirstPlan({ onDone }: ExProps) {
+  const [moment, setMoment] = useState<string | null>(null);
+  const [ownIf, setOwnIf] = useState("");
+  const [move, setMove] = useState<string | null>(null);
+  const [ownThen, setOwnThen] = useState("");
+  const ifText = ownIf.trim() || FIRST_PLAN_MOMENTS.find((m) => m.label === moment)?.ifText || "";
+  const thenText = ownThen.trim() || FIRST_PLAN_MOVES.find((m) => m.label === move)?.thenText || "";
+  return (
+    <div>
+      <Q>Your riskiest moment</Q>
+      <Tiles label="Your riskiest moment" options={FIRST_PLAN_MOMENTS.map((m) => m.label)} value={moment} onChange={setMoment} columns={2} />
+      <div className="mt-3">
+        <TextInput label="Or describe it (If…)" value={ownIf} onChange={setOwnIf} placeholder="I'm alone at my desk after 10 PM" />
+      </div>
+      <Q>Your first move</Q>
+      <Tiles label="Your first move" options={FIRST_PLAN_MOVES.map((m) => m.label)} value={move} onChange={setMove} />
+      <div className="mt-3">
+        <TextInput label="Or write your own (then…)" value={ownThen} onChange={setOwnThen} placeholder="I go make tea in the kitchen" />
+      </div>
+      {ifText && thenText && (
+        <Card tint="tide" className="anim-rise mt-2">
+          <p className="text-sm text-muted">Your plan</p>
+          <p className="font-display mt-1 text-[1.25rem] leading-snug" data-first-plan>
+            If {ifText}, then {thenText}.
+          </p>
+        </Card>
+      )}
+      <Save
+        disabled={!ifText || !thenText}
+        onClick={async () => {
+          const tag = ownIf.trim() ? undefined : FIRST_PLAN_MOMENTS.find((m) => m.label === moment)?.tag;
+          await savePlan({ ifText, thenText, source: "course", tags: tag ? [tag] : [] });
+          onDone();
+        }}
+      >
+        Save my plan
+      </Save>
+    </div>
+  );
+}
+
 function IfThenPlans({ raw, onDone, repeat }: ExProps) {
   const seeds = useMemo(() => {
     const chains = raw.meta.topChains ?? [];
@@ -1283,6 +1327,7 @@ const REGISTRY: Record<ExerciseKind, (p: ExProps) => ReactNode> = {
   rpPlan: RpPlan,
   futurePlans: FuturePlans,
   maintenanceSetup: MaintenanceSetup,
+  firstPlan: FirstPlan,
   reflect: Reflect,
   pick: Pick,
   ruler: Ruler,

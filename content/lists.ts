@@ -165,3 +165,23 @@ export const ESCALATIONS = {
   wait: "Wait 10 more minutes",
 } as const;
 export type EscalationId = keyof typeof ESCALATIONS;
+
+/** Day 1 first plan: risky moments (as the "if" of a plan) and first moves (the "then"). */
+/** `tag` matches the Urge tool's time buckets, so the plan comes up first at that time of day. */
+export const FIRST_PLAN_MOMENTS: { label: string; ifText: string; tag?: "Morning" | "Afternoon" | "Evening" | "Late night" }[] = [
+  { label: "Late at night, in bed", ifText: "it's late and I'm in bed with my phone", tag: "Late night" },
+  { label: "Home alone", ifText: "I'm home alone" },
+  { label: "After a stressful day", ifText: "I've had a stressful day", tag: "Evening" },
+  { label: "Bored, nothing to do", ifText: "I'm bored with nothing to do" },
+  { label: "Weekend afternoons", ifText: "it's a weekend afternoon", tag: "Afternoon" },
+  { label: "Right after waking", ifText: "I've just woken up", tag: "Morning" },
+];
+export const FIRST_PLAN_MOVES: { label: string; thenText: string }[] = [
+  { label: "Leave the room, go where people are", thenText: "I leave the room and go where other people are" },
+  { label: "Phone goes in another room", thenText: "I put the phone in another room" },
+  { label: "Delay 10 minutes, hands busy", thenText: "I wait ten minutes and do something with my hands" },
+  { label: "Open the Urge button, ride it out", thenText: "I open the Urge button and ride it out" },
+  { label: "Text or call someone", thenText: "I text or call someone" },
+  { label: "20 squats or a short walk", thenText: "I do 20 squats or go for a short walk" },
+];
+

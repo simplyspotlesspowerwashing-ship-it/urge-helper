@@ -1308,7 +1308,7 @@ Asked on the plan screen and changeable in Settings: "How much time can you give
 
 | Block | What you do | About | Source |
 |---|---|---|---|
-| Urge surfing | Watch a pictured urge rise and fall for 3 minutes (from Day 5, when cravings are taught) | 4 min | Mindfulness-based relapse prevention; Home practice in mindfulness programs |
+| Urge surfing | Watch a pictured urge rise and fall for 3 minutes (from Day 4, when cravings are taught) | 4 min | Mindfulness-based relapse prevention; Home practice in mindfulness programs |
 | Two minutes of movement | Rate energy, move, rate again | 3 min | Exercise and cravings meta-analysis |
 | Recall from earlier days | 3 questions from earlier days: one from yesterday, the rest older | 2 min | Testing and pretesting effects; Spacing effect |
 | One new if-then plan | One risky moment, one exact response | 3 min | Implementation intentions meta-analysis |

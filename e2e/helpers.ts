@@ -102,7 +102,7 @@ export async function doExercise(page: Page) {
       if (!(await pressable.count())) break;
       await pressable.first().click();
     }
-    const save = ex.getByRole("button", { name: /^(Save and continue|Continue|Seal the letter)$/ });
+    const save = ex.getByRole("button", { name: /^(Save and continue|Continue|Seal the letter|Save my plan)$/ });
     await expect(save).toBeEnabled();
     await save.click();
   }
