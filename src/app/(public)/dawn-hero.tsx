@@ -1,9 +1,12 @@
 "use client";
 /**
- * Landing hero, driven by scroll: Fitz Henry Lane's "Boston Harbor" (public domain, see
- * public/hero/CREDITS.md) opens graded to night; as you scroll the same painting brightens into
- * its dawn colours while the stars fade and a warm glow rises at the horizon.
+ * Landing hero, driven by scroll: Francis A. Silva's "Lighthouse at Sunset" (public domain, see
+ * public/hero/CREDITS.md). It opens graded to night with the lamp lit; as you scroll the same
+ * painting brightens into its sunrise colours, the stars and the lamp fade, and warm light rises
+ * behind the lighthouse.
  * Two pre-graded copies are cross-faded (opacity and transform only, so it stays smooth on phones).
+ * The crop is anchored on the lamp (LAMP), so the glow layers sit on it at every screen shape:
+ * with object-fit: cover, the image point at object-position x% y% lands at x% y% of the box.
  * The scene sticks to the screen for the length of the section; --dawn (0→1) carries progress.
  * With reduced motion the section is one screen tall and shows the dawn state.
  */
@@ -13,8 +16,9 @@ import { LANDING } from "@content/landing";
 import { LeafIcon } from "@/components/art";
 import { withBase } from "@/lib/base";
 
-/** Focal point: the bright horizon just left of centre, so a phone's tall crop keeps the light and the steamboat. */
-const POS = "42% 62%";
+/** The lamp, as a share of the trimmed painting's width and height. Also the crop's focal point. */
+const LAMP = { x: 51.3, y: 57.6 };
+const POS = `${LAMP.x}% ${LAMP.y}%`;
 /** On tall screens the painting is cropped to the height, so it needs far more pixels than the width suggests. */
 const SIZES = "(max-aspect-ratio: 1/1) 175vh, 100vw";
 
@@ -128,7 +132,7 @@ export function DawnHero() {
         style={{ "--dawn": 0 } as CSSProperties}
       >
         {/* The painting: night copy underneath, dawn copy fading in over it, both easing out of a slow zoom. */}
-        <div className="absolute inset-0" style={{ transform: `scale(calc(1.12 - ${v("dawn")} * 0.12))`, transformOrigin: "42% 62%" }} aria-hidden>
+        <div className="absolute inset-0" style={{ transform: `scale(calc(1.12 - ${v("dawn")} * 0.12))`, transformOrigin: POS }} aria-hidden>
           {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimizer */}
           <img
             src={withBase("/hero/dawn-night-1920.webp")}
@@ -151,15 +155,26 @@ export function DawnHero() {
             draggable={false}
           />
         </div>
-        {/* Warm light rising at the horizon: strongest mid-scroll, settling as the day copy takes over. */}
+        {/* Warm light rising behind the lighthouse: strongest mid-scroll, settling as the day copy takes over. */}
         <div
           className="absolute inset-0 mix-blend-screen"
           style={{
-            opacity: `calc(${v("dawn")} * (1.6 - ${v("dawn")}) * 0.55)`,
-            background: "radial-gradient(ellipse 70% 38% at 42% 64%, rgba(255,196,120,0.75) 0%, rgba(255,150,110,0.32) 40%, rgba(255,150,110,0) 75%)",
+            opacity: `calc(${v("dawn")} * (1.6 - ${v("dawn")}) * 0.5)`,
+            background: `radial-gradient(ellipse 80% 34% at ${LAMP.x}% ${LAMP.y + 3}%, rgba(255,190,110,0.75) 0%, rgba(255,140,100,0.3) 40%, rgba(255,140,100,0) 75%)`,
           }}
           aria-hidden
         />
+        {/* The lamp: lit at night, fading as the sun comes up. A soft halo and a small bright core. */}
+        <div className="absolute inset-0" style={{ opacity: `calc(1 - ${v("dawn")} * 1.15)` }} aria-hidden>
+          <div
+            className="anim-lamp absolute h-[46vmin] w-[46vmin] -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{ left: `${LAMP.x}%`, top: `${LAMP.y}%`, background: "radial-gradient(circle, rgba(255,232,170,0.55) 0%, rgba(255,210,130,0.22) 22%, rgba(255,200,120,0.07) 45%, rgba(255,200,120,0) 70%)" }}
+          />
+          <div
+            className="absolute h-[2.2vmin] w-[2.2vmin] -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{ left: `${LAMP.x}%`, top: `${LAMP.y}%`, background: "radial-gradient(circle, #fffbe8 0%, rgba(255,236,180,0.9) 35%, rgba(255,236,180,0) 70%)" }}
+          />
+        </div>
         {/* Stars, only while it is still night. */}
         <div className="absolute inset-x-0 top-0 h-[55%]" style={{ opacity: `calc(1 - ${v("dawn")} * 1.8)` }} aria-hidden>
           {STARS.map(([x, y, r]) => (

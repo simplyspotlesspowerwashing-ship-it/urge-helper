@@ -242,6 +242,21 @@ h3,
 .anim-bob {
   animation: bob 3s ease-in-out infinite;
 }
+/* Landing hero: the lighthouse lamp turning, as a slow brighten and dim. */
+@keyframes lamp {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+.anim-lamp {
+  animation: lamp 4s ease-in-out infinite;
+}
 .anim-rise {
   animation: rise 500ms var(--ease-calm) both;
 }
