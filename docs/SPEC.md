@@ -1299,14 +1299,15 @@ Why this length: the porn-specific trials gave far more than short daily cards (
 
 ## Accounts
 
-Optional, offered once at the end of Day 1 ("Keep your progress"), and from Settings › Account and the first onboarding screen ("I already have an account"). No email, phone or real name: a username (3 to 32 characters) and a password (at least 10).
+Optional. Offered once, right after the plan is made (the screen after the last onboarding question: "Save your progress?", with "Not now"), unless the intake pointed to support first or the person is already signed in. Also reachable from Settings › Account, Me › Account, and the first onboarding screen ("I already have an account").
 
-- End-to-end encrypted. The browser derives two keys from the password (PBKDF2-SHA256, 310,000 rounds, salted with the username): one proves the password to the server, which stores only a scrypt hash of it; the other encrypts a random data key, which encrypts everything on the device (AES-GCM) before upload. The server stores the username, two verifiers, two wrapped copies of the data key, and one encrypted blob. It can't read check-ins, plans, notes or answers.
-- Recovery code: 20 characters, shown once at sign-up, required to confirm "I've saved it". It is a second key to the same data, and the only way to reset a forgotten password. Lose both and the data can't be recovered by anyone.
-- Sync: on app open, when the app is hidden, and right after each session. Unchanged here and newer on the account: download. Changed here: upload. Changed in both places: the person chooses which copy to keep; nothing is overwritten silently. The reminder schedule each device computes for itself is not synced.
-- Signing in on a device that has progress replaces it with the account's copy if the account has one, and says so before it happens. Signing out keeps the data on the device. Delete everything signs the device out and leaves the encrypted backup; Delete my account removes the account and backup from the server.
-- Throttling: 10 failed sign-ins or recovery attempts per username lock it for 15 minutes. Wrong password and unknown username get the same answer.
-- Static previews (GitHub Pages, the artifact) have no server: the Account page says so and nothing is sent anywhere.
+- Sign in with Google only (Google Identity Services button). The server checks the ID token's RS256 signature against Google's published keys (cached per Google's Cache-Control), the audience (`GOOGLE_CLIENT_ID`), the issuer, and expiry and issue time with 60 seconds of leeway. The account is keyed on the token's `sub`; the email is kept only to show which account is signed in.
+- The backup is the device's data as JSON, sent over HTTPS and stored encrypted at rest with a server key (AES-256-GCM, `ACCOUNT_DATA_KEY`). This is not end-to-end: the server can decrypt it. The copy says "stored encrypted, used only to restore your progress, never shared or sold", and does not claim we can't read it.
+- Sync: on app open, when the app is hidden, and right after each session. Unchanged here and newer on the account: download. Changed here: upload. Changed in both places: the person chooses which copy to keep; nothing is overwritten silently. A device with no plan yet uploads nothing. The reminder schedule each device computes for itself is not synced.
+- Signing in: the account has no plan yet, so this device's progress is saved to it; this device has no plan yet, so the account's copy comes onto it; both have different progress, so nothing is overwritten and the Account page asks which to keep. Background sync waits until sign-in has decided (a sign-in left unfinished for 2 minutes signs out).
+- Signing out keeps the data on the device and turns off Google's auto-select. Delete everything signs the device out and leaves the backup; Delete my account removes the account record, the email and the backup from the server.
+- Without `GOOGLE_CLIENT_ID` the page says Google sign-in isn't switched on yet. Static previews (GitHub Pages, the artifact) have no server: the Account page says so and nothing is sent anywhere.
+- Setup: `docs/GOOGLE_SIGNIN.md`.
 
 ## Practice blocks
 

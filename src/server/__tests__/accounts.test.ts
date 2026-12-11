@@ -1,132 +1,156 @@
-import { describe, expect, it } from "vitest";
-import { changePassword, deleteAccount, getData, login, memoryKV, putData, recover, register, sessionUser, upstashKV } from "../accounts";
-import { decryptText, deriveKeys, encryptText, fromB64, newDataKey, newRecoveryCode, normalizeRecoveryCode, toB64, unwrapKey, wrapKey } from "@/lib/account";
+import { generateKeyPairSync, sign } from "node:crypto";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { dataKey, deleteAccount, getData, googleSignIn, memoryKV, putData, seal, sessionUser, unseal, upstashKV, verifyGoogleToken, type KeySource } from "../accounts";
 
-const kv = memoryKV();
-let n = 0;
-const uname = () => `user${Date.now() % 100000}${n++}`;
-const H = (c: string) => c.repeat(64);
+const CLIENT = "123-abc.apps.googleusercontent.com";
+const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+const other = generateKeyPairSync("rsa", { modulusLength: 2048 });
+const keys: KeySource = async () => [{ ...publicKey.export({ format: "jwk" }), kid: "k1", alg: "RS256", use: "sig" }];
 
-async function account(username = uname()) {
-  const pw = await deriveKeys(username, "correct horse battery", "password");
-  const rc = await deriveKeys(username, "RECOVERYCODE", "recovery");
-  const dataKey = newDataKey();
-  const body = { username, auth: pw.auth, recoveryAuth: rc.auth, wrapped: await wrapKey(pw.kek, dataKey), wrappedRecovery: await wrapKey(rc.kek, dataKey) };
-  const r = await register(kv, body);
-  if (!r.ok) throw new Error(r.error);
-  return { username, pw, rc, dataKey, token: r.value.token, body };
+const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64url");
+function token(claims: Record<string, unknown> = {}, opts: { kid?: string; alg?: string; key?: typeof privateKey } = {}) {
+  const now = Math.floor(Date.now() / 1000);
+  const head = b64({ alg: opts.alg ?? "RS256", kid: opts.kid ?? "k1", typ: "JWT" });
+  const body = b64({ iss: "https://accounts.google.com", aud: CLIENT, sub: "1100220033", email: "sam@example.com", iat: now, exp: now + 3600, ...claims });
+  const sig = sign("RSA-SHA256", Buffer.from(`${head}.${body}`), opts.key ?? privateKey).toString("base64url");
+  return `${head}.${body}.${sig}`;
 }
 
-describe("client crypto", () => {
-  it("round-trips text, and the wrong key can't read it", async () => {
-    const k = newDataKey();
-    const blob = await encryptText(k, "my reasons: sleep before midnight");
-    expect(blob).not.toContain("midnight");
-    expect(await decryptText(k, blob)).toBe("my reasons: sleep before midnight");
-    await expect(decryptText(newDataKey(), blob)).rejects.toThrow();
+let kv = memoryKV();
+beforeEach(() => {
+  process.env.GOOGLE_CLIENT_ID = CLIENT;
+  (globalThis as unknown as { __uhKV?: unknown }).__uhKV = undefined;
+  kv = memoryKV();
+});
+afterEach(() => {
+  delete process.env.GOOGLE_CLIENT_ID;
+  delete process.env.ACCOUNT_DATA_KEY;
+  delete process.env.UPSTASH_REDIS_REST_URL;
+});
+
+describe("Google ID token check", () => {
+  it("accepts a token Google signed for our client", async () => {
+    const r = await verifyGoogleToken(token(), CLIENT, keys);
+    expect(r).toEqual({ ok: true, value: { sub: "1100220033", email: "sam@example.com" } });
+    // Both issuer spellings Google documents.
+    expect((await verifyGoogleToken(token({ iss: "accounts.google.com" }), CLIENT, keys)).ok).toBe(true);
   });
 
-  it("the same password gives the same keys; another password or user doesn't", async () => {
-    const a = await deriveKeys("sam", "pass word 1", "password");
-    const b = await deriveKeys("sam", "pass word 1", "password");
-    const c = await deriveKeys("sam", "pass word 2", "password");
-    const d = await deriveKeys("alex", "pass word 1", "password");
-    const e = await deriveKeys("sam", "pass word 1", "recovery");
-    expect(a.auth).toBe(b.auth);
-    expect(new Set([a.auth, c.auth, d.auth, e.auth]).size).toBe(4);
-    const k = newDataKey();
-    expect(await unwrapKey(b.kek, await wrapKey(a.kek, k))).toEqual(k);
-    await expect(unwrapKey(c.kek, await wrapKey(a.kek, k))).rejects.toThrow();
+  it.each([
+    ["another app's audience", token({ aud: "someone-else.apps.googleusercontent.com" })],
+    ["another issuer", token({ iss: "https://evil.example" })],
+    ["an expired token", token({ exp: Math.floor(Date.now() / 1000) - 600 })],
+    ["a token issued in the future", token({ iat: Math.floor(Date.now() / 1000) + 600 })],
+    ["a signature from another key", token({}, { key: other.privateKey })],
+    ["an unknown key id", token({}, { kid: "nope" })],
+    ["alg none", token({}, { alg: "none" })],
+    ["a bad subject", token({ sub: "../../x" })],
+  ])("refuses %s", async (_label, t) => {
+    const r = await verifyGoogleToken(t, CLIENT, keys);
+    expect(r.ok).toBe(false);
   });
 
-  it("base64 survives every byte value", () => {
-    const b = new Uint8Array(256).map((_, i) => i);
-    expect(fromB64(toB64(b))).toEqual(b);
+  it("refuses a tampered body", async () => {
+    const [h, , s] = token().split(".");
+    const forged = `${h}.${b64({ iss: "https://accounts.google.com", aud: CLIENT, sub: "999", exp: Math.floor(Date.now() / 1000) + 3600 })}.${s}`;
+    expect((await verifyGoogleToken(forged, CLIENT, keys)).ok).toBe(false);
   });
 
-  it("recovery codes are 20 characters, grouped, and forgiving to type", () => {
-    const c = newRecoveryCode();
-    expect(c).toMatch(/^[A-Z2-9]{4}(-[A-Z2-9]{4}){4}$/);
-    expect(normalizeRecoveryCode(` ${c.toLowerCase().replaceAll("-", " ")} `)).toBe(c.replaceAll("-", ""));
-    expect(c).not.toMatch(/[01IOLU]/);
+  it("refuses garbage and says when sign-in isn't set up", async () => {
+    expect((await verifyGoogleToken("a.b", CLIENT, keys)).ok).toBe(false);
+    expect((await verifyGoogleToken("%%%.%%%.%%%", CLIENT, keys)).ok).toBe(false);
+    const off = await verifyGoogleToken(token(), "", keys);
+    expect(off).toMatchObject({ ok: false, status: 503 });
   });
 });
 
-describe("accounts server", () => {
-  it("registers once per username and validates input", async () => {
-    const a = await account();
-    expect(await sessionUser(kv, `Bearer ${a.token}`)).toBe(a.username);
-    const again = await register(kv, a.body);
-    expect(again.ok || again.status).toBe(409);
-    for (const bad of [{ ...a.body, username: "ab" }, { ...a.body, username: "Has Space" }, { ...a.body, auth: "xyz" }, { ...a.body, wrapped: "<script>" }, {}])
-      expect((await register(kv, bad as Record<string, unknown>)).ok).toBe(false);
-  });
-
-  it("stores no password, no recovery code and no data key in readable form", async () => {
-    const a = await account();
-    const raw = (await kv.get(`uh:acct:${a.username}`))!;
-    expect(raw).not.toContain(a.pw.auth);
-    expect(raw).not.toContain(a.rc.auth);
-    expect(raw).not.toContain(toB64(a.dataKey));
-  });
-
-  it("logs in with the right password only, the same error for unknown users, and throttles", async () => {
-    const a = await account();
-    const good = await login(kv, { username: a.username, auth: a.pw.auth });
-    expect(good.ok).toBe(true);
-    const wrong = await login(kv, { username: a.username, auth: H("a") });
-    const unknown = await login(kv, { username: uname(), auth: H("a") });
-    expect(!wrong.ok && !unknown.ok && wrong.error === unknown.error && wrong.status === 401).toBe(true);
-    for (let i = 0; i < 10; i++) await login(kv, { username: a.username, auth: H("b") });
-    const locked = await login(kv, { username: a.username, auth: a.pw.auth });
-    expect(locked.ok || locked.status).toBe(429);
-  });
-
-  it("data saves with versions and refuses a stale write", async () => {
-    const a = await account();
-    expect(await getData(kv, a.username)).toEqual({ ok: true, value: null });
-    const v1 = await putData(kv, a.username, { blob: "QUJD", baseVersion: 0 });
-    expect(v1).toEqual({ ok: true, value: { version: 1 } });
-    const stale = await putData(kv, a.username, { blob: "REVG", baseVersion: 0 });
-    expect(stale.ok || stale.status).toBe(409);
-    expect((await putData(kv, a.username, { blob: "REVG", force: true })).ok).toBe(true);
-    const got = await getData(kv, a.username);
-    expect(got.ok && got.value?.blob).toBe("REVG");
-    expect((await putData(kv, a.username, { blob: "not base64!", baseVersion: 2 })).ok).toBe(false);
-  });
-
-  it("recovery code signs in, returns the recovery copy of the key, and allows a new password", async () => {
-    const a = await account();
-    const r = await recover(kv, { username: a.username, recoveryAuth: a.rc.auth });
+describe("accounts", () => {
+  async function signIn(claims: Record<string, unknown> = {}) {
+    const r = await googleSignIn(kv, { credential: token(claims) }, keys);
     if (!r.ok) throw new Error(r.error);
-    expect(await unwrapKey(a.rc.kek, r.value.wrappedRecovery)).toEqual(a.dataKey);
-    const pw2 = await deriveKeys(a.username, "a brand new password", "password");
-    expect((await changePassword(kv, a.username, { auth: pw2.auth, wrapped: await wrapKey(pw2.kek, a.dataKey) })).ok).toBe(true);
-    expect((await login(kv, { username: a.username, auth: a.pw.auth })).ok).toBe(false);
-    const l2 = await login(kv, { username: a.username, auth: pw2.auth });
-    if (!l2.ok) throw new Error(l2.error);
-    expect(await unwrapKey(pw2.kek, l2.value.wrapped)).toEqual(a.dataKey);
+    return r.value;
+  }
+
+  it("creates the account on first sign-in and finds it again after", async () => {
+    const a = await signIn();
+    expect(a.created).toBe(true);
+    expect(a.email).toBe("sam@example.com");
+    expect(await sessionUser(kv, `Bearer ${a.token}`)).toBe("1100220033");
+    const b = await signIn({ email: "sam.new@example.com" });
+    expect(b.created).toBe(false);
+    expect(b.token).not.toBe(a.token);
+    // Same Google account (sub), even if the email changed.
+    expect(await sessionUser(kv, `Bearer ${b.token}`)).toBe("1100220033");
   });
 
-  it("deleting removes the account and data, and old sessions can't recreate it", async () => {
-    const a = await account();
-    const other = await login(kv, { username: a.username, auth: a.pw.auth });
-    await putData(kv, a.username, { blob: "QUJD", baseVersion: 0 });
-    await deleteAccount(kv, a.username, `Bearer ${a.token}`);
-    expect(await sessionUser(kv, `Bearer ${a.token}`)).toBeNull();
-    expect((await login(kv, { username: a.username, auth: a.pw.auth })).ok).toBe(false);
-    expect(other.ok && (await sessionUser(kv, `Bearer ${other.value.token}`))).toBe(a.username);
-    expect((await putData(kv, a.username, { blob: "QUJD", force: true })).ok).toBe(false);
-    expect(await kv.get(`uh:data:${a.username}`)).toBeNull();
+  it("stores the backup encrypted and returns it intact", async () => {
+    const { token: t } = await signIn();
+    const sub = (await sessionUser(kv, `Bearer ${t}`))!;
+    const text = JSON.stringify({ app: "urge-helper", note: "my reasons: sleep before midnight" });
+    expect(await putData(kv, sub, { text, baseVersion: 0 })).toEqual({ ok: true, value: { version: 1 } });
+    const raw = await kv.get(`uh:g:data:${sub}`);
+    expect(raw).not.toContain("midnight");
+    const got = await getData(kv, sub);
+    expect(got.ok && got.value?.text).toBe(text);
   });
 
-  it("rejects malformed bearer tokens", async () => {
+  it("won't let a stale device overwrite a newer backup unless forced", async () => {
+    const { token: t } = await signIn();
+    const sub = (await sessionUser(kv, `Bearer ${t}`))!;
+    await putData(kv, sub, { text: "one", baseVersion: 0 });
+    expect(await putData(kv, sub, { text: "two", baseVersion: 0 })).toMatchObject({ ok: false, status: 409 });
+    expect(await putData(kv, sub, { text: "two", force: true })).toEqual({ ok: true, value: { version: 2 } });
+  });
+
+  it("rejects bad uploads", async () => {
+    const { token: t } = await signIn();
+    const sub = (await sessionUser(kv, `Bearer ${t}`))!;
+    expect((await putData(kv, sub, { text: "", baseVersion: 0 })).ok).toBe(false);
+    expect((await putData(kv, sub, { text: 5, baseVersion: 0 })).ok).toBe(false);
+    expect((await putData(kv, "never-signed-in", { text: "x", baseVersion: 0 })).ok).toBe(false);
+  });
+
+  it("delete removes the account, the backup and the session", async () => {
+    const { token: t } = await signIn();
+    const sub = (await sessionUser(kv, `Bearer ${t}`))!;
+    await putData(kv, sub, { text: "x", baseVersion: 0 });
+    await deleteAccount(kv, sub, `Bearer ${t}`);
+    expect(await sessionUser(kv, `Bearer ${t}`)).toBeNull();
+    expect(await kv.get(`uh:g:data:${sub}`)).toBeNull();
+    expect((await getData(kv, sub)).ok).toBe(false);
+  });
+
+  it("ignores malformed bearer headers", async () => {
     expect(await sessionUser(kv, null)).toBeNull();
     expect(await sessionUser(kv, "Bearer short")).toBeNull();
     expect(await sessionUser(kv, "Basic abcdefghijklmnopqrstuvwxyz")).toBeNull();
   });
+});
 
-  it("speaks Redis commands to Upstash", async () => {
+describe("encryption at rest", () => {
+  it("round-trips, and the wrong key or a changed byte fails", () => {
+    const k = Buffer.alloc(32, 7);
+    const s = seal(k, "hello");
+    expect(unseal(k, s)).toBe("hello");
+    expect(() => unseal(Buffer.alloc(32, 8), s)).toThrow();
+    const b = Buffer.from(s, "base64url");
+    b[14] ^= 1;
+    expect(() => unseal(k, b.toString("base64url"))).toThrow();
+  });
+
+  it("uses ACCOUNT_DATA_KEY, and refuses real storage without a valid one", () => {
+    process.env.ACCOUNT_DATA_KEY = Buffer.alloc(32, 1).toString("base64");
+    expect(dataKey()).toEqual(Buffer.alloc(32, 1));
+    process.env.ACCOUNT_DATA_KEY = Buffer.alloc(16, 1).toString("base64");
+    expect(dataKey()).toBeNull();
+    delete process.env.ACCOUNT_DATA_KEY;
+    process.env.UPSTASH_REDIS_REST_URL = "https://example.upstash.io";
+    expect(dataKey()).toBeNull();
+  });
+});
+
+describe("Upstash store", () => {
+  it("sends the right commands", async () => {
     const sent: unknown[] = [];
     const store = upstashKV("https://example.upstash.io", "t", (async (_u: string, init: RequestInit) => {
       const cmd = JSON.parse(String(init.body));

@@ -1,146 +1,144 @@
-import { expect, test } from "@playwright/test";
-import { onboard, runIntro, runProgramDay, u } from "./helpers";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { onboard, u } from "./helpers";
 
-test("account: offered after Day 1; encrypted backup survives a wiped device; recovery code resets the password", async ({ page, browser }) => {
-  test.setTimeout(120_000);
-  const username = `tester${Date.now() % 1_000_000}`;
-  await onboard(page);
-  await page.goto(u("/session"));
-  await runIntro(page, { startDay1: true });
-  await runProgramDay(page);
+/**
+ * The account flow in the browser. Google's script and our account server are stood in for here
+ * (Google can't be signed into from a test); the server's token checks, storage and encryption are
+ * covered by src/server/__tests__/accounts.test.ts.
+ */
+type Store = { data: { text: string; version: number } | null; sessions: Set<string> };
 
-  // Offered at the end of Day 1.
-  const prompt = page.locator("[data-account-prompt]");
-  await expect(prompt.getByText("Create a free account")).toBeVisible();
-  await prompt.getByRole("link", { name: "Create account" }).click();
+async function fakeGoogle(ctx: BrowserContext, store: Store, email = "sam@example.com") {
+  await ctx.route("**/api/account/config", (r) => r.fulfill({ json: { googleClientId: "test.apps.googleusercontent.com" } }));
+  await ctx.route("https://accounts.google.com/gsi/client", (r) =>
+    r.fulfill({
+      contentType: "text/javascript",
+      body: `window.google = { accounts: { id: {
+        initialize(o) { window.__gsiCb = o.callback; },
+        disableAutoSelect() {},
+        renderButton(el) { const b = document.createElement("button"); b.type = "button"; b.textContent = "Continue with Google"; b.onclick = () => window.__gsiCb({ credential: "header.payload.sig" }); el.appendChild(b); },
+      } } };`,
+    }),
+  );
+  await ctx.route("**/api/account/google", (r) => {
+    const token = `tok${Math.random().toString(36).slice(2)}aaaaaaaaaaaaaaaaaaaa`;
+    store.sessions.add(token);
+    return r.fulfill({ json: { ok: true, token, email, created: !store.data } });
+  });
+  await ctx.route("**/api/account/data", async (r) => {
+    const auth = r.request().headers()["authorization"]?.replace("Bearer ", "");
+    if (!auth || !store.sessions.has(auth)) return r.fulfill({ status: 401, json: { error: "Signed out. Sign in again." } });
+    if (r.request().method() === "GET") return r.fulfill({ json: { ok: true, data: store.data } });
+    const b = r.request().postDataJSON() as { text: string; baseVersion?: number; force?: boolean };
+    const v = store.data?.version ?? 0;
+    if (!b.force && b.baseVersion !== v) return r.fulfill({ status: 409, json: { error: "conflict" } });
+    store.data = { text: b.text, version: v + 1 };
+    return r.fulfill({ json: { ok: true, version: v + 1 } });
+  });
+  await ctx.route("**/api/account/logout", (r) => r.fulfill({ json: { ok: true } }));
+  await ctx.route("**/api/account/delete", (r) => {
+    store.data = null;
+    return r.fulfill({ json: { ok: true } });
+  });
+}
 
-  await page.getByLabel("Username").fill(username);
-  await page.getByLabel("Password", { exact: true }).fill("short");
-  await page.getByLabel("Type it again").fill("short");
-  await expect(page.getByRole("button", { name: "Create account" })).toBeDisabled();
-  await page.getByLabel("Password", { exact: true }).fill("a long enough password");
-  await page.getByLabel("Type it again").fill("a long enough password!");
-  await expect(page.getByText("The passwords don’t match.")).toBeVisible();
-  await page.getByLabel("Type it again").fill("a long enough password");
-  await page.getByRole("button", { name: "Create account" }).click();
-
-  // The recovery code, shown once; Done waits for "I've saved it".
-  const code = (await page.locator("[data-code]").textContent())!.trim();
-  expect(code).toMatch(/^[A-Z2-9]{4}(-[A-Z2-9]{4}){4}$/);
-  await expect(page.getByRole("button", { name: "Done" })).toBeDisabled();
-  await page.getByLabel("I’ve saved it somewhere safe").check();
-  await page.getByRole("button", { name: "Done" }).click();
-  await expect(page.locator("[data-username]")).toHaveText(username);
-  await expect(page.getByText(/Last backed up: (?!not yet)/)).toBeVisible();
-
-  // The server holds no readable text from the device.
-  const token = await page.evaluate(() => JSON.parse(localStorage.getItem("uh-account")!).token as string);
-  const res = await page.request.get(u("/api/account/data"), { headers: { Authorization: `Bearer ${token}` } });
-  const body = await res.text();
-  expect(body).not.toContain("sleep before midnight");
-  expect(body).not.toContain("intake");
-
-  // The prompt doesn't come back once signed in.
-  await page.goto(u("/settings#account"));
-  await expect(page.getByText(`Signed in as ${username}`)).toBeVisible();
-
-  // Wipe the device, then sign back in from the first onboarding screen.
-  await page.goto(u("/settings#data"));
-  await page.getByRole("button", { name: "Delete everything" }).first().click();
-  await expect(page.getByText(/signs this device out/)).toBeVisible();
-  await page.getByLabel('Type "delete" to confirm').fill("delete");
-  await page.getByRole("button", { name: "Delete everything" }).last().click();
-  await expect(page).toHaveURL(u("/").replace(/^\/?$/, "") ? /\/$/ : /\/$/);
+/** The intake up to the last question, without the helper's "Not now". */
+async function onboardToAccountOffer(page: Page) {
   await page.goto(u("/onboarding"));
-  await page.getByRole("link", { name: "I already have an account" }).click();
-  await page.getByLabel("Username").fill(username);
-  await page.getByLabel("Password", { exact: true }).fill("the wrong password");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.locator("p[role=alert]")).toHaveText("That username and password don't match.");
-  await page.getByLabel("Password", { exact: true }).fill("a long enough password");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByText("Signed in. Your saved progress is on this device now.")).toBeVisible();
-  await page.getByRole("link", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Start" }).click();
+  for (let q = 0; q < 6; q++) await page.getByRole("radio", { name: "Sometimes" }).click();
+  for (let q = 0; q < 4; q++) await page.getByRole("radiogroup").getByRole("radio").nth(1).click();
+  await page.getByRole("radio", { name: /3\s+Somewhat/ }).click();
+  await page.getByRole("radio", { name: /2\s+A little/ }).click();
+  await page.getByRole("radio", { name: "Quit entirely" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Late night" }).click();
+  await page.getByRole("button", { name: "Bedroom" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("Reason 1").fill("I want to sleep before midnight");
+  await page.getByRole("radio", { name: "Health" }).click();
+  await page.getByRole("button", { name: "See my plan" }).click();
+  await page.getByRole("button", { name: "This looks right" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: /I'll do it later|Continue/ }).click();
+  await page.getByRole("button", { name: "No, thanks" }).click();
+  await expect(page).toHaveURL(/\/account\/?\?from=plan/);
+}
+
+test("account: offered right after the plan; Not now goes on to the course", async ({ page }) => {
+  await onboardToAccountOffer(page);
+  await expect(page.getByRole("heading", { name: "Save your progress?" })).toBeVisible();
+  // Without a client ID on the server, the page says so instead of showing a dead button.
+  await expect(page.getByText("Google sign-in isn’t switched on yet.")).toBeVisible();
+  await page.getByRole("button", { name: "Not now" }).click();
   await expect(page).toHaveURL(/\/course/);
-  // Day 1 came back with the restore: today's session is already done.
-  await page.goto(u("/session"));
-  await expect(page.getByText("Done for today.")).toBeVisible();
-
-  // A second device: the recovery code sets a new password and restores the data.
-  const other = await browser.newContext({ ...test.info().project.use });
-  const p2 = await other.newPage();
-  await p2.goto(u("/account?mode=recover"));
-  await p2.getByLabel("Username").fill(username.toUpperCase());
-  await p2.getByLabel("Recovery code").fill(code.toLowerCase().replaceAll("-", " "));
-  await p2.getByLabel("New password", { exact: true }).fill("my new password here");
-  await p2.getByLabel("Type it again").fill("my new password here");
-  await p2.getByRole("button", { name: "Reset password and sign in" }).click();
-  await expect(p2.getByText("Signed in. Your saved progress is on this device now.")).toBeVisible();
-  await p2.goto(u("/session"));
-  await expect(p2.getByText("Done for today.")).toBeVisible();
-  await other.close();
-
-  // The old password no longer works; the new one does.
-  await page.goto(u("/settings#account"));
-  await page.evaluate(() => localStorage.removeItem("uh-account"));
-  await page.goto(u("/account?mode=signin"));
-  await page.getByLabel("Username").fill(username);
-  await page.getByLabel("Password", { exact: true }).fill("a long enough password");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.locator("p[role=alert]")).toBeVisible();
-  await page.getByLabel("Password", { exact: true }).fill("my new password here");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByText(/^Signed in\./)).toBeVisible();
+  await expect(page.getByText("Your plan is ready.")).toBeVisible();
 });
 
-test("account: two devices that both changed get a choice instead of a silent overwrite", async ({ page, browser }) => {
+test("account: Google sign-in after the plan backs up; a fresh device gets it back", async ({ page, browser }) => {
+  test.setTimeout(90_000);
+  const store: Store = { data: null, sessions: new Set() };
+  await fakeGoogle(page.context(), store);
+  await onboardToAccountOffer(page);
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page.getByText("Signed in. Your progress is saved to your account.")).toBeVisible();
+  await expect(page.locator("[data-account-email]")).toHaveText("sam@example.com");
+  expect(store.data?.text).toContain("sleep before midnight");
+  await page.getByRole("link", { name: "Continue" }).click();
+  await expect(page).toHaveURL(/\/course/);
+
+  // A second, empty device: signing in brings the plan over.
+  const ctx2 = await browser.newContext();
+  await fakeGoogle(ctx2, store);
+  const p2 = await ctx2.newPage();
+  await p2.goto(u("/onboarding"));
+  await p2.getByRole("link", { name: "I already have an account" }).click();
+  await p2.getByRole("button", { name: "Continue with Google" }).click();
+  await expect(p2.getByText("Signed in. Your saved progress is on this device now.")).toBeVisible();
+  await p2.goto(u("/me"));
+  await expect(p2.getByText("I want to sleep before midnight")).toBeVisible();
+
+  // Sign out keeps the data here.
+  await p2.goto(u("/account"));
+  await p2.getByRole("button", { name: "Sign out on this device" }).click();
+  await expect(p2.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+  await ctx2.close();
+});
+
+test("account: two devices with different progress get a choice instead of a silent overwrite", async ({ page, browser }) => {
   test.setTimeout(120_000);
-  const username = `conflict${Date.now() % 1_000_000}`;
+  const store: Store = { data: null, sessions: new Set() };
+  await fakeGoogle(page.context(), store);
+  await onboardToAccountOffer(page);
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page.getByText("Signed in. Your progress is saved to your account.")).toBeVisible();
+  const saved = store.data!.text;
+
+  // Another device that made its own plan, then signs in to the same account.
+  const ctx2 = await browser.newContext();
+  await fakeGoogle(ctx2, store);
+  const p2 = await ctx2.newPage();
+  await onboard(p2, { reasons: "Be present with my kids" });
+  await p2.goto(u("/account"));
+  await p2.getByRole("button", { name: "Continue with Google" }).click();
+  await expect(p2.locator("[data-account-conflict]")).toBeVisible();
+  expect(store.data!.text).toBe(saved); // nothing overwritten yet
+  await p2.getByRole("button", { name: "Keep this device’s copy" }).click();
+  await expect(p2.getByText("This device's copy is saved to your account.")).toBeVisible();
+  expect(store.data!.text).toContain("Be present with my kids");
+  await ctx2.close();
+});
+
+test("account: delete removes the backup and signs out", async ({ page }) => {
+  const store: Store = { data: null, sessions: new Set() };
+  await fakeGoogle(page.context(), store);
   await onboard(page);
   await page.goto(u("/account"));
-  await page.getByLabel("Username").fill(username);
-  await page.getByLabel("Password", { exact: true }).fill("two devices password");
-  await page.getByLabel("Type it again").fill("two devices password");
-  await page.getByRole("button", { name: "Create account" }).click();
-  await page.getByLabel("I’ve saved it somewhere safe").check();
-  await page.getByRole("button", { name: "Done" }).click();
-
-  // Device B signs in and gets A's data.
-  const other = await browser.newContext({ ...test.info().project.use });
-  const b = await other.newPage();
-  await b.goto(u("/account?mode=signin"));
-  await b.getByLabel("Username").fill(username);
-  await b.getByLabel("Password", { exact: true }).fill("two devices password");
-  await b.getByRole("button", { name: "Sign in" }).click();
-  await expect(b.getByText("Signed in. Your saved progress is on this device now.")).toBeVisible();
-
-  const setTone = async (p: typeof page, tone: "Gentle" | "Direct") => {
-    await p.goto(u("/settings"));
-    await p.locator("summary", { hasText: "Content" }).click();
-    await p.getByRole("radiogroup", { name: "Tone" }).getByRole("radio", { name: tone }).click();
-    await expect(p.getByRole("radiogroup", { name: "Tone" }).getByRole("radio", { name: tone })).toHaveAttribute("aria-checked", "true");
-  };
-
-  // B opens Settings (syncing on load, nothing new yet). Then A changes and backs up, and B,
-  // still on the page it opened before A's backup, makes its own change.
-  await b.goto(u("/settings"));
-  await b.locator("summary", { hasText: "Program" }).click();
-  await setTone(page, "Direct");
-  await page.goto(u("/account"));
-  await page.getByRole("button", { name: "Back up now" }).click();
-  await expect(page.locator("p[role=status]")).toHaveText(/Backed up\.|Already up to date\./);
-  await b.getByRole("switch", { name: /Pause the course/ }).click();
-  await expect(b.getByRole("switch", { name: /Pause the course/ })).toBeChecked();
-  // Opening Account syncs: both changed, so B is asked instead of either copy being overwritten.
-  await b.goto(u("/account"));
-  await expect(b.getByText("This device and your account both changed since they last matched.")).toBeVisible();
-  await expect(b.getByRole("button", { name: "Back up now" })).toBeDisabled();
-
-  // B takes the account's copy: A's tone arrives, B's pause is gone.
-  await b.getByRole("button", { name: "Use the account’s copy" }).click();
-  await expect(b.getByText("Your account's copy is on this device now.")).toBeVisible();
-  await b.goto(u("/settings"));
-  await b.locator("summary", { hasText: "Content" }).click();
-  await expect(b.getByRole("radiogroup", { name: "Tone" }).getByRole("radio", { name: "Direct" })).toHaveAttribute("aria-checked", "true");
-  await other.close();
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page.locator("[data-account-email]")).toBeVisible();
+  await page.getByRole("button", { name: "Delete my account" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete account" }).click();
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+  expect(store.data).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("uh-account"))).toBeNull();
 });

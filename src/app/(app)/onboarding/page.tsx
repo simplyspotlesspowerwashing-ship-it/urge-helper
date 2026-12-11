@@ -7,7 +7,7 @@ import { ATTEMPTS, DURATION, ESCALATIONS, FREQUENCY, INTAKE_VALUES, LONGEST_STRE
 import { Button, ButtonLink, Card, Eyebrow, Progress, Screen, Segmented, TagPicker, TextInput, Tiles } from "@/components/ui";
 import { applyDisplay, getInstallPrompt, isStandalone, onInstallPromptChange, onboardingExit } from "@/components/shell";
 import { finishOnboarding } from "@/lib/actions";
-import { accountsAvailable } from "@/lib/account";
+import { accountsAvailable, getAccount } from "@/lib/account";
 import { generatePlan, TRACK_INFO } from "@/lib/plan";
 import { TIME_CHOICES } from "@content/program";
 import { patchSettings } from "@/lib/db";
@@ -151,7 +151,8 @@ export default function Onboarding() {
     await finishOnboarding(it, { dailyMinutes: d.dailyMinutes, track: d.track ?? plan.track, escalation: d.escalation, discreet: d.discreet });
     await patchSettings({ analytics });
     sessionStorage.removeItem(STORAGE_KEY);
-    router.replace(plan.severeDistress ? "/help?from=intake" : "/course?welcome=1");
+    // Right after the plan: offer an account (optional), unless support comes first or they're signed in already.
+    router.replace(plan.severeDistress ? "/help?from=intake" : accountsAvailable() && !getAccount() ? "/account?from=plan" : "/course?welcome=1");
     setTimeout(() => (onboardingExit.pending = false), 2000);
   };
 
@@ -180,7 +181,7 @@ export default function Onboarding() {
           <p className="mt-4 text-muted">The next screens take about 8 minutes. You can go back any time.</p>
           <Next onClick={next}>Start</Next>
           {accountsAvailable() && (
-            <ButtonLink href="/account?mode=signin" full tone="quiet" className="mt-2">
+            <ButtonLink href="/account" full tone="quiet" className="mt-2">
               I already have an account
             </ButtonLink>
           )}

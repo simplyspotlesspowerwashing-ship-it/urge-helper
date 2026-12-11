@@ -1,15 +1,19 @@
 /**
- * Accounts. The server never sees a password or anything a user wrote.
+ * Accounts: sign in with Google, back up progress, move it to another device.
  *
- * The browser turns the password into two keys: one proves who you are (sent here, stored only
- * as a scrypt hash) and one encrypts a random data key (never sent). Everything on the device is
- * encrypted with that data key before upload, so this store holds a username, password and
- * recovery-code verifiers, two wrapped copies of the data key, and one encrypted blob.
+ * Google proves who someone is with a signed ID token; we check its signature against Google's
+ * published keys, its audience (our client ID), issuer and expiry, and key the account on the
+ * token's subject ("sub"), which never changes for a Google account. We keep the email only to
+ * show which account is signed in.
+ *
+ * The backup is the device's data as JSON. It's encrypted at rest here with a server key
+ * (AES-256-GCM, ACCOUNT_DATA_KEY), so a leaked database copy is unreadable without that key. The
+ * server can read it, though; the privacy copy says so.
  *
  * Storage: Upstash Redis over REST when configured, an in-memory map otherwise (development and
  * tests only), the same as push.
  */
-import { randomBytes, scrypt as scryptCb, timingSafeEqual, createHash } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createPublicKey, randomBytes, verify as verifySig, type JsonWebKey } from "node:crypto";
 
 export interface KV {
   get(key: string): Promise<string | null>;
@@ -90,164 +94,193 @@ export function kvFromEnv(): KV {
   return url && token ? upstashKV(url, token) : memoryKV();
 }
 
-/* ---------------- Validation ---------------- */
+/* ---------------- Settings ---------------- */
 
-export const USERNAME = /^[a-z0-9][a-z0-9_.-]{2,31}$/;
-const HEX64 = /^[0-9a-f]{64}$/;
-const B64 = /^[A-Za-z0-9+/=_-]+$/;
-/** Largest encrypted blob accepted (base64 characters). */
+/** The OAuth client ID from Google Cloud. Public: the browser needs it for the button. */
+export const googleClientId = () => process.env.GOOGLE_CLIENT_ID?.trim() || "";
+
+/** Largest backup accepted (characters of JSON). */
 export const MAX_BLOB = 4 * 1024 * 1024;
 const SESSION_TTL = 60 * 60 * 24 * 180;
-const FAIL_LIMIT = 10;
-const FAIL_WINDOW = 15 * 60;
-
-export interface AccountRecord {
-  username: string;
-  /** scrypt(salt, auth) for the password and the recovery code. */
-  pw: { salt: string; hash: string };
-  rc: { salt: string; hash: string };
-  /** The data key, encrypted with the password key and with the recovery key (client-side). */
-  wrapped: string;
-  wrappedRecovery: string;
-  createdAt: number;
-}
-
-export interface DataRecord {
-  blob: string;
-  version: number;
-  updatedAt: number;
-}
+const ISSUERS = ["accounts.google.com", "https://accounts.google.com"];
+const SKEW = 60;
 
 export type Result<T> = { ok: true; value: T } | { ok: false; status: number; error: string };
 const fail = (status: number, error: string) => ({ ok: false, status, error }) as const;
 const ok = <T,>(value: T) => ({ ok: true, value }) as const;
 
-const isWrapped = (s: unknown): s is string => typeof s === "string" && s.length > 20 && s.length < 400 && B64.test(s);
-
-function scrypt(secret: string, salt: string): Promise<string> {
-  return new Promise((resolve, reject) =>
-    scryptCb(secret, salt, 32, { N: 16384, r: 8, p: 1 }, (err, key) => (err ? reject(err) : resolve(key.toString("hex")))),
-  );
+export interface AccountRecord {
+  sub: string;
+  email: string;
+  createdAt: number;
 }
 
-async function verifier(secret: string) {
-  const salt = randomBytes(16).toString("hex");
-  return { salt, hash: await scrypt(secret, salt) };
-}
-
-async function matches(secret: string, v: { salt: string; hash: string }) {
-  const got = Buffer.from(await scrypt(secret, v.salt), "hex");
-  const want = Buffer.from(v.hash, "hex");
-  return got.length === want.length && timingSafeEqual(got, want);
+export interface DataRecord {
+  /** The backup, sealed with the server key: base64url(iv | ciphertext | tag). */
+  sealed: string;
+  version: number;
+  updatedAt: number;
 }
 
 const tokenHash = (t: string) => createHash("sha256").update(t).digest("hex");
 const keys = {
-  account: (u: string) => `uh:acct:${u}`,
-  data: (u: string) => `uh:data:${u}`,
-  session: (t: string) => `uh:sess:${tokenHash(t)}`,
-  fails: (u: string) => `uh:fail:${u}`,
+  account: (sub: string) => `uh:g:acct:${sub}`,
+  data: (sub: string) => `uh:g:data:${sub}`,
+  session: (t: string) => `uh:g:sess:${tokenHash(t)}`,
 };
 
-async function newSession(kv: KV, username: string): Promise<string> {
+/* ---------------- Google ID tokens ---------------- */
+
+type Jwk = JsonWebKey & { kid?: string };
+export type KeySource = () => Promise<Jwk[]>;
+
+let cachedKeys: { keys: Jwk[]; until: number } | null = null;
+/** Google's signing keys, cached for as long as Google's Cache-Control says. */
+export const googleKeys: KeySource = async () => {
+  if (cachedKeys && cachedKeys.until > Date.now()) return cachedKeys.keys;
+  const res = await fetch("https://www.googleapis.com/oauth2/v3/certs");
+  if (!res.ok) throw new Error(`Google keys: ${res.status}`);
+  const maxAge = Number(/max-age=(\d+)/.exec(res.headers.get("cache-control") ?? "")?.[1] ?? 3600);
+  const { keys: k } = (await res.json()) as { keys: Jwk[] };
+  cachedKeys = { keys: k, until: Date.now() + Math.min(maxAge, 86400) * 1000 };
+  return k;
+};
+
+const b64url = (s: string) => Buffer.from(s, "base64url");
+
+export interface GoogleIdentity {
+  sub: string;
+  email: string;
+}
+
+/** Checks a Google ID token. Returns who it's for, or a reason it was refused. */
+export async function verifyGoogleToken(token: string, clientId: string, getKeys: KeySource = googleKeys, now = Date.now()): Promise<Result<GoogleIdentity>> {
+  if (!clientId) return fail(503, "Google sign-in isn't set up on this server yet.");
+  const parts = token.split(".");
+  if (parts.length !== 3 || token.length > 4096) return fail(400, "bad request");
+  let header: { alg?: string; kid?: string };
+  let claims: { iss?: string; aud?: string; sub?: string; email?: string; exp?: number; iat?: number };
+  try {
+    header = JSON.parse(b64url(parts[0]).toString("utf8"));
+    claims = JSON.parse(b64url(parts[1]).toString("utf8"));
+  } catch {
+    return fail(400, "bad request");
+  }
+  if (header.alg !== "RS256" || !header.kid) return fail(401, "That sign-in didn't check out. Try again.");
+  const jwk = (await getKeys()).find((k) => k.kid === header.kid);
+  if (!jwk) return fail(401, "That sign-in didn't check out. Try again.");
+  const signed = verifySig("RSA-SHA256", Buffer.from(`${parts[0]}.${parts[1]}`), createPublicKey({ key: jwk, format: "jwk" }), b64url(parts[2]));
+  if (!signed) return fail(401, "That sign-in didn't check out. Try again.");
+  const t = now / 1000;
+  if (!claims.iss || !ISSUERS.includes(claims.iss) || claims.aud !== clientId) return fail(401, "That sign-in didn't check out. Try again.");
+  if (typeof claims.exp !== "number" || claims.exp + SKEW < t) return fail(401, "That sign-in expired. Try again.");
+  if (typeof claims.iat === "number" && claims.iat - SKEW > t) return fail(401, "That sign-in didn't check out. Try again.");
+  if (typeof claims.sub !== "string" || !/^[0-9A-Za-z_-]{1,255}$/.test(claims.sub)) return fail(401, "That sign-in didn't check out. Try again.");
+  return ok({ sub: claims.sub, email: typeof claims.email === "string" ? claims.email.slice(0, 320) : "" });
+}
+
+/* ---------------- Encryption at rest ---------------- */
+
+let devKey: Buffer | null = null;
+/** ACCOUNT_DATA_KEY: 32 random bytes, base64. Without it (development, tests) a per-process key is used. */
+export function dataKey(): Buffer | null {
+  const raw = process.env.ACCOUNT_DATA_KEY?.trim();
+  if (raw) {
+    const k = Buffer.from(raw, "base64");
+    return k.length === 32 ? k : null;
+  }
+  // Real storage without a real key would lose every backup on restart: refuse instead.
+  if (process.env.UPSTASH_REDIS_REST_URL) return null;
+  return (devKey ??= randomBytes(32));
+}
+
+export function seal(key: Buffer, text: string): string {
+  const iv = randomBytes(12);
+  const c = createCipheriv("aes-256-gcm", key, iv);
+  const ct = Buffer.concat([c.update(text, "utf8"), c.final()]);
+  return Buffer.concat([iv, ct, c.getAuthTag()]).toString("base64url");
+}
+
+export function unseal(key: Buffer, sealed: string): string {
+  const b = Buffer.from(sealed, "base64url");
+  const d = createDecipheriv("aes-256-gcm", key, b.subarray(0, 12));
+  d.setAuthTag(b.subarray(b.length - 16));
+  return Buffer.concat([d.update(b.subarray(12, b.length - 16)), d.final()]).toString("utf8");
+}
+
+/* ---------------- Sessions ---------------- */
+
+async function newSession(kv: KV, sub: string): Promise<string> {
   const token = randomBytes(32).toString("base64url");
-  await kv.set(keys.session(token), username, SESSION_TTL);
+  await kv.set(keys.session(token), sub, SESSION_TTL);
   return token;
 }
 
-/** The username a bearer token belongs to, or null. */
+const bearer = (authorization: string | null) => /^Bearer ([A-Za-z0-9_-]{20,100})$/.exec(authorization ?? "")?.[1] ?? null;
+
+/** The account a bearer token belongs to, or null. */
 export async function sessionUser(kv: KV, authorization: string | null): Promise<string | null> {
-  const m = /^Bearer ([A-Za-z0-9_-]{20,100})$/.exec(authorization ?? "");
-  if (!m) return null;
-  return kv.get(keys.session(m[1]));
+  const t = bearer(authorization);
+  return t ? kv.get(keys.session(t)) : null;
 }
 
-async function loadAccount(kv: KV, username: string): Promise<AccountRecord | null> {
-  const raw = await kv.get(keys.account(username));
+async function loadAccount(kv: KV, sub: string): Promise<AccountRecord | null> {
+  const raw = await kv.get(keys.account(sub));
   return raw ? (JSON.parse(raw) as AccountRecord) : null;
 }
 
 /* ---------------- Operations ---------------- */
 
-export async function register(kv: KV, body: Record<string, unknown>): Promise<Result<{ token: string }>> {
-  const { username, auth, recoveryAuth, wrapped, wrappedRecovery } = body;
-  if (typeof username !== "string" || !USERNAME.test(username)) return fail(400, "Usernames are 3 to 32 letters, numbers, dots, dashes or underscores.");
-  if (typeof auth !== "string" || !HEX64.test(auth) || typeof recoveryAuth !== "string" || !HEX64.test(recoveryAuth)) return fail(400, "bad request");
-  if (!isWrapped(wrapped) || !isWrapped(wrappedRecovery)) return fail(400, "bad request");
-  const rec: AccountRecord = { username, pw: await verifier(auth), rc: await verifier(recoveryAuth), wrapped, wrappedRecovery, createdAt: Date.now() };
-  if (!(await kv.setNew(keys.account(username), JSON.stringify(rec)))) return fail(409, "That username is taken.");
-  return ok({ token: await newSession(kv, username) });
+/** Signs in with a Google ID token, creating the account the first time. */
+export async function googleSignIn(kv: KV, body: Record<string, unknown>, getKeys: KeySource = googleKeys): Promise<Result<{ token: string; email: string; created: boolean }>> {
+  const { credential } = body;
+  if (typeof credential !== "string") return fail(400, "bad request");
+  const who = await verifyGoogleToken(credential, googleClientId(), getKeys);
+  if (!who.ok) return who;
+  const { sub, email } = who.value;
+  const existing = await loadAccount(kv, sub);
+  const rec: AccountRecord = { sub, email, createdAt: existing?.createdAt ?? Date.now() };
+  await kv.set(keys.account(sub), JSON.stringify(rec));
+  return ok({ token: await newSession(kv, sub), email, created: !existing });
 }
 
-async function throttled(kv: KV, username: string): Promise<boolean> {
-  const n = Number((await kv.get(keys.fails(username))) ?? 0);
-  return n >= FAIL_LIMIT;
-}
-
-export async function login(kv: KV, body: Record<string, unknown>): Promise<Result<{ token: string; wrapped: string }>> {
-  const { username, auth } = body;
-  if (typeof username !== "string" || !USERNAME.test(username) || typeof auth !== "string" || !HEX64.test(auth)) return fail(400, "bad request");
-  if (await throttled(kv, username)) return fail(429, "Too many tries. Wait 15 minutes and try again.");
-  const acct = await loadAccount(kv, username);
-  // Same answer for an unknown user and a wrong password.
-  if (!acct || !(await matches(auth, acct.pw))) {
-    await kv.incr(keys.fails(username), FAIL_WINDOW);
-    return fail(401, "That username and password don't match.");
+export async function getData(kv: KV, sub: string): Promise<Result<{ text: string; version: number; updatedAt: number } | null>> {
+  if (!(await loadAccount(kv, sub))) return fail(404, "not found");
+  const raw = await kv.get(keys.data(sub));
+  if (!raw) return ok(null);
+  const key = dataKey();
+  if (!key) return fail(500, "Backups aren't set up correctly on this server.");
+  const rec = JSON.parse(raw) as DataRecord;
+  try {
+    return ok({ text: unseal(key, rec.sealed), version: rec.version, updatedAt: rec.updatedAt });
+  } catch {
+    return fail(500, "The saved backup couldn't be read.");
   }
-  await kv.del(keys.fails(username));
-  return ok({ token: await newSession(kv, username), wrapped: acct.wrapped });
 }
 
-/** Signs in with the recovery code; the client must then set a new password. */
-export async function recover(kv: KV, body: Record<string, unknown>): Promise<Result<{ token: string; wrappedRecovery: string }>> {
-  const { username, recoveryAuth } = body;
-  if (typeof username !== "string" || !USERNAME.test(username) || typeof recoveryAuth !== "string" || !HEX64.test(recoveryAuth)) return fail(400, "bad request");
-  if (await throttled(kv, username)) return fail(429, "Too many tries. Wait 15 minutes and try again.");
-  const acct = await loadAccount(kv, username);
-  if (!acct || !(await matches(recoveryAuth, acct.rc))) {
-    await kv.incr(keys.fails(username), FAIL_WINDOW);
-    return fail(401, "That username and recovery code don't match.");
-  }
-  await kv.del(keys.fails(username));
-  return ok({ token: await newSession(kv, username), wrappedRecovery: acct.wrappedRecovery });
-}
-
-export async function changePassword(kv: KV, username: string, body: Record<string, unknown>): Promise<Result<true>> {
-  const { auth, wrapped } = body;
-  if (typeof auth !== "string" || !HEX64.test(auth) || !isWrapped(wrapped)) return fail(400, "bad request");
-  const acct = await loadAccount(kv, username);
-  if (!acct) return fail(404, "not found");
-  await kv.set(keys.account(username), JSON.stringify({ ...acct, pw: await verifier(auth), wrapped }));
-  return ok(true);
-}
-
-export async function getData(kv: KV, username: string): Promise<Result<DataRecord | null>> {
-  if (!(await loadAccount(kv, username))) return fail(404, "not found");
-  const raw = await kv.get(keys.data(username));
-  return ok(raw ? (JSON.parse(raw) as DataRecord) : null);
-}
-
-/** Saves the encrypted blob. baseVersion must match the stored version, so two devices can't silently overwrite each other. */
-export async function putData(kv: KV, username: string, body: Record<string, unknown>): Promise<Result<{ version: number }>> {
-  const { blob, baseVersion, force } = body;
-  if (typeof blob !== "string" || !blob.length || blob.length > MAX_BLOB || !B64.test(blob)) return fail(400, "bad request");
+/** Saves the backup. baseVersion must match the stored version, so two devices can't silently overwrite each other. */
+export async function putData(kv: KV, sub: string, body: Record<string, unknown>): Promise<Result<{ version: number }>> {
+  const { text, baseVersion, force } = body;
+  if (typeof text !== "string" || !text.length || text.length > MAX_BLOB) return fail(400, "bad request");
   // A session can outlive its account (deleted on another device): don't recreate the data.
-  if (!(await loadAccount(kv, username))) return fail(404, "not found");
-  const cur = await getData(kv, username);
-  const version = cur.ok && cur.value ? cur.value.version : 0;
+  if (!(await loadAccount(kv, sub))) return fail(404, "not found");
+  const key = dataKey();
+  if (!key) return fail(500, "Backups aren't set up correctly on this server.");
+  const raw = await kv.get(keys.data(sub));
+  const version = raw ? (JSON.parse(raw) as DataRecord).version : 0;
   if (force !== true && baseVersion !== version) return fail(409, "conflict");
-  const next: DataRecord = { blob, version: version + 1, updatedAt: Date.now() };
-  await kv.set(keys.data(username), JSON.stringify(next));
+  const next: DataRecord = { sealed: seal(key, text), version: version + 1, updatedAt: Date.now() };
+  await kv.set(keys.data(sub), JSON.stringify(next));
   return ok({ version: next.version });
 }
 
 export async function logout(kv: KV, authorization: string | null): Promise<void> {
-  const m = /^Bearer ([A-Za-z0-9_-]{20,100})$/.exec(authorization ?? "");
-  if (m) await kv.del(keys.session(m[1]));
+  const t = bearer(authorization);
+  if (t) await kv.del(keys.session(t));
 }
 
-export async function deleteAccount(kv: KV, username: string, authorization: string | null): Promise<void> {
-  await kv.del(keys.account(username));
-  await kv.del(keys.data(username));
+export async function deleteAccount(kv: KV, sub: string, authorization: string | null): Promise<void> {
+  await kv.del(keys.account(sub));
+  await kv.del(keys.data(sub));
   await logout(kv, authorization);
 }

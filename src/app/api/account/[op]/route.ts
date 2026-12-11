@@ -1,4 +1,4 @@
-import { MAX_BLOB, changePassword, deleteAccount, getData, kvFromEnv, login, logout, putData, recover, register, sessionUser, type Result } from "@/server/accounts";
+import { MAX_BLOB, deleteAccount, getData, googleClientId, googleSignIn, kvFromEnv, logout, putData, sessionUser, type Result } from "@/server/accounts";
 
 const MAX_BODY = MAX_BLOB + 1024;
 
@@ -13,8 +13,10 @@ async function body(req: Request): Promise<Record<string, unknown> | null> {
   }
 }
 
+const noStore = { "Cache-Control": "no-store" };
+
 function reply<T>(r: Result<T>) {
-  return r.ok ? Response.json({ ok: true, ...(typeof r.value === "object" ? r.value : {}) }, { headers: { "Cache-Control": "no-store" } }) : Response.json({ error: r.error }, { status: r.status });
+  return r.ok ? Response.json({ ok: true, ...(typeof r.value === "object" ? r.value : {}) }, { headers: noStore }) : Response.json({ error: r.error }, { status: r.status, headers: noStore });
 }
 
 const bad = () => Response.json({ error: "bad request" }, { status: 400 });
@@ -22,7 +24,7 @@ const unauthorized = () => Response.json({ error: "Signed out. Sign in again." }
 
 type Ctx = { params: Promise<{ op: string }> };
 
-/** Account operations. Everything a user wrote arrives already encrypted. */
+/** Account operations: Google sign-in, backup upload, sign-out, delete. */
 export async function POST(req: Request, { params }: Ctx) {
   const { op } = await params;
   const kv = kvFromEnv();
@@ -33,12 +35,9 @@ export async function POST(req: Request, { params }: Ctx) {
   }
   const b = await body(req);
   if (!b) return bad();
-  if (op === "register") return reply(await register(kv, b));
-  if (op === "login") return reply(await login(kv, b));
-  if (op === "recover") return reply(await recover(kv, b));
+  if (op === "google") return reply(await googleSignIn(kv, b));
   const user = await sessionUser(kv, auth);
   if (!user) return unauthorized();
-  if (op === "password") return reply(await changePassword(kv, user, b));
   if (op === "data") return reply(await putData(kv, user, b));
   if (op === "delete") {
     await deleteAccount(kv, user, auth);
@@ -50,13 +49,15 @@ export async function POST(req: Request, { params }: Ctx) {
 export async function GET(req: Request, { params }: Ctx) {
   const { op } = await params;
   const kv = kvFromEnv();
-  if (op === "health") return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+  if (op === "health") return Response.json({ ok: true }, { headers: noStore });
+  // The Google client ID is read at run time, so adding it on the host needs no rebuild.
+  if (op === "config") return Response.json({ googleClientId: googleClientId() || null }, { headers: noStore });
   const user = await sessionUser(kv, req.headers.get("authorization"));
   if (!user) return unauthorized();
   if (op === "data") {
     const r = await getData(kv, user);
     if (!r.ok) return reply(r);
-    return Response.json({ ok: true, username: user, data: r.value }, { headers: { "Cache-Control": "no-store" } });
+    return Response.json({ ok: true, data: r.value }, { headers: noStore });
   }
   return Response.json({ error: "not found" }, { status: 404 });
 }

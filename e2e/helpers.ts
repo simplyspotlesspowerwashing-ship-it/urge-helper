@@ -24,6 +24,9 @@ export async function onboard(page: Page, opts: { reasons?: string; minutes?: 5 
   await page.getByRole("button", { name: "Continue" }).click(); // discreet
   await page.getByRole("button", { name: /I'll do it later|Continue/ }).click(); // install
   await page.getByRole("button", { name: "No, thanks" }).click();
+  // Straight after the plan, an account is offered (optional).
+  await expect(page).toHaveURL(/\/(account|course)/);
+  if (/\/account/.test(page.url())) await page.getByRole("button", { name: "Not now" }).click();
   await expect(page).toHaveURL(/\/course/);
   await expect(page.getByText("Your plan is ready.")).toBeVisible();
 }

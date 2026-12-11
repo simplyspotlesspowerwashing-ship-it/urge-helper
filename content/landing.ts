@@ -13,7 +13,7 @@ export const LANDING = {
     { title: "Ride out urges", body: "Tap Urge on any screen. It works offline and walks you through what you've practiced: move, your best skill, your reasons, your plan." },
   ],
   privacyPoints: [
-    "Backups are encrypted on your device before they're sent, so they can't be read on our servers.",
+    "Accounts are optional. Sign in with Google to back up your progress; backups are stored encrypted and used only to restore it.",
     "Everything you enter is stored on this device. Export it or delete it any time.",
     "What you write is never shared or sold.",
     "Anonymous usage counts only if you say yes, and never anything you write.",

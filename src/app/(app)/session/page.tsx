@@ -16,7 +16,6 @@ import { Exercise } from "@/components/exercises";
 import { LessonCardView, LightIcon, LightPop } from "@/components/lesson-cards";
 import { PpcsForm } from "@/components/ppcs";
 import { PracticeBlock } from "@/components/practice-block";
-import { AccountPrompt } from "@/components/account-sync";
 import { useAppData } from "@/components/shell";
 import { awardLight, completeUnit, markHalfDone, openChest, saveScore, saveWeeklyAnswers, setMissionDone, skipMissionFollowUp } from "@/lib/actions";
 import { DAILY_LEVELS, unitTitle } from "@/lib/calendar";
@@ -980,7 +979,6 @@ function ProgramEnd({ day, unit, gained, moduleDone, onAgain }: { day: ProgramDa
         </div>
       )}
 
-      {day.module === 1 && day.n === 1 && <AccountPrompt />}
 
       {day.n === 0 && tomorrow ? (
         <Card className="mt-6 text-left">

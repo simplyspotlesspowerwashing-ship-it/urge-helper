@@ -54,7 +54,7 @@ export default function Landing() {
           <div className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2">
             <Point title="A slip doesn't reset you">Your total clean days never go back to zero. When a lapse happens, the course helps you look at what led up to it, as information rather than failure.</Point>
             <Point title="Quit or cut back">You choose the goal. The plan, the check-ins, and the progress you see all follow it.</Point>
-            <Point title="Private by default">What you write stays private. You can export or erase it in two taps, and backups are encrypted on your phone before they&rsquo;re sent.</Point>
+            <Point title="Private by default">What you write stays private. You can export or erase it in two taps. Backups are optional and stored encrypted.</Point>
             <Point title="Works offline, discreetly">Add it to your home screen and it opens full screen, with or without signal. The icon is just &ldquo;Helper&rdquo; with a leaf.</Point>
           </div>
         </section>
@@ -72,7 +72,7 @@ export default function Landing() {
               </Faq>
               <Faq q="What does it cost?">The program is free: every lesson, skill, and check-in.</Faq>
               <Faq q="Can anyone see what I write?">
-                No. What you write is stored in your browser on this device. Backups are encrypted on your device first, so the server only holds a locked copy it can&rsquo;t read. You can add a PIN, export a copy, or delete it all from the Me tab.
+                What you write is stored in your browser on this device. If you choose to sign in with Google, a backup is kept on our server, stored encrypted, used only to restore your progress, and never shared or sold. You can add a PIN, export a copy, or delete it all, account included, from the Me tab.
               </Faq>
               <Faq q="How much time does it take?">
                 About 8 minutes to set up. Then a level of a few minutes a day, up to three if you want to move faster, and two 30-second check-ins.

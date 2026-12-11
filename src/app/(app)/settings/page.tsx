@@ -40,22 +40,17 @@ const EVENT_LIST: { name: EventName; what: string }[] = [
 function DeleteAccountNote() {
   const account = useAccount();
   if (!account) return null;
-  return <p className="mt-2 text-[0.9375rem] text-muted">It also signs this device out. Your account&rsquo;s encrypted backup stays; sign in again to bring it back, or delete the account on the Account page.</p>;
+  return <p className="mt-2 text-[0.9375rem] text-muted">It also signs this device out. Your account&rsquo;s backup stays; sign in again to bring it back, or delete the account on the Account page.</p>;
 }
 
 function AccountGroup() {
   const account = useAccount();
   return (
-    <Group title="Account" id="account" summary={account ? `Signed in as ${account.username}` : "Not signed in · optional"}>
-      <p className="text-[0.9375rem] text-muted">An account backs up your progress, encrypted on this device first, and moves it to a new phone. No email needed.</p>
+    <Group title="Account" id="account" summary={account ? `Signed in as ${account.email}` : "Not signed in · optional"}>
+      <p className="text-[0.9375rem] text-muted">Sign in with Google to back up your progress and move it to a new phone. Optional.</p>
       <ButtonLink href="/account" full tone={account ? "secondary" : "primary"}>
-        {account ? "Manage account" : "Create an account"}
+        {account ? "Manage account" : "Sign in with Google"}
       </ButtonLink>
-      {!account && (
-        <ButtonLink href="/account?mode=signin" full tone="quiet">
-          I already have one
-        </ButtonLink>
-      )}
     </Group>
   );
 }
