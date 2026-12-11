@@ -2,7 +2,7 @@
  * Illustrations and icons. Milestone scenes live in scenes.tsx; the check-in header
  * art is here. Nothing in any image reveals what the app is for.
  */
-import { ChartLineUp, Flame, House, Lifebuoy, Path, Sun, Toolbox, User, Waves } from "@phosphor-icons/react/dist/ssr";
+import { ChartLineUp, Compass, Flame, House, Lifebuoy, Path, Sun, Toolbox, User, Waves } from "@phosphor-icons/react/dist/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 
 
@@ -126,9 +126,9 @@ export function LeafIcon({ size = 28, className = "" }: { size?: number; classNa
   );
 }
 
-export type TabIconName = "today" | "course" | "tools" | "progress" | "me";
+export type TabIconName = "today" | "course" | "explore" | "tools" | "progress" | "me";
 
-const TAB_ICONS: Record<TabIconName, PhosphorIcon> = { today: House, course: Path, tools: Toolbox, progress: ChartLineUp, me: User };
+const TAB_ICONS: Record<TabIconName, PhosphorIcon> = { today: House, course: Path, explore: Compass, tools: Toolbox, progress: ChartLineUp, me: User };
 
 export function TabIcon({ name, active, size = 26 }: { name: TabIconName; active: boolean; size?: number }) {
   const I = TAB_ICONS[name];

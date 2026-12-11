@@ -2,7 +2,7 @@
 /** Me: the dashboard (clean days, today, this week, your reason), then everything else. */
 import Link from "next/link";
 import { useEffect } from "react";
-import { Barbell, Flask, GearSix, Lifebuoy, UserCircle } from "@phosphor-icons/react/dist/ssr";
+import { Flask, GearSix, Lifebuoy, UserCircle } from "@phosphor-icons/react/dist/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { Card, Screen } from "@/components/ui";
 import { Dashboard } from "@/components/dashboard";
@@ -38,7 +38,6 @@ export default function Me() {
       <Dashboard />
       <h2 className="mt-8 text-[0.8125rem] font-bold tracking-wider text-muted uppercase">More</h2>
       <Card className="mt-2 overflow-hidden border-2 border-line p-0!">
-        <LinkRow href="/tools" icon={Barbell} title="Practice tools" sub="Every skill from the course, any time" />
         <LinkRow href="/account" icon={UserCircle} title="Account" sub="Optional backup with Google sign-in" />
         <LinkRow href="/help" icon={Lifebuoy} title="Help and support" sub="Finding a therapist, and people to talk to" />
         <LinkRow href="/science" icon={Flask} title="The science" sub="Every method and its source" />

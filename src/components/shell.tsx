@@ -253,6 +253,7 @@ export function QuickHideButton() {
 
 const TABS: { href: string; label: string; icon: TabIconName }[] = [
   { href: "/course", label: "Learn", icon: "course" },
+  { href: "/explore", label: "Explore", icon: "explore" },
   { href: "/me", label: "Me", icon: "me" },
 ];
 
@@ -264,7 +265,7 @@ const TAB_SECTIONS: Record<string, string> = {
   "/booster": "/course",
   "/rescore": "/me",
   "/progress": "/me",
-  "/tools": "/me",
+  "/tools": "/explore",
   "/checkin": "/me",
   "/catchup": "/course",
   "/today": "/course",

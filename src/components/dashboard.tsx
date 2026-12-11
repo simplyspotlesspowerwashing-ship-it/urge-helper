@@ -83,7 +83,7 @@ export function Dashboard() {
       <Hero total={d.totalClean} light={d.light} units={grad ? "Done" : `${modulesDone}/6`} />
 
       <nav aria-label="Quick actions" className="mt-5 grid grid-cols-4 gap-2">
-        <Quick href="/tools?practice=boxBreathing" icon={Wind} label="Breathe" tint="tide" />
+        <Quick href="/explore/practice?id=boxBreathing" icon={Wind} label="Breathe" tint="tide" />
         <Quick href="/plan" icon={Compass} label="My plan" tint="dawn" />
         <Quick href="/progress" icon={ChartLineUp} label="Progress" tint="mist" />
         <Quick href="/learn" icon={BookOpen} label="Lessons" tint="ember" />

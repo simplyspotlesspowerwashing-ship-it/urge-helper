@@ -1309,6 +1309,15 @@ Optional. Offered once, right after the plan is made (the screen after the last 
 - Without `GOOGLE_CLIENT_ID` the page says Google sign-in isn't switched on yet. Static previews (GitHub Pages, the artifact) have no server: the Account page says so and nothing is sent anywhere.
 - Setup: `docs/GOOGLE_SIGNIN.md`.
 
+## Explore
+
+A bottom tab between Learn and Me: an open library, separate from the plan. Nothing in it is required, unlocked by the course, or counted as plan progress. Content lives in `content/explore.ts`.
+
+- Practice coping skills: urge surfing, box breathing, move, delay, change the scene, reach out, thought check, self-compassion, body scan. Each has a page with why it works (with a source where one applies) and when to use it, then the same exercise the Urge button runs. Practice is logged as before, so it still feeds the Urge button's skill ranking. Any of these can be practiced from day 1; the review rotation still needs the skill unlocked in the course. Stats, favorites and hiding moved to "Your skills" (`/tools`), linked from here. The Me tab no longer lists practice tools; the dashboard's Breathe shortcut opens the box breathing page.
+- Learn how it works: short reads (2–3 minutes), in any order, filterable by topic (Your brain; Myths, checked; Habits and change; Mind and calm). Each ends with "The short version", an optional skill to try, and its sources as DOI links. Which reads were opened is kept on the device only (`uh-explore-read`), not in the backup.
+- Watch and listen: talks and podcast episodes by researchers, opened in a new tab.
+- Rules for adding content: every claim traces to a peer-reviewed source listed with the read; every DOI must resolve and every link must be checked to exist; state limits of a study (sample, correlation vs cause) where a claim is often overstated; course copy rules apply (no named course trial, banned words); no sources from self-help "reboot" communities. `src/lib/__tests__/explore.test.ts` checks structure, DOI format and banned words.
+
 ## Practice blocks
 
 Asked on the plan screen and changeable in Settings: "How much time can you give most days?" 5, 10 or 20 minutes (default 10). Every day keeps the same core (about 3 to 5 minutes). 10 minutes adds one practice block after the exercise; 20 adds three. Blocks come from `content/program/practice.ts`, scheduled per day so each skill is practiced on spaced days:

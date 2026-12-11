@@ -47,8 +47,8 @@ test("urge review: rating drops to a win and is logged", async ({ page }) => {
   await page.getByRole("radio", { name: "3" }).click();
   await expect(page.getByText("That’s a win. Logged.")).toBeVisible();
   await page.getByRole("link", { name: "Done" }).click();
-  // Two tabs: Learn and Me. Progress is reached from Me.
-  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveCount(2);
+  // Three tabs: Learn, Explore and Me. Progress is reached from Me.
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveText(["Learn", "Explore", "Me"]);
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Me" }).click();
   await page.getByRole("navigation", { name: "Quick actions" }).getByRole("link", { name: "Progress" }).click();
   await expect(page.getByText(/urges? ridden out/)).toBeVisible();

@@ -61,8 +61,8 @@ export default function Tools() {
 
   return (
     <Screen className="pt-6 pb-40">
-      <BackLink href="/me">Me</BackLink>
-      <PageTitle sub="Practice while calm, so they're ready when an urge shows up.">Tools</PageTitle>
+      <BackLink href="/explore">Explore</BackLink>
+      <PageTitle sub="How each skill has worked for you. Star the ones you like; hide the ones you don't, and the Urge button stops offering them.">Your skills</PageTitle>
       {done && (
         <Card tint="tide" className="mt-4" as="div">
           <p role="status">
