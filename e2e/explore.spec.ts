@@ -13,23 +13,39 @@ test("Explore: a tab of its own with practice, reads in any order, and outside l
   await expect(page.locator("[data-explore-practice] li")).toHaveCount(9);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/explore.png`, fullPage: true });
 
-  // Filtering by topic narrows the reads; All brings them back.
+  // Reads start collapsed; Show all opens the rest; a topic filter narrows and collapses again.
   const reads = page.locator("[data-explore-reads] li");
+  await expect(reads).toHaveCount(4);
+  await page.getByRole("button", { name: /^Show all \d+ reads$/ }).click();
   const total = await reads.count();
+  expect(total).toBeGreaterThan(10);
+  await page.getByRole("button", { name: "Show fewer" }).click();
+  await expect(reads).toHaveCount(4);
   await page.getByRole("button", { name: "Myths, checked" }).click();
+  await expect(reads).toHaveCount(4);
+  await page.getByRole("button", { name: /^Show all \d+ reads$/ }).click();
   const myths = await reads.count();
-  expect(myths).toBeGreaterThan(1);
+  expect(myths).toBeGreaterThan(4);
   expect(myths).toBeLessThan(total);
-  await page.getByRole("button", { name: "All" }).click();
-  await expect(reads).toHaveCount(total);
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await expect(reads).toHaveCount(4);
 
-  // Outside links open in a new tab.
+  // Media: videos first, three at a time; podcasts and studies behind their own buttons. All open in a new tab.
   const media = page.locator("[data-explore-media] a");
-  expect(await media.count()).toBeGreaterThan(3);
+  await expect(media).toHaveCount(3);
+  await page.getByRole("button", { name: /^Show all \d+ videos$/ }).click();
+  expect(await media.count()).toBeGreaterThan(8);
+  await page.getByRole("button", { name: /Listen/ }).click();
+  await expect(media).toHaveCount(3);
+  await page.getByRole("button", { name: /Read the studies/ }).click();
+  await page.getByRole("button", { name: /^Show all \d+ studies$/ }).click();
+  expect(await media.count()).toBeGreaterThanOrEqual(10);
+  await expect(page.getByText("Worth knowing:").first()).toBeVisible();
   for (const a of await media.all()) {
     await expect(a).toHaveAttribute("target", "_blank");
     await expect(a).toHaveAttribute("rel", /noopener/);
   }
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/explore-studies.png`, fullPage: true });
 
   // A read: article, short version, sources; marked as read when you come back.
   await page.getByRole("link", { name: /Dopamine is about wanting, not liking/ }).click();

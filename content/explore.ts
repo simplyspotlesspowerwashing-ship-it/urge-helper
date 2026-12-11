@@ -359,72 +359,277 @@ export const COPING: { id: SkillId; why: string; when: string; source?: Source }
 ];
 
 export interface Media {
-  kind: "video" | "podcast" | "article";
+  kind: "video" | "podcast" | "study";
   title: string;
+  /** Speaker and channel, or the citation for a study. */
   who: string;
-  length: string;
+  /** Running time, where it could be confirmed. Studies have none. */
+  minutes?: number;
   why: string;
+  /** What to keep in mind: limits of the evidence, or where the source overstates. */
+  note?: string;
   href: string;
 }
 
-/** Talks and episodes, checked to exist. Picked for accuracy and for being worth the time. */
+const pmc = (id: string) => `https://pmc.ncbi.nlm.nih.gov/articles/PMC${id}/`;
+
+/**
+ * Talks, episodes and free full-text studies. Every link was checked to exist (YouTube oEmbed,
+ * the page itself, or an index where the site blocks automated checks), and every speaker is
+ * the researcher behind the work or a recognized expert in it. Notes flag where a source says
+ * more than its evidence supports.
+ */
 export const MEDIA: Media[] = [
+  // Videos
   {
     kind: "video",
     title: "A simple way to break a bad habit",
-    who: "Judson Brewer, psychiatrist and researcher · TED",
-    length: "9 min",
-    why: "How curiosity about a craving, instead of fighting it, can loosen a habit. The idea behind urge surfing.",
+    who: "Judson Brewer, psychiatrist and mindfulness researcher · TED",
+    minutes: 9,
+    why: "How getting curious about a craving, instead of fighting it, loosens a habit's hold. The idea behind urge surfing.",
     href: "https://www.youtube.com/watch?v=-moW9jvvMr4",
   },
   {
     kind: "video",
     title: "Dopamine jackpot! The science of pleasure",
     who: "Robert Sapolsky, Stanford neuroscientist · FORA.tv",
-    length: "4 min",
-    why: "A short, funny explanation of why dopamine is about anticipation, and why \"maybe\" is so powerful.",
+    minutes: 5,
+    why: "A short, funny explanation of why dopamine tracks anticipation, and why \"maybe\" is so powerful.",
     href: "https://www.youtube.com/watch?v=axrywDP9Ii0",
+  },
+  {
+    kind: "video",
+    title: "The difference between a \"like\" and a \"want\"",
+    who: "Kent Berridge, University of Michigan neuroscientist · Neurocracy",
+    minutes: 16,
+    why: "The researcher who discovered the wanting and liking split explains it himself, in plain words.",
+    href: "https://www.youtube.com/watch?v=RZIUCuTTEjs",
+  },
+  {
+    kind: "video",
+    title: "Delight, desire, and dread: generators in the brain",
+    who: "Kent Berridge · Cornell University lecture",
+    minutes: 79,
+    why: "The full lecture version, for when you want the depth: the experiments behind wanting vs liking and what they mean for addiction.",
+    note: "A university lecture. Some parts are technical.",
+    href: "https://www.youtube.com/watch?v=hrf8FlVoR_I",
+  },
+  {
+    kind: "video",
+    title: "Why do our brains get addicted?",
+    who: "Nora Volkow, director of the US National Institute on Drug Abuse · TEDMED",
+    minutes: 16,
+    why: "Brain imaging of how dopamine and the brain's self-control areas change with addiction, using overeating as the example.",
+    note: "About drugs and food rather than porn. She presents addiction as a brain disease; that's the mainstream view in addiction medicine, though some researchers see it as a form of learning instead.",
+    href: "https://www.youtube.com/watch?v=Mnd2-al4LCU",
+  },
+  {
+    kind: "video",
+    title: "Discover the secret of urge surfing",
+    who: "Sarah Bowen, psychologist and co-developer of mindfulness-based relapse prevention · Neurture",
+    minutes: 32,
+    why: "One of the people who built urge surfing into a treatment explains how it works and how to practice it.",
+    href: "https://www.youtube.com/watch?v=4z9_BKaDDkk",
+  },
+  {
+    kind: "video",
+    title: "The secret habits that control your life",
+    who: "Wendy Wood, USC psychologist · Big Think",
+    minutes: 6,
+    why: "How habits run on cues and context, and why changing your surroundings beats willpower.",
+    href: "https://www.youtube.com/watch?v=Ywec1MbeQDk",
+  },
+  {
+    kind: "video",
+    title: "How to harness your inner voice",
+    who: "Ethan Kross, University of Michigan psychologist · TED",
+    minutes: 13,
+    why: "Talking to yourself by name, like a friend would, calms the spiral of negative self-talk. Useful after a slip.",
+    href: "https://www.youtube.com/watch?v=xb0nLpdWttA",
+  },
+  {
+    kind: "video",
+    title: "Chatter",
+    who: "Ethan Kross · Talks at Google",
+    minutes: 38,
+    why: "The longer version: the research on self-distancing and other tools for getting unstuck from your own thoughts.",
+    href: "https://www.youtube.com/watch?v=jezPMP_ODZk",
   },
   {
     kind: "video",
     title: "The space between self-esteem and self-compassion",
     who: "Kristin Neff, psychologist · TEDx",
-    length: "19 min",
+    minutes: 19,
     why: "Why self-compassion holds up after failure when self-esteem doesn't.",
     href: "https://www.youtube.com/watch?v=IvtZBUSplr4",
   },
   {
+    kind: "video",
+    title: "The three components of self-compassion",
+    who: "Kristin Neff · Greater Good Science Center, UC Berkeley",
+    minutes: 6,
+    why: "A short, practical breakdown: kindness, common humanity, and mindfulness.",
+    href: "https://www.youtube.com/watch?v=11U0h0DPu7k",
+  },
+
+  // Podcasts
+  {
+    kind: "podcast",
+    title: "Men who use the least porn have the most porn problems",
+    who: "Sex and Psychology Podcast, Justin Lehmiller with psychologist Joshua Grubbs",
+    minutes: 28,
+    why: "The researcher behind the moral incongruence studies on why feeling addicted and how much you watch don't always line up.",
+    note: "The title overstates it: the research finds moral conflict predicts feeling addicted, often more than amount watched. The page carries sponsor ads.",
+    href: "https://www.sexandpsychology.com/blog/podcast/episode-186-men-who-use-the-least-porn-have-the-most-porn-problems/",
+  },
+  {
+    kind: "podcast",
+    title: "\"Out of control\" sex: compulsive sexual behavior disorder",
+    who: "Sex and Psychology Podcast, with Joshua Grubbs",
+    why: "What the ICD-11 diagnosis means, how it differs from moral distress, what \"too much\" means, and what treatment looks like.",
+    note: "The description says most cases trace back to shame or moral conflict; that's the guest's reading of the research, not a settled figure. The page carries sponsor ads.",
+    href: "https://www.sexandpsychology.com/blog/podcast/episode-187-out-of-control-sex-compulsive-sexual-behavior-disorder/",
+  },
+  {
+    kind: "podcast",
+    title: "How the science of habits can help us keep our resolutions",
+    who: "Speaking of Psychology, American Psychological Association, with Wendy Wood",
+    minutes: 34,
+    why: "Why habits are hard to break, and the practical changes that help, from the field's leading habit researcher.",
+    href: "https://www.apa.org/news/podcasts/speaking-of-psychology/behavioral-habits",
+  },
+  {
     kind: "podcast",
     title: "Creatures of habit",
-    who: "Hidden Brain, with psychologist Wendy Wood",
-    length: "Episode",
+    who: "Hidden Brain, with Wendy Wood",
     why: "How habits really work, and why friction and cues matter more than willpower.",
+    note: "A few figures in the episode, like how long habits take, come from single studies.",
     href: "https://hiddenbrain.org/podcast/creatures-of-habit/",
   },
   {
     kind: "podcast",
+    title: "Befriending your inner voice",
+    who: "Hidden Brain, with Ethan Kross",
+    minutes: 51,
+    why: "How negative self-talk gets stuck in loops, and the research-tested ways to step back from it.",
+    note: "Later in the episode some points rest on one or two studies.",
+    href: "https://hiddenbrain.org/podcast/you-2-0-befriending-your-inner-voice/",
+  },
+  {
+    kind: "podcast",
     title: "Being kind to yourself",
-    who: "Hidden Brain, with psychologist Kristin Neff",
-    length: "Episode",
-    why: "Why harsh self-criticism backfires, and what to do instead.",
+    who: "Hidden Brain, with Kristin Neff",
+    why: "Why harsh self-criticism backfires, and how self-compassion makes it easier to own mistakes.",
+    note: "Much self-compassion research is correlational. The experiments support the main point; some broader claims go further than the evidence.",
     href: "https://hiddenbrain.org/podcast/being-kind-to-yourself/",
   },
   {
     kind: "podcast",
     title: "Kristin Neff on the power of self-compassion",
     who: "Greater Good Science Center, UC Berkeley",
-    length: "Episode",
-    why: "A shorter conversation on the same research.",
+    minutes: 24,
+    why: "A shorter conversation on the same research, with the three parts of self-compassion explained.",
+    note: "Recorded in 2012. Links to health behaviors are presented more firmly than the research then showed.",
     href: "https://greatergood.berkeley.edu/podcasts/item/kristin_neff_on_the_power_of_self_compassion",
   },
+
+  // Studies, free to read in full
   {
-    kind: "article",
-    title: "Delight, desire, and dread",
-    who: "Kent Berridge · Association for Psychological Science",
-    length: "Article",
-    why: "The researcher behind wanting vs liking explains his work in his own words.",
-    href: "https://www.psychologicalscience.org/observer/delight-desire-and-dread",
+    kind: "study",
+    title: "Can pornography be addictive? An fMRI study of men seeking treatment",
+    who: "Gola et al. (2017), Neuropsychopharmacology",
+    why: "28 men seeking help for porn use and 24 without problems were scanned. The groups differed in how the brain's reward area reacted to cues that signaled an erotic picture was coming, not to the pictures themselves. Wanting, not liking.",
+    note: "Small, men only, one point in time: it shows a link, not a cause.",
+    href: pmc("5561346"),
   },
+  {
+    kind: "study",
+    title: "Liking, wanting, and the incentive-sensitization theory of addiction",
+    who: "Berridge & Robinson (2016), American Psychologist",
+    why: "The researchers' own review of two decades of work on wanting vs liking. Readable for a scientific paper.",
+    href: pmc("5171207"),
+  },
+  {
+    kind: "study",
+    title: "Compulsive sexual behaviour disorder in the ICD-11",
+    who: "Kraus et al. (2018), World Psychiatry",
+    why: "Two pages: the official definition, what counts and what doesn't, and why it's classed as an impulse control disorder.",
+    href: pmc("5775124"),
+  },
+  {
+    kind: "study",
+    title: "Relative efficacy of mindfulness-based relapse prevention",
+    who: "Bowen et al. (2014), JAMA Psychiatry",
+    why: "The 286-person trial behind urge surfing. At 12 months, the mindfulness group had fewer days of drug use and heavy drinking.",
+    note: "People in addiction treatment for alcohol and drugs, not porn.",
+    href: pmc("4489711"),
+  },
+  {
+    kind: "study",
+    title: "Meditation programs for psychological stress and well-being",
+    who: "Goyal et al. (2014), JAMA Internal Medicine",
+    why: "47 trials pooled: what meditation reliably helps (anxiety, depression, pain) and where the evidence is thin.",
+    href: pmc("4142584"),
+  },
+  {
+    kind: "study",
+    title: "Dopamine reward prediction error coding",
+    who: "Schultz (2016), Dialogues in Clinical Neuroscience",
+    why: "Why dopamine fires at the cue rather than the reward, from the researcher who recorded it.",
+    note: "Technical in places.",
+    href: pmc("4826767"),
+  },
+  {
+    kind: "study",
+    title: "Chronic stress, drug use, and vulnerability to addiction",
+    who: "Sinha (2008), Annals of the New York Academy of Sciences",
+    why: "How stress changes the brain's reward and self-control systems and raises the risk of relapse.",
+    note: "About drugs; the stress findings are the relevant part. Technical.",
+    href: pmc("2732004"),
+  },
+  {
+    kind: "study",
+    title: "How breath-control can change your life",
+    who: "Zaccaro et al. (2018), Frontiers in Human Neuroscience",
+    why: "A review of what slow breathing does to the nervous system and mood.",
+    note: "The studies reviewed are small; the authors say more research is needed.",
+    href: pmc("6137615"),
+  },
+  {
+    kind: "study",
+    title: "How are habits formed: modelling habit formation in the real world",
+    who: "Lally et al. (2010), European Journal of Social Psychology",
+    why: "The study that measured it: 18 to 254 days for a new habit to feel automatic, 66 in the middle, and a missed day didn't reset progress.",
+    href: S.lally2010.href,
+  },
+  {
+    kind: "study",
+    title: "Psychology of habit",
+    who: "Wood & Rünger (2016), Annual Review of Psychology",
+    why: "The big-picture review of how habits form, why they outlast intentions, and what changes them.",
+    href: S.wood2016.href,
+  },
+  {
+    kind: "study",
+    title: "Implementation intentions and goal achievement: a meta-analysis",
+    who: "Gollwitzer & Sheeran (2006), Advances in Experimental Social Psychology",
+    why: "94 studies showing that if-then plans help people follow through.",
+    note: "Long. Free copy from the University of Konstanz.",
+    href: "https://kops.uni-konstanz.de/bitstreams/d4f710b4-a505-49ef-a831-5b8d7675100b/download",
+  },
+  {
+    kind: "study",
+    title: "A multilab preregistered replication of the ego-depletion effect",
+    who: "Hagger et al. (2016), Perspectives on Psychological Science",
+    why: "23 labs, over 2,000 people: the \"willpower runs out\" effect came out close to zero.",
+    href: S.hagger2016.href,
+  },
+];
+
+export const MEDIA_KINDS: { id: Media["kind"]; label: string }[] = [
+  { id: "video", label: "Watch" },
+  { id: "podcast", label: "Listen" },
+  { id: "study", label: "Read the studies" },
 ];
 
 export const readById = (id: string) => READS.find((r) => r.id === id);

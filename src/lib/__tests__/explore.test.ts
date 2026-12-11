@@ -33,6 +33,15 @@ describe("Explore content", () => {
     for (const m of MEDIA) expect(m.href).toMatch(/^https:\/\//);
   });
 
+  it("has hours of vetted media, with no duplicate links", () => {
+    const minutes = MEDIA.reduce((n, m) => n + (m.minutes ?? 0), 0);
+    expect(minutes).toBeGreaterThanOrEqual(240);
+    expect(new Set(MEDIA.map((m) => m.href)).size).toBe(MEDIA.length);
+    for (const m of MEDIA.filter((x) => x.kind === "video")) expect(m.href).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/);
+    for (const m of MEDIA.filter((x) => x.kind === "study")) expect(m.href).toMatch(/^https:\/\/(pmc\.ncbi\.nlm\.nih\.gov\/articles\/PMC\d+\/|doi\.org\/10\.|kops\.uni-konstanz\.de\/)/);
+    expect(MEDIA.filter((m) => m.kind === "study").length).toBeGreaterThanOrEqual(10);
+  });
+
   it("keeps to the copy rules", () => {
     expect(all).not.toMatch(/smok|cigarette|hands-off|no ads|nofap|reboot/i);
   });

@@ -5,8 +5,9 @@
  */
 import Link from "next/link";
 import { useState } from "react";
-import { BookOpen, Headphones, Article, YoutubeLogo, ArrowUpRight, CheckCircle } from "@phosphor-icons/react/dist/ssr";
-import { COPING, MEDIA, READS, TOPICS, type Media, type TopicId } from "@content/explore";
+import { Headphones, FileText, YoutubeLogo, ArrowUpRight, CheckCircle } from "@phosphor-icons/react/dist/ssr";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { COPING, MEDIA, MEDIA_KINDS, READS, TOPICS, type Media, type TopicId } from "@content/explore";
 import { Card, PageTitle, Screen } from "@/components/ui";
 import { skill } from "@/lib/skills";
 import { useReadIds } from "@/lib/explore";
@@ -22,13 +23,37 @@ function SectionTitle({ id, children, sub }: { id: string; children: string; sub
   );
 }
 
-const MEDIA_ICON: Record<Media["kind"], typeof BookOpen> = { video: YoutubeLogo, podcast: Headphones, article: Article };
-const MEDIA_LABEL: Record<Media["kind"], string> = { video: "Watch", podcast: "Listen", article: "Read" };
+const MEDIA_ICON: Record<Media["kind"], PhosphorIcon> = { video: YoutubeLogo, podcast: Headphones, study: FileText };
+const MEDIA_LABEL: Record<Media["kind"], string> = { video: "Video", podcast: "Podcast", study: "Free full text" };
+
+/** How many items show before "Show all". */
+const READS_SHOWN = 4;
+const MEDIA_SHOWN = 3;
+
+const minutesOf = (kind: Media["kind"]) => MEDIA.filter((m) => m.kind === kind).reduce((n, m) => n + (m.minutes ?? 0), 0);
+const hours = (min: number) => (min >= 90 ? `${Math.floor(min / 60)}+ hours` : `${min} min`);
+
+function ShowAll({ open, total, noun, onClick }: { open: boolean; total: number; noun: string; onClick: () => void }) {
+  return (
+    <button type="button" aria-expanded={open} onClick={onClick} className="mt-3 flex min-h-12 w-full items-center justify-center rounded-[var(--radius-btn)] border-2 border-line font-semibold text-tide-ink">
+      {open ? "Show fewer" : `Show all ${total} ${noun}`}
+    </button>
+  );
+}
 
 export default function Explore() {
   const [topic, setTopic] = useState<TopicId | "all">("all");
+  const [allReads, setAllReads] = useState(false);
+  const [kind, setKind] = useState<Media["kind"]>("video");
+  const [allMedia, setAllMedia] = useState(false);
   const read = useReadIds();
   const reads = topic === "all" ? READS : READS.filter((r) => r.topic === topic);
+  const shownReads = allReads ? reads : reads.slice(0, READS_SHOWN);
+  const media = MEDIA.filter((m) => m.kind === kind);
+  const shownMedia = allMedia ? media : media.slice(0, MEDIA_SHOWN);
+  const videoMin = minutesOf("video");
+  const podcastMin = minutesOf("podcast");
+  const studies = MEDIA.filter((m) => m.kind === "study").length;
   const topicLabel = (id: TopicId) => TOPICS.find((t) => t.id === id)!.label;
 
   return (
@@ -67,7 +92,10 @@ export default function Explore() {
               key={t.id}
               type="button"
               aria-pressed={topic === t.id}
-              onClick={() => setTopic(t.id)}
+              onClick={() => {
+                setTopic(t.id);
+                setAllReads(false);
+              }}
               className={`min-h-11 shrink-0 rounded-full border-2 px-4 text-[0.9375rem] font-semibold ${topic === t.id ? "border-tide bg-tide-soft text-tide-ink" : "border-line text-muted"}`}
             >
               {t.label}
@@ -76,7 +104,7 @@ export default function Explore() {
         </div>
         {topic !== "all" && <p className="mt-3 text-[0.9375rem] text-muted">{TOPICS.find((t) => t.id === topic)!.blurb}.</p>}
         <ul className="mt-4 space-y-3" data-explore-reads>
-          {reads.map((r) => {
+          {shownReads.map((r) => {
             const done = read.includes(r.id);
             return (
               <li key={r.id}>
@@ -98,14 +126,37 @@ export default function Explore() {
             );
           })}
         </ul>
+        {reads.length > READS_SHOWN && <ShowAll open={allReads} total={reads.length} noun="reads" onClick={() => setAllReads(!allReads)} />}
       </section>
 
       <section aria-labelledby="media">
-        <SectionTitle id="media" sub="Talks and episodes from researchers, picked for being accurate and worth your time. They open on other sites.">
-          Watch and listen
+        <SectionTitle
+          id="media"
+          sub={`Over ${Math.floor((videoMin + podcastMin) / 60)} hours of talks and episodes from the researchers themselves, plus ${studies} studies you can read free. Each one was checked, with a note where it says more than the evidence does. They open on other sites.`}
+        >
+          Watch, listen, go deeper
         </SectionTitle>
-        <ul className="space-y-3" data-explore-media>
-          {MEDIA.map((m) => {
+        <div role="group" aria-label="Show videos, podcasts, or studies" className="grid grid-cols-3 gap-2">
+          {MEDIA_KINDS.map((k) => (
+            <button
+              key={k.id}
+              type="button"
+              aria-pressed={kind === k.id}
+              onClick={() => {
+                setKind(k.id);
+                setAllMedia(false);
+              }}
+              className={`min-h-14 rounded-[var(--radius-btn)] border-2 px-2 text-[0.875rem] leading-tight font-semibold ${kind === k.id ? "border-tide bg-tide-soft text-tide-ink" : "border-line text-muted"}`}
+            >
+              {k.label}
+              <span className="block text-[0.75rem] font-normal">
+                {k.id === "study" ? `${studies} free` : hours(minutesOf(k.id))}
+              </span>
+            </button>
+          ))}
+        </div>
+        <ul className="mt-4 space-y-3" data-explore-media>
+          {shownMedia.map((m) => {
             const I = MEDIA_ICON[m.kind];
             return (
               <li key={m.href}>
@@ -115,11 +166,18 @@ export default function Explore() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="text-[0.8125rem] font-semibold tracking-wide text-muted uppercase">
-                      {MEDIA_LABEL[m.kind]} · {m.length}
+                      {MEDIA_LABEL[m.kind]}
+                      {m.minutes ? ` · ${m.minutes} min` : ""}
                     </span>
                     <span className="font-display block text-[1.0625rem] leading-snug">{m.title}</span>
                     <span className="block text-[0.875rem] text-muted">{m.who}</span>
                     <span className="mt-1 block text-[0.9375rem]">{m.why}</span>
+                    {m.note && (
+                      <span className="mt-2 block border-l-4 border-line pl-2 text-[0.8125rem] text-muted">
+                        <span className="font-semibold">Worth knowing: </span>
+                        {m.note}
+                      </span>
+                    )}
                   </span>
                   <ArrowUpRight size={20} className="mt-1 shrink-0 text-muted" aria-hidden />
                   <span className="sr-only">(opens in a new tab)</span>
@@ -128,6 +186,9 @@ export default function Explore() {
             );
           })}
         </ul>
+        {media.length > MEDIA_SHOWN && (
+          <ShowAll open={allMedia} total={media.length} noun={kind === "video" ? "videos" : kind === "podcast" ? "episodes" : "studies"} onClick={() => setAllMedia(!allMedia)} />
+        )}
       </section>
 
       <Card tint="mist" className="mt-10" as="div">
