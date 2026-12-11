@@ -73,3 +73,31 @@ test("landing: How it works shows one captioned step at a time and runs on its o
   await expect(how.getByRole("heading", { level: 3 })).toHaveText("One session a day");
   await expect(how.getByText("Step 2 of 4")).toBeVisible();
 });
+
+test("landing: one hard scroll stops at the end of the hero picture; the next one carries on", async ({ page }) => {
+  await page.goto(u("/"));
+  await page.waitForTimeout(300);
+  const end = await page.evaluate(() => {
+    const s = document.querySelector('section[aria-label="Introduction"]') as HTMLElement;
+    return s.offsetTop + s.offsetHeight - window.innerHeight;
+  });
+  // One fast gesture: a burst of wheel events with no pause, far more than the hero's length.
+  await page.mouse.move(200, 400);
+  for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(300);
+  expect(Math.abs((await page.evaluate(() => window.scrollY)) - end)).toBeLessThanOrEqual(2);
+  // After a pause, a new scroll goes past.
+  await page.waitForTimeout(600);
+  await page.mouse.wheel(0, 600);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(end + 100);
+  // Scrolling back up past it is not held.
+  await page.waitForTimeout(400);
+  await page.mouse.wheel(0, -5000);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(end - 100);
+});
+
+test("landing: How it works link is not held at the end of the hero", async ({ page }) => {
+  await page.goto(u("/"));
+  await page.locator("[data-hero-cta]").getByRole("link", { name: "How it works" }).click();
+  await expect.poll(() => page.evaluate(() => document.querySelector("#how")!.getBoundingClientRect().top)).toBeLessThan(120);
+});
