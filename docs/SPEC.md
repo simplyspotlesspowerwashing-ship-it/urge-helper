@@ -362,7 +362,7 @@ All art is original, flat, built from rounded shapes, made by a person (not AI-g
 
 | Image | Where | Description |
 | --- | --- | --- |
-| Landing hero | Top of the landing page | Full-width scene: a calm night sea turning to dawn at the right edge, Milo floating on his back on a gentle wave looking at the horizon, a lighthouse beam crossing the sky. Next to it, a phone frame showing the real Today screen. 3–4 layers with subtle parallax on scroll; static with reduce-motion |
+| Landing hero | Top of the landing page | A deep tide-teal band: short headline, one line of detail, one Get started button, a note that it runs in the browser and can be added to the home screen. Beside it (below it on phones), three phone frames showing real light-mode screens: the Learn path in front, the Me dashboard and the urge tool fanned behind. No numbers, badges or store buttons until real ones exist |
 | Module title cards (6) | Module start, Course path, Learn library | Each place from the table above, wide format, with Milo doing something that fits (holding a lantern, reading a chart, tying the boat, surfing, walking through fog, steering at dawn) |
 | Milestone scenes (5) | 7, 30, 90, 180, 365 practice days or clean days | Same coast getting brighter: first buoy, lighthouse lit, harbor at sunrise, open water, full dawn. These also become the designs for the physical milestone tokens later |
 | Graduation scene | End of Module 6 | Full dawn, Milo standing on the boat's bow |

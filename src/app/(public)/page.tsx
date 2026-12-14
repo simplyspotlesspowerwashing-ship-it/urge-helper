@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LANDING } from "@content/landing";
-import { DawnHero } from "./dawn-hero";
+import { Hero } from "./hero";
 import { DawnBand } from "./landing-art";
 import { HowItWorks } from "./how-it-works";
 import { LandingClient } from "./landing-client";
@@ -13,7 +13,7 @@ export default function Landing() {
   return (
     <div className="min-h-dvh bg-bg text-text">
       <main id="main">
-        <DawnHero />
+        <Hero />
 
         <LandingClient />
 
