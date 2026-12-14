@@ -1,14 +1,14 @@
 "use client";
 /**
  * The Urge tool, free for everyone: rate → move or memory grid → reasons or goal image → plan →
- * rate again, then a win, one more chosen step, or a compassionate message. Works offline, no
+ * rate again, then a win, one more chosen step, or a compassionate message. No
  * login, no PIN, no setup.
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, ButtonLink, Card, NumberPad, Screen, Sheet } from "@/components/ui";
-import { Delay, IfThen, ReachOut, SkillRunner, ValuesCard } from "@/components/skill-runner";
+import { Delay, IfThen, ReachOut, ValuesCard } from "@/components/skill-runner";
 import { GuidedMove, PatternGame, Picture, TRIGGERS } from "@/components/urge-steps";
 import { Ring } from "@/components/wave";
 import { WaveCrash } from "@/components/wave-crash";
@@ -20,7 +20,7 @@ import { useClientValue, useQueryParam } from "@/lib/hooks";
 import type { UrgeReview } from "@/lib/types";
 
 type Step = "rate1" | "fork" | "move" | "game" | "why" | "picture" | "plan" | "rate2" | "win" | "escalate" | "extra" | "rate3" | "hard";
-type Extra = "move" | "game" | "surf" | "place" | "wait" | "reach";
+type Extra = "move" | "game" | "future" | "place" | "wait" | "reach";
 
 /** A drop of 3 or more points, or ending at 3 or below. */
 function dropped(before: number | null, after: number | null): boolean {
@@ -74,7 +74,7 @@ export default function Urge() {
     rating2: extraFields.rating2 ?? r2,
     rating3: extraFields.rating3 ?? r3,
     skill: path === "move" ? ("move" as const) : null,
-    skill2: extra === "surf" ? ("urgeSurfing" as const) : extra === "wait" ? ("delay" as const) : extra === "reach" ? ("reachOut" as const) : extra === "place" ? ("changeScene" as const) : extra === "move" ? ("move" as const) : null,
+    skill2: extra === "wait" ? ("delay" as const) : extra === "reach" ? ("reachOut" as const) : extra === "place" ? ("changeScene" as const) : extra === "move" ? ("move" as const) : null,
     outcome,
     exitTap: tap,
     path: path ?? undefined,
@@ -125,7 +125,7 @@ export default function Urge() {
   const escalations: { id: Extra; label: string; sub: string }[] = [
     { id: otherPath, label: otherPath === "move" ? "Get up and move" : "The memory grid", sub: otherPath === "move" ? "Two minutes, somewhere else" : "Two minutes, eyes on the grid" },
     { id: "place", label: "Change where you are", sub: "Outside, or where people are. Cold water on your face." },
-    { id: "surf", label: "Ride the wave", sub: "Watch it rise and fall without acting on it" },
+    { id: "future", label: "Picture 10 years ahead", sub: "A good day in your future, in detail" },
     { id: "wait", label: "Wait 10 minutes", sub: "Decide after the timer, not now" },
     ...(raw.meta.contact?.name ? [{ id: "reach" as const, label: `Text ${raw.meta.contact.name}`, sub: "You don't have to explain" }] : []),
   ];
@@ -241,7 +241,7 @@ export default function Urge() {
 
         {step === "extra" && extra === "move" && <GuidedMove onDone={() => setStep("rate3")} />}
         {step === "extra" && extra === "game" && <PatternGame onDone={() => setStep("rate3")} />}
-        {step === "extra" && extra === "surf" && <SkillRunner id="urgeSurfing" ctx={ctx} onDone={() => setStep("rate3")} />}
+        {step === "extra" && extra === "future" && <Picture seconds={60} onDone={() => setStep("rate3")} />}
         {step === "extra" && extra === "wait" && <Delay ctx={ctx} onDone={() => setStep("rate3")} minutes={10} />}
         {step === "extra" && extra === "reach" && <ReachOut ctx={ctx} onDone={() => setStep("rate3")} />}
         {step === "extra" && extra === "place" && (

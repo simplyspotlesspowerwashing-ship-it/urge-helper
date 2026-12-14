@@ -433,3 +433,16 @@ export async function restartProgram(now = new Date()): Promise<void> {
 export async function setTester(on: boolean): Promise<void> {
   await setMeta("tester", on);
 }
+
+/** Journal: free-text entries kept with the rest of the device's data. */
+export async function addJournal(text: string, mood: number | null, now = new Date()): Promise<void> {
+  const t = text.trim();
+  if (!t) return;
+  const id = `${now.getTime().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  await updateMeta("journal", (prev) => [...(prev ?? []), { id, at: now.toISOString(), day: appDay(now), text: t.slice(0, 5000), ...(mood ? { mood } : {}) }]);
+  await afterActivity(now);
+}
+
+export async function deleteJournal(id: string): Promise<void> {
+  await updateMeta("journal", (prev) => (prev ?? []).filter((e) => e.id !== id));
+}

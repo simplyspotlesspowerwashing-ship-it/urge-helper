@@ -1088,13 +1088,38 @@ Notifications work once the user saves the site to their home screen; the app pr
 
 Accountability without another person. Research on "supportive accountability" (Mohr et al., 2011) finds people stick with self-help longer when someone notices whether they show up. A real partner is the strongest version, but needs other users and carries privacy risk, so the first version is an automated buddy in the style of Duolingo's reminders, minus the guilt.
 
-- **What it is:** a character (default name "Tide", renamable) on the Me tab with one line a day, chosen from pre-written lines in `content/buddy.ts` by the person's on-device check-ins. One button at most (the check-in it is nudging toward). No free text, no chat, no AI-generated text.
-- **Labelled as automated** everywhere: a one-time introduction ("It's automated... Nobody reads what you write"), an "Automated" tag on the card, and an explanation behind "What is this?". It never pretends to be a person ("I miss you", "I'm proud of you").
+- **What it is:** a character (default name "Tide", renamable), one of the six quick-action boxes on Me (Breathe, Journal, My plan, Progress, Lessons, Tide). Tapping it opens a sheet with one line a day, chosen from pre-written lines in `content/buddy.ts` by the person's on-device check-ins. One button at most (the check-in it is nudging toward). No free text, no chat, no AI-generated text.
+- **No prompting:** no introduction card or pop-up. A small dot on the box shows when it has a nudge (a check-in due, a streak at risk); the rest of the time it waits to be tapped.
+- **Labelled as automated:** the sheet says so every time it opens ("Tide is automated. Its messages are pre-written..."), and the lesson-done line reads "Tide · automated". It never pretends to be a person ("I miss you", "I'm proud of you").
 - **Situations, in priority order:** slip today, urge ridden out today, back after 2+ days away, slip yesterday, evening check-in done, evening check-in due (5 pm–4 am), morning check-in due (4 am–noon, on days it is offered), morning done, within 3 days of a streak milestone, otherwise a quiet line. Lines rotate by day, 3 per situation.
 - **No shame:** self-blame after a lapse is linked to more lapses (the abstinence violation effect), so slip lines treat a slip as information and point to the slip review. Tests ban guilt words in every line.
 - **Reminders in its voice:** when on, reminders use buddy wording (`BUDDY_NOTIFICATION_TEXT`), still lock-screen safe. In discreet mode the title stays the neutral app name; otherwise it is "Tide · Urge Helper".
-- **Settings:** Check-ins and reminders → Check-in buddy (on by default), Buddy's name. "No buddy, thanks" on the introduction turns it off.
-- **Later, with users:** real partners paired by invite code, who can only send preset nudges ("Thinking of you", "You've got this") and see counts only, never details. The situation logic in `src/lib/buddy.ts` is kept separate from the character so the same events can drive partner nudges.
+- **Settings:** Check-ins and reminders → Check-in buddy (on by default), Buddy's name. Off removes the box, the path face, and the buddy wording in reminders.
+- **Duolingo mechanics carried over:** the streak that would end tonight is the top evening nudge (in the app from 7 pm, and in tonight's evening reminder when 2+ days are at stake); a line when a streak shield covered yesterday; five rotating variants per reminder so the same text doesn't land two days running (Yancey & Settles, KDD 2020: a repeated template works less each time); the last re-entry reminder says plainly that reminders stop for now; the buddy beside the next level on the path and on the lesson-done screen; a slow bob, a blink, a hop when cheering (all stop under reduced motion).
+
+## Breathe, Journal and Explore layout
+
+- **Breathe** (Me, first box) opens straight into box breathing, full screen and dark: 3 seconds to settle, then in 4, hold 4, out 4, hold 4, a dot tracing the square while it swells and settles. 1, 3 (default) or 5 minutes. Ending after 30 seconds or more logs a box-breathing practice.
+- **Journal** (Me, second box): free text with optional prompts (including "Where I want to be in 10 years") and an optional mood. Entries listed newest first, each deletable. Stored with the rest of the device data, and in the account backup if one is on.
+- **Explore** is a list of closed categories in three groups: Practice (coping skills), Learn how it works (one category per topic), and Watch, listen, go deeper (talks, podcasts, studies). Tapping a category opens its items; one is open at a time.
+
+## Future self, not urge surfing, as the headline exercise
+
+The landing page's "Try it here" and the Urge tool's imagery step picture a good day 10 years from now, one prompt at a time, instead of urge surfing. Reason: urge surfing asks you to watch the urge's body sensations, which for a sexual urge means attending to arousal itself, and elaborating a craving tends to strengthen it (elaborated intrusion theory, Kavanagh et al., 2005). Evidence for urge surfing with porn specifically is one uncontrolled pilot (13 men, mindfulness-based relapse prevention). Episodic future thinking (vivid, positive, personal) reduced delay discounting in a 2022 meta-analysis of 47 studies, most with positive imagery, and lowered cigarette craving in a preliminary study; it is untested on porn cravings, so copy makes no promise. Urge surfing stays in the skills library and the course, last in the Explore list.
+
+No copy promises offline use.
+
+## Peer partner (planned, needs users)
+
+A real person who is also working on this, paired one-to-one. The buddy covers accountability until there are enough users to match.
+
+- **Pairing:** "Find a partner" puts you in a queue and matches you with someone on the same goal (quit or cut back) who started within a few weeks of you. "Invite someone" gives a one-time code for a person you already know. Unpair or rematch any time; a partner quiet for 7 days triggers a rematch offer.
+- **What a partner sees:** a generated handle (for example "Blue Heron"), whether you checked in today, and your practice streak. Never slips, urges, reasons, notes, or your email. Sharing slips is a separate opt-in that both must turn on.
+- **How partners interact:** preset nudges only, no free text and no chat: "Checking in on you", "You've got this", "Nice streak", "Rough day? The Urge tool helps", and a high five when the other checks in. At most 3 sent a day. This rules out harassment, swapping contact details, and the app becoming a place to meet.
+- **Safety:** matching requires a Google account and confirming 18+ (see the open age question). Report and block in one tap; reported accounts leave the matching pool pending review.
+- **Data on the server:** a random partner id, the handle, the pairing, a checked-in-today bit, the streak number, and nudges for 7 days. Nothing from check-ins themselves.
+- **Delivery:** nudges reach the partner through the existing push service, worded on their device like other reminders.
+- **Built on:** the buddy's situation logic (`src/lib/buddy.ts`), Google accounts, Upstash, and the push service already in place.
 
 ## Safety, privacy and data
 

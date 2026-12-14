@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { LANDING } from "@content/landing";
 import { Hero } from "./hero";
-import { DawnBand } from "./landing-art";
 import { TryIt } from "./try-it";
 
 const cta =
@@ -25,7 +24,7 @@ export default function Landing() {
             <dl className="mt-10 grid gap-8 sm:grid-cols-3">
               <Stat big="6 units" label="Structure modeled on the online program for problematic porn use with the strongest trial result." />
               <Stat big="94 studies" label="Behind if-then plans: deciding ahead what you'll do when an urge hits. You write yours in the course." />
-              <Stat big="CBT + ACT" label="Chain analysis, urge surfing, and values work, practiced while you're calm." />
+              <Stat big="CBT + ACT" label="Chain analysis, picturing your future, and values work, practiced while you're calm." />
             </dl>
             <Link href="/science" className="mt-10 inline-flex min-h-12 items-center font-bold underline underline-offset-4">
               {LANDING.scienceLink}: every method and every source
@@ -42,7 +41,7 @@ export default function Landing() {
             <Point title="A slip doesn't reset you">Your total clean days never go back to zero. When a lapse happens, the course helps you look at what led up to it, as information rather than failure.</Point>
             <Point title="Quit or cut back">You choose the goal. The plan, the check-ins, and the progress you see all follow it.</Point>
             <Point title="Private by default">What you write stays private. You can export or erase it in two taps. Backups are optional and stored encrypted.</Point>
-            <Point title="Works offline, discreetly">Add it to your home screen and it opens full screen, with or without signal. The icon is just &ldquo;Helper&rdquo; with a leaf.</Point>
+            <Point title="Discreet on your phone">Add it to your home screen and it opens full screen like an app. The icon is just &ldquo;Helper&rdquo; with a leaf.</Point>
           </div>
         </section>
 
@@ -54,8 +53,7 @@ export default function Landing() {
             </h2>
             <div className="mt-10 divide-y divide-line border-y border-line">
               <Faq q="Is there an app to download?">
-                No download or app store. It&rsquo;s a website that works like an app: open it in your phone&rsquo;s browser, then add it to your home screen. From there it opens full screen and works
-                offline.
+                No download or app store. It&rsquo;s a website that works like an app: open it in your phone&rsquo;s browser, then add it to your home screen. From there it opens full screen, like any other app.
               </Faq>
               <Faq q="Can anyone see what I write?">
                 What you write is stored in your browser on this device. If you choose to sign in with Google, a backup is kept on our server, stored encrypted, used only to restore your progress, and never shared or sold. You can add a PIN, export a copy, or delete it all, account included, from the Me tab.
@@ -69,10 +67,9 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* Final call, over the same painting in full morning light. */}
-        <section className="relative overflow-hidden text-white">
-          <DawnBand />
-          <div className="relative mx-auto max-w-6xl px-5 pt-20 pb-60 md:pb-64">
+        {/* Final call, in the hero's teal. */}
+        <section className="relative overflow-hidden text-white" style={{ background: "linear-gradient(165deg, #0b302d 0%, #0f4842 48%, #17695d 100%)" }}>
+          <div className="relative mx-auto max-w-6xl px-5 py-20 md:py-24">
             <h2 className="max-w-[18ch] text-[2rem] leading-tight md:text-[2.5rem]">Start with a few questions.</h2>
             <p className="mt-3 max-w-[32rem] text-white/80">It runs right here in your browser. If an urge is hitting now, it helps with that first.</p>
             <Link href="/onboarding" className={`${cta} mt-7`}>
@@ -90,7 +87,6 @@ export default function Landing() {
           <Link href="/help" className="underline underline-offset-4">
             Help and support
           </Link>
-          <span>Works offline. No cookies. No trackers.</span>
         </div>
       </footer>
     </div>

@@ -22,6 +22,8 @@ export type BuddySituation =
   | "morningDue"
   | "morningDone"
   | "streakNear"
+  | "streakRisk"
+  | "shieldUsed"
   | "idle";
 
 export const DEFAULT_BUDDY_NAME = "Tide";
@@ -100,6 +102,22 @@ export const BUDDY_LINES: Record<BuddySituation, { mood: BuddyMood; lines: strin
       "{n} days running. Keep it going toward {mark}.",
     ],
   },
+  streakRisk: {
+    mood: "hi",
+    lines: [
+      "Your {n}-day streak is still open today. One check-in keeps it going.",
+      "{n} days so far. A one-minute check-in tonight makes it {next}.",
+      "Today isn't logged yet. One check-in keeps your {n}-day streak.",
+    ],
+  },
+  shieldUsed: {
+    mood: "calm",
+    lines: [
+      "A streak shield covered yesterday, so your {n}-day streak is safe. Today counts again.",
+      "Yesterday was covered by a shield. Streak intact at {n}. One check-in today.",
+      "Shield used for yesterday. Your {n} days are still yours.",
+    ],
+  },
   idle: {
     mood: "hi",
     lines: [
@@ -112,13 +130,71 @@ export const BUDDY_LINES: Record<BuddySituation, { mood: BuddyMood; lines: strin
 
 /**
  * Buddy-voiced reminder bodies, used instead of the plain ones when the buddy is on.
- * Lock-screen safe. The service worker picks a variant by day of the month.
+ * Lock-screen safe. Five each, rotated by day of the month, so the same text doesn't land
+ * two days running: Duolingo's notification research (Yancey & Settles, KDD 2020) found a
+ * template works less each time it repeats, and novelty brings it back.
  */
 export const BUDDY_NOTIFICATION_TEXT: Record<"morning" | "session" | "risky" | "evening" | "reentry" | "rescore", string[]> = {
-  morning: ["Morning. 30 seconds to plan today?", "New day. Quick check-in?", "Three questions and your day is set."],
-  session: ["Today's lesson is ready when you are.", "A few minutes for today's lesson?", "Next lesson's open."],
-  risky: ["This is usually a harder time. Your plan is ready.", "Heads up: tricky hour coming. Plan's ready.", "Harder time of day. One tap if you need it."],
-  evening: ["How did today go? One minute.", "Close out the day with a check-in?", "Evening check-in's open."],
-  reentry: ["No catching up needed. One check-in to restart.", "Whenever you're ready, one check-in.", "Picking it back up takes one minute."],
-  rescore: ["Your monthly check-up is ready.", "Six questions to see how far you've come.", "Monthly check-up's open."],
+  morning: [
+    "Morning. 30 seconds to plan today?",
+    "New day. Quick check-in?",
+    "Three questions and your day is set.",
+    "Good morning. How's today looking?",
+    "Plan today before it plans you. 30 seconds.",
+  ],
+  session: [
+    "Today's lesson is ready when you are.",
+    "A few minutes for today's lesson?",
+    "Next lesson's open.",
+    "Your next day on the path is ready.",
+    "Short lesson waiting. A few minutes.",
+  ],
+  risky: [
+    "This is usually a harder time. Your plan is ready.",
+    "Heads up: tricky hour coming. Plan's ready.",
+    "Harder time of day. One tap if you need it.",
+    "This hour is often the tough one. Your plan is one tap away.",
+    "Coming up on a harder time. You've got a plan.",
+  ],
+  evening: [
+    "How did today go? One minute.",
+    "Close out the day with a check-in?",
+    "Evening check-in's open.",
+    "One minute to log today.",
+    "Before bed: how was today?",
+  ],
+  reentry: [
+    "No catching up needed. One check-in to restart.",
+    "Whenever you're ready, one check-in.",
+    "Picking it back up takes one minute.",
+    "Starting again is part of it. One check-in.",
+    "Your plan's still here. One minute to restart.",
+  ],
+  rescore: [
+    "Your monthly check-up is ready.",
+    "Six questions to see how far you've come.",
+    "Monthly check-up's open.",
+    "Time for your monthly check-up.",
+    "See what changed this month. Six questions.",
+  ],
+};
+
+/** Evening reminder when today isn't logged and a streak of 2+ days would end. `{n}` is the streak. */
+export const BUDDY_STREAK_RISK_TEXT = [
+  "Your {n}-day streak is still open today. One check-in keeps it.",
+  "{n} days in a row so far. One minute keeps it going.",
+  "Today isn't logged yet. A quick check-in keeps your {n}-day streak.",
+];
+
+/**
+ * The last re-entry reminder before they stop (the scheduler sends at most 2 in a row).
+ * Duolingo found that saying so plainly brought more people back than another nudge.
+ */
+export const BUDDY_LAST_REENTRY_TEXT = "I'll stop the reminders for now. Your plan is here whenever you open the app.";
+
+/** On the screen after a lesson. `{n}` is the practice streak. */
+export const BUDDY_LESSON_DONE = {
+  first: ["First one done. That's how every streak starts.", "Day one of practice, logged."],
+  streak: ["{n} days of practice in a row.", "{n}-day streak. Same time tomorrow?", "That's {n} days running."],
+  milestone: ["{n} days in a row. That's a milestone.", "{n}-day streak reached."],
 };

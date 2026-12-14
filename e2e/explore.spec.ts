@@ -10,35 +10,34 @@ test("Explore: a tab of its own with practice, reads in any order, and outside l
   await nav.getByRole("link", { name: "Explore" }).click();
   await expect(page).toHaveURL(/\/explore$/);
   await expect(page.getByRole("heading", { name: "Explore", level: 1 })).toBeVisible();
-  await expect(page.locator("[data-explore-practice] li")).toHaveCount(9);
+  // Categories only, closed: nothing listed until one is opened.
+  await expect(page.locator("[data-explore-cat]")).toHaveCount(8);
+  await expect(page.locator("[data-explore-practice], [data-explore-reads], [data-explore-media]")).toHaveCount(0);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/explore.png`, fullPage: true });
 
-  // Reads start collapsed; Show all opens the rest; a topic filter narrows and collapses again.
-  const reads = page.locator("[data-explore-reads] li");
-  await expect(reads).toHaveCount(4);
-  await page.getByRole("button", { name: /^Show all \d+ reads$/ }).click();
-  const total = await reads.count();
-  expect(total).toBeGreaterThan(10);
-  await page.getByRole("button", { name: "Show fewer" }).click();
-  await expect(reads).toHaveCount(4);
-  await page.getByRole("button", { name: "Myths, checked" }).click();
-  await expect(reads).toHaveCount(4);
-  await page.getByRole("button", { name: /^Show all \d+ reads$/ }).click();
-  const myths = await reads.count();
-  expect(myths).toBeGreaterThan(4);
-  expect(myths).toBeLessThan(total);
-  await page.getByRole("button", { name: "All", exact: true }).click();
-  await expect(reads).toHaveCount(4);
+  // Coping skills: open shows all 9; one category open at a time.
+  const skills = page.getByRole("button", { name: /Coping skills/ });
+  await skills.click();
+  await expect(skills).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("[data-explore-practice] li")).toHaveCount(9);
 
-  // Media: videos first, three at a time; podcasts and studies behind their own buttons. All open in a new tab.
+  // A reads topic: opening it closes the skills and lists only that topic.
+  await page.getByRole("button", { name: /Myths, checked/ }).click();
+  await expect(skills).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("[data-explore-practice]")).toHaveCount(0);
+  const myths = await page.locator("[data-explore-reads] li").count();
+  expect(myths).toBeGreaterThan(4);
+  // Closing it again.
+  await page.getByRole("button", { name: /Myths, checked/ }).click();
+  await expect(page.locator("[data-explore-reads]")).toHaveCount(0);
+
+  // Media: each kind is its own category; all open in a new tab.
   const media = page.locator("[data-explore-media] a");
-  await expect(media).toHaveCount(3);
-  await page.getByRole("button", { name: /^Show all \d+ videos$/ }).click();
+  await page.getByRole("button", { name: /Talks and videos/ }).click();
   expect(await media.count()).toBeGreaterThan(8);
-  await page.getByRole("button", { name: /Listen/ }).click();
-  await expect(media).toHaveCount(3);
-  await page.getByRole("button", { name: /Read the studies/ }).click();
-  await page.getByRole("button", { name: /^Show all \d+ studies$/ }).click();
+  await page.getByRole("button", { name: /Podcasts/ }).click();
+  expect(await media.count()).toBeGreaterThan(3);
+  await page.getByRole("button", { name: /The studies/ }).click();
   expect(await media.count()).toBeGreaterThanOrEqual(10);
   await expect(page.getByText("Worth knowing:").first()).toBeVisible();
   for (const a of await media.all()) {
@@ -47,6 +46,7 @@ test("Explore: a tab of its own with practice, reads in any order, and outside l
   }
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/explore-studies.png`, fullPage: true });
 
+  await page.getByRole("button", { name: /Your brain/ }).click();
   // A read: article, short version, sources; marked as read when you come back.
   await page.getByRole("link", { name: /Dopamine is about wanting, not liking/ }).click();
   await expect(page.getByRole("heading", { name: "Dopamine is about wanting, not liking", level: 1 })).toBeVisible();
@@ -66,6 +66,9 @@ test("Explore: a tab of its own with practice, reads in any order, and outside l
   await expect(page.getByRole("button", { name: "Start practice" })).toBeVisible();
 
   await page.getByRole("link", { name: "Explore", exact: true }).first().click();
+  // The tab keeps its state, so the category may still be open.
+  const brain = page.getByRole("button", { name: /Your brain/ });
+  if ((await brain.getAttribute("aria-expanded")) !== "true") await brain.click();
   await expect(page.locator("[data-explore-reads] li").filter({ hasText: "Dopamine is about wanting" })).toContainText("Read");
 });
 

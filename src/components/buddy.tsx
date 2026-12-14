@@ -8,15 +8,14 @@ import { useState } from "react";
 import type { BuddyMood } from "@content/buddy";
 import { buddySay } from "@/lib/buddy";
 import { morningOn } from "@/lib/maintenance";
-import { patchSettings, setMeta } from "@/lib/db";
-import type { DayKey } from "@/lib/appday";
-import { ButtonLink, Button } from "@/components/ui";
+import { addDays, type DayKey } from "@/lib/appday";
+import { ButtonLink, Button, Sheet } from "@/components/ui";
 import { useAppData } from "@/components/shell";
 
 /** A round drop of water with a wave crest. Eyes change with the mood. */
-export function BuddyFace({ mood = "hi", size = 56 }: { mood?: BuddyMood; size?: number }) {
+export function BuddyFace({ mood = "hi", size = 56, still }: { mood?: BuddyMood; size?: number; still?: boolean }) {
   return (
-    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden className="shrink-0">
+    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden className={`shrink-0 overflow-visible ${still ? "" : mood === "cheer" ? "buddy-hop" : "buddy-bob"}`}>
       <circle cx="32" cy="35" r="26" fill="var(--c-tide)" />
       <path d="M12 26c6-10 14-14 22-12 6 1.5 9 6 7 10-1.5 3-6 3-7 0" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="3.2" strokeLinecap="round" />
       {mood === "cheer" ? (
@@ -31,8 +30,10 @@ export function BuddyFace({ mood = "hi", size = 56 }: { mood?: BuddyMood; size?:
         </>
       ) : (
         <>
-          <circle cx="24" cy="36" r="3.4" fill="#fff" />
-          <circle cx="40" cy="36" r="3.4" fill="#fff" />
+          <g className="buddy-blink">
+            <circle cx="24" cy="36" r="3.4" fill="#fff" />
+            <circle cx="40" cy="36" r="3.4" fill="#fff" />
+          </g>
         </>
       )}
       <path d={mood === "calm" ? "M27 46q5 2 10 0" : "M26 45q6 5 12 0"} fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
@@ -40,54 +41,13 @@ export function BuddyFace({ mood = "hi", size = 56 }: { mood?: BuddyMood; size?:
   );
 }
 
-function AutomatedTag() {
-  return <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[0.75rem] font-semibold text-muted">Automated</span>;
-}
-
-/** The dashboard card. Shows a one-time introduction first. */
-export function BuddyCard() {
+/** What the buddy would say right now, from on-device data. */
+function useBuddySay() {
   const { raw, d, now } = useAppData();
   const s = raw.settings;
-  const [about, setAbout] = useState(false);
-  if (!s.buddy) return null;
-  const name = s.buddyName.trim() || "Tide";
-
-  if (!raw.meta.buddyIntro) {
-    return (
-      <section aria-label={`${name}, your check-in buddy`} className="mb-5 rounded-[var(--radius-card)] border-2 border-line bg-surface p-5">
-        <div className="flex items-center gap-3">
-          <BuddyFace mood="hi" />
-          <div className="min-w-0">
-            <p className="font-display text-[1.25rem] leading-tight">Meet {name}</p>
-            <p className="text-[0.875rem] text-muted">Your check-in buddy</p>
-          </div>
-        </div>
-        <p className="mt-3">
-          {name} nudges you to check in each day and notices when you do. It&apos;s automated: every message is pre-written and picked from your check-ins on this device.
-          Nobody reads what you write.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Button small onClick={() => setMeta("buddyIntro", new Date().toISOString())}>
-            Sounds good
-          </Button>
-          <Button
-            small
-            tone="quiet"
-            onClick={async () => {
-              await patchSettings({ buddy: false });
-              await setMeta("buddyIntro", new Date().toISOString());
-            }}
-          >
-            No buddy, thanks
-          </Button>
-        </div>
-      </section>
-    );
-  }
-
   const grad = d.course?.graduatedDay ?? null;
   const slipDays = new Set<DayKey>([...raw.slips.map((x) => x.day), ...d.evenings.filter((e) => e.lapse).map((e) => e.day)]);
-  const say = buddySay({
+  return buddySay({
     today: d.today,
     hour: now.getHours(),
     morningOffered: !(grad && !morningOn(d.today, grad, s.maintenanceFrequency)),
@@ -98,37 +58,77 @@ export function BuddyCard() {
     streak: d.streak,
     away: d.away,
     slipLogged: raw.slips.some((x) => x.day === d.today),
+    activeToday: d.activeDays.has(d.today),
+    shieldCoveredYesterday: (raw.meta.shields?.used ?? []).includes(addDays(d.today, -1)),
   });
+}
 
+/**
+ * The buddy as one of the dashboard's quick-action boxes. No card or pop-up pushes it at you:
+ * a dot shows when it has something for you to do, and a tap opens today's line.
+ */
+export function BuddyTile() {
+  const { raw } = useAppData();
+  const [open, setOpen] = useState(false);
+  const say = useBuddySay();
+  if (!raw.settings.buddy) return null;
+  const name = raw.settings.buddyName.trim() || "Tide";
   return (
-    <section aria-label={`${name}, your check-in buddy`} className="mb-5 flex items-start gap-3" data-buddy={say.situation}>
-      <BuddyFace mood={say.mood} />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <p className="font-bold">{name}</p>
-          <AutomatedTag />
-          <button type="button" className="ml-auto min-h-11 px-1 text-[0.875rem] font-semibold text-muted underline underline-offset-4" aria-expanded={about} onClick={() => setAbout((v) => !v)}>
-            {about ? "Close" : "What is this?"}
-          </button>
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="group flex flex-col items-center gap-1.5 py-1 text-center" data-buddy={say.situation} aria-label={`${name}, your check-in buddy${say.action ? ", has a nudge for you" : ""}`}>
+        <span
+          className="pressable relative flex h-14 w-14 items-center justify-center rounded-2xl group-active:translate-y-[3px]"
+          style={{ background: "var(--c-tide-soft)", ["--edge" as string]: "color-mix(in oklab, var(--c-tide) 45%, var(--c-tide-soft))" }}
+        >
+          <BuddyFace mood={say.mood} size={44} still />
+          {say.action && <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full border-2 border-bg bg-ember" aria-hidden />}
+        </span>
+        <span className="text-[0.8125rem] font-bold leading-tight">{name}</span>
+      </button>
+      <Sheet open={open} onClose={() => setOpen(false)} title={name}>
+        <div className="flex items-start gap-3" data-buddy-sheet={say.situation}>
+          <BuddyFace mood={say.mood} size={64} />
+          <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md border-2 border-line bg-surface px-4 py-3">
+            <p className="text-[1.0625rem] leading-snug">{say.text}</p>
+          </div>
         </div>
-        <div className="relative mt-1 rounded-2xl rounded-tl-md border-2 border-line bg-surface px-4 py-3">
-          <p className="text-[1rem] leading-snug">{say.text}</p>
-          {say.action && (
-            <ButtonLink href={say.action.href} small tone="secondary" className="mt-3">
-              {say.action.label}
-            </ButtonLink>
-          )}
-        </div>
-        {about && (
-          <p className="mt-2 text-[0.875rem] text-muted">
-            {name} is automated. Its messages are pre-written and chosen from your check-ins on this device; nothing is sent anywhere. You can rename it or turn it off in{" "}
-            <Link href="/settings#reminders" className="font-semibold text-tide-ink underline underline-offset-4">
-              Settings
-            </Link>
-            .
-          </p>
+        {say.action && (
+          <ButtonLink href={say.action.href} full className="mt-4">
+            {say.action.label}
+          </ButtonLink>
         )}
-      </div>
-    </section>
+        <p className="mt-4 text-[0.875rem] text-muted">
+          {name} is automated. Its messages are pre-written and chosen from your check-ins on this device; nothing is sent anywhere. Rename it or turn it off in{" "}
+          <Link href="/settings#reminders" className="font-semibold text-tide-ink underline underline-offset-4">
+            Settings
+          </Link>
+          .
+        </p>
+      </Sheet>
+    </>
   );
+}
+
+/** The buddy and one line, for end screens. */
+export function BuddyLine({ mood, text }: { mood: BuddyMood; text: string }) {
+  const { raw } = useAppData();
+  if (!raw.settings.buddy) return null;
+  const name = raw.settings.buddyName.trim() || "Tide";
+  return (
+    <div className="flex items-end justify-center gap-3 text-left" data-buddy-line>
+      <BuddyFace mood={mood} size={64} />
+      <div className="relative mb-2 min-w-0 rounded-2xl rounded-bl-md border-2 border-line bg-surface px-4 py-2.5">
+        <p className="text-[0.75rem] font-bold text-muted">
+          {name} · automated
+        </p>
+        <p className="font-semibold leading-snug">{text}</p>
+      </div>
+    </div>
+  );
+}
+
+/** Whether the buddy is on and introduced (for places that show only the face). */
+export function useBuddyOn(): boolean {
+  const { raw } = useAppData();
+  return !!raw.settings.buddy;
 }

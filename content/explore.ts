@@ -347,7 +347,6 @@ export const READS: Read[] = [
 
 /** Coping skills in Explore: why each works, in plain words. Practice runs the same exercises the Urge button uses. */
 export const COPING: { id: SkillId; why: string; when: string; source?: Source }[] = [
-  { id: "urgeSurfing", why: "Watching an urge rise, peak, and fall without acting teaches you that it passes on its own. It comes from mindfulness-based relapse prevention.", when: "Any urge, once you can sit with it for a few minutes.", source: S.bowen2014 },
   { id: "boxBreathing", why: "Slow breathing shifts the body toward its calming system, and counting gives your mind something to hold.", when: "When you feel wound up or restless.", source: S.zaccaro2018 },
   { id: "move", why: "Getting up and moving breaks the scene and burns off restlessness. Short bursts of exercise lower cravings in research on quitting other habits.", when: "When you're alone, in bed, or stuck in place." },
   { id: "delay", why: "Urges peak and fade. Waiting 10 minutes before deciding anything lets the peak pass first.", when: "When the urge feels too strong to sit with." },
@@ -356,6 +355,7 @@ export const COPING: { id: SkillId; why: string; when: string; source?: Source }
   { id: "thoughtCheck", why: "Thoughts like \"just once\" or \"I already blew it\" make a slip more likely. Spotting them takes away some of their pull.", when: "When you notice yourself bargaining.", source: S.witkiewitz2004 },
   { id: "selfCompassion", why: "Kindness after a setback leads to more effort to improve, not less.", when: "After a slip or a rough day.", source: S.breines2012 },
   { id: "bodyScan", why: "A short scan trains noticing what's happening in your body before you react.", when: "When stress builds up, or before sleep.", source: S.goyal2014 },
+  { id: "urgeSurfing", why: "Watching an urge rise, peak, and fall without acting teaches you that it passes on its own. It comes from mindfulness-based relapse prevention.", when: "Any urge, once you can sit with it for a few minutes.", source: S.bowen2014 },
 ];
 
 export interface Media {

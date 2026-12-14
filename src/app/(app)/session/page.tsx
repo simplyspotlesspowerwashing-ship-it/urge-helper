@@ -4,6 +4,8 @@
  * 5-minute parts, with a folded weekly review on Light), practice days, apply days, weekly
  * reviews, targeted module reviews, and graduation.
  */
+import { BuddyLine, useBuddyOn } from "@/components/buddy";
+import { buddyLessonLine } from "@/lib/buddy";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -937,16 +939,23 @@ function ProgramEnd({ day, unit, gained, moduleDone, onAgain }: { day: ProgramDa
   const nextModule = !tomorrow && d.unit?.module && d.unit.module !== day.module ? (d.unit.module as ModuleNumber) : null;
   const weekEnd = isWeekEnd(day);
   const [chestOpenedBefore] = useState(() => (raw.meta.chests ?? []).includes(unit.id));
+  const buddyOn = useBuddyOn();
   return (
     <Screen className="pt-10 pb-16 text-center">
-      {!moduleDone && (
+      {!moduleDone && !buddyOn && (
         <span className="anim-pop mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-tide text-on-tide" aria-hidden>
           <CheckMark size={40} weight="bold" />
         </span>
       )}
       {moduleDone && <Eyebrow>Unit complete · {PLACES[moduleDone].place}</Eyebrow>}
       <h1 className="font-display mt-4 text-[2rem]">{day.n === 0 ? "Introduction done." : `Day ${dayNumber(day)} done.`}</h1>
-      <p className="mt-1 text-muted">{d.streak > 0 ? `${d.streak} ${d.streak === 1 ? "day" : "days"} of practice in a row.` : "Practice logged."}</p>
+      {buddyOn ? (
+        <div className="mt-5">
+          <BuddyLine {...buddyLessonLine(d.streak, d.today)} />
+        </div>
+      ) : (
+        <p className="mt-1 text-muted">{d.streak > 0 ? `${d.streak} ${d.streak === 1 ? "day" : "days"} of practice in a row.` : "Practice logged."}</p>
+      )}
 
       <div className="mt-6 grid grid-cols-2 gap-3 text-left">
         <div className="rounded-[var(--radius-card)] bg-dawn-soft p-4">

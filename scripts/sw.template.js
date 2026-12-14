@@ -4,7 +4,7 @@ const CACHE = `uh-${VERSION}`;
 // BASE is the path the site is served under ("" normally, "/urge-helper" on the Pages preview).
 const BASE = "__BASE__";
 const ROUTES = __ROUTES__.map((r) => BASE + r);
-const ASSETS = ["/manifest.webmanifest", "/manifest-discreet.webmanifest", "/flags.json", "/screens/today.png", "/icons/leaf-192.png", "/icons/wave-192.png", "/icons/badge-72.png", "/hero/dawn-night-960.webp", "/hero/dawn-day-1280.webp"].map((a) => BASE + a);
+const ASSETS = ["/manifest.webmanifest", "/manifest-discreet.webmanifest", "/flags.json", "/screens/today.png", "/icons/leaf-192.png", "/icons/wave-192.png", "/icons/badge-72.png"].map((a) => BASE + a);
 
 const STATIC_RE = new RegExp(BASE.replace(/[/]/g, "\\/") + "\\/_next\\/static\\/[^\"'\\s)]+", "g");
 
@@ -155,7 +155,8 @@ self.addEventListener("push", (event) => {
       // The check-in buddy's voice: a pre-written variant, rotating by day of the month.
       const buddyLines = data && data.buddy ? BUDDY_TEXT[kind] : null;
       if (buddyLines && buddyLines.length) body = buddyLines[new Date().getDate() % buddyLines.length];
-      if (data && data.wording === "personal" && data.valueWord && kind !== "milestone") body = `${body} For ${data.valueWord.toLowerCase()}.`;
+      if (data && data.buddy && pick && typeof pick.text === "string" && pick.text) body = pick.text;
+      if (data && data.wording === "personal" && data.valueWord && kind !== "milestone" && !(data.buddy && pick && pick.text)) body = `${body} For ${data.valueWord.toLowerCase()}.`;
       const url = BASE + ((data && data.urls && data.urls[kind]) || "/today");
       // Discreet mode keeps the neutral app name; otherwise the buddy signs its messages.
       const title = data && data.buddy && data.appName !== "Helper" ? `${data.buddy} · ${data.appName}` : data && data.appName ? data.appName : "Helper";

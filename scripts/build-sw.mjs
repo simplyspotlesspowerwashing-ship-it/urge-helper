@@ -24,6 +24,8 @@ const ROUTES = [
   "/checkin/weekly",
   "/rescore",
   "/urge",
+  "/breathe",
+  "/journal",
   "/slip",
   "/help",
   "/p",

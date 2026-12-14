@@ -7,12 +7,12 @@
  */
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BookOpen, ChartLineUp, Check, Compass, Flame, GearSix, Moon, Quotes, Sun, Target, Wind } from "@phosphor-icons/react/dist/ssr";
+import { BookOpen, ChartLineUp, Check, Compass, NotePencil, Flame, GearSix, Moon, Quotes, Sun, Target, Wind } from "@phosphor-icons/react/dist/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { getSession } from "@content/course";
 import { Button, ButtonLink, Card } from "@/components/ui";
 import { useAppData } from "@/components/shell";
-import { BuddyCard } from "@/components/buddy";
+import { BuddyTile } from "@/components/buddy";
 import { LightIcon } from "@/components/lesson-cards";
 import { clock, formatDay, diffDays, addDays, weekday } from "@/lib/appday";
 import { isModuleComplete, moduleOrderOf, unitTitle } from "@/lib/calendar";
@@ -81,15 +81,15 @@ export function Dashboard() {
         </div>
       </header>
 
-      <BuddyCard />
-
       <Hero total={d.totalClean} light={d.light} units={grad ? "Done" : `${modulesDone}/6`} />
 
-      <nav aria-label="Quick actions" className="mt-5 grid grid-cols-4 gap-2">
-        <Quick href="/explore/practice?id=boxBreathing" icon={Wind} label="Breathe" tint="tide" />
+      <nav aria-label="Quick actions" className="mt-5 grid grid-cols-3 gap-x-2 gap-y-3">
+        <Quick href="/breathe" icon={Wind} label="Breathe" tint="tide" />
+        <Quick href="/journal" icon={NotePencil} label="Journal" tint="indigo" />
         <Quick href="/plan" icon={Compass} label="My plan" tint="dawn" />
         <Quick href="/progress" icon={ChartLineUp} label="Progress" tint="mist" />
         <Quick href="/learn" icon={BookOpen} label="Lessons" tint="ember" />
+        <BuddyTile />
       </nav>
 
       <Card className="mt-6 border-2 border-line">
@@ -358,12 +358,13 @@ function HeroStat({ label, value, icon, border }: { label: string; value: string
   );
 }
 
-function Quick({ href, icon: I, label, tint }: { href: string; icon: PhosphorIcon; label: string; tint: "tide" | "dawn" | "mist" | "ember" }) {
+function Quick({ href, icon: I, label, tint }: { href: string; icon: PhosphorIcon; label: string; tint: "tide" | "dawn" | "mist" | "ember" | "indigo" }) {
+  const c = tint === "indigo" ? "#5B5FA8" : `var(--c-${tint})`;
   return (
     <Link href={href} className="group flex flex-col items-center gap-1.5 py-1 text-center">
       <span
         className="pressable flex h-14 w-14 items-center justify-center rounded-2xl group-active:translate-y-[3px]"
-        style={{ background: `var(--c-${tint})`, ["--edge" as string]: `color-mix(in oklab, var(--c-${tint}) 70%, black)` }}
+        style={{ background: c, ["--edge" as string]: `color-mix(in oklab, ${c} 70%, black)` }}
       >
         <I size={28} weight="fill" color="#fff" aria-hidden />
       </span>

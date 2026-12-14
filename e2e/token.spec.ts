@@ -73,20 +73,18 @@ test("onboarding asks about an urge first: yes goes to the Urge tool, then back 
   await expect(page.getByRole("heading", { name: "Are you having an urge right now?" })).toHaveCount(0);
 });
 
-test("landing: Try it here runs 60 seconds of urge surfing, then offers Get started", async ({ page }) => {
+test("landing: Try it here runs 60 seconds of picturing 10 years ahead, then offers Get started", async ({ page }) => {
   await page.clock.install();
   await page.goto(u("/"));
   await page.locator("[data-hero-cta]").getByRole("link", { name: "Try it first" }).click();
   const tryIt = page.locator("[data-try]");
+  await expect(tryIt.getByText(/urge surfing/i)).toHaveCount(0);
   await tryIt.getByRole("button", { name: "Start the 60 seconds" }).click();
-  await expect(tryIt.getByText("Breathe in")).toBeVisible();
-  await expect(tryIt.getByText("Notice where you feel the urge in your body.")).toBeVisible();
-  await page.clock.runFor(3200);
-  await expect(tryIt.getByText("Breathe out")).toBeVisible();
-  await page.clock.runFor(15_000);
-  await expect(tryIt.getByText("Watch it rise. You don't have to act on it.")).toBeVisible();
-  await page.clock.runFor(42_000);
-  await expect(tryIt.getByText("That’s urge surfing.")).toBeVisible();
+  await expect(tryIt.getByText("It's a good day, 10 years from now. Where do you wake up?")).toBeVisible();
+  await page.clock.runFor(15_500);
+  await expect(tryIt.getByText("Who's around you? Picture their faces.")).toBeVisible();
+  await page.clock.runFor(45_000);
+  await expect(tryIt.getByText("That’s who this is for.")).toBeVisible();
   await tryIt.getByRole("link", { name: "Get started" }).click();
   await expect(page).toHaveURL(/\/onboarding\/?$/);
 });

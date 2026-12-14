@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { BUDDY_LINES, BUDDY_NOTIFICATION_TEXT } from "@content/buddy";
 import { NOTIFICATION_TEXT } from "@content/notifications";
-import { buddySay, buddySituation, dayIndex, fill, type BuddyInput } from "../buddy";
+import { buddyLessonLine, buddyReminderText, buddySay, buddySituation, dayIndex, fill, type BuddyInput } from "../buddy";
+import { BUDDY_LAST_REENTRY_TEXT, BUDDY_STREAK_RISK_TEXT, BUDDY_LESSON_DONE } from "@content/buddy";
+import type { Reminder } from "../notify";
 
 const base: BuddyInput = {
   today: "2026-12-14",
@@ -55,6 +57,7 @@ describe("buddy lines", () => {
   it("fills streak placeholders and never leaves braces", () => {
     expect(fill("{n}-day streak. {mark} is {left} away.", 5)).toBe("5-day streak. 7 is 2 away.");
     for (const [, e] of Object.entries(BUDDY_LINES)) for (const l of e.lines) expect(fill(l, 12)).not.toMatch(/[{}]/);
+    expect(fill("{n} makes {next}", 4)).toBe("4 makes 5");
   });
   it("evening done with no streak says a plain line, not '0-day streak'", () => {
     const s = buddySay({ ...base, hour: 21, eveningDone: true, streak: 1 });
@@ -72,12 +75,60 @@ describe("buddy lines", () => {
     expect(buddySay({ ...slip, slipLogged: true }).action).toBeNull();
   });
   it("copy rules: no shame words, no human pretence, nothing explicit, no 'smoking'", () => {
-    const all = [...Object.values(BUDDY_LINES).flatMap((e) => e.lines), ...Object.values(BUDDY_NOTIFICATION_TEXT).flat()];
+    const all = [...Object.values(BUDDY_LINES).flatMap((e) => e.lines), ...Object.values(BUDDY_NOTIFICATION_TEXT).flat(), ...BUDDY_STREAK_RISK_TEXT, BUDDY_LAST_REENTRY_TEXT, ...Object.values(BUDDY_LESSON_DONE).flat()];
     const banned = /\b(broke|broken|failed|failure|disappoint|ashamed|shame|sad|miss(ed)? you|proud of you|thinking (about|of) you|porn|sex|smoking|minutes? (to|until) pass)\b/i;
     for (const l of all) expect(l, l).not.toMatch(banned);
     for (const e of Object.values(BUDDY_LINES)) expect(e.lines.length).toBeGreaterThanOrEqual(3);
   });
   it("has a buddy reminder for every reminder kind except milestones", () => {
     for (const k of Object.keys(NOTIFICATION_TEXT)) expect(BUDDY_NOTIFICATION_TEXT[k as keyof typeof BUDDY_NOTIFICATION_TEXT]?.length, k).toBeGreaterThan(0);
+  });
+});
+
+describe("Duolingo-style mechanics", () => {
+  it("streak at risk: from 7 pm, 2+ day streak, nothing logged today", () => {
+    const e = { ...base, hour: 20, streak: 4, morningDone: false, activeToday: false };
+    expect(buddySituation(e)).toBe("streakRisk");
+    expect(buddySay(e).text).toMatch(/4|5/);
+    expect(buddySay(e).action?.href).toBe("/checkin/evening");
+    expect(buddySituation({ ...e, hour: 18 })).toBe("eveningDue");
+    expect(buddySituation({ ...e, streak: 1 })).toBe("eveningDue");
+    expect(buddySituation({ ...e, activeToday: true })).toBe("eveningDue");
+    expect(buddySituation({ ...e, eveningDone: true, activeToday: true })).toBe("eveningDone");
+  });
+  it("a shield that covered yesterday is mentioned until today is active", () => {
+    const e = { ...base, hour: 9, streak: 6, shieldCoveredYesterday: true, activeToday: false };
+    expect(buddySituation(e)).toBe("shieldUsed");
+    expect(buddySay(e).action?.href).toBe("/checkin/morning");
+    expect(buddySay({ ...e, hour: 14 }).action?.href).toBe("/checkin/evening");
+    expect(buddySituation({ ...e, activeToday: true, morningDone: true })).toBe("morningDone");
+  });
+  it("reminders: tonight's evening one names the streak; the last re-entry says they stop", () => {
+    const list: Reminder[] = [
+      { at: 1, kind: "evening", day: "2026-12-14" },
+      { at: 2, kind: "evening", day: "2026-12-15" },
+      { at: 3, kind: "reentry", day: "2026-12-16" },
+      { at: 4, kind: "reentry", day: "2026-12-17" },
+    ];
+    const out = buddyReminderText(list, { today: "2026-12-14", streak: 5, activeToday: false });
+    expect(out[0].text).toContain("5");
+    expect(BUDDY_STREAK_RISK_TEXT.some((t) => t.replace("{n}", "5") === out[0].text)).toBe(true);
+    expect(out[1].text).toBeUndefined();
+    expect(out[2].text).toBeUndefined();
+    expect(out[3].text).toBe(BUDDY_LAST_REENTRY_TEXT);
+    expect(buddyReminderText(list, { today: "2026-12-14", streak: 5, activeToday: true })[0].text).toBeUndefined();
+    expect(buddyReminderText(list, { today: "2026-12-14", streak: 1, activeToday: false })[0].text).toBeUndefined();
+  });
+  it("lesson-done line: first day, ordinary streak, milestone", () => {
+    expect(BUDDY_LESSON_DONE.first).toContain(buddyLessonLine(1, "2026-12-14").text);
+    expect(buddyLessonLine(7, "2026-12-14").text).toMatch(/^7/);
+    expect(buddyLessonLine(5, "2026-12-14").text).toContain("5");
+    for (const k of [0, 1, 2, 5, 7, 99]) expect(buddyLessonLine(k, "2026-12-15").text).not.toMatch(/[{}]/);
+  });
+  it("five reminder variants each, none repeated", () => {
+    for (const [k, v] of Object.entries(BUDDY_NOTIFICATION_TEXT)) {
+      expect(v.length, k).toBe(5);
+      expect(new Set(v).size, k).toBe(5);
+    }
   });
 });

@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui";
 import { Ring } from "@/components/wave";
 import { feedback } from "@/lib/feel";
+import { FUTURE_PROMPTS } from "@content/future";
 
 /** Whole seconds since the component mounted. */
 function useElapsed(set: (s: number) => void) {
@@ -179,14 +180,24 @@ export function PatternGame({ onDone, seconds = 120 }: { onDone: (best: number) 
 }
 
 /** Twenty seconds of goal imagery. Shown when the person has no reasons of their own yet. */
-export function Picture({ onDone }: { onDone: () => void }) {
+/**
+ * Picture a good day 10 years from now, one prompt at a time (content/future.ts has the
+ * evidence). Positive, personal and detailed, not about the urge itself.
+ */
+export function Picture({ onDone, seconds = 32 }: { onDone: () => void; seconds?: number }) {
+  const [s, setS] = useState(0);
+  useElapsed(setS);
+  const per = seconds / FUTURE_PROMPTS.length;
+  const prompt = FUTURE_PROMPTS[Math.min(FUTURE_PROMPTS.length - 1, Math.floor(s / per))];
   return (
     <div className="flex flex-1 flex-col items-center justify-center text-center" data-step="picture">
-      <p className="text-sm font-semibold tracking-[0.1em] text-muted uppercase">Picture it</p>
-      <p className="font-display mt-3 max-w-[24rem] text-[1.75rem] leading-snug">Tomorrow morning. You rode this one out.</p>
-      <p className="mt-4 max-w-[24rem] text-[1.125rem] text-muted">Where are you? What does it feel like to wake up with that behind you? Hold the picture.</p>
+      <p className="text-sm font-semibold tracking-[0.1em] text-muted uppercase">Picture 10 years from now</p>
+      <p key={prompt} className="anim-fade font-display mt-3 max-w-[24rem] text-[1.75rem] leading-snug" aria-live="polite">
+        {prompt}
+      </p>
+      <p className="mt-4 max-w-[24rem] text-[1.0625rem] text-muted">Fill in the details. Hold the picture.</p>
       <div className="mt-8">
-        <Ring seconds={20} size={120} onDone={onDone} />
+        <Ring seconds={seconds} size={120} onDone={onDone} />
       </div>
       <Button tone="quiet" className="mt-6" onClick={onDone}>
         Next
