@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Static preview build (npm run build:artifact).
+    "artifact/**",
   ]),
 ]);
 

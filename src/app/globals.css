@@ -160,6 +160,11 @@ h3,
   border-radius: 6px;
 }
 
+/* Containers focused by script (tabindex -1) to move the screen reader; not a keyboard target. */
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
 .prose-lesson p {
   margin: 0 0 1em;
 }

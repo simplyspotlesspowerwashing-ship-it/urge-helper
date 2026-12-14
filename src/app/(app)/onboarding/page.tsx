@@ -116,8 +116,10 @@ export default function Onboarding() {
   const [saving, setSaving] = useState(false);
   // First question, before anything else: someone mid-urge gets help now, the questions later.
   // Skipped once they've been sent to the Urge tool from here, or when resuming a draft.
-  const [urgeFirst] = useState(() => typeof window !== "undefined" && sessionStorage.getItem(URGE_FIRST_KEY) === "1");
-  const [gate, setGate] = useState(() => !saved && !urgeFirst);
+  // Read on every render (not once): the router can keep this screen alive while the Urge tool is open.
+  const urgeFirst = useClientValue(() => sessionStorage.getItem(URGE_FIRST_KEY) === "1", false);
+  const [gateDone, setGateDone] = useState(false);
+  const gate = !saved && !urgeFirst && !gateDone;
   useEffect(() => {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ i, d }));
   }, [i, d]);
@@ -179,7 +181,7 @@ export default function Onboarding() {
           >
             Yes, right now
           </Button>
-          <Button tone="secondary" full onClick={() => setGate(false)}>
+          <Button tone="secondary" full onClick={() => setGateDone(true)}>
             No, I&rsquo;m okay
           </Button>
         </div>

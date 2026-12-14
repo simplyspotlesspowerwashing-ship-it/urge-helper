@@ -4,7 +4,7 @@ import { onboard, u } from "./helpers";
 test("coin tap with no setup opens the urge tool and stores nothing", async ({ page }) => {
   await page.goto(u("/t?c=AB12CD"));
   await expect(page).toHaveURL(/\/urge\/?\?src=coin/);
-  await expect(page.getByText("Let’s ride it out.")).toBeVisible();
+  await expect(page.getByText("How strong is the urge right now?")).toBeVisible();
   await expect(page.getByRole("link", { name: "Check in instead" })).toHaveCount(0);
 });
 
@@ -65,8 +65,6 @@ test("onboarding asks about an urge first: yes goes to the Urge tool, then back 
   await page.goto(u("/onboarding"));
   await page.getByRole("button", { name: "Yes, right now" }).click();
   await expect(page).toHaveURL(/\/urge\/?$/);
-  await page.getByRole("button", { name: "Start" }).click();
-  await page.getByRole("button", { name: "Skip" }).click();
   await page.getByRole("radio", { name: "8" }).click();
   await page.getByRole("button", { name: "Leave" }).click();
   await page.getByRole("button", { name: /passed/i }).first().click();

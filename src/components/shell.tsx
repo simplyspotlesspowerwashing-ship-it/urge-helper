@@ -352,7 +352,7 @@ export function AppProvider({ children, quiet }: { children: ReactNode; quiet?: 
   const isUrge = pathname.startsWith("/urge");
   // The urge tool opens with no login and no data.
   // So does a coin tap (/t), which only forwards to the right screen.
-  const free = isUrge || pathname.startsWith("/help") || /^\/t\/?$/.test(pathname);
+  const free = isUrge || pathname.startsWith("/slip") || pathname.startsWith("/help") || /^\/t\/?$/.test(pathname);
   useTabTitle(app?.raw.settings.discreet);
   useQuickHide(app?.raw.settings);
   useEffect(() => {

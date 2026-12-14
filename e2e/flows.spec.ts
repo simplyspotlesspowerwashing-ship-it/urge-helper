@@ -34,24 +34,26 @@ test("urge review: rating drops to a win and is logged", async ({ page }) => {
   await onboard(page);
   await page.clock.install();
   await page.getByRole("link", { name: "Urge" }).click();
-  await expect(page.getByText("You’ve got this. Let’s ride it out.")).toBeVisible();
-  await page.getByRole("button", { name: "Start" }).click();
-  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page.getByText("How strong is the urge right now?")).toBeVisible();
   await page.getByRole("radio", { name: "8" }).click();
-  await page.clock.fastForward(61_000);
-  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await page.getByRole("button", { name: "Yes, I can move" }).click();
+  await expect(page.getByText("Squats")).toBeVisible();
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: /^(Next round|Done)$/ }).click();
   // Why step (reasons from intake), then rate again.
   await expect(page.getByText("I want to sleep before midnight").filter({ visible: true })).toBeVisible();
   await page.clock.fastForward(6_000);
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await page.getByRole("radio", { name: "3" }).click();
-  await expect(page.getByText("That’s a win. Logged.")).toBeVisible();
+  await expect(page.getByText("You rode it out.")).toBeVisible();
+  await expect(page.getByText("That's 1 urge ridden out on this device. It went from 8 to 3.")).toBeVisible();
+  await page.getByRole("radio", { name: "Bored" }).click();
+  await expect(page.getByRole("radio", { name: "Bored" })).toHaveAttribute("aria-checked", "true");
   await page.getByRole("link", { name: "Done" }).click();
   // Three tabs: Learn, Explore and Me. Progress is reached from Me.
   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveText(["Learn", "Explore", "Me"]);
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Me" }).click();
   await page.getByRole("navigation", { name: "Quick actions" }).getByRole("link", { name: "Progress" }).click();
-  await expect(page.getByText(/urges? ridden out/)).toBeVisible();
+  await expect(page.getByText(/urges? ridden out/).first()).toBeVisible();
   await page.getByRole("link", { name: "Me", exact: true }).first().click();
   await expect(page).toHaveURL(/\/me/);
 });
@@ -60,23 +62,23 @@ test("urge review: still strong leads to escalation, second skill, then compassi
   await onboard(page);
   await page.clock.install();
   await page.goto(u("/urge"));
-  await page.getByRole("button", { name: "Start" }).click();
-  await page.getByRole("button", { name: "Skip" }).click();
   await page.getByRole("radio", { name: "9" }).click();
+  await page.getByRole("button", { name: "Not right now" }).click();
+  // The memory grid: watch, then it waits for taps; it can be finished after a minute.
+  await expect(page.getByText("Watch the pattern")).toBeVisible();
+  await expect(page.getByRole("group", { name: "Memory grid" }).getByRole("button")).toHaveCount(16);
   await page.clock.fastForward(61_000);
-  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await page.getByRole("button", { name: "I’m done" }).click();
   await page.clock.fastForward(6_000);
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await page.getByRole("radio", { name: "8" }).click();
-  await expect(page.getByText("Still strong. That happens. One more step.")).toBeVisible();
-  // Escalation chosen at intake defaults to the first option; finish it.
-  const back = page.getByRole("button", { name: /I’m back|It's passed|It’s passed|Done/ });
-  const go = page.getByRole("button", { name: /^Go$|Start 10 minutes/ });
-  if (await go.isVisible()) await go.click();
+  await expect(page.getByText("Still strong. That happens. Pick one more.")).toBeVisible();
+  // The step chosen at intake ("Go outside", by default) comes first.
+  await expect(page.locator("[aria-live=polite] button").first()).toContainText("Change where you are");
+  await page.getByRole("button", { name: /Wait 10 minutes/ }).click();
+  await page.getByRole("button", { name: "Start 10 minutes" }).click();
   await page.clock.fastForward(61_000);
-  await back.first().click();
-  await page.clock.fastForward(130_000);
-  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await page.getByRole("button", { name: /It.s passed/ }).click();
   await page.getByRole("radio", { name: "8" }).click();
   await expect(page.getByText("This one is hard. You stayed with it, and that counts.")).toBeVisible();
   await expect(page.getByText(/guilt|failed|start over/i)).toHaveCount(0);
@@ -87,7 +89,7 @@ test("urge review: still strong leads to escalation, second skill, then compassi
 test("leaving the urge review asks one optional tap", async ({ page }) => {
   await onboard(page);
   await page.goto(u("/urge"));
-  await page.getByRole("button", { name: "Start" }).click();
+  await page.getByRole("radio", { name: "6" }).click();
   await page.getByRole("button", { name: "Leave" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "It passed" }).click();
@@ -259,7 +261,7 @@ test("PIN lock: app asks for it, urge tool and help do not", async ({ page }) =>
   await expect(page.getByRole("link", { name: "Learn", exact: true }).first()).toBeVisible();
   await page.evaluate(() => sessionStorage.clear());
   await page.goto(u("/urge"));
-  await expect(page.getByText("You’ve got this. Let’s ride it out.")).toBeVisible();
+  await expect(page.getByText("How strong is the urge right now?")).toBeVisible();
   // Crisis lines are never behind the PIN.
   await page.goto(u("/help"));
   await expect(page.getByText("988 Suicide & Crisis Lifeline").first()).toBeVisible();
@@ -276,7 +278,7 @@ test("works offline once loaded: urge tool and learn", async ({ page, context })
   await page.waitForTimeout(1500);
   await context.setOffline(true);
   await page.goto(u("/urge"));
-  await expect(page.getByText("You’ve got this. Let’s ride it out.")).toBeVisible();
+  await expect(page.getByText("How strong is the urge right now?")).toBeVisible();
   // Crisis lines are never behind the PIN.
   await page.goto(u("/help"));
   await expect(page.getByText("988 Suicide & Crisis Lifeline").first()).toBeVisible();

@@ -223,16 +223,6 @@ export default function SettingsPage() {
           onChange={(v) => set({ skillOrder: v, manualOrder: v === "manual" && !s.manualOrder.length ? d.ranked : s.manualOrder })}
         />
         {s.skillOrder === "manual" && <p className="text-sm text-muted">Current order: {d.ranked.map((id) => skill(id).name).join(", ")}.</p>}
-        <Segmented
-          label="Move step"
-          options={[
-            { value: 20 as const, label: "20 sec" },
-            { value: 60 as const, label: "60 sec" },
-            { value: 0 as const, label: "Skip" },
-          ]}
-          value={s.moveLength}
-          onChange={(v) => set({ moveLength: v })}
-        />
       </Group>
 
       <Group title="Check-ins and reminders" summary={`Morning ${clock(s.morningTime)} · Evening ${clock(s.eveningTime)}`}>

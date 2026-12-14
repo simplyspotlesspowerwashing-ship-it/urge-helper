@@ -1,25 +1,26 @@
 "use client";
 /**
- * Urge review: open → move → rate → top skill → why → plan → rate again, then a win, an
- * escalation with a second skill, or a compassionate message. Works offline, no login, no PIN.
+ * The Urge tool, free for everyone: rate → move or memory grid → reasons or goal image → plan →
+ * rate again, then a win, one more chosen step, or a compassionate message. Works offline, no
+ * login, no PIN, no setup.
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ESCALATIONS } from "@content/lists";
 import { Button, ButtonLink, Card, NumberPad, Screen, Sheet } from "@/components/ui";
-import { Delay, IfThen, Move, ReachOut, SkillRunner, ValuesCard } from "@/components/skill-runner";
+import { Delay, IfThen, ReachOut, SkillRunner, ValuesCard } from "@/components/skill-runner";
+import { GuidedMove, PatternGame, Picture, TRIGGERS } from "@/components/urge-steps";
 import { Ring } from "@/components/wave";
 import { WaveCrash } from "@/components/wave-crash";
 import { useAppData } from "@/components/shell";
-import { saveReview } from "@/lib/actions";
+import { saveReview, tagReview } from "@/lib/actions";
 import { matchPlan } from "@/lib/derive";
-import { pickReviewSkills, skill as skillDef } from "@/lib/skills";
 import { feedback } from "@/lib/feel";
 import { useClientValue, useQueryParam } from "@/lib/hooks";
 import type { UrgeReview } from "@/lib/types";
 
-type Step = "open" | "move" | "rate1" | "skill" | "why" | "plan" | "rate2" | "win" | "escalate" | "skill2" | "rate3" | "hard";
+type Step = "rate1" | "fork" | "move" | "game" | "why" | "picture" | "plan" | "rate2" | "win" | "escalate" | "extra" | "rate3" | "hard";
+type Extra = "move" | "game" | "surf" | "place" | "wait" | "reach";
 
 /** A drop of 3 or more points, or ending at 3 or below. */
 function dropped(before: number | null, after: number | null): boolean {
@@ -28,30 +29,38 @@ function dropped(before: number | null, after: number | null): boolean {
   return before != null && before - after >= 3;
 }
 
+/**
+ * The free, in-the-moment tool. Order follows the evidence (SPEC.md "Urge tool: evidence"):
+ * rate it, then the strongest acute step that fits where you are (movement if you can get up,
+ * a visual memory game if you can't), then your reasons or a short goal image, your plan if you
+ * have one, and rate again. Still strong: pick one more step. About 3 to 4 minutes.
+ */
 export default function Urge() {
   const router = useRouter();
-  const { raw, d, now } = useAppData();
+  const { raw, d } = useAppData();
   const practice = useQueryParam("practice") === "1";
   // Opened by a coin tap: offer the morning check-in as the other way in, if it isn't done.
   const fromCoin = useQueryParam("src") === "coin";
   // Opened past the PIN: the user's own words stay hidden.
   const locked = useClientValue(() => sessionStorage.getItem("uh-unlocked") !== "1", true) && !!raw.settings.pin;
-
-  const reviewCount = raw.reviews.filter((r) => !r.practice).length;
-  // Fixed for the whole review, even if the ranking changes underneath.
-  const [first, second] = useMemo(() => pickReviewSkills(d.ranked, reviewCount), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const now = useMemo(() => new Date(), []);
   const plan = useMemo(() => matchPlan(raw.plans, now), []); // eslint-disable-line react-hooks/exhaustive-deps
   const hasWhy = !!(raw.meta.reasons?.length || raw.meta.values?.ranked?.length || raw.meta.valueCard);
+  const priorWins = useMemo(() => raw.reviews.filter((r) => !r.practice && (r.outcome === "win" || r.outcome === "escalated")).length, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Where to go after: the app, or back to setup if they came here from its first question.
+  const fromSetup = useClientValue(() => sessionStorage.getItem("uh-urge-first") === "1", false);
+  const home = raw.meta.intake ? "/course" : fromSetup ? "/onboarding" : "/";
 
-  const [step, setStep] = useState<Step>("open");
+  const [step, setStep] = useState<Step>("rate1");
+  const [path, setPath] = useState<"move" | "game" | null>(null);
+  const [extra, setExtra] = useState<Extra | null>(null);
   const [r1, setR1] = useState<number | null>(null);
   const [r2, setR2] = useState<number | null>(null);
   const [r3, setR3] = useState<number | null>(null);
+  const [trigger, setTrigger] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
-  const saved = useRef(false);
+  const savedId = useRef<number | null>(null);
   const ctx = { meta: raw.meta, big: true, locked };
-  const moveLength = raw.settings.moveLength;
-  const escalation = raw.settings.escalation;
 
   // Focus the main line on every step so screen readers announce it.
   const headRef = useRef<HTMLDivElement>(null);
@@ -59,10 +68,28 @@ export default function Urge() {
     headRef.current?.focus();
   }, [step]);
 
+  const review = (outcome: UrgeReview["outcome"], extraFields: Partial<UrgeReview> = {}, tap: UrgeReview["exitTap"] = null) => ({
+    practice,
+    rating1: r1,
+    rating2: extraFields.rating2 ?? r2,
+    rating3: extraFields.rating3 ?? r3,
+    skill: path === "move" ? ("move" as const) : null,
+    skill2: extra === "surf" ? ("urgeSurfing" as const) : extra === "wait" ? ("delay" as const) : extra === "reach" ? ("reachOut" as const) : extra === "place" ? ("changeScene" as const) : extra === "move" ? ("move" as const) : null,
+    outcome,
+    exitTap: tap,
+    path: path ?? undefined,
+    extra: extra ?? undefined,
+  });
+  const save = async (outcome: UrgeReview["outcome"], extraFields: Partial<UrgeReview> = {}) => {
+    if (savedId.current != null) return;
+    savedId.current = -1;
+    savedId.current = await saveReview(review(outcome, extraFields));
+  };
+
   const afterRate2 = async (v: number) => {
     setR2(v);
     if (dropped(r1, v)) {
-      await saveWith("win", { rating2: v });
+      await save("win", { rating2: v });
       feedback("done");
       setStep("win");
     } else setStep("escalate");
@@ -70,51 +97,41 @@ export default function Urge() {
   const afterRate3 = async (v: number) => {
     setR3(v);
     if (dropped(r1, v)) {
-      await saveWith("escalated", { rating3: v });
+      await save("escalated", { rating3: v });
       feedback("done");
       setStep("win");
     } else {
-      await saveWith("help", { rating3: v });
+      await save("help", { rating3: v });
       setStep("hard");
     }
   };
-  /** Save with values not yet in state (setState is async). */
-  const saveWith = async (outcome: UrgeReview["outcome"], extra: Partial<UrgeReview>) => {
-    if (saved.current) return;
-    saved.current = true;
-    const rating2 = extra.rating2 ?? r2;
-    const rating3 = extra.rating3 ?? r3;
-    await saveReview({
-      practice,
-      rating1: r1,
-      rating2,
-      rating3,
-      skill: first,
-      skill2: rating3 != null ? second : null,
-      outcome,
-      exitTap: null,
-    });
-  };
+  const afterMain = () => setStep(hasWhy || locked ? "why" : "picture");
+  const afterWhy = () => setStep(plan ? "plan" : "rate2");
 
   const leave = async (tap: UrgeReview["exitTap"]) => {
-    const skillDone = step !== "open" && step !== "move" && step !== "rate1" && step !== "skill";
-    if (!saved.current && step !== "open") {
-      saved.current = true;
-      await saveReview({
-        practice,
-        rating1: r1,
-        rating2: r2,
-        rating3: r3,
-        skill: skillDone ? first : null,
-        skill2: r3 != null ? second : null,
-        outcome: "left",
-        exitTap: tap,
-      });
+    if (savedId.current == null && step !== "rate1" && step !== "fork") {
+      savedId.current = -1;
+      await saveReview(review("left", {}, tap));
     }
-    router.push("/course");
+    router.push(home);
   };
 
-  const startMove = () => setStep(moveLength === 0 ? "rate1" : "move");
+  const pickTrigger = async (t: string) => {
+    setTrigger(t);
+    if (savedId.current != null && savedId.current > 0) await tagReview(savedId.current, t);
+  };
+
+  const otherPath = path === "move" ? "game" : "move";
+  const escalations: { id: Extra; label: string; sub: string }[] = [
+    { id: otherPath, label: otherPath === "move" ? "Get up and move" : "The memory grid", sub: otherPath === "move" ? "Two minutes, somewhere else" : "Two minutes, eyes on the grid" },
+    { id: "place", label: "Change where you are", sub: "Outside, or where people are. Cold water on your face." },
+    { id: "surf", label: "Ride the wave", sub: "Watch it rise and fall without acting on it" },
+    { id: "wait", label: "Wait 10 minutes", sub: "Decide after the timer, not now" },
+    ...(raw.meta.contact?.name ? [{ id: "reach" as const, label: `Text ${raw.meta.contact.name}`, sub: "You don't have to explain" }] : []),
+  ];
+  // The step they chose at setup ("if it stays strong") goes first.
+  const preferred: Extra = { outside: "place", shower: "place", partner: "reach", wait: "wait" }[raw.settings.escalation] as Extra;
+  escalations.sort((a, b) => Number(b.id === preferred) - Number(a.id === preferred));
 
   return (
     <Screen className="flex min-h-dvh flex-col pt-4 pb-10">
@@ -124,21 +141,26 @@ export default function Urge() {
         {step === "win" || step === "hard" ? (
           <span />
         ) : (
-          <button className="min-h-12 px-2 text-muted underline-offset-4 hover:underline" onClick={() => (step === "open" ? router.push("/course") : setLeaving(true))}>
+          <button className="min-h-12 px-2 text-muted underline-offset-4 hover:underline" onClick={() => (step === "rate1" ? router.push(home) : setLeaving(true))}>
             Leave
           </button>
         )}
       </div>
 
       <div ref={headRef} tabIndex={-1} className="mt-6 flex flex-1 flex-col outline-none" aria-live="polite">
-        {step === "open" && (
+        {step === "rate1" && (
           <div className="flex flex-1 flex-col justify-center">
-            <p className="font-display text-center text-[2rem] leading-tight">You&rsquo;ve got this. Let&rsquo;s ride it out.</p>
-            <Button full className="mt-10" onClick={startMove} autoFocus>
-              Start
-            </Button>
-            {!practice && raw.meta.intake && (
-              <Link href="/slip" className="mt-6 block min-h-12 text-center text-muted underline underline-offset-4">
+            <p className="mb-2 text-center text-muted">You opened this instead of giving in. Good.</p>
+            <RateStep
+              label="How strong is the urge right now?"
+              value={r1}
+              onPick={(v) => {
+                setR1(v);
+                setStep("fork");
+              }}
+            />
+            {!practice && (
+              <Link href="/slip" className="mt-8 block min-h-12 text-center text-muted underline underline-offset-4">
                 I already slipped
               </Link>
             )}
@@ -150,52 +172,80 @@ export default function Urge() {
           </div>
         )}
 
-        {step === "move" && <Move ctx={ctx} seconds={moveLength || 20} onDone={() => setStep("rate1")} />}
-
-        {step === "move" && (
-          <Button tone="quiet" className="mt-4 self-center" onClick={() => setStep("rate1")}>
-            Skip
-          </Button>
-        )}
-
-        {step === "rate1" && (
-          <RateStep
-            label="How strong is the urge right now?"
-            value={r1}
-            onPick={(v) => {
-              setR1(v);
-              setStep("skill");
-            }}
-          />
-        )}
-
-        {step === "skill" && (
-          <div>
-            <p className="mb-4 text-center text-sm text-muted">{skillDef(first).name}</p>
-            <SkillRunner id={first} ctx={ctx} plan={plan} onDone={() => setStep(hasWhy || locked ? "why" : plan ? "plan" : "rate2")} />
+        {step === "fork" && (
+          <div className="flex flex-1 flex-col justify-center">
+            <p className="font-display text-center text-[2rem] leading-tight">Can you get up and move right now?</p>
+            <p className="mt-3 text-center text-muted">Moving is the fastest way to take the edge off.</p>
+            <div className="mt-8 grid gap-3">
+              <Button
+                full
+                autoFocus
+                onClick={() => {
+                  setPath("move");
+                  setStep("move");
+                }}
+              >
+                Yes, I can move
+              </Button>
+              <Button
+                tone="secondary"
+                full
+                onClick={() => {
+                  setPath("game");
+                  setStep("game");
+                }}
+              >
+                Not right now
+              </Button>
+            </div>
           </div>
         )}
 
-        {step === "why" && <ValuesCard ctx={ctx} onDone={() => setStep(plan || locked ? "plan" : "rate2")} />}
+        {step === "move" && (
+          <>
+            <p className="font-display mb-6 text-center text-[1.5rem] leading-snug">Stand up. Leave the room, phone in your pocket.</p>
+            <GuidedMove onDone={afterMain} />
+          </>
+        )}
 
+        {step === "game" && <PatternGame onDone={afterMain} />}
+
+        {step === "why" && <ValuesCard ctx={ctx} onDone={afterWhy} />}
+        {step === "picture" && <Picture onDone={afterWhy} />}
         {step === "plan" && <IfThen ctx={ctx} plan={plan} onDone={() => setStep("rate2")} />}
 
         {step === "rate2" && <RateStep label="How strong is it now?" value={r2} onPick={afterRate2} />}
 
         {step === "escalate" && (
           <div>
-            <p className="font-display text-center text-[1.75rem] leading-snug">Still strong. That happens. One more step.</p>
-            <div className="mt-6">
-              <Escalation id={escalation} ctx={ctx} onDone={() => setStep(second ? "skill2" : "rate3")} />
+            <p className="font-display text-center text-[1.75rem] leading-snug">Still strong. That happens. Pick one more.</p>
+            <div className="mt-6 grid gap-3">
+              {escalations.map((e) => (
+                <button
+                  key={e.id}
+                  type="button"
+                  onClick={() => {
+                    feedback("tap");
+                    setExtra(e.id);
+                    setStep("extra");
+                  }}
+                  className="pressable rounded-[var(--radius-card)] border-2 border-line bg-surface px-5 py-4 text-left [--edge:var(--c-line)]"
+                >
+                  <span className="font-display block text-[1.25rem]">{e.label}</span>
+                  <span className="mt-0.5 block text-muted">{e.sub}</span>
+                </button>
+              ))}
             </div>
           </div>
         )}
 
-        {step === "skill2" && second && (
-          <div>
-            <p className="mb-4 text-center text-sm text-muted">{skillDef(second).name}</p>
-            <SkillRunner id={second} ctx={ctx} plan={plan} onDone={() => setStep("rate3")} />
-          </div>
+        {step === "extra" && extra === "move" && <GuidedMove onDone={() => setStep("rate3")} />}
+        {step === "extra" && extra === "game" && <PatternGame onDone={() => setStep("rate3")} />}
+        {step === "extra" && extra === "surf" && <SkillRunner id="urgeSurfing" ctx={ctx} onDone={() => setStep("rate3")} />}
+        {step === "extra" && extra === "wait" && <Delay ctx={ctx} onDone={() => setStep("rate3")} minutes={10} />}
+        {step === "extra" && extra === "reach" && <ReachOut ctx={ctx} onDone={() => setStep("rate3")} />}
+        {step === "extra" && extra === "place" && (
+          <TimedStep text="Go outside, or to a room with other people. Splash cold water on your face on the way." seconds={300} onDone={() => setStep("rate3")} />
         )}
 
         {step === "rate3" && <RateStep label="And now?" value={r3} onPick={afterRate3} />}
@@ -209,22 +259,44 @@ export default function Urge() {
                 </svg>
               </Ring>
             </div>
-            <p className="font-display mt-6 text-[2rem]">That&rsquo;s a win. Logged.</p>
-            {practice ? (
-              <p className="mt-2 text-muted">Practice runs don&rsquo;t count toward skill scores.</p>
-            ) : (
-              <p className="mt-2 text-muted">
-                {skillDef(r3 != null && second ? second : first).name} worked this time. It moves up your list.
-              </p>
+            <p className="font-display mt-6 text-[2rem] leading-tight">You rode it out.</p>
+            <p className="mt-2 text-muted">
+              {practice
+                ? "Practice runs aren't counted."
+                : `That's ${priorWins + 1} ${priorWins === 0 ? "urge" : "urges"} ridden out on this device. ${r1 != null && (r3 ?? r2) != null ? `It went from ${r1} to ${r3 ?? r2}.` : ""}`}
+            </p>
+            {!practice && (
+              <div className="mt-8">
+                <p className="font-semibold">What set it off? (optional)</p>
+                <div className="mt-3 flex flex-wrap justify-center gap-2" role="radiogroup" aria-label="What set it off">
+                  {TRIGGERS.map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      role="radio"
+                      aria-checked={trigger === t}
+                      onClick={() => pickTrigger(t)}
+                      className={`min-h-11 rounded-full border-2 px-4 font-semibold ${trigger === t ? "border-tide bg-tide text-on-tide" : "border-line bg-surface"}`}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </div>
             )}
             {raw.meta.intake ? (
               <ButtonLink href="/course" full className="mt-10">
                 Done
               </ButtonLink>
             ) : (
-              <ButtonLink href="/onboarding" full className="mt-10">
-                Set up my plan
-              </ButtonLink>
+              <>
+                <ButtonLink href="/onboarding" full className="mt-10">
+                  Build a plan for next time
+                </ButtonLink>
+                <ButtonLink href="/" tone="quiet" full className="mt-2">
+                  Done
+                </ButtonLink>
+              </>
             )}
           </div>
         )}
@@ -236,14 +308,20 @@ export default function Urge() {
             <div className="mt-6 space-y-3">
               {raw.meta.contact?.name && (
                 <Card>
-                  <ReachOut ctx={{ ...ctx, big: false }} onDone={() => router.push("/course")} />
+                  <ReachOut ctx={{ ...ctx, big: false }} onDone={() => router.push(home)} />
                 </Card>
               )}
+              <Button tone="secondary" full onClick={() => {
+                  setR3(null);
+                  setStep("escalate");
+                }}>
+                Try one more step
+              </Button>
               <ButtonLink href="/help?from=urge" tone="secondary" full>
                 Help and support
               </ButtonLink>
-              <ButtonLink href="/course" tone="quiet" full>
-                Back to today
+              <ButtonLink href={home} tone="quiet" full>
+                Back
               </ButtonLink>
             </div>
           </div>
@@ -282,12 +360,6 @@ function RateStep({ label, value, onPick }: { label: string; value: number | nul
       </p>
     </div>
   );
-}
-
-function Escalation({ id, ctx, onDone }: { id: keyof typeof ESCALATIONS; ctx: { meta: ReturnType<typeof useAppData>["raw"]["meta"]; big: boolean; locked: boolean }; onDone: () => void }) {
-  if (id === "partner") return <ReachOut ctx={ctx} onDone={onDone} />;
-  if (id === "wait") return <Delay ctx={ctx} onDone={onDone} minutes={10} />;
-  return <TimedStep text={id === "outside" ? "Go outside for 10 minutes. Keys, shoes, door." : "A cold shower. Go now, phone stays outside the bathroom."} seconds={id === "outside" ? 600 : 180} onDone={onDone} />;
 }
 
 function TimedStep({ text, seconds, onDone }: { text: string; seconds: number; onDone: () => void }) {

@@ -214,10 +214,11 @@ export async function runAdaptive(now = new Date()): Promise<{ slowed: boolean }
 
 /* ---------------- Urge review, slips, skills ---------------- */
 
-export async function saveReview(r: Omit<UrgeReview, "id" | "day" | "at">, now = new Date()): Promise<void> {
+export async function saveReview(r: Omit<UrgeReview, "id" | "day" | "at">, now = new Date()): Promise<number> {
   const day = appDay(now);
+  let id = 0;
   await db().transaction("rw", [db().reviews, db().skillUses], async () => {
-    await db().reviews.add({ ...r, day, at: now.toISOString() });
+    id = (await db().reviews.add({ ...r, day, at: now.toISOString() })) as number;
     if (!r.practice) {
       if (r.skill && r.rating2 != null) {
         await db().skillUses.add({ skill: r.skill, at: now.toISOString(), day, context: "review", success: isSuccess(r.rating1, r.rating2) });
@@ -238,6 +239,12 @@ export async function saveReview(r: Omit<UrgeReview, "id" | "day" | "at">, now =
     });
     await runAdaptive(now);
   }
+  return id;
+}
+
+/** Adds what set the urge off to a saved review (tapped on the win screen). */
+export async function tagReview(id: number, trigger: string): Promise<void> {
+  await db().reviews.update(id, { trigger });
 }
 
 export async function logPractice(skill: SkillId, context: "practice" | "session" = "practice", now = new Date()): Promise<void> {

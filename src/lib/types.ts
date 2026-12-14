@@ -187,6 +187,12 @@ export interface UrgeReview {
   skill2: SkillId | null;
   outcome: "win" | "escalated" | "help" | "left";
   exitTap?: "passed" | "notnow" | "didnthelp" | null;
+  /** Which main step: getting up and moving, or the memory grid. */
+  path?: "move" | "game";
+  /** The extra step picked when the urge was still strong. */
+  extra?: "move" | "game" | "surf" | "place" | "wait" | "reach";
+  /** What set it off, tapped at the end (optional). */
+  trigger?: string;
 }
 
 export interface SkillUse {
