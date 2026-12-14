@@ -1,10 +1,10 @@
 "use client";
 /**
  * Try it here: 60 seconds picturing yourself 10 years from now (content/future.ts has the
- * evidence and why this replaced urge surfing). A wide stage with a sun that rises over the
- * horizon across the minute, a new prompt every 15 s, and a progress bar along the bottom.
- * In the quiet (dark) mood, like the urge tool itself. With reduced motion the sun stays put
- * and only the words change. Also sends the anonymous landing view (only if the person opted in).
+ * evidence and why this replaced urge surfing). A wide dark panel whose light warms from below
+ * across the minute, a new prompt every 15 s, and a progress bar along the bottom. In the quiet
+ * (dark) mood, like the urge tool itself. With reduced motion the light holds steady and only
+ * the words change. Also sends the anonymous landing view (only if the person opted in).
  */
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -51,7 +51,7 @@ export function TryIt() {
   };
   const prompt = PROMPTS[Math.min(PROMPTS.length - 1, Math.floor(elapsed / (SECONDS / PROMPTS.length)))];
   const left = Math.ceil(SECONDS - elapsed);
-  // The sun climbs from below the horizon to above it over the minute; up already when done.
+  // How warm the light is: builds over the minute; full when done.
   const rise = stage === "done" ? 1 : stage === "running" ? (still ? 0.5 : elapsed / SECONDS) : 0;
 
   return (
@@ -68,24 +68,17 @@ export function TryIt() {
           </p>
         </div>
 
-        {/* The stage: wide on every screen, a horizon across its whole width and a sun that rises. */}
-        <div className="relative mt-10 h-[26rem] overflow-hidden rounded-[1.75rem] border border-line bg-surface md:h-[30rem]">
+        {/* The stage: a quiet dark panel whose light warms from below as the minute passes. No drawn scenery. */}
+        <div className="relative mt-10 h-[24rem] overflow-hidden rounded-[1.75rem] border border-line bg-surface md:h-[28rem]">
           <div
             className="absolute inset-0"
             style={{
-              background: `linear-gradient(180deg, transparent 0%, rgba(242,140,40,${0.04 + 0.16 * rise}) 70%, rgba(242,140,40,${0.08 + 0.22 * rise}) 100%)`,
+              background: `radial-gradient(120% 80% at 50% 115%, rgba(242,178,76,${0.06 + 0.3 * rise}) 0%, rgba(242,140,40,${0.03 + 0.12 * rise}) 40%, transparent 70%)`,
               transition: "background 1s linear",
             }}
             aria-hidden
           />
-          <svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" className="absolute inset-x-0 bottom-0 h-[42%] w-full" aria-hidden>
-            <circle cx="600" cy={270 - 190 * rise} r="62" fill="#F2B24C" opacity={0.85} style={{ transition: "cy 1s linear" }} />
-            <rect x="0" y="220" width="1200" height="180" fill="var(--c-surface)" />
-            <path d="M0 220 H1200" stroke="var(--c-tide)" strokeWidth="4" opacity="0.6" />
-            <path d="M0 262 Q 300 248 600 262 T 1200 262" fill="none" stroke="var(--c-tide)" strokeWidth="3" opacity="0.25" />
-          </svg>
-
-          <div className="absolute inset-x-0 top-0 bottom-[42%] flex flex-col items-center justify-center px-6 pt-6 text-center" aria-live="polite">
+          <div className="absolute inset-0 flex flex-col items-center justify-center px-6 pb-10 text-center" aria-live="polite">
             {stage === "idle" && (
               <>
                 <p className="font-display max-w-[30ch] text-[1.375rem] leading-snug md:text-[1.75rem]">Sit back. Picture yourself 10 years from now.</p>

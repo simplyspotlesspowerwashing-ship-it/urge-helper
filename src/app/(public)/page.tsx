@@ -15,21 +15,19 @@ export default function Landing() {
 
         <TryIt />
 
-        {/* Evidence: three numbers on a solid band. */}
-        <section className="bg-tide text-on-tide" aria-labelledby="sci">
-          <div className="mx-auto max-w-5xl px-5 py-16 md:py-20">
-            <h2 id="sci" className="max-w-[26ch] text-[1.75rem] leading-tight md:text-[2.25rem]">
-              Built from programs that have been tested, not invented here.
-            </h2>
-            <dl className="mt-10 grid gap-8 sm:grid-cols-3">
-              <Stat big="6 units" label="Structure modeled on the online program for problematic porn use with the strongest trial result." />
-              <Stat big="94 studies" label="Behind if-then plans: deciding ahead what you'll do when an urge hits. You write yours in the course." />
-              <Stat big="CBT + ACT" label="Chain analysis, picturing your future, and values work, practiced while you're calm." />
-            </dl>
-            <Link href="/science" className="mt-10 inline-flex min-h-12 items-center font-bold underline underline-offset-4">
-              {LANDING.scienceLink}: every method and every source
-            </Link>
-          </div>
+        {/* Evidence: three facts in one bordered strip, then a link to every source. */}
+        <section className="mx-auto max-w-5xl px-5 pt-20 md:pt-28" aria-labelledby="sci">
+          <h2 id="sci" className="max-w-[22ch] text-[2rem] leading-tight md:text-[2.75rem]">
+            Built on what&rsquo;s been tested.
+          </h2>
+          <dl className="mt-10 grid overflow-hidden rounded-[1.5rem] border-2 border-line sm:grid-cols-3">
+            <Stat big="6 units" label="Structured like the online program for problematic porn use with the strongest trial result." />
+            <Stat big="94 studies" label="Behind if-then plans: deciding ahead what you'll do when an urge hits. You write yours in the course." />
+            <Stat big="CBT + ACT" label="Chain analysis, picturing your future, and values work, practiced while you're calm." />
+          </dl>
+          <Link href="/science" className="mt-6 inline-block py-3 font-bold text-tide-ink">
+            {LANDING.scienceLink}: every method and every source&nbsp;<span aria-hidden>&rarr;</span>
+          </Link>
         </section>
 
         {/* What's different: four short points in a grid. */}
@@ -95,9 +93,9 @@ export default function Landing() {
 
 function Stat({ big, label }: { big: string; label: string }) {
   return (
-    <div>
-      <dt className="font-display text-[2.5rem] leading-none md:text-[3rem]">{big}</dt>
-      <dd className="mt-3 leading-relaxed opacity-90">{label}</dd>
+    <div className="border-line p-6 not-first:border-t-2 sm:not-first:border-t-0 sm:not-first:border-l-2 md:p-8">
+      <dt className="font-display text-[2rem] leading-none text-tide-ink md:text-[2.25rem]">{big}</dt>
+      <dd className="mt-3 text-[0.9375rem] leading-relaxed text-muted">{label}</dd>
     </div>
   );
 }
