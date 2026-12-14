@@ -63,7 +63,7 @@ export default function Explore() {
 
       {GROUPS.map((g) => (
         <section key={g.title} aria-label={g.title} className="mt-8">
-          <h2 className="mb-3 text-[0.8125rem] font-bold tracking-wider text-muted uppercase">{g.title}</h2>
+          <h2 className="mb-3 text-[0.8125rem] font-bold text-muted">{g.title}</h2>
           <ul className="space-y-3">
             {g.cats.map((c) => {
               const isOpen = open === c.id;
@@ -142,7 +142,7 @@ function CatItems({ id, read }: { id: CatId; read: string[] }) {
                   <I size={24} weight="fill" color="var(--c-muted)" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="text-[0.8125rem] font-semibold tracking-wide text-muted uppercase">
+                  <span className="text-[0.8125rem] font-semibold text-muted">
                     {MEDIA_LABEL[m.kind]}
                     {m.minutes ? ` · ${m.minutes} min` : ""}
                   </span>
@@ -171,7 +171,7 @@ function CatItems({ id, read }: { id: CatId; read: string[] }) {
         return (
           <li key={r.id}>
             <Link href={`/explore/read?id=${r.id}`} className="block rounded-2xl bg-surface p-4">
-              <span className="flex items-center justify-between gap-2 text-[0.8125rem] font-semibold tracking-wide text-muted uppercase">
+              <span className="flex items-center justify-between gap-2 text-[0.8125rem] font-semibold text-muted">
                 <span>{r.minutes} min read</span>
                 {done && (
                   <span className="flex items-center gap-1 normal-case tracking-normal text-tide-ink">

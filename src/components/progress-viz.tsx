@@ -157,7 +157,7 @@ export function GhostChart({ kind, title, children }: { kind: "line" | "bar" | "
               <rect key={i} x={10 + (i % 6) * 50} y={8 + Math.floor(i / 6) * 28} width="44" height="22" rx="4" fill="var(--c-muted)" opacity={[0.15, 0.3, 0.5, 0.2][(i * 7) % 4]} />
             ))}
         </svg>
-        <span className="absolute top-1 right-1 rounded-full bg-surface-2 px-2 py-0.5 text-[0.6875rem] font-bold tracking-wide text-muted uppercase">Example</span>
+        <span className="absolute top-1 right-1 rounded-full bg-surface-2 px-2 py-0.5 text-[0.6875rem] font-bold text-muted">Example</span>
         <div className="absolute inset-0 flex items-center justify-center px-6">
           <p className="rounded-xl bg-surface/90 px-3 py-2 text-center text-[0.9375rem] text-muted">{children}</p>
         </div>

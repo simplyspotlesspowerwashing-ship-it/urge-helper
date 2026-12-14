@@ -228,7 +228,7 @@ export default function SettingsPage() {
       <Group title="Check-ins and reminders" id="reminders" summary={`Morning ${clock(s.morningTime)} · Evening ${clock(s.eveningTime)}${s.buddy ? ` · Buddy: ${s.buddyName.trim() || "Tide"}` : ""}`}>
         <Toggle
           label="Check-in buddy"
-          hint="An automated character on your Me tab that nudges you to check in. Its messages are pre-written and chosen on this device. Reminders use its voice too."
+          hint="A box on your Me tab that nudges you to check in. Its messages are pre-written and chosen on this device. Reminders use its voice too."
           checked={s.buddy}
           onChange={(v) => set({ buddy: v })}
         />

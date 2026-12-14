@@ -46,7 +46,7 @@ test("Tide: a quick-action box on Me, no pop-up; tap for today's line; reacts to
   await page.goto(u("/me"));
   await expect(grid.locator("[data-buddy]")).toContainText("Kai");
 
-  // Turn off: the box goes.
+  // Turn off: the box goes and the other five share one row.
   await page.goto(u("/settings#reminders"));
   const sw = page.getByRole("switch", { name: "Check-in buddy" });
   await expect(sw).toHaveAttribute("aria-checked", "true");
@@ -55,6 +55,8 @@ test("Tide: a quick-action box on Me, no pop-up; tap for today's line; reacts to
   await page.goto(u("/me"));
   await expect(grid.getByRole("link", { name: "Breathe" })).toBeVisible();
   await expect(grid.locator("[data-buddy]")).toHaveCount(0);
+  const tops = await grid.getByRole("link").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
 });
 
 test("Tide stands by the next level on the path", async ({ page }) => {

@@ -59,8 +59,7 @@ export function TryIt() {
       <div className="mx-auto max-w-6xl px-5">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-10">
           <div>
-            <p className="text-[0.8125rem] font-bold tracking-[0.12em] text-tide-ink uppercase">Try it here</p>
-            <h2 id="try-h" className="mt-2 text-[2rem] leading-tight md:text-[2.75rem]">
+            <h2 id="try-h" className="text-[2rem] leading-tight md:text-[2.75rem]">
               See where you&rsquo;re headed, in 60 seconds.
             </h2>
           </div>

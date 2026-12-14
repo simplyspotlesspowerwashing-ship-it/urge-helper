@@ -91,10 +91,7 @@ export function Hero() {
       >
         <div className="relative mx-auto grid max-w-6xl items-center gap-y-10 px-5 pt-[104px] md:min-h-[min(100svh,56rem)] md:grid-cols-[1.2fr_1fr] md:gap-x-10 md:pt-[72px]">
           <div className="md:py-16">
-            <p className="anim-rise inline-flex rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[0.75rem] font-bold tracking-[0.12em] uppercase" style={{ animationDelay: "100ms" }}>
-              {LANDING.eyebrow}
-            </p>
-            <h1 className="anim-rise mt-5 text-balance text-[clamp(2.25rem,10.2vw,2.75rem)] leading-[1.02] tracking-[-0.015em] md:text-[2.75rem] lg:text-[3.75rem] xl:text-[4.25rem]" style={{ animationDelay: "200ms" }}>
+            <h1 className="anim-rise text-balance text-[clamp(2.25rem,10.2vw,2.75rem)] leading-[1.02] tracking-[-0.015em] md:text-[2.75rem] lg:text-[3.75rem] xl:text-[4.25rem]" style={{ animationDelay: "200ms" }}>
               {LANDING.promise}
             </h1>
             <p className="anim-rise mt-5 max-w-[30rem] text-[1.0625rem] leading-relaxed text-white/85 md:text-[1.25rem]" style={{ animationDelay: "320ms" }}>

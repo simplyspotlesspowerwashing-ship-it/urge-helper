@@ -59,7 +59,7 @@ export function Home() {
 
       {meta.mission && meta.mission.day === d.today && (
         <Card tint={meta.mission.done ? undefined : "dawn"} className="mb-4">
-          <p className="text-[0.8125rem] font-bold tracking-wider text-muted uppercase">Today&rsquo;s mission</p>
+          <p className="text-[0.8125rem] font-bold text-muted">Today&rsquo;s mission</p>
           <p className={`font-display mt-1 text-[1.25rem] leading-snug ${meta.mission.done ? "text-muted line-through" : ""}`}>{meta.mission.title}</p>
           {!meta.mission.done && <p className="mt-1 text-[0.9375rem]">{meta.mission.detail}</p>}
           <Button

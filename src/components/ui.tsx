@@ -102,7 +102,7 @@ export function Label({ children, htmlFor, className = "" }: { children: ReactNo
 }
 
 export function Eyebrow({ children }: { children: ReactNode }) {
-  return <p className="mb-1 text-[0.8125rem] font-semibold tracking-wide text-muted uppercase">{children}</p>;
+  return <p className="mb-1 text-[0.8125rem] font-semibold text-muted">{children}</p>;
 }
 
 export function TextInput({

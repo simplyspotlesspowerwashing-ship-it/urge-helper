@@ -61,7 +61,7 @@ export default function ExplorePractice() {
   return (
     <Screen className="pt-6 pb-40">
       <BackLink href="/explore">Explore</BackLink>
-      <p className="text-[0.8125rem] font-semibold tracking-wide text-muted uppercase">Coping skill · {s.length}</p>
+      <p className="text-[0.8125rem] font-semibold text-muted">Coping skill · {s.length}</p>
       <h1 className="mt-1 text-[2rem] leading-tight">{s.name}</h1>
       <p className="mt-2 text-[1.0625rem]">{s.what}.</p>
 

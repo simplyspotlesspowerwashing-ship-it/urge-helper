@@ -32,7 +32,7 @@ export default function ExploreRead() {
     <Screen className="pt-6 pb-40">
       <BackLink href="/explore">Explore</BackLink>
       <article>
-        <p className="text-[0.8125rem] font-semibold tracking-wide text-muted uppercase">
+        <p className="text-[0.8125rem] font-semibold text-muted">
           {topic.label} · {r.minutes} min read
         </p>
         <h1 className="mt-1 text-[2rem] leading-tight">{r.title}</h1>
@@ -48,7 +48,7 @@ export default function ExploreRead() {
           )}
         </div>
         <Card tint="dawn" className="mt-8" as="div">
-          <p className="text-[0.8125rem] font-bold tracking-wide text-dawn-ink uppercase">The short version</p>
+          <p className="text-[0.8125rem] font-bold text-dawn-ink">The short version</p>
           <p className="font-display mt-1 text-lg leading-snug" data-read-takeaway>
             {r.takeaway}
           </p>

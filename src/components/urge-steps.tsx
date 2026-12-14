@@ -191,7 +191,7 @@ export function Picture({ onDone, seconds = 32 }: { onDone: () => void; seconds?
   const prompt = FUTURE_PROMPTS[Math.min(FUTURE_PROMPTS.length - 1, Math.floor(s / per))];
   return (
     <div className="flex flex-1 flex-col items-center justify-center text-center" data-step="picture">
-      <p className="text-sm font-semibold tracking-[0.1em] text-muted uppercase">Picture 10 years from now</p>
+      <p className="text-sm font-semibold text-muted">Picture 10 years from now</p>
       <p key={prompt} className="anim-fade font-display mt-3 max-w-[24rem] text-[1.75rem] leading-snug" aria-live="polite">
         {prompt}
       </p>

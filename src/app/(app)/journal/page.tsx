@@ -106,7 +106,7 @@ export default function Journal() {
             <li key={e.id}>
               <Card>
                 <div className="flex items-baseline justify-between gap-2">
-                  <p className="text-[0.8125rem] font-bold tracking-wide text-muted uppercase">
+                  <p className="text-[0.8125rem] font-bold text-muted">
                     {formatDay(e.day, { weekday: "short", month: "short", day: "numeric" })} · {new Date(e.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
                     {e.mood ? ` · ${MOODS[e.mood - 1]}` : ""}
                   </p>

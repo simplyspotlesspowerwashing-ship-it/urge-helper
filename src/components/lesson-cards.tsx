@@ -55,7 +55,7 @@ function TextCard({ text, keyLine, onReady }: { text: string; keyLine: string; o
 }
 
 function Eyebrow({ children }: { children: string }) {
-  return <p className="mb-2 text-[0.8125rem] font-extrabold tracking-wider text-tide-ink uppercase">{children}</p>;
+  return <p className="mb-2 text-[0.8125rem] font-extrabold text-tide-ink">{children}</p>;
 }
 
 function choiceClass(reveal: boolean, isAnswer: boolean, chosen: boolean) {

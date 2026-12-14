@@ -75,7 +75,7 @@ export function Dashboard() {
             <Flame size={22} weight="fill" color={d.streak > 0 ? "#F28C28" : "var(--c-line)"} aria-hidden />
             {d.streak}
           </span>
-          <Link href="/settings" aria-label="Settings" className="pressable flex h-10 w-10 items-center justify-center rounded-full">
+          <Link href="/settings" aria-label="Settings" className="flex h-10 w-10 items-center justify-center rounded-full active:bg-surface-2">
             <GearSix size={24} weight="fill" color="var(--c-muted)" aria-hidden />
           </Link>
         </div>
@@ -83,7 +83,7 @@ export function Dashboard() {
 
       <Hero total={d.totalClean} light={d.light} units={grad ? "Done" : `${modulesDone}/6`} />
 
-      <nav aria-label="Quick actions" className="mt-5 grid grid-cols-3 gap-x-2 gap-y-3">
+      <nav aria-label="Quick actions" className={`mt-5 grid gap-x-2 gap-y-3 ${settings.buddy ? "grid-cols-3" : "grid-cols-5"}`}>
         <Quick href="/breathe" icon={Wind} label="Breathe" tint="tide" />
         <Quick href="/journal" icon={NotePencil} label="Journal" tint="indigo" />
         <Quick href="/plan" icon={Compass} label="My plan" tint="dawn" />
@@ -137,7 +137,7 @@ export function Dashboard() {
           <div className="flex items-start gap-3">
             <Quotes size={28} weight="fill" color="var(--c-dawn)" aria-hidden className="mt-0.5 shrink-0" />
             <div className="min-w-0">
-              <p className="text-[0.8125rem] font-bold tracking-wider text-muted uppercase">Your reason</p>
+              <p className="text-[0.8125rem] font-bold text-muted">Your reason</p>
               <p className="font-display mt-1 text-[1.25rem] leading-snug">{why}</p>
               <Link href="/plan" className="mt-2 inline-flex min-h-11 items-center text-[0.9375rem] font-semibold text-tide-ink">
                 Edit your reasons <span aria-hidden className="ml-1">›</span>
@@ -327,7 +327,7 @@ function Hero({ total, light, units }: { total: number; light: number; units: st
           </div>
         </div>
         <div className="min-w-0">
-          <p className="text-[0.75rem] font-extrabold tracking-[0.1em] text-muted uppercase">Clean days</p>
+          <p className="text-[0.75rem] font-extrabold text-muted">Clean days</p>
           <p className="font-display mt-1 text-[1.1875rem] leading-snug">
             {total === 0
               ? "Day 1 counts at tonight's check-in"
@@ -388,7 +388,7 @@ function TaskRow({ t }: { t: Task }) {
         </span>
         <div className="min-w-0 flex-1">
           {current && (
-            <p className="text-[0.6875rem] font-extrabold tracking-wider uppercase" style={{ color: t.color }}>
+            <p className="text-[0.6875rem] font-extrabold" style={{ color: t.color }}>
               Up next
             </p>
           )}

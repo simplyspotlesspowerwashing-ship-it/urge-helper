@@ -959,13 +959,13 @@ function ProgramEnd({ day, unit, gained, moduleDone, onAgain }: { day: ProgramDa
 
       <div className="mt-6 grid grid-cols-2 gap-3 text-left">
         <div className="rounded-[var(--radius-card)] bg-dawn-soft p-4">
-          <p className="text-[0.8125rem] font-bold tracking-wider text-dawn-ink uppercase">Light earned</p>
+          <p className="text-[0.8125rem] font-bold text-dawn-ink">Light earned</p>
           <p className="font-display mt-1 flex items-center gap-1.5 text-[2rem] leading-none text-dawn-ink" aria-label={`${gained} light`}>
             <LightIcon size={24} />+{shown}
           </p>
         </div>
         <div className="rounded-[var(--radius-card)] bg-surface p-4">
-          <p className="text-[0.8125rem] font-bold tracking-wider text-muted uppercase">Total</p>
+          <p className="text-[0.8125rem] font-bold text-muted">Total</p>
           <p className="font-display mt-1 text-[2rem] leading-none">{d.light}</p>
           {d.shields > 0 && (
             <p className="mt-1 text-[0.8125rem] text-muted">
@@ -980,7 +980,7 @@ function ProgramEnd({ day, unit, gained, moduleDone, onAgain }: { day: ProgramDa
       {day.n > 0 && raw.meta.mission?.day === d.today && (
         <div data-end-mission className="mt-6">
         <Card tint="dawn" className="text-left">
-          <p className="text-[0.8125rem] font-extrabold tracking-wider text-dawn-ink uppercase">Today&rsquo;s mission</p>
+          <p className="text-[0.8125rem] font-extrabold text-dawn-ink">Today&rsquo;s mission</p>
           <p className="font-display mt-1 text-[1.25rem] leading-snug">{raw.meta.mission.title}</p>
           <p className="mt-1 text-[0.9375rem]">{raw.meta.mission.detail}</p>
           <p className="mt-2 text-[0.8125rem] text-muted">It stays at the top of Learn today. Tick it off there when it&rsquo;s done for +{LIGHT.mission} light.</p>
@@ -991,20 +991,20 @@ function ProgramEnd({ day, unit, gained, moduleDone, onAgain }: { day: ProgramDa
 
       {day.n === 0 && tomorrow ? (
         <Card className="mt-6 text-left">
-          <p className="text-[0.8125rem] font-extrabold tracking-wider text-tide-ink uppercase">Up next · Day 1</p>
+          <p className="text-[0.8125rem] font-extrabold text-tide-ink">Up next · Day 1</p>
           <p className="font-display mt-1 text-[1.25rem] leading-snug">{tomorrow.title}</p>
           <p className="mt-1 text-[0.9375rem]">{tomorrow.hook}</p>
         </Card>
       ) : tomorrow && (
         <Card className="mt-6 text-left">
-          <p className="text-[0.8125rem] font-extrabold tracking-wider text-tide-ink uppercase">Tomorrow · Day {dayNumber(tomorrow)}</p>
+          <p className="text-[0.8125rem] font-extrabold text-tide-ink">Tomorrow · Day {dayNumber(tomorrow)}</p>
           <p className="font-display mt-1 text-[1.25rem] leading-snug">{tomorrow.title}</p>
           <p className="mt-1 text-[0.9375rem]">{tomorrow.hook}</p>
         </Card>
       )}
       {nextModule && (
         <Card className="mt-6 text-left">
-          <p className="text-[0.8125rem] font-extrabold tracking-wider text-tide-ink uppercase">Next stop</p>
+          <p className="text-[0.8125rem] font-extrabold text-tide-ink">Next stop</p>
           <p className="font-display mt-1 text-[1.25rem] leading-snug">{PLACES[nextModule].place}</p>
           <p className="mt-1 text-[0.9375rem]">{PLACES[nextModule].idea}.</p>
         </Card>
@@ -1040,7 +1040,7 @@ function Chest({ unitId, week }: { unitId: string; week: number }) {
   const insight = useMemo(() => findInsight(d.mornings, d.evenings), [d.mornings, d.evenings]);
   return (
     <section className="mt-8 rounded-[var(--radius-card)] border-2 border-dawn bg-surface p-5" aria-label={`Week ${week} chest`}>
-      <p className="text-[0.8125rem] font-extrabold tracking-wider text-dawn-ink uppercase">Week {week} complete</p>
+      <p className="text-[0.8125rem] font-extrabold text-dawn-ink">Week {week} complete</p>
       <div className={`mx-auto mt-3 w-32 ${stage === "closed" ? "anim-glow" : ""} ${stage === "opening" ? "anim-shake" : ""}`}>
         <ChestArt open={stage === "open"} />
       </div>
