@@ -12,7 +12,6 @@ import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { getSession } from "@content/course";
 import { Button, ButtonLink, Card } from "@/components/ui";
 import { useAppData } from "@/components/shell";
-import { BuddyTile } from "@/components/buddy";
 import { LightIcon } from "@/components/lesson-cards";
 import { clock, formatDay, diffDays, addDays, weekday } from "@/lib/appday";
 import { isModuleComplete, moduleOrderOf, unitTitle } from "@/lib/calendar";
@@ -83,13 +82,12 @@ export function Dashboard() {
 
       <Hero total={d.totalClean} light={d.light} units={grad ? "Done" : `${modulesDone}/6`} />
 
-      <nav aria-label="Quick actions" className={`mt-5 grid gap-x-2 gap-y-3 ${settings.buddy ? "grid-cols-3" : "grid-cols-5"}`}>
+      <nav aria-label="Quick actions" className="mt-5 grid grid-cols-5 gap-x-2">
         <Quick href="/breathe" icon={Wind} label="Breathe" tint="tide" />
         <Quick href="/journal" icon={NotePencil} label="Journal" tint="indigo" />
         <Quick href="/plan" icon={Compass} label="My plan" tint="dawn" />
         <Quick href="/progress" icon={ChartLineUp} label="Progress" tint="mist" />
         <Quick href="/learn" icon={BookOpen} label="Lessons" tint="ember" />
-        <BuddyTile />
       </nav>
 
       <Card className="mt-6 border-2 border-line">

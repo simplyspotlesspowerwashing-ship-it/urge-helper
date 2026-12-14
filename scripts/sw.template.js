@@ -136,7 +136,6 @@ function readReminders() {
 }
 
 const TEXT = __TEXT__;
-const BUDDY_TEXT = __BUDDY_TEXT__;
 
 self.addEventListener("push", (event) => {
   event.waitUntil(
@@ -152,14 +151,9 @@ self.addEventListener("push", (event) => {
       const kind = pick ? pick.kind : "fallback";
       let body = kind === "milestone" ? `${pick.value} days. That's real progress.` : TEXT[kind] || TEXT.fallback;
       if (kind === "session" && data && data.sessionMinutes) body = `Today's ${data.sessionMinutes}-minute session is ready.`;
-      // The check-in buddy's voice: a pre-written variant, rotating by day of the month.
-      const buddyLines = data && data.buddy ? BUDDY_TEXT[kind] : null;
-      if (buddyLines && buddyLines.length) body = buddyLines[new Date().getDate() % buddyLines.length];
-      if (data && data.buddy && pick && typeof pick.text === "string" && pick.text) body = pick.text;
-      if (data && data.wording === "personal" && data.valueWord && kind !== "milestone" && !(data.buddy && pick && pick.text)) body = `${body} For ${data.valueWord.toLowerCase()}.`;
+      if (data && data.wording === "personal" && data.valueWord && kind !== "milestone") body = `${body} For ${data.valueWord.toLowerCase()}.`;
       const url = BASE + ((data && data.urls && data.urls[kind]) || "/today");
-      // Discreet mode keeps the neutral app name; otherwise the buddy signs its messages.
-      const title = data && data.buddy && data.appName !== "Helper" ? `${data.buddy} · ${data.appName}` : data && data.appName ? data.appName : "Helper";
+      const title = data && data.appName ? data.appName : "Helper";
       await self.registration.showNotification(title, {
         body,
         tag: kind,

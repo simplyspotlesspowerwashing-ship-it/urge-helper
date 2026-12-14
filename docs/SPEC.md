@@ -1084,18 +1084,9 @@ Notifications work once the user saves the site to their home screen; the app pr
 
 **Limits:** at most 3 notifications a day, none between 23:00 and 07:00 except the risky-window reminder when the user has set a late window, and never more than 2 re-entry messages in a row.
 
-## Check-in buddy
+## Accountability (open)
 
-Accountability without another person. Research on "supportive accountability" (Mohr et al., 2011) finds people stick with self-help longer when someone notices whether they show up. A real partner was considered and dropped, so accountability is an automated buddy in the style of Duolingo's reminders, minus the guilt.
-
-- **What it is:** a character (default name "Tide", renamable), one of the six quick-action boxes on Me (Breathe, Journal, My plan, Progress, Lessons, Tide). Tapping it opens a sheet with one line a day, chosen from pre-written lines in `content/buddy.ts` by the person's on-device check-ins. One button at most (the check-in it is nudging toward). No free text, no chat, no AI-generated text.
-- **No prompting:** no introduction card or pop-up. A small dot on the box shows when it has a nudge (a check-in due, a streak at risk); the rest of the time it waits to be tapped.
-- **Labelled as automated:** the sheet says so every time it opens ("Tide is automated. Its messages are pre-written..."), and the lesson-done line reads "Tide · automated". It never pretends to be a person ("I miss you", "I'm proud of you").
-- **Situations, in priority order:** slip today, urge ridden out today, back after 2+ days away, slip yesterday, evening check-in done, evening check-in due (5 pm–4 am), morning check-in due (4 am–noon, on days it is offered), morning done, within 3 days of a streak milestone, otherwise a quiet line. Lines rotate by day, 3 per situation.
-- **No shame:** self-blame after a lapse is linked to more lapses (the abstinence violation effect), so slip lines treat a slip as information and point to the slip review. Tests ban guilt words in every line.
-- **Reminders in its voice:** when on, reminders use buddy wording (`BUDDY_NOTIFICATION_TEXT`), still lock-screen safe. In discreet mode the title stays the neutral app name; otherwise it is "Tide · Urge Helper".
-- **Settings:** Check-ins and reminders → Check-in buddy (on by default), Buddy's name. Off removes the box (the other five quick actions then share one row), the path face, the lesson-done line, and the buddy wording in reminders.
-- **Duolingo mechanics carried over:** the streak that would end tonight is the top evening nudge (in the app from 7 pm, and in tonight's evening reminder when 2+ days are at stake); a line when a streak shield covered yesterday; five rotating variants per reminder so the same text doesn't land two days running (Yancey & Settles, KDD 2020: a repeated template works less each time); the last re-entry reminder says plainly that reminders stop for now; the buddy beside the next level on the path and on the lesson-done screen; a slow bob, a blink, a hop when cheering (all stop under reduced motion).
+An automated check-in buddy ("Tide") and a real-person peer partner were both tried in design and dropped: the buddy read as hokey, and the peer partner was ruled out. Accountability is being redesigned. Me shows five quick actions in one row: Breathe, Journal, My plan, Progress, Lessons.
 
 ## Breathe, Journal and Explore layout
 
@@ -1108,10 +1099,6 @@ Accountability without another person. Research on "supportive accountability" (
 The landing page's "Try it here" and the Urge tool's imagery step picture a good day 10 years from now, one prompt at a time, instead of urge surfing. Reason: urge surfing asks you to watch the urge's body sensations, which for a sexual urge means attending to arousal itself, and elaborating a craving tends to strengthen it (elaborated intrusion theory, Kavanagh et al., 2005). Evidence for urge surfing with porn specifically is one uncontrolled pilot (13 men, mindfulness-based relapse prevention). Episodic future thinking (vivid, positive, personal) reduced delay discounting in a 2022 meta-analysis of 47 studies, most with positive imagery, and lowered cigarette craving in a preliminary study; it is untested on porn cravings, so copy makes no promise. Urge surfing stays in the skills library and the course, last in the Explore list.
 
 No copy promises offline use.
-
-## Peer partner (dropped)
-
-A real-person partner was designed and then dropped by decision. Accountability is the automated buddy only.
 
 ## Safety, privacy and data
 

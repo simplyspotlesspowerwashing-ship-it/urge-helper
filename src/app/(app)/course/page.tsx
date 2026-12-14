@@ -3,7 +3,6 @@
  * The course as a level path, top to bottom: one coloured banner per unit (module), round level
  * buttons that zigzag down, a START bubble on the next one, gray locked levels after it.
  */
-import { BuddyFace, useBuddyOn } from "@/components/buddy";
 import { useEffect, useRef, useState } from "react";
 import { getSession, PLACES } from "@content/course";
 import { hasProgram, sessionCount } from "@content/program";
@@ -41,7 +40,6 @@ type Picked = { u: Unit; state: NodeState; color: string; when: string | null; l
 export default function Course() {
   const { d } = useAppData();
   const course = d.course;
-  const buddyOn = useBuddyOn();
   const [picked, setPicked] = useState<Picked | null>(null);
   const currentRef = useRef<HTMLDivElement>(null);
   // Which unit's banner has scrolled under the top edge; null while the first banner is in view.
@@ -173,11 +171,6 @@ export default function Course() {
                       )}
                       <div className="flex flex-col items-center" style={{ transform: `translateX(${x}px)` }}>
                       <div ref={isNext ? currentRef : undefined} className={isNext ? "relative mt-6" : ""}>
-                        {isNext && buddyOn && (
-                          <span data-path-buddy className="pointer-events-none absolute top-1/2 -translate-y-1/2" style={x >= 0 ? { right: "calc(100% + 18px)" } : { left: "calc(100% + 18px)" }}>
-                            <BuddyFace mood={startable ? "cheer" : "hi"} size={60} />
-                          </span>
-                        )}
                         <PathNode
                           state={testOpen && st === "locked" ? "open" : st}
                           color={color}

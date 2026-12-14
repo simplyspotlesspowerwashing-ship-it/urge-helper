@@ -2,7 +2,6 @@
 import { useEffect } from "react";
 import { appDay, addDays, diffDays } from "@/lib/appday";
 import { buildSchedule } from "@/lib/notify";
-import { buddyReminderText } from "@/lib/buddy";
 import { syncReminders } from "@/lib/push";
 import { CLEAN_MILESTONES } from "@/lib/counters";
 import { morningOn, rescoreDue } from "@/lib/maintenance";
@@ -26,16 +25,12 @@ export function ReminderSync({ app }: { app: AppData }) {
     s.discreet,
     s.maintenanceFrequency,
     s.milestoneNotifications,
-    s.buddy,
-    s.buddyName,
     d.today,
     !!d.morningToday,
     !!d.eveningToday,
     d.canStart,
     daysSinceActive,
     d.totalClean,
-    d.streak,
-    d.activeDays.has(d.today),
     raw.scores.length,
   ].join("|");
 
@@ -60,13 +55,11 @@ export function ReminderSync({ app }: { app: AppData }) {
         s.milestoneNotifications && nextClean && nextClean === d.totalClean + 1 ? { day: addDays(appDay(now), 1), value: nextClean } : null,
       rescoreDue: grad ? rescoreDue(lastScore, grad, d.today) : null,
     });
-    const withText = s.buddy ? buddyReminderText(list, { today: d.today, streak: d.streak, activeToday: d.activeDays.has(d.today) }) : list;
-    void syncReminders(withText, {
+    void syncReminders(list, {
       wording: s.wording,
       valueWord: raw.meta.valueCard ?? "",
       discreet: s.discreet,
       sessionMinutes: s.dailyMinutes,
-      buddy: s.buddy ? s.buddyName.trim() || "Tide" : null,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);

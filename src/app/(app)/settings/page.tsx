@@ -225,14 +225,7 @@ export default function SettingsPage() {
         {s.skillOrder === "manual" && <p className="text-sm text-muted">Current order: {d.ranked.map((id) => skill(id).name).join(", ")}.</p>}
       </Group>
 
-      <Group title="Check-ins and reminders" id="reminders" summary={`Morning ${clock(s.morningTime)} · Evening ${clock(s.eveningTime)}${s.buddy ? ` · Buddy: ${s.buddyName.trim() || "Tide"}` : ""}`}>
-        <Toggle
-          label="Check-in buddy"
-          hint="A box on your Me tab that nudges you to check in. Its messages are pre-written and chosen on this device. Reminders use its voice too."
-          checked={s.buddy}
-          onChange={(v) => set({ buddy: v })}
-        />
-        {s.buddy && <TextInput label="Buddy's name" value={s.buddyName} maxLength={20} placeholder="Tide" onChange={(v) => set({ buddyName: v })} />}
+      <Group title="Check-ins and reminders" id="reminders" summary={`Morning ${clock(s.morningTime)} · Evening ${clock(s.eveningTime)}`}>
         <div>
           <TimeField label="Morning" value={s.morningTime} onChange={(v) => set({ morningTime: v })} />
           <TimeField label="Evening" value={s.eveningTime} onChange={(v) => set({ eveningTime: v })} />

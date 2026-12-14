@@ -14,8 +14,6 @@ export interface Reminder {
   day: DayKey;
   /** Milestone day count, when kind is milestone. */
   value?: number;
-  /** Text written on the device to use instead of the standard wording (the buddy's). Never sent to the server. */
-  text?: string;
 }
 
 export interface ScheduleInput {
