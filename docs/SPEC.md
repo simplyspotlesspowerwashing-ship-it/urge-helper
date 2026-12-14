@@ -32,7 +32,7 @@ If you change this doc later, export again and overwrite `docs/SPEC.md` so Claud
 - The urge tool is a review of skills already practiced in the course, to retrain habits, not motivational filler.
 - After the course comes a maintenance phase with check-ins and proven exercises like mindfulness.
 - Draw on the best behavioral addiction research overall (porn, gambling, smoking, substances), not one study. Watch for weak spots: the strongest program lost 89% of users, and one ACT trial was mostly men from one church.
-- No subscription. The core program is free.
+- Pricing is undecided. Public copy makes no promise that it is free (December 2026).
 - The physical NFC token is the revenue product ("our meal ticket"), but it's not in the web app's first build.
 - No community posts for now.
 - Privacy first: no account, data stays on the device.

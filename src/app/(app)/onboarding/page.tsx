@@ -90,6 +90,8 @@ const WHY: Record<number, string> = {
 };
 
 const STORAGE_KEY = "uh-onboarding";
+/** Set when the first question sent someone to the Urge tool; this tab only. */
+const URGE_FIRST_KEY = "uh-urge-first";
 
 export default function Onboarding() {
   const router = useRouter();
@@ -112,6 +114,10 @@ export default function Onboarding() {
     return g === "quit" || g === "cutback" ? { ...EMPTY, goal: g } : EMPTY;
   });
   const [saving, setSaving] = useState(false);
+  // First question, before anything else: someone mid-urge gets help now, the questions later.
+  // Skipped once they've been sent to the Urge tool from here, or when resuming a draft.
+  const [urgeFirst] = useState(() => typeof window !== "undefined" && sessionStorage.getItem(URGE_FIRST_KEY) === "1");
+  const [gate, setGate] = useState(() => !saved && !urgeFirst);
   useEffect(() => {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ i, d }));
   }, [i, d]);
@@ -151,10 +157,35 @@ export default function Onboarding() {
     await finishOnboarding(it, { dailyMinutes: d.dailyMinutes, track: d.track ?? plan.track, escalation: d.escalation, discreet: d.discreet });
     await patchSettings({ analytics });
     sessionStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(URGE_FIRST_KEY);
     // Right after the plan: offer an account (optional), unless support comes first or they're signed in already.
     router.replace(plan.severeDistress ? "/help?from=intake" : accountsAvailable() && !getAccount() ? "/account?from=plan" : "/course?welcome=1");
     setTimeout(() => (onboardingExit.pending = false), 2000);
   };
+
+  if (gate) {
+    return (
+      <Screen className="flex min-h-dvh flex-col justify-center pb-16">
+        <h1 className="font-display text-[2rem] leading-tight">Are you having an urge right now?</h1>
+        <p className="mt-3 text-[1.125rem] text-muted">If you are, we&rsquo;ll start there. The setup questions can wait.</p>
+        <div className="mt-8 grid gap-3">
+          <Button
+            tone="ember"
+            full
+            onClick={() => {
+              sessionStorage.setItem(URGE_FIRST_KEY, "1");
+              router.push("/urge");
+            }}
+          >
+            Yes, right now
+          </Button>
+          <Button tone="secondary" full onClick={() => setGate(false)}>
+            No, I&rsquo;m okay
+          </Button>
+        </div>
+      </Screen>
+    );
+  }
 
   return (
     <Screen className="pb-16">
@@ -172,8 +203,13 @@ export default function Onboarding() {
 
       {step.screen === 1 && (
         <Frame title="Welcome" why={null}>
+          {urgeFirst && (
+            <p className="mt-4 text-[1.1875rem] font-semibold">
+              Whenever you&rsquo;re ready: a few questions set up your plan, so next time the Urge tool can bring back your own reasons and your plan.
+            </p>
+          )}
           <p className="mt-4 text-[1.1875rem]">
-            A short daily course that helps you quit or cut back, using methods based in science, a few minutes at a time.
+            A short daily course that helps you quit or cut back, using methods studied for cravings, a few minutes at a time.
           </p>
           <Card tint="tide" className="mt-6">
             <p className="font-semibold">Everything you enter is stored on this device and stays private.</p>

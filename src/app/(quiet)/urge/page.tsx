@@ -217,9 +217,15 @@ export default function Urge() {
                 {skillDef(r3 != null && second ? second : first).name} worked this time. It moves up your list.
               </p>
             )}
-            <ButtonLink href="/course" full className="mt-10">
-              Done
-            </ButtonLink>
+            {raw.meta.intake ? (
+              <ButtonLink href="/course" full className="mt-10">
+                Done
+              </ButtonLink>
+            ) : (
+              <ButtonLink href="/onboarding" full className="mt-10">
+                Set up my plan
+              </ButtonLink>
+            )}
           </div>
         )}
 

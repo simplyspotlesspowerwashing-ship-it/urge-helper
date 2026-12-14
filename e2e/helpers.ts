@@ -6,6 +6,7 @@ export const u = (path: string) => (process.env.E2E_BASE ?? "") + path;
 /** The full intake, choosing low-distress answers. Ends on Learn. */
 export async function onboard(page: Page, opts: { reasons?: string; minutes?: 5 | 10 | 20 } = {}) {
   await page.goto(u("/onboarding"));
+  await page.getByRole("button", { name: /No, I.m okay/ }).click();
   await page.getByRole("button", { name: "Start" }).click();
   for (let q = 0; q < 6; q++) await page.getByRole("radio", { name: "Sometimes" }).click();
   for (let q = 0; q < 4; q++) await page.getByRole("radiogroup").getByRole("radio").nth(1).click();

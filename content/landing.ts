@@ -1,13 +1,13 @@
 /** Landing page copy. Under 120 words above the fold (SPEC.md "Landing page and marketing rules"). */
 export const LANDING = {
-  eyebrow: "Free · Private · Built on CBT",
+  eyebrow: "Private · Built on CBT · Works offline",
   promise: "Take back control from porn.",
-  sub: "A free plan based in science to quit or cut back. A few minutes a day, and a 60-second tool for when an urge hits.",
+  sub: "A plan built on methods studied for cravings, to quit or cut back. A few minutes a day, and a 60-second tool for when an urge hits.",
   web: "Runs in your browser. Add it to your home screen like an app.",
   start: "Get started",
   science: "Built on CBT, motivational interviewing, and mindfulness.",
   scienceLink: "See the evidence",
-  privacy: "Free to use. What you write stays private.",
+  privacy: "What you write stays private.",
   steps: [
     { title: "Answer a few questions", body: "About 8 minutes. You get a plan of 4, 6, or 10 weeks, set by your answers. You can change the pace any time." },
     { title: "Practice while you're calm", body: "Levels take a few minutes. Do one a day or up to three, plus two 30-second check-ins. Skills you practice when calm are the ones that show up later." },

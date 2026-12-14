@@ -45,6 +45,7 @@ async function fakeGoogle(ctx: BrowserContext, store: Store, email = "sam@exampl
 /** The intake up to the last question, without the helper's "Not now". */
 async function onboardToAccountOffer(page: Page) {
   await page.goto(u("/onboarding"));
+  await page.getByRole("button", { name: /No, I.m okay/ }).click();
   await page.getByRole("button", { name: "Start" }).click();
   for (let q = 0; q < 6; q++) await page.getByRole("radio", { name: "Sometimes" }).click();
   for (let q = 0; q < 4; q++) await page.getByRole("radiogroup").getByRole("radio").nth(1).click();
@@ -92,6 +93,7 @@ test("account: Google sign-in after the plan backs up; a fresh device gets it ba
   await fakeGoogle(ctx2, store);
   const p2 = await ctx2.newPage();
   await p2.goto(u("/onboarding"));
+  await p2.getByRole("button", { name: /No, I.m okay/ }).click();
   await p2.getByRole("link", { name: "I already have an account" }).click();
   await p2.getByRole("button", { name: "Continue with Google" }).click();
   await expect(p2.getByText("Signed in. Your saved progress is on this device now.")).toBeVisible();

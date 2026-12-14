@@ -58,7 +58,21 @@ test("landing: the hero's button starts onboarding", async ({ page }) => {
   await page.goto(u("/"));
   await page.locator("[data-hero-cta]").getByRole("link", { name: "Get started" }).click();
   await expect(page).toHaveURL(/\/onboarding\/?$/);
-  await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Are you having an urge right now?" })).toBeVisible();
+});
+
+test("onboarding asks about an urge first: yes goes to the Urge tool, then back to setup without asking again", async ({ page }) => {
+  await page.goto(u("/onboarding"));
+  await page.getByRole("button", { name: "Yes, right now" }).click();
+  await expect(page).toHaveURL(/\/urge\/?$/);
+  await page.getByRole("button", { name: "Start" }).click();
+  await page.getByRole("button", { name: "Skip" }).click();
+  await page.getByRole("radio", { name: "8" }).click();
+  await page.getByRole("button", { name: "Leave" }).click();
+  await page.getByRole("button", { name: /passed/i }).first().click();
+  await expect(page).toHaveURL(/\/onboarding/);
+  await expect(page.getByText(/Whenever you.re ready/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Are you having an urge right now?" })).toHaveCount(0);
 });
 
 test("landing: Try it here runs 60 seconds of urge surfing, then offers Get started", async ({ page }) => {

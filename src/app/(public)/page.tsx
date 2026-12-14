@@ -57,7 +57,6 @@ export default function Landing() {
                 No download or app store. It&rsquo;s a website that works like an app: open it in your phone&rsquo;s browser, then add it to your home screen. From there it opens full screen and works
                 offline.
               </Faq>
-              <Faq q="What does it cost?">The program is free: every lesson, skill, and check-in.</Faq>
               <Faq q="Can anyone see what I write?">
                 What you write is stored in your browser on this device. If you choose to sign in with Google, a backup is kept on our server, stored encrypted, used only to restore your progress, and never shared or sold. You can add a PIN, export a copy, or delete it all, account included, from the Me tab.
               </Faq>
@@ -75,7 +74,7 @@ export default function Landing() {
           <DawnBand />
           <div className="relative mx-auto max-w-6xl px-5 pt-20 pb-60 md:pb-64">
             <h2 className="max-w-[18ch] text-[2rem] leading-tight md:text-[2.5rem]">Start with a few questions.</h2>
-            <p className="mt-3 max-w-[32rem] text-white/80">About 8 minutes. Free, and it runs right here in your browser.</p>
+            <p className="mt-3 max-w-[32rem] text-white/80">It runs right here in your browser. If an urge is hitting now, it helps with that first.</p>
             <Link href="/onboarding" className={`${cta} mt-7`}>
               {LANDING.start}
             </Link>
