@@ -3,8 +3,7 @@ import type { ReactNode } from "react";
 import { LANDING } from "@content/landing";
 import { Hero } from "./hero";
 import { DawnBand } from "./landing-art";
-import { HowItWorks } from "./how-it-works";
-import { LandingClient } from "./landing-client";
+import { TryIt } from "./try-it";
 
 const cta =
   "pressable font-display inline-flex min-h-14 items-center justify-center rounded-[var(--radius-btn)] bg-tide px-10 text-[1.1875rem] font-extrabold text-on-tide [--edge:var(--c-tide-edge)]";
@@ -15,19 +14,7 @@ export default function Landing() {
       <main id="main">
         <Hero />
 
-        <LandingClient />
-
-        {/* How it works: the real screens, one step at a time, captioned. */}
-        <section id="how" className="scroll-mt-[72px] bg-course py-20 md:py-28" aria-labelledby="how-h">
-          <div className="mx-auto max-w-5xl px-5">
-            <h2 id="how-h" className="mx-auto max-w-[20ch] text-center text-[2rem] leading-tight md:text-[2.75rem]">
-              A few minutes a day, and a plan for the hard moments.
-            </h2>
-            <div className="mt-12">
-              <HowItWorks />
-            </div>
-          </div>
-        </section>
+        <TryIt />
 
         {/* Evidence: three numbers on a solid band. */}
         <section className="bg-tide text-on-tide" aria-labelledby="sci">

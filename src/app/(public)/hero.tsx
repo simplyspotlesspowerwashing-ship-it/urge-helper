@@ -108,8 +108,8 @@ export function Hero() {
               >
                 {LANDING.start}
               </Link>
-              <a href="#how" className="inline-flex min-h-12 items-center font-bold text-white underline-offset-4 hover:underline">
-                How it works
+              <a href="#try" className="inline-flex min-h-12 items-center font-bold text-white underline-offset-4 hover:underline">
+                Try it first
               </a>
             </div>
             <p className="anim-rise mt-5 flex items-start gap-2 text-[0.9375rem] text-white/75" style={{ animationDelay: "520ms" }}>

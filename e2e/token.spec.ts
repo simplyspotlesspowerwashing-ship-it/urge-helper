@@ -61,15 +61,20 @@ test("landing: the hero's button starts onboarding", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
 });
 
-test("landing: How it works shows one captioned step at a time and runs on its own", async ({ page }) => {
+test("landing: Try it here runs 60 seconds of urge surfing, then offers Get started", async ({ page }) => {
   await page.clock.install();
   await page.goto(u("/"));
-  const how = page.locator("[data-how]");
-  await how.scrollIntoViewIfNeeded();
-  await expect(how.getByRole("heading", { level: 3 })).toHaveCount(1);
-  await expect(how.getByRole("heading", { level: 3 })).toHaveText("Answer a few questions");
-  await expect(how.getByRole("button")).toHaveCount(0);
-  await page.clock.runFor(5200);
-  await expect(how.getByRole("heading", { level: 3 })).toHaveText("One session a day");
-  await expect(how.getByText("Step 2 of 4")).toBeVisible();
+  await page.locator("[data-hero-cta]").getByRole("link", { name: "Try it first" }).click();
+  const tryIt = page.locator("[data-try]");
+  await tryIt.getByRole("button", { name: "Start the 60 seconds" }).click();
+  await expect(tryIt.getByText("Breathe in")).toBeVisible();
+  await expect(tryIt.getByText("Notice where you feel the urge in your body.")).toBeVisible();
+  await page.clock.runFor(3200);
+  await expect(tryIt.getByText("Breathe out")).toBeVisible();
+  await page.clock.runFor(15_000);
+  await expect(tryIt.getByText("Watch it rise. You don't have to act on it.")).toBeVisible();
+  await page.clock.runFor(42_000);
+  await expect(tryIt.getByText("That’s urge surfing.")).toBeVisible();
+  await tryIt.getByRole("link", { name: "Get started" }).click();
+  await expect(page).toHaveURL(/\/onboarding\/?$/);
 });

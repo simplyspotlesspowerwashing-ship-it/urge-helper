@@ -1240,7 +1240,7 @@ Every event also carries the user's experiment variant, if any.
 - **Be honest about sample size:** to reliably detect day-7 activity going from 40% to 50%, you need about 385 people in each group (standard 5% false-alarm and 80% detection settings). Until traffic reaches that, compare two-week blocks before and after a change and treat results as directional, not proof.
 - **Rules:** one test per metric at a time; write down the metric, minimum run length, and decision rule before starting; never test safety, crisis, or slip wording for engagement.
 
-**First experiment queue:** 1) landing page: a 60-second urge-surfing try vs going straight to intake; 2) where the install prompt appears in onboarding; 3) dumb-phone urge mode vs standard (review win rate, return within 7 days); 4) Milo shown vs hidden by default; 5) default daily time of 5 vs 10 minutes.
+**First experiment queue:** 1) ~~landing page: a 60-second urge-surfing try vs going straight to intake~~ (shipped untested: the try is now a fixed landing section); 2) where the install prompt appears in onboarding; 3) dumb-phone urge mode vs standard (review win rate, return within 7 days); 4) Milo shown vs hidden by default; 5) default daily time of 5 vs 10 minutes.
 
 ## Build plan: stack and roadmap
 

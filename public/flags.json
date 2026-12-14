@@ -1,14 +1,6 @@
 {
   "experiments": [
     {
-      "id": "landing_try",
-      "on": false,
-      "variants": [
-        "control",
-        "try"
-      ]
-    },
-    {
       "id": "milo_default",
       "on": false,
       "variants": [
