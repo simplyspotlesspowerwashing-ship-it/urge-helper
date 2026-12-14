@@ -131,6 +131,9 @@ export interface Settings {
   boosterDay: number;
   milestoneNotifications: boolean;
   keepPartnerInMaintenance: boolean;
+  /** The automated check-in buddy (SPEC.md "Check-in buddy"): on the dashboard and in reminder wording. */
+  buddy: boolean;
+  buddyName: string;
 }
 
 export interface MorningCheckin {

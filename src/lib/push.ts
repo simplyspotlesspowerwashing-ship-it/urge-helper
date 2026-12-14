@@ -69,10 +69,11 @@ function hash(s: string): string {
  * Stores the schedule locally (for the service worker to write the text) and sends only the
  * times to the push service, when they changed.
  */
-export async function syncReminders(list: Reminder[], local: { wording: "neutral" | "personal"; valueWord: string; discreet: boolean; sessionMinutes: number }): Promise<void> {
+export async function syncReminders(list: Reminder[], local: { wording: "neutral" | "personal"; valueWord: string; discreet: boolean; sessionMinutes: number; buddy: string | null }): Promise<void> {
   await setMeta("reminders", {
     list,
     wording: local.wording,
+    buddy: local.buddy,
     valueWord: local.valueWord,
     appName: local.discreet ? "Helper" : "Urge Helper",
     sessionMinutes: local.sessionMinutes,

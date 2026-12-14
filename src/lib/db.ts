@@ -97,11 +97,13 @@ export interface MetaShape {
   experiments: Record<string, string>;
   eventsSent: { activeDays: number[]; installed: boolean; month3: boolean };
   reminderSync: { hash: string; at: string } | null;
-  reminders: { list: { at: number; kind: string; day: DayKey; value?: number }[]; wording: string; valueWord: string; appName: string; sessionMinutes: number; urls: Record<string, string> };
+  reminders: { list: { at: number; kind: string; day: DayKey; value?: number }[]; wording: string; buddy?: string | null; valueWord: string; appName: string; sessionMinutes: number; urls: Record<string, string> };
   lastBackupPrompt: string | null;
   installDismissed: string | null;
   applyLog: { unitId: string; day: DayKey; note: string }[];
   boosterNotes: { month: number; text: string; at: string }[];
+  /** When the buddy's one-time introduction was dismissed. */
+  buddyIntro: string;
 }
 
 export type MetaKey = keyof MetaShape;
@@ -201,6 +203,8 @@ export const DEFAULT_SETTINGS: Settings = {
   boosterDay: 1,
   milestoneNotifications: true,
   keepPartnerInMaintenance: true,
+  buddy: true,
+  buddyName: "Tide",
 };
 
 export async function getSettings(): Promise<Settings> {

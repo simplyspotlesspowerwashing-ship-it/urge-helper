@@ -25,6 +25,8 @@ export function ReminderSync({ app }: { app: AppData }) {
     s.discreet,
     s.maintenanceFrequency,
     s.milestoneNotifications,
+    s.buddy,
+    s.buddyName,
     d.today,
     !!d.morningToday,
     !!d.eveningToday,
@@ -60,6 +62,7 @@ export function ReminderSync({ app }: { app: AppData }) {
       valueWord: raw.meta.valueCard ?? "",
       discreet: s.discreet,
       sessionMinutes: s.dailyMinutes,
+      buddy: s.buddy ? s.buddyName.trim() || "Tide" : null,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);

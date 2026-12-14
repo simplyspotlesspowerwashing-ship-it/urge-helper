@@ -1084,6 +1084,18 @@ Notifications work once the user saves the site to their home screen; the app pr
 
 **Limits:** at most 3 notifications a day, none between 23:00 and 07:00 except the risky-window reminder when the user has set a late window, and never more than 2 re-entry messages in a row.
 
+## Check-in buddy
+
+Accountability without another person. Research on "supportive accountability" (Mohr et al., 2011) finds people stick with self-help longer when someone notices whether they show up. A real partner is the strongest version, but needs other users and carries privacy risk, so the first version is an automated buddy in the style of Duolingo's reminders, minus the guilt.
+
+- **What it is:** a character (default name "Tide", renamable) on the Me tab with one line a day, chosen from pre-written lines in `content/buddy.ts` by the person's on-device check-ins. One button at most (the check-in it is nudging toward). No free text, no chat, no AI-generated text.
+- **Labelled as automated** everywhere: a one-time introduction ("It's automated... Nobody reads what you write"), an "Automated" tag on the card, and an explanation behind "What is this?". It never pretends to be a person ("I miss you", "I'm proud of you").
+- **Situations, in priority order:** slip today, urge ridden out today, back after 2+ days away, slip yesterday, evening check-in done, evening check-in due (5 pm–4 am), morning check-in due (4 am–noon, on days it is offered), morning done, within 3 days of a streak milestone, otherwise a quiet line. Lines rotate by day, 3 per situation.
+- **No shame:** self-blame after a lapse is linked to more lapses (the abstinence violation effect), so slip lines treat a slip as information and point to the slip review. Tests ban guilt words in every line.
+- **Reminders in its voice:** when on, reminders use buddy wording (`BUDDY_NOTIFICATION_TEXT`), still lock-screen safe. In discreet mode the title stays the neutral app name; otherwise it is "Tide · Urge Helper".
+- **Settings:** Check-ins and reminders → Check-in buddy (on by default), Buddy's name. "No buddy, thanks" on the introduction turns it off.
+- **Later, with users:** real partners paired by invite code, who can only send preset nudges ("Thinking of you", "You've got this") and see counts only, never details. The situation logic in `src/lib/buddy.ts` is kept separate from the character so the same events can drive partner nudges.
+
 ## Safety, privacy and data
 
 **Safety**

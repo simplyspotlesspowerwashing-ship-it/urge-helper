@@ -12,6 +12,7 @@ import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { getSession } from "@content/course";
 import { Button, ButtonLink, Card } from "@/components/ui";
 import { useAppData } from "@/components/shell";
+import { BuddyCard } from "@/components/buddy";
 import { LightIcon } from "@/components/lesson-cards";
 import { clock, formatDay, diffDays, addDays, weekday } from "@/lib/appday";
 import { isModuleComplete, moduleOrderOf, unitTitle } from "@/lib/calendar";
@@ -79,6 +80,8 @@ export function Dashboard() {
           </Link>
         </div>
       </header>
+
+      <BuddyCard />
 
       <Hero total={d.totalClean} light={d.light} units={grad ? "Done" : `${modulesDone}/6`} />
 
