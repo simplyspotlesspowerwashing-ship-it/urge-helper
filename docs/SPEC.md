@@ -971,6 +971,10 @@ Ported from the earlier urgehelper.com session (December 2026), without the Milo
 
 **Leaving.** Close asks why: better, about to give in, not helping, no time. Each answer has a one-tap way to stay and a 3-second hold to quit. The answer is saved as the review's exit tap.
 
+**"I'm about to give in."** On every screen of the session and the minutes after. It pushes the decision back 10 minutes instead of fighting it: a timer, their own reason or promise, lines that question the pleasure the urge promises (wanting isn't liking; how it actually goes), "10 minutes after giving in, how do you usually feel?", a text to their person if set, and quick rounds while the timer runs. At the end: rate it, then back to where they were or another 10 minutes. There is no "give in" button; leaving is still the 3-second hold.
+
+**Resume.** The session saves its place in localStorage (`uh.session.live`, 2 hours, cleared on exit). Leaving to turn on a blocker, a reload, or the Help now button picks up on the same step, with "Start over" offered.
+
 **The minutes after.** After the finish screen, a countdown (20 minutes by default) with a check-in every 5 minutes. "It's coming back" opens a quick round (blocks, breathe, dot, ride it out) while the countdown keeps running.
 
 **Slip check.** On the next visit, 45 minutes to 36 hours after a finished session, a sheet asks: held on, slipped, having an urge now, or not now. A slip "right after" or "within the hour" adds 10 minutes to the minutes after, up to 40. Stored on the device only (`uh.session.*` in localStorage; cleared by Delete everything).
@@ -983,12 +987,12 @@ Ported from the earlier urgehelper.com session (December 2026), without the Milo
 
 ## Slip protocol
 
-A slip is treated as information about the pattern, the way a therapist would treat it. The protocol takes about 2 minutes and is built to prevent the "I already blew it" spiral that turns one lapse into a full relapse.
+A slip is treated as information about the pattern, the way a therapist would treat it, and is built to prevent the "I already blew it" spiral that turns one lapse into a full relapse. No time estimates or "mostly taps" lines: they read as dismissive.
 
-1. **Steady (10 seconds).** "A slip is part of most recoveries. It doesn't erase your progress." The screen shows total clean days, unchanged.
-2. **What happened (60 seconds, all taps).** Time, place, mood, HALT tags, device, and what happened right before. This is a short chain analysis.
-3. **What was missing (30 seconds).** Pick one: no plan for this situation; the plan didn't work; didn't use the tools; something else.
-4. **Update the plan (30 seconds).** The app suggests a new or revised if-then plan for exactly this situation. The user edits and saves it.
+1. **Steady.** "You came back. That's the part that matters." A slip is part of most recoveries and doesn't erase progress. Total clean days shown, unchanged.
+2. **What happened.** Typed first: "Tell it start to finish, in your own words" (required). Then optional quick tags for the plan: time, place, mood, HALT, device, what happened right before. A short chain analysis.
+3. **What was missing.** Pick one: no plan for this situation; the plan didn't work; didn't use the tools; **nothing was missing, I chose to do it**; something else. An optional typed note. "I chose to do it" says so plainly (a slip is rarely an accident: there's a moment the urge makes its case and you agree; plan for that moment) and asks, typed: what did you tell yourself right before, and what were you hoping it would give you.
+4. **Update the plan.** A suggested if-then for exactly this situation, edited and saved. For "I chose to do it" the plan is for the moment of deciding: "If I catch myself thinking '<their thought>', then I tap 'I'm about to give in' and wait 10 minutes before I decide anything." Those slips point the next review to Module 5 (thoughts that lead back).
 5. **Back on track.** The practice streak continues. The next session may become a targeted review, following the adaptive rules.
 
 **Tone rules:** no red, no zero counters, no "start over." If the user logs three or more slips in a week, the app adds a gentle note about the Help page and therapy options alongside the review session.

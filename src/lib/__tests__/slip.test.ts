@@ -15,6 +15,11 @@ describe("suggestPlan", () => {
     expect(p.ifText).toBe("I notice the same situation again");
     expect(p.thenText.length).toBeGreaterThan(5);
   });
+  it("a choice gets a plan for the moment of deciding, using their own thought", () => {
+    const base = { time: "Late night", place: "Bedroom", mood: "Bored", device: "Phone", before: "", missing: "Nothing was missing. I chose to do it." };
+    expect(suggestPlan({ ...base, thought: "“Just this once.”" })).toEqual({ ifText: 'I catch myself thinking "Just this once"', thenText: `I tap "I'm about to give in" and wait 10 minutes before I decide anything` });
+    expect(suggestPlan({ ...base, thought: "  " }).ifText).toBe("I notice myself starting to decide to do it");
+  });
   it("words 'Alone at home' naturally", () => {
     expect(suggestPlan({ time: "Evening", place: "Alone at home", mood: "", device: "Computer", before: "", missing: "Something else" }).ifText).toBe("it's evening and I'm alone at home");
   });

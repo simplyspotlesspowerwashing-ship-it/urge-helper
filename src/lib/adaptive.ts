@@ -2,6 +2,7 @@
  * Adaptive rules. SPEC.md "The course: Adaptive rules" and "Maintenance phase".
  */
 import type { ModuleNumber } from "@content/types";
+import { SLIP_CHOSE } from "@content/lists";
 import { PPCS6_CUTOFF } from "@content/ppcs6";
 import { addDays, diffDays, type DayKey } from "./appday";
 import { runBefore } from "./counters";
@@ -15,11 +16,15 @@ export function lapsesInWindow(map: Map<DayKey, boolean>, today: DayKey, days = 
   return n;
 }
 
-/** Which module a review should cover, from what the slips said was missing. Usually 2, 3, or 4. */
+/**
+ * Which module a review should cover, from what the slips said was missing. Usually 2, 3, or 4;
+ * "I chose to do it" points to Module 5, the thoughts that give permission.
+ */
 export function relevantModule(slips: Pick<Slip, "missing">[]): ModuleNumber {
-  const votes: Record<number, number> = { 2: 0, 3: 0, 4: 0 };
+  const votes: Record<number, number> = { 2: 0, 3: 0, 4: 0, 5: 0 };
   for (const s of slips) {
-    if (s.missing === "No plan for this situation" || s.missing === "The plan didn't work") votes[3]++;
+    if (s.missing === SLIP_CHOSE) votes[5]++;
+    else if (s.missing === "No plan for this situation" || s.missing === "The plan didn't work") votes[3]++;
     else if (s.missing === "Didn't use the tools") votes[4]++;
     else votes[2]++;
   }

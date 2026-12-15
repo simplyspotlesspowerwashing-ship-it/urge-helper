@@ -216,6 +216,13 @@ export interface Slip {
   before: string;
   missing: string;
   planId: number | null;
+  /** What happened, in their own words. */
+  story?: string;
+  /** "I chose to do it": the thought that tipped it, and what they hoped it would give them. */
+  thought?: string;
+  wanted?: string;
+  /** What was missing, in their own words. */
+  missingNote?: string;
 }
 
 export interface IfThenPlan {

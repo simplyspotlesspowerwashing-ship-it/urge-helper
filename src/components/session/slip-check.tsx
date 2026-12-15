@@ -63,11 +63,10 @@ export function SlipCheck() {
       {page === "slip" && (
         <>
           <h2 className="text-[1.75rem] leading-tight font-medium tracking-[-0.03em]">Thanks for being straight with yourself.</h2>
-          <p className="text-white/60">A slip is information, not a verdict. Two quick taps.</p>
           <p className="text-sm font-semibold text-white/60">When was it?</p>
           <Chips items={["Right after it ended", "Within the hour", "Later that day"]} value={when} onChange={setWhen} />
           <p className="text-sm font-semibold text-white/60">What was going on?</p>
-          <Chips items={["Still on my phone", "In bed", "Bored", "Stressed", "Lonely", "Something set me off", "Just habit"]} value={what} onChange={setWhat} multi />
+          <Chips items={["Still on my phone", "In bed", "Bored", "Stressed", "Lonely", "Something set me off", "Just habit", "I just chose to"]} value={what} onChange={setWhat} multi />
           <Pill
             disabled={!when.length}
             onClick={() => {

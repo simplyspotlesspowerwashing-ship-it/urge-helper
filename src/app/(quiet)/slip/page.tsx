@@ -1,12 +1,13 @@
 "use client";
 /**
- * Slip protocol, about 2 minutes: steady → what happened → what was missing → update the plan →
- * back on track. No red, no zero counters, no "start over".
+ * Slip protocol: steady → what happened (typed, in their own words, with optional quick tags) →
+ * what was missing (or "I chose to do it": the thought that tipped it and what they hoped to get)
+ * → a plan for that exact moment → back on track. No red, no zero counters, no "start over".
  */
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { HALT, RISK_MAP, SLIP_MISSING } from "@content/lists";
-import { Button, ButtonLink, Card, Progress, Screen, TagPicker, TextInput, Tiles } from "@/components/ui";
+import { HALT, RISK_MAP, SLIP_CHOSE, SLIP_MISSING } from "@content/lists";
+import { Button, ButtonLink, Card, Progress, Screen, TagPicker, TextArea, TextInput, Tiles } from "@/components/ui";
 import { useAppData } from "@/components/shell";
 import { saveSlip, savePlan, updatePlan } from "@/lib/actions";
 import { diffDays, type DayKey } from "@/lib/appday";
@@ -35,6 +36,11 @@ export default function Slip() {
   const [device, setDevice] = useState("");
   const [before, setBefore] = useState("");
   const [missing, setMissing] = useState("");
+  const [story, setStory] = useState("");
+  const [missingNote, setMissingNote] = useState("");
+  const [thought, setThought] = useState("");
+  const [wanted, setWanted] = useState("");
+  const chose = missing === SLIP_CHOSE;
   const existing = useMemo(() => matchPlan(raw.plans, now, [place, mood, device].filter(Boolean)), [raw.plans, now, place, mood, device]);
   const [ifText, setIf] = useState("");
   const [thenText, setThen] = useState("");
@@ -51,7 +57,7 @@ export default function Slip() {
       setIf(existing.ifText);
       setThen(existing.thenText);
     } else {
-      const s = suggestPlan({ time, place, mood, device, before, missing });
+      const s = suggestPlan({ time, place, mood, device, before, missing, thought });
       setRevise(false);
       setIf(s.ifText);
       setThen(s.thenText);
@@ -72,7 +78,12 @@ export default function Slip() {
         planId = await savePlan({ ifText: ifText.trim(), thenText: thenText.trim(), source: "slip", tags });
       }
     }
-    await saveSlip({ time, place, mood, halt, device, before, missing: missing || "Something else", planId }, new Date(), forDay);
+    const typed = (v: string) => (v.trim() ? v.trim() : undefined);
+    await saveSlip(
+      { time, place, mood, halt, device, before, missing: missing || "Something else", planId, story: typed(story), missingNote: typed(missingNote), thought: chose ? typed(thought) : undefined, wanted: chose ? typed(wanted) : undefined },
+      new Date(),
+      forDay,
+    );
     feedback("done");
     setSaving(false);
     setStep("done");
@@ -87,14 +98,14 @@ export default function Slip() {
 
       {step === "steady" && (
         <div className="mt-10">
-          <p className="font-display text-[1.75rem] leading-snug">A slip is part of most recoveries. It doesn&rsquo;t erase your progress.</p>
+          <p className="font-display text-[1.75rem] leading-snug">You came back. That&rsquo;s the part that matters.</p>
+          <p className="mt-4 text-[1.0625rem]">A slip is part of most recoveries, and it doesn&rsquo;t erase your progress. Let&rsquo;s look at what happened so next time goes differently.</p>
           {d.totalClean > 0 && (
             <Card className="mt-8 text-center">
               <p className="font-display text-5xl">{d.totalClean}</p>
               <p className="mt-1 text-muted">total clean days. Still yours.</p>
             </Card>
           )}
-          <p className="mt-6 text-muted">Two minutes, mostly taps. What happened is information about your pattern.</p>
           <Button full className="mt-8" onClick={() => setStep("happened")}>
             Continue
           </Button>
@@ -104,6 +115,15 @@ export default function Slip() {
       {step === "happened" && (
         <div className="mt-8 space-y-6">
           <h1 className="font-display text-[1.5rem]">What happened</h1>
+          <TextArea
+            label="Tell it start to finish, in your own words"
+            value={story}
+            onChange={setStory}
+            rows={7}
+            maxLength={4000}
+            placeholder="Where you were, what you were doing, how you felt, what you told yourself, and the moment it tipped."
+          />
+          <p className="font-semibold">Quick tags, for your plan</p>
           <section>
             <p className="mb-2 font-semibold">When</p>
             <Tiles label="When" options={RISK_MAP.times} value={time} onChange={setTime} columns={2} />
@@ -125,7 +145,7 @@ export default function Slip() {
             <p className="mb-2 font-semibold">Right before</p>
             <Tiles label="Right before" options={BEFORE} value={before} onChange={setBefore} />
           </section>
-          <Button full onClick={() => setStep("missing")}>
+          <Button full disabled={!story.trim()} onClick={() => setStep("missing")}>
             Continue
           </Button>
         </div>
@@ -134,8 +154,27 @@ export default function Slip() {
       {step === "missing" && (
         <div className="mt-8">
           <h1 className="font-display text-[1.5rem]">What was missing</h1>
-          <p className="mt-1 mb-4 text-muted">Pick one.</p>
+          <p className="mt-1 mb-4 text-muted">Pick the one that&rsquo;s most true.</p>
           <Tiles label="What was missing" options={SLIP_MISSING} value={missing} onChange={setMissing} />
+          {chose ? (
+            <div className="mt-6" data-chose>
+              <Card tint="dawn">
+                <p className="font-semibold">That&rsquo;s the honest answer, and the most useful one.</p>
+                <p className="mt-2">
+                  A slip is rarely an accident. There&rsquo;s a moment when the urge makes its case (&ldquo;just this once,&rdquo; &ldquo;I deserve it,&rdquo; &ldquo;I&rsquo;m bored&rdquo;) and you agree. That moment is what to plan for. Not more willpower: a rule for the moment you catch yourself deciding.
+                </p>
+              </Card>
+              <div className="mt-5">
+                <TextArea label="What did you tell yourself right before you decided?" value={thought} onChange={setThought} rows={3} placeholder="Just this once. I deserve it. I'll start fresh tomorrow." />
+                <TextArea label="What were you hoping it would give you?" value={wanted} onChange={setWanted} rows={3} placeholder="Relief from boredom, a reward, to stop thinking about it." />
+              </div>
+              {wanted.trim() && <p className="text-[1.0625rem]">Did it give you that, and for how long? Next time, that answer is worth remembering before you decide.</p>}
+            </div>
+          ) : (
+            <div className="mt-6">
+              <TextArea label="In your own words (optional)" value={missingNote} onChange={setMissingNote} rows={3} />
+            </div>
+          )}
           <Button full className="mt-8" disabled={!missing} onClick={toPlan}>
             Continue
           </Button>
@@ -145,7 +184,7 @@ export default function Slip() {
       {step === "plan" && (
         <div className="mt-8">
           <h1 className="font-display text-[1.5rem]">{revise ? "Revise the plan" : "A plan for this exact situation"}</h1>
-          <p className="mt-1 mb-6 text-muted">Edit it until it sounds like you. Specific beats clever.</p>
+          <p className="mt-1 mb-6 text-muted">{chose ? "This one is for the moment of deciding. Edit it until it sounds like you." : "Edit it until it sounds like you. Specific beats clever."}</p>
           <TextInput label="If" value={ifText} onChange={setIf} />
           <div className="mt-4">
             <TextInput label="Then" value={thenText} onChange={setThen} />
@@ -166,6 +205,7 @@ export default function Slip() {
             <li>Your practice streak continues: you showed up today.</li>
             {d.totalClean > 0 && <li>Total clean days: {d.totalClean}, unchanged.</li>}
             <li>Your next session may become a short review of what this showed.</li>
+            {chose && <li>Next time you feel yourself deciding, open the Urge tool and tap &ldquo;I&rsquo;m about to give in.&rdquo; It pushes the decision back 10 minutes.</li>}
           </ul>
           {slipsThisWeek >= 3 && (
             <Card className="mt-6">

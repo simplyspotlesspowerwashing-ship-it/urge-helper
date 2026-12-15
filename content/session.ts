@@ -186,7 +186,7 @@ export const TEXTS = ["Hey, rough night. Got five minutes to talk?", "Thinking o
 
 /** Why someone hits the X, and the answer to each. Leaving takes a deliberate hold. */
 export const LEAVE = {
-  better: { t: "I feel better now", h: "Quieter isn’t gone.", p: "Right when it eases is when most people stop, and it’s when the urge sneaks back. Finish with a quick plan. It takes two minutes.", stay: "Finish with a plan" },
+  better: { t: "I feel better now", h: "Quieter isn’t gone.", p: "Right when it eases is when most people stop, and it’s when the urge sneaks back. Finish with a plan for next time.", stay: "Finish with a plan" },
   givein: { t: "I’m about to give in", h: "That’s the urge talking.", p: "It’s at its loudest right now, and the loudest point is the peak. You don’t have to win the argument. Just push the decision back 10 minutes.", stay: "Decide in 10 minutes" },
   nothelp: { t: "This isn’t helping", h: "Let’s switch it up.", p: "Not every tool works every time. Skip to the next one. The urge is already weaker than when you started, even if it doesn’t feel like it.", stay: "Try the next one" },
   time: { t: "I don’t have time", h: "Two minutes still counts.", p: "Even a couple more minutes cuts the urge. Finish this step, then decide.", stay: "Okay, back to it" },

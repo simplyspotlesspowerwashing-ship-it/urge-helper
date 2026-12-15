@@ -34,16 +34,21 @@ test("slip protocol keeps clean days, saves a plan, and marks the evening", asyn
   await onboard(page);
   await page.goto(u("/urge"));
   await page.getByRole("link", { name: "I already slipped" }).click();
-  await expect(page.getByText("A slip is part of most recoveries.")).toBeVisible();
+  await expect(page.getByText("You came back. That’s the part that matters.")).toBeVisible();
   await expect(page.getByText(/doesn.t erase your progress/)).toBeVisible();
+  await expect(page.getByText(/mostly taps/)).toHaveCount(0);
   // Fresh user: no "0 clean days" card (no zero counters).
   await expect(page.getByText("total clean days. Still yours.")).toHaveCount(0);
   await page.getByRole("button", { name: "Continue" }).click();
+  // What happened is typed first; the tiles are quick tags for the plan.
+  await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
+  await page.getByLabel("Tell it start to finish, in your own words").fill("Couldn't sleep, scrolled in bed, and it went from there.");
   await page.getByRole("radio", { name: "Bedroom" }).click();
   await page.getByRole("radio", { name: "Lonely" }).click();
   await page.getByRole("radio", { name: "Phone", exact: true }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("radio", { name: "No plan for this situation" }).click();
+  await page.getByLabel("In your own words (optional)").fill("Phone was on the nightstand.");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByLabel("If")).toHaveValue(/bedroom/);
   await page.getByRole("button", { name: "Save plan" }).click();
@@ -54,6 +59,37 @@ test("slip protocol keeps clean days, saves a plan, and marks the evening", asyn
   await expect(page.getByText(/I'm in the bedroom/).first()).toBeVisible();
   await page.goto(u("/checkin/evening"));
   await expect(page.getByRole("radio", { name: "Yes, I slipped" })).toHaveAttribute("aria-checked", "true");
+  const slips = await page.evaluate(
+    () =>
+      new Promise<{ story?: string; missingNote?: string }[]>((res) => {
+        const r = indexedDB.open("helper");
+        r.onsuccess = () => {
+          const q = r.result.transaction("slips").objectStore("slips").getAll();
+          q.onsuccess = () => res(q.result);
+        };
+      }),
+  );
+  expect(slips[0]).toMatchObject({ story: "Couldn't sleep, scrolled in bed, and it went from there.", missingNote: "Phone was on the nightstand." });
+});
+
+test("slip protocol: 'I chose to do it' asks what tipped it and plans for the moment of deciding", async ({ page }) => {
+  await onboard(page);
+  await page.goto(u("/slip"));
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("Tell it start to finish, in your own words").fill("Bored after work. Nothing was wrong, I just went for it.");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("radio", { name: "Nothing was missing. I chose to do it." }).click();
+  await expect(page.getByText("That’s the honest answer, and the most useful one.")).toBeVisible();
+  await page.getByLabel("What did you tell yourself right before you decided?").fill("“I deserve it.”");
+  await page.getByLabel("What were you hoping it would give you?").fill("Something to do");
+  await expect(page.getByText(/Did it give you that, and for how long/)).toBeVisible();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByText("This one is for the moment of deciding.", { exact: false })).toBeVisible();
+  await expect(page.getByLabel("If")).toHaveValue('I catch myself thinking "I deserve it"');
+  await expect(page.getByLabel("Then")).toHaveValue(/I'm about to give in/);
+  await page.getByRole("button", { name: "Save plan" }).click();
+  await expect(page.getByText("Back on track.")).toBeVisible();
+  await expect(page.getByText(/pushes the decision back 10 minutes/)).toBeVisible();
 });
 
 test("morning and evening check-ins complete", async ({ page }) => {

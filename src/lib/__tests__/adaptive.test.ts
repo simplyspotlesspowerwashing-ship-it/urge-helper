@@ -15,6 +15,8 @@ describe("lapse rules", () => {
     expect(relevantModule([{ missing: "No plan for this situation" }, { missing: "Didn't use the tools" }, { missing: "The plan didn't work" }])).toBe(3);
     expect(relevantModule([{ missing: "Didn't use the tools" }])).toBe(4);
     expect(relevantModule([])).toBe(2);
+    // "I chose to do it" points to the permission-giving thoughts module.
+    expect(relevantModule([{ missing: "Nothing was missing. I chose to do it." }, { missing: "Nothing was missing. I chose to do it." }, { missing: "Didn't use the tools" }])).toBe(5);
   });
   it("three slips in a week adds the help note", () => {
     expect(manySlips(m([["2026-01-05", true], ["2026-01-06", true], ["2026-01-08", true]]), "2026-01-10")).toBe(true);

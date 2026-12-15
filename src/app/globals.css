@@ -79,10 +79,14 @@
   --c-on-tide: #0f1720;
   --c-dawn: #e8b86b;
   --c-dawn-ink: #e8b86b;
+  --c-dawn-soft: #3a3020;
   --c-ember: #e07a5f;
   --c-ember-edge: #a8553f;
   --c-on-ember: #0f1720;
   --c-mist: #7fa7c9;
+  --c-mist-soft: #1c2c3b;
+  --c-sun: #f2c14e;
+  --c-unknown: #3d4b57;
   color-scheme: dark;
   background: var(--c-bg);
   color: var(--c-text);

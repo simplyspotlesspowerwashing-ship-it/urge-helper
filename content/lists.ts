@@ -150,10 +150,12 @@ export const FUTURE_RISKS = [
 export const EXTRA_PLAN_SITUATIONS = ["Travel", "Being home alone", "Weekends"];
 
 /** Slip protocol step 3. */
+export const SLIP_CHOSE = "Nothing was missing. I chose to do it.";
 export const SLIP_MISSING = [
   "No plan for this situation",
   "The plan didn't work",
   "Didn't use the tools",
+  SLIP_CHOSE,
   "Something else",
 ];
 
