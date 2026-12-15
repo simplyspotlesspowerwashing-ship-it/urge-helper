@@ -80,7 +80,7 @@ test("landing: Try it here runs 60 seconds of picturing 10 years ahead, then off
   const tryIt = page.locator("[data-try], [data-try-reel]");
   await expect(tryIt.getByText(/urge surfing/i)).toHaveCount(0);
   await tryIt.getByRole("button", { name: "Start the 60 seconds" }).click();
-  await expect(tryIt.getByText("It's a good day, 10 years from now. Where do you wake up?")).toBeVisible();
+  await expect(tryIt.getByText("It's 10 years from now. You wake up rested and glad it's today. Where are you?")).toBeVisible();
   // It takes the whole window: a photo reel over everything, page scroll locked.
   const reel = page.locator("[data-try-reel]");
   const box = await reel.boundingBox();
@@ -89,15 +89,15 @@ test("landing: Try it here runs 60 seconds of picturing 10 years ahead, then off
   expect(await page.evaluate(() => document.body.style.overflow)).toBe("hidden");
   // Opens on the photo already on the section; after that a new photo every 10 s (prompts every
   // 12 s), in a shuffled order, never repeating within a run.
-  const caption = reel.locator("p").filter({ hasText: / · (National Park Service|NASA)$/ });
+  const caption = reel.locator("p").filter({ hasText: / · National Park Service$/ });
   await expect(caption).toHaveText(/Northern lights, Glacier/);
   const seen = [await caption.textContent()];
   await page.clock.runFor(10_500);
   await expect(caption).not.toHaveText(/Northern lights/);
-  await expect(tryIt.getByText("It's a good day, 10 years from now. Where do you wake up?")).toBeVisible();
+  await expect(tryIt.getByText("It's 10 years from now. You wake up rested and glad it's today. Where are you?")).toBeVisible();
   seen.push(await caption.textContent());
   await page.clock.runFor(5_000);
-  await expect(tryIt.getByText("Who's around you? Picture their faces.")).toBeVisible();
+  await expect(tryIt.getByText("Someone you love is in the next room. Who is it? What are they doing?")).toBeVisible();
   for (let i = 0; i < 4; i++) {
     await page.clock.runFor(i === 0 ? 5_000 : 10_000);
     await expect(caption).not.toHaveText(seen.at(-1)!);

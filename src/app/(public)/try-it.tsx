@@ -14,6 +14,7 @@ import { LANDING } from "@content/landing";
 import { FUTURE_PROMPTS, FUTURE_SECONDS } from "@content/future";
 import { useClientValue } from "@/lib/hooks";
 import { track } from "@/lib/actions";
+import { useJoin } from "./join";
 import {
   IDLE_PHOTO,
   PHOTOS,
@@ -41,6 +42,7 @@ const srcSet = photoSrcSet;
 type Stage = "idle" | "running" | "done";
 
 export function TryIt() {
+  const join = useJoin();
   const [stage, setStage] = useState<Stage>("idle");
   const [elapsed, setElapsed] = useState(0);
   // Bumped on each start so the photos remount and their drift starts over.
@@ -140,7 +142,7 @@ export function TryIt() {
     <section
       ref={sectionRef}
       id="try"
-      className="relative isolate flex min-h-[100svh] scroll-mt-[72px] items-end overflow-hidden bg-[#0b1118] text-white"
+      className={`relative isolate flex min-h-[100svh] scroll-mt-[72px] items-end overflow-hidden bg-[#0b1118] text-white ${join === "horizon" ? "-mt-16 md:-mt-28" : ""}`}
       aria-labelledby="try-h"
       data-try
     >
@@ -157,12 +159,14 @@ export function TryIt() {
         className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/35 to-black/10"
         aria-hidden
       />
-      {/* Soft seam from the hero (pairs with data-hero-seam). Trial: delete both to remove. */}
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-[#0b1118] to-transparent md:h-56"
-        aria-hidden
-        data-try-seam
-      />
+      {/* Soft seam from the hero (pairs with data-hero-seam). Not with the horizon join. */}
+      {join !== "horizon" && (
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-[#0b1118] to-transparent md:h-56"
+          aria-hidden
+          data-try-seam
+        />
+      )}
 
       <div className="mx-auto w-full max-w-6xl px-5 pt-32 pb-16 md:pb-24">
         <h2

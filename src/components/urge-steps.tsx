@@ -184,7 +184,7 @@ export function PatternGame({ onDone, seconds = 120 }: { onDone: (best: number) 
  * Picture a good day 10 years from now, one prompt at a time (content/future.ts has the
  * evidence). Positive, personal and detailed, not about the urge itself.
  */
-export function Picture({ onDone, seconds = 32 }: { onDone: () => void; seconds?: number }) {
+export function Picture({ onDone, seconds = 40 }: { onDone: () => void; seconds?: number }) {
   const [s, setS] = useState(0);
   useElapsed(setS);
   const per = seconds / FUTURE_PROMPTS.length;

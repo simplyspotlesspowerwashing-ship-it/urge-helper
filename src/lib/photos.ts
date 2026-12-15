@@ -1,5 +1,5 @@
 /**
- * The public-domain photo set (National Park Service, NASA) used by the landing reel and the
+ * The public-domain photo set (National Park Service) used by the landing reel and the
  * calm exercises. Files: public/try/{key}-{1280,1920,2560}.webp; sources in public/try/CREDITS.md.
  */
 import { withBase } from "./base";
@@ -26,16 +26,85 @@ export const PHOTOS: readonly Photo[] = [
     credit: "Morning light on Grand Teton · National Park Service",
   },
   {
-    key: "earth",
-    credit: "Sunrise over the Atlantic from the Space Station · NASA",
-  },
-  {
     key: "summit",
     credit: "The Grand Teton at sunrise · National Park Service",
   },
   {
-    key: "earthset",
-    credit: "Earth setting behind the Moon, Artemis II · NASA",
+    key: "mcdonald-fog",
+    credit: "Morning fog on Lake McDonald, Glacier · National Park Service",
+  },
+  {
+    key: "mcdonald-reflect",
+    credit:
+      "Morning reflections, Lake McDonald, Glacier · National Park Service",
+  },
+  {
+    key: "mcdonald-mist",
+    credit: "Morning mist over Lake McDonald, Glacier · National Park Service",
+  },
+  {
+    key: "delicate-arch",
+    credit: "Sunrise from Delicate Arch, Arches · National Park Service",
+  },
+  {
+    key: "matterhorn",
+    credit: "Little Matterhorn at sunset, Glacier · National Park Service",
+  },
+  {
+    key: "apgar",
+    credit: "Sunset over the Apgar Mountains, Glacier · National Park Service",
+  },
+  {
+    key: "oxbow-spring",
+    credit: "Oxbow Bend in spring, Grand Teton · National Park Service",
+  },
+  {
+    key: "oxbow-glow",
+    credit: "First light at Oxbow Bend, Grand Teton · National Park Service",
+  },
+  {
+    key: "swiftcurrent",
+    credit: "Sunset at Swiftcurrent Lake, Glacier · National Park Service",
+  },
+  {
+    key: "many-glacier",
+    credit: "Sunrise in Many Glacier, Glacier · National Park Service",
+  },
+  {
+    key: "terrace-tree",
+    credit: "Sunrise near Terrace Spring, Yellowstone · National Park Service",
+  },
+  {
+    key: "geyser-dawn",
+    credit:
+      "Sunrise in Upper Geyser Basin, Yellowstone · National Park Service",
+  },
+  {
+    key: "gardner-sky",
+    credit:
+      "Sunrise over the Gardner River, Yellowstone · National Park Service",
+  },
+  {
+    key: "lower-falls",
+    credit:
+      "Morning light on the Lower Falls, Yellowstone · National Park Service",
+  },
+  {
+    key: "jackson-creek",
+    credit: "Jackson Creek, Glacier · National Park Service",
+  },
+  {
+    key: "tangled-creek",
+    credit:
+      "Foggy sunrise at Tangled Creek, Yellowstone · National Park Service",
+  },
+  {
+    key: "teton-clouds",
+    credit: "Clouds over the Tetons, Grand Teton · National Park Service",
+  },
+  {
+    key: "hayden-valley",
+    credit: "Sunrise over Hayden Valley, Yellowstone · National Park Service",
   },
 ];
 
