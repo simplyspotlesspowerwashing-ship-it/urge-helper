@@ -956,29 +956,30 @@ This design follows the slip research: a visible reset to zero feeds the "I alre
 
 ## Urge review tool
 
-A 60–90 second reminder of skills the user has already practiced, not a new long sequence. It opens from the Ember button on any screen, from a home-screen shortcut, and later from the token. It works offline and never asks for login.
+Ported from the earlier urgehelper.com session (December 2026), without the Milo mascot or chat. It is longer than the old 60–90 second review: about 10–20 minutes, because the urge needs time to peak and fall, and the user stays busy while it does. It opens from the "Having an urge? Help now" button, bottom right on every screen (site and app; hidden inside the session), from the coin, and from onboarding. It never asks for login.
 
-**The steps**
+**Path.** Built per session in `src/lib/session-path.ts` from the first rating and the trigger the user picks:
 
-0. **Opening screen (shown instantly).** One large line: "You've got this. Let's ride it out." A small link underneath: "I already slipped," which goes to the slip protocol.
-1. **Move (20 seconds).** "Stand up. Leave the room." A 20-second ring fills automatically. No reading, no choices.
-2. **Rate it (one tap).** Urge strength 1–10.
-3. **Your top skill (60–180 seconds).** The skill that has worked best for this user, from their own logs. Before there's data, the default is urge surfing: a wave animation on a 6-second breathing cycle with the line "Notice where you feel it. Watch it rise. It always falls."
-4. **Your why (10 seconds).** One of the user's own reasons or values, in their words.
-5. **Your plan (10 seconds).** The if-then plan matched to the current time and place, from their risk map.
-6. **Rate it again (one tap).** 1–10.
+- Rate (0–10 dial). If a commitment is active, the signed promise shows next with "Hold to keep it."
+- Step away (change rooms).
+- Why: the trigger, then the thoughts the urge brings ("Just this once"...), then what's true about each.
+- Strong urge (6 or more): lock it down (blocker or Screen Time), move (pushups, then steady movement, 3 min), the trigger's two strong-urge steps, muscle holds, ride it out, think it through, what matters, write it out, plan.
+- Otherwise: move, the trigger's two steps, think it through, ride it out, what matters, write it out, lock it down (unless already blocked), plan.
+- Trigger steps: stress → breathe, walk; bored → blocks, picture a place; lonely → reach out (text their person, or a scripted tap-reply talk-through if there's no one, with 988 if they mention self-harm), blocks; and so on. Each trigger shows its reason with a citation (`content/session.ts`).
 
-**Branches after step 6**
+**End.** Rate again. Under 4: "Decide now, not mid-urge," an if-then plan (what I'll do when this ends; next time if X then Y), held to finish. 4 or more: "Still pulling at you?" offers another round (walk + blocks, then picture + dot + ride it out), up to two; after that it points to a CBT or ACT therapist instead. "I'm OK now" appears from the move step on and asks once ("Quieter isn't gone") before skipping to the plan.
 
-- **Urge dropped by 3 or more points, or to 3 or below:** a win screen ("That's a win. Logged."), the outcome saved, and that skill's score goes up.
-- **Still strong:** the escalation step the user chose during onboarding (go outside for 10 minutes, a cold shower, text their accountability partner, or a "wait 10 more minutes" timer), then a second round of their second-best skill.
-- **Still strong after the second round:** a compassionate message, the option to message their partner, and the Help page. Never a guilt message.
+**Leaving.** Close asks why: better, about to give in, not helping, no time. Each answer has a one-tap way to stay and a 3-second hold to quit. The answer is saved as the review's exit tap.
 
-**Exit:** a small "Leave" link is always visible. Leaving asks one optional tap ("It passed" / "Not now" / "It didn't help") so the app learns.
+**The minutes after.** After the finish screen, a countdown (20 minutes by default) with a check-in every 5 minutes. "It's coming back" opens a quick round (blocks, breathe, dot, ride it out) while the countdown keeps running.
 
-**How it adapts:** each skill keeps a running success rate for this user (urge dropped vs not). Step 3 always uses the highest-scoring skill; the second round uses the next one. New skills unlock into the rotation as the course teaches them.
+**Slip check.** On the next visit, 45 minutes to 36 hours after a finished session, a sheet asks: held on, slipped, having an urge now, or not now. A slip "right after" or "within the hour" adds 10 minutes to the minutes after, up to 40. Stored on the device only (`uh.session.*` in localStorage; cleared by Delete everything).
 
-**What it deliberately doesn't do:** no camera, no menu of choices at the start, no explicit language, no ads or upsells, no long reading.
+**Sound.** A soft drone and 90 recorded voice lines (`public/voice/`, keyed by a hash of the exact line text; changing a line drops its voice clip). One toggle in the top bar.
+
+**Saved.** Each session saves an urge review (ratings, outcome win/help/left, trigger tag) so Progress and the course see it, plus the device-only session log.
+
+**What it deliberately doesn't do:** no mascot or chat persona, no camera, no explicit language, no ads or upsells.
 
 ## Slip protocol
 
@@ -1346,7 +1347,7 @@ Optional. Offered once, right after the plan is made (the screen after the last 
 
 A bottom tab between Learn and Me: an open library, separate from the plan. Nothing in it is required, unlocked by the course, or counted as plan progress. Content lives in `content/explore.ts`.
 
-- Practice coping skills: urge surfing, box breathing, move, delay, change the scene, reach out, thought check, self-compassion, body scan. Each has a page with why it works (with a source where one applies) and when to use it, then the same exercise the Urge button runs. Practice is logged as before, so it still feeds the Urge button's skill ranking. Any of these can be practiced from day 1; the review rotation still needs the skill unlocked in the course. Stats, favorites and hiding moved to "Your skills" (`/tools`), linked from here. The Me tab no longer lists practice tools; the dashboard's Breathe shortcut opens the box breathing page.
+- Practice coping skills: urge surfing, box breathing, move, delay, change the scene, reach out, thought check, self-compassion, body scan. Each has a page with why it works (with a source where one applies) and when to use it, then the same exercise the Urge button runs. Practice is logged as before. Any of these can be practiced from day 1. Stats, favorites and hiding moved to "Your skills" (`/tools`), linked from here. The Me tab no longer lists practice tools; the dashboard's Breathe shortcut opens the box breathing page.
 - Learn how it works: short reads (2–3 minutes), in any order, four shown with "Show all", filterable by topic (Your brain; Myths, checked; Habits and change; Mind and calm). Each ends with "The short version", an optional skill to try, and its sources as DOI links. Which reads were opened is kept on the device only (`uh-explore-read`), not in the backup.
 - Watch, listen, go deeper: over 6 hours of talks and podcast episodes by the researchers themselves, and free full-text studies with a plain summary, split into Watch / Listen / Read the studies, three shown with "Show all". Each item notes where it says more than its evidence ("Worth knowing"). Opened in a new tab. Speakers must be the researcher behind the work or a recognized expert in it; skipped on purpose: sources that sell a reset or reboot, and guests whose claims are disputed by the field.
 - Rules for adding content: every claim traces to a peer-reviewed source listed with the read; every DOI must resolve and every link must be checked to exist; state limits of a study (sample, correlation vs cause) where a claim is often overstated; course copy rules apply (no named course trial, banned words); no sources from self-help "reboot" communities. `src/lib/__tests__/explore.test.ts` checks structure, DOI format and banned words.

@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { onboard, u } from "./helpers";
+import { holdButton, onboard, rateUrge, u } from "./helpers";
 
 test("coin tap with no setup opens the urge tool and stores nothing", async ({ page }) => {
   await page.goto(u("/t?c=AB12CD"));
   await expect(page).toHaveURL(/\/urge\/?\?src=coin/);
-  await expect(page.getByText("How strong is the urge right now?")).toBeVisible();
+  await expect(page.getByText("How bad is it right now?")).toBeVisible();
   await expect(page.getByRole("link", { name: "Check in instead" })).toHaveCount(0);
 });
 
@@ -65,9 +65,12 @@ test("onboarding asks about an urge first: yes goes to the Urge tool, then back 
   await page.goto(u("/onboarding"));
   await page.getByRole("button", { name: "Yes, right now" }).click();
   await expect(page).toHaveURL(/\/urge\/?$/);
-  await page.getByRole("radio", { name: "8" }).click();
-  await page.getByRole("button", { name: "Leave" }).click();
-  await page.getByRole("button", { name: /passed/i }).first().click();
+  await page.clock.install();
+  await rateUrge(page, 8);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "I feel better now" }).click();
+  await holdButton(page, "Hold 3 seconds to quit", 3000);
   await expect(page).toHaveURL(/\/onboarding/);
   await expect(page.getByText(/Whenever you.re ready/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Are you having an urge right now?" })).toHaveCount(0);

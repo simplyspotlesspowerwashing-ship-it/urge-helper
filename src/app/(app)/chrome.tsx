@@ -1,6 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
 import { AppProvider, TabBar, UrgeButton } from "@/components/shell";
+import { SlipCheck } from "@/components/session/slip-check";
 
 /** Screens in the bright course world get the Foam background in light mode. */
 const COURSE_WORLD = ["/today", "/course", "/progress", "/session", "/learn", "/booster"];
@@ -16,6 +17,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
         {children}
         {tabs && <TabBar />}
         <UrgeButton aboveTabs={tabs} />
+        <SlipCheck />
       </AppProvider>
     </div>
   );

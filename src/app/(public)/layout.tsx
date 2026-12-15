@@ -1,3 +1,4 @@
+import { UrgeButton } from "@/components/shell";
 import { PublicEffects } from "./effects";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
@@ -5,6 +6,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
     <>
       <PublicEffects />
       {children}
+      <UrgeButton aboveTabs={false} />
     </>
   );
 }

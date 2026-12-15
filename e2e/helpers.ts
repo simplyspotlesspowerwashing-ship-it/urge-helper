@@ -126,3 +126,44 @@ async function finishExercise(page: Page) {
   await page.getByRole("radio", { name: "Useful" }).click();
   await expect(page.getByText(/^Day \d+ (done|previewed)\.$/)).toBeVisible();
 }
+
+/** Urge session: sets the 0–10 dial with the keyboard. */
+export async function rateUrge(page: Page, n: number) {
+  const slider = page.getByRole("slider").filter({ visible: true });
+  await slider.focus();
+  for (let i = 0; i <= n; i++) await page.keyboard.press("ArrowRight");
+  await expect(slider).toHaveAttribute("aria-valuenow", String(n));
+}
+
+/** Presses and holds a hold-to-confirm button. Needs page.clock.install() first. */
+export async function holdButton(page: Page, name: string | RegExp, ms = 1200) {
+  const b = page.getByRole("button", { name }).filter({ visible: true });
+  await b.focus();
+  await page.keyboard.down("Enter");
+  await page.clock.fastForward(ms + 100);
+  await page.clock.fastForward(600);
+  await page.keyboard.up("Enter");
+}
+
+/** Urge session: taps Skip until the given step shows. */
+export async function skipTo(page: Page, step: string) {
+  const root = page.locator("[data-urge-session]");
+  for (let i = 0; i < 30; i++) {
+    const at = await root.getAttribute("data-step");
+    if (at === step) return;
+    const skip = page.getByRole("button", { name: "Skip", exact: true });
+    if (await skip.isVisible()) await skip.click();
+    else if (at === "away") await page.getByRole("button", { name: "Done, I moved" }).click();
+    else if (at === "why") {
+      // Trigger (first one), then thoughts (none), then truths.
+      const none = page.getByRole("button", { name: "None of these" });
+      if (await none.isVisible()) await none.click();
+      else {
+        const first = page.getByRole("group").getByRole("button").first();
+        if (await first.isVisible()) await first.click();
+        await page.getByRole("button", { name: "Continue" }).click();
+      }
+    } else await expect(skip).toBeVisible();
+  }
+  await expect(root).toHaveAttribute("data-step", step);
+}
