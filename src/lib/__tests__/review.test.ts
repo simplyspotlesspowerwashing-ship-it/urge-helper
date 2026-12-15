@@ -4,8 +4,8 @@ import type { Checkin, SkillUse, UrgeReview } from "../types";
 
 const ev = (day: string, lapse: boolean, urges: "0" | "1-2" | "3+", strongest: number | null): Checkin =>
   ({ kind: "evening", day, at: day, lapse, urges, strongest, triggers: [], halt: [], win: "" }) as Checkin;
-const rv = (day: string, r1: number, practice = false): UrgeReview => ({ day, at: day, practice, rating1: r1, rating2: 2, rating3: null, skill: "urgeSurfing", skill2: null, outcome: "win" });
-const su = (day: string, success: boolean, skill: SkillUse["skill"] = "urgeSurfing"): SkillUse => ({ day, at: day, skill, context: "review", success });
+const rv = (day: string, r1: number, practice = false): UrgeReview => ({ day, at: day, practice, rating1: r1, rating2: 2, rating3: null, skill: "delay", skill2: null, outcome: "win" });
+const su = (day: string, success: boolean, skill: SkillUse["skill"] = "delay"): SkillUse => ({ day, at: day, skill, context: "review", success });
 
 describe("weekNumbers", () => {
   it("counts only the 7 days ending today", () => {

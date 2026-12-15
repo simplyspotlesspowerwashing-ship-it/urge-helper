@@ -21,7 +21,7 @@ export const PLACES: Record<ModuleNumber, { place: string; idea: string }> = {
   1: { place: "The Lighthouse", idea: "Your reasons light the way" },
   2: { place: "The Chart Room", idea: "Mapping the currents that pull you" },
   3: { place: "The Harbor", idea: "Securing the boat before the storm" },
-  4: { place: "The Surf Break", idea: "Learning to ride waves" },
+  4: { place: "The Breakwater", idea: "Getting out of rough water fast" },
   5: { place: "The Fog Bank", idea: "Seeing clearly through fog" },
   6: { place: "Open Water at Dawn", idea: "Setting your own course" },
 };
@@ -31,7 +31,7 @@ const KINDS: Record<ModuleNumber, ExerciseKind[]> = {
   1: ["jobs", "grid", "valuesSort", "gapSentence", "letter"],
   2: ["loop", "triggers", "chain", "halt", "topChains"],
   3: ["deviceChecklist", "roomRules", "timeRules", "feedAudit", "ifThen"],
-  4: ["surfPractice", "distraction", "move", "reachOut", "practiceDay"],
+  4: ["exitPlan", "distraction", "move", "reachOut", "practiceDay"],
   5: ["permission", "blewIt", "compassion", "replacements", "thoughtRecord"],
   6: ["warningSigns", "balance", "rpPlan", "futurePlans", "maintenanceSetup"],
 };
@@ -60,7 +60,7 @@ const KEY_LINES: Record<ModuleNumber, string[]> = {
     "They work because the decision is already made, so the moment needs no willpower.",
   ],
   4: [
-    "Urges rise, peak, and fade, like a wave.",
+    "Moving first is the skill.",
     "Distraction works best when it's planned, so build your list now.",
     "Short bursts of exercise reduce cravings.",
     "Hiding feeds the habit. Connection weakens it.",
@@ -88,7 +88,7 @@ export const CORE_EXERCISE: Record<ModuleNumber, ExerciseKind> = {
   1: "grid",
   2: "chain",
   3: "ifThen",
-  4: "surfPractice",
+  4: "exitPlan",
   5: "thoughtRecord",
   6: "rpPlan",
 };

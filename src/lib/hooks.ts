@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useMemo, useSyncExternalStore } from "react";
 import { db, DEFAULT_SETTINGS, type MetaShape } from "./db";
 import { derive, type Derived, type Raw } from "./derive";
+import { isSkill } from "./skills";
 
 async function loadRaw(): Promise<Raw> {
   const d = db();
@@ -19,8 +20,11 @@ async function loadRaw(): Promise<Raw> {
   ]);
   const meta: Partial<MetaShape> = {};
   for (const r of metaRows) (meta as Record<string, unknown>)[r.key] = r.value;
+  // Drop ids of skills that were removed (urge surfing), so lookups by id can't fail.
+  for (const k of ["favoriteSkills", "hiddenSkills", "startingSkillOrder"] as const) if (meta[k]) meta[k] = meta[k].filter(isSkill);
   const settings = { ...DEFAULT_SETTINGS, ...(meta.settings ?? {}) };
-  return { meta, settings, checkins, reviews, skillUses, slips, plans, scores, unitLogs };
+  settings.manualOrder = (settings.manualOrder ?? []).filter(isSkill);
+  return { meta, settings, checkins, reviews, skillUses: skillUses.filter((u) => isSkill(u.skill)), slips, plans, scores, unitLogs };
 }
 
 /* ---------- Browser-only values, read without effects ---------- */

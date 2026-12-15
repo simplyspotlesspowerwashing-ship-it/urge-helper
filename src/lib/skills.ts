@@ -21,7 +21,6 @@ export interface SkillDef {
 
 const IDS: SkillId[] = [
   "move",
-  "urgeSurfing",
   "boxBreathing",
   "delay",
   "valuesCard",
@@ -36,7 +35,6 @@ const IDS: SkillId[] = [
 /** The session that teaches each skill. */
 const UNLOCKS: Record<SkillId, SkillDef["unlock"]> = {
   move: { type: "day1" },
-  urgeSurfing: { type: "module", module: 4, session: 1 },
   boxBreathing: { type: "day1" },
   delay: { type: "module", module: 4, session: 2 },
   valuesCard: { type: "module", module: 1, session: 3 },
@@ -64,18 +62,22 @@ export const SKILLS: SkillDef[] = IDS.map((id, i) => {
   };
 });
 
+/** Saved data can hold ids of skills that were since removed (urge surfing). */
+export function isSkill(id: unknown): id is SkillId {
+  return typeof id === "string" && (IDS as string[]).includes(id);
+}
+
 export function skill(id: SkillId): SkillDef {
   const s = SKILLS.find((x) => x.id === id);
   if (!s) throw new Error(`Unknown skill ${id}`);
   return s;
 }
 
-/** Default order before there's data: urge surfing first (SPEC.md review step 3). */
+/** Default order before there's data: changing the scene first (SPEC.md review step 3). */
 export const DEFAULT_ORDER: SkillId[] = [
-  "urgeSurfing",
-  "boxBreathing",
-  "delay",
   "changeScene",
+  "delay",
+  "boxBreathing",
   "reachOut",
   "thoughtCheck",
   "selfCompassion",
@@ -139,7 +141,7 @@ export function inRotation(id: SkillId, stats: SkillStats, unlocked: boolean): b
 
 /**
  * Ranked skills for the review tool. Ranking by score starts after 3 uses; before that a skill
- * keeps its place in the starting order. Urge surfing is always available as the default.
+ * keeps its place in the starting order. Changing the scene is always available as the default.
  */
 export function rankSkills(opts: {
   stats: Record<SkillId, SkillStats>;
@@ -148,12 +150,14 @@ export function rankSkills(opts: {
   manual: SkillId[] | null;
   hidden: SkillId[];
 }): SkillId[] {
-  const base = opts.manual && opts.manual.length ? opts.manual : opts.startingOrder.length ? opts.startingOrder : DEFAULT_ORDER;
+  const manual = opts.manual?.filter(isSkill) ?? null;
+  const start = opts.startingOrder.filter(isSkill);
+  const base = manual && manual.length ? manual : start.length ? start : DEFAULT_ORDER;
   const order = [...base, ...DEFAULT_ORDER.filter((x) => !base.includes(x))].filter(
     (id) => skill(id).reviewable && !opts.hidden.includes(id),
   );
   const eligible = order.filter((id) => inRotation(id, opts.stats[id], opts.unlocked(id)));
-  if (opts.manual && opts.manual.length) {
+  if (manual && manual.length) {
     return withDefault(eligible);
   }
   const ranked = eligible.filter((id) => opts.stats[id].uses >= 3).sort((a, b) => opts.stats[b].score - opts.stats[a].score);
@@ -165,7 +169,7 @@ export function rankSkills(opts: {
 }
 
 function withDefault(list: SkillId[]): SkillId[] {
-  return list.length ? list : ["urgeSurfing"];
+  return list.length ? list : ["changeScene"];
 }
 
 /** 1 in 5 reviews uses the second-ranked skill so rankings stay current. */
@@ -173,8 +177,8 @@ export function pickReviewSkills(ranked: SkillId[], reviewCount: number): [Skill
   const first = ranked[0];
   const second = ranked[1] ?? null;
   if (second && reviewCount % 5 === 4) return [second, first];
-  return [first, second ?? (first === "urgeSurfing" ? "boxBreathing" : "urgeSurfing")];
+  return [first, second ?? (first === "changeScene" ? "delay" : "changeScene")];
 }
 
 /** Skills you sit still for: these practices show a photo band (src/components/photo-backdrop.tsx). */
-export const CALM_SKILLS: ReadonlySet<SkillId> = new Set<SkillId>(["boxBreathing", "bodyScan", "selfCompassion", "urgeSurfing", "valuesCard"]);
+export const CALM_SKILLS: ReadonlySet<SkillId> = new Set<SkillId>(["boxBreathing", "bodyScan", "selfCompassion", "valuesCard"]);

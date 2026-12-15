@@ -8,10 +8,8 @@ import { REPLACEMENTS, VALUE_CARDS } from "@content/lists";
 import { LIGHT, PRACTICE, pickReview, type PracticeKind, type RecallQ } from "@content/program";
 import { Button, Card, Eyebrow, Segmented, TextArea, TextInput, Tiles } from "./ui";
 import { Exercise } from "./exercises";
-import { UrgeSurfing } from "./skill-runner";
 import { LightPop } from "./lesson-cards";
 import { updateMeta } from "@/lib/db";
-import { logPractice } from "@/lib/actions";
 import { feedback } from "@/lib/feel";
 import type { Raw } from "@/lib/derive";
 
@@ -83,18 +81,8 @@ export function PracticeBlock({
 
 function Body({ kind, dayN, raw, onDone }: { kind: PracticeKind; dayN: number; raw: Raw; onDone: () => void }) {
   switch (kind) {
-    case "surf":
-      return (
-        <UrgeSurfing
-          ctx={{ meta: raw.meta }}
-          guided
-          minSeconds={180}
-          onDone={async () => {
-            await logPractice("urgeSurfing", "session");
-            onDone();
-          }}
-        />
-      );
+    case "exit":
+      return <Exercise kind="exitPlan" raw={raw} onDone={onDone} repeat />;
     case "move":
       return <Exercise kind="move" raw={raw} onDone={onDone} />;
     case "ifThen":

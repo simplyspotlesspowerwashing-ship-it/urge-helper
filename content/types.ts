@@ -17,7 +17,7 @@ export type ExerciseKind =
   | "timeRules"
   | "feedAudit"
   | "ifThen"
-  | "surfPractice"
+  | "exitPlan"
   | "distraction"
   | "move"
   | "reachOut"

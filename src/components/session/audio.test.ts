@@ -1,19 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { lineHash, Voice } from "./audio";
-import { SURF, FORWARD } from "@content/session";
+import { FORWARD } from "@content/session";
 
 describe("voice clips", () => {
   it("hashes lines the way the clips were named", () => {
     expect(lineHash("Read your promise. Then press and hold to keep it.")).toBe("fac8b966");
   });
-  it("every id has a file, and the surf lines are all voiced", () => {
-    const files = new Set(readdirSync("public/voice"));
-    for (const t of SURF) {
-      expect(Voice.has(t)).toBe(true);
-      expect(files.has(`${lineHash(t)}.mp3`)).toBe(true);
-    }
-    expect(files.size).toBe(90);
+  it("every id has a file and every file has an id", () => {
+    const files = readdirSync("public/voice").map((f) => f.replace(/\.mp3$/, "")).sort();
+    const ids = readFileSync("src/components/session/audio.ts", "utf8").match(/new Set\("([^"]+)"/)![1].split(" ").sort();
+    expect(ids).toEqual(files);
+    expect(files.length).toBe(81);
+    expect(Voice.has("Read your promise. Then press and hold to keep it.")).toBe(true);
     expect(FORWARD.some((t) => Voice.has(t))).toBe(false);
   });
 });

@@ -10,7 +10,6 @@ export type StepId =
   | "why"
   | "move"
   | "breathe"
-  | "surf"
   | "blocks"
   | "dot"
   | "journal"
@@ -29,7 +28,6 @@ export const STEP_INFO: Record<StepId, { label: string; est: string }> = {
   why: { label: "What led here", est: "20 sec" },
   move: { label: "Move", est: "2 min" },
   breathe: { label: "Breathe", est: "45 sec" },
-  surf: { label: "Ride it out", est: "90 sec" },
   blocks: { label: "Stack", est: "3 min" },
   dot: { label: "Follow the dot", est: "40 sec" },
   journal: { label: "Write it out", est: "2 min" },
@@ -107,7 +105,7 @@ export const TALK = {
   } as Record<string, string>,
   helpQ: "What would help most right now?",
   help: {
-    "Just get through the next few minutes": "Then that’s the whole goal. Nothing bigger. Urges rise, peak and fade, and you’re already partway through this one.",
+    "Just get through the next few minutes": "Then that’s the whole goal. Nothing bigger. One step at a time, and you’ve already taken the first.",
     "Feel a little less alone": "You’re not alone in this. Plenty of people are getting through this exact moment tonight.",
     "Stop thinking about it": "Fighting a thought tends to bring it back. So we won’t fight it. We’ll give your mind something better to hold for a few minutes.",
     "Honestly, I’m not sure": "That’s okay. You don’t need to know. Showing up here instead of giving in already says a lot about you.",
@@ -149,7 +147,7 @@ export const FORWARD = [
 
 export const WALK = [
   "Pick up the pace a little.", "Swing your arms. Breathe through your nose.", "Name five things you can see.", "Notice your feet hitting the ground.",
-  "If the urge comes back, just notice it. Keep walking.", "Feel the air on your face.", "Halfway. You’re doing it.", "Four things you can hear.", "Keep the pace up a little longer.", "Almost there. Start heading back.",
+  "If the urge comes back, pick up the pace.", "Feel the air on your face.", "Halfway. You’re doing it.", "Four things you can hear.", "Keep the pace up a little longer.", "Almost there. Start heading back.",
 ];
 
 export const PLACES = ["A beach at sunset", "A forest trail", "Your favorite meal", "A game you love", "Swimming", "A trip you took"];
@@ -160,18 +158,6 @@ export const placeLines = (place: string) => [
   "Is there a smell? A taste?",
   "Feel it. The air on your skin, the ground under you.",
   "Stay a little longer. Nothing to do but be there.",
-];
-
-export const SURF = [
-  "Get comfortable. Keep your eyes on the little light riding the wave.",
-  "Tell yourself: this is an urge. It’s a feeling. It doesn’t get to give orders.",
-  "Where do you feel it? Your chest, your stomach, your hands?",
-  "What’s it like? Tight, warm, buzzy, heavy? You don’t have to change it.",
-  "Breathe into that spot. Let it sit there.",
-  "Think of it as a wave. You’re riding on top, not getting pulled under.",
-  "If your mind starts making a case for it, notice that. It’s just thinking. Come back to your body.",
-  "Waves crest and break. Has it shifted at all? Even a little?",
-  "One long breath out. You just watched an urge and didn’t act on it.",
 ];
 
 export const JOURNAL_QS = ["What was happening right before it hit?", "What were you actually feeling underneath it?", "What helped most just now?", "What would you tell a friend who felt this way?"];
@@ -187,9 +173,9 @@ export const TEXTS = ["Hey, rough night. Got five minutes to talk?", "Thinking o
 /** Why someone hits the X, and the answer to each. Leaving takes a deliberate hold. */
 export const LEAVE = {
   better: { t: "I feel better now", h: "Quieter isn’t gone.", p: "Right when it eases is when most people stop, and it’s when the urge sneaks back. Finish with a plan for next time.", stay: "Finish with a plan" },
-  givein: { t: "I’m about to give in", h: "That’s the urge talking.", p: "It’s at its loudest right now, and the loudest point is the peak. You don’t have to win the argument. Just push the decision back 10 minutes.", stay: "Decide in 10 minutes" },
-  nothelp: { t: "This isn’t helping", h: "Let’s switch it up.", p: "Not every tool works every time. Skip to the next one. The urge is already weaker than when you started, even if it doesn’t feel like it.", stay: "Try the next one" },
-  time: { t: "I don’t have time", h: "Two minutes still counts.", p: "Even a couple more minutes cuts the urge. Finish this step, then decide.", stay: "Okay, back to it" },
+  givein: { t: "I’m about to give in", h: "That’s the urge talking.", p: "You don’t have to win the argument. Push the decision back 10 minutes and spend them away from the screen.", stay: "Decide in 10 minutes" },
+  nothelp: { t: "This isn’t helping", h: "Let’s switch it up.", p: "Not every tool works every time. Skip to the next one.", stay: "Try the next one" },
+  time: { t: "I don’t have time", h: "Two minutes still counts.", p: "Finish this step, then decide.", stay: "Okay, back to it" },
 } as const;
 export type LeaveKey = keyof typeof LEAVE;
 
@@ -198,31 +184,30 @@ export const QUICK: [StepId, string, string][] = [
   ["blocks", "Stack blocks", "The strongest one · 3 min"],
   ["breathe", "Breathe", "Slow it down · 45 sec"],
   ["dot", "Follow the dot", "Fades the picture · 40 sec"],
-  ["surf", "Ride it out", "Watch it pass · 90 sec"],
+  ["walk", "Walk it off", "Out the door · 10 min"],
 ];
 
 export const HOUR_PICKS = ["Go for a walk", "Call someone", "Read", "Cook something", "Go to sleep"];
 export const THEN_DEFAULTS = ["Put the phone in the kitchen", "Do 20 pushups", "Open Urge Helper", "Text my person"];
 
 /**
- * "I'm about to give in": push the decision back 10 minutes instead of fighting it. Cravings
- * peak and fade, so a delay alone takes much of the force out (Marlatt & Gordon 1985; urge
- * delay in CBT). The lines go after the pleasure the urge promises: wanting and liking run on
- * different brain systems, so the pull can promise more than the act delivers (Berridge &
- * Robinson 2016), and questioning what you expect from it lowers the pull (expectancy
- * challenge; Darkes & Goldman 1993). Boredom is the opening, so there's something to do.
+ * "I'm about to give in": push the decision back 10 minutes and spend them changing the
+ * situation, not thinking about the urge. Delay is a standard relapse-prevention step (Marlatt &
+ * Gordon 1985); brief exercise lowered acute cravings in studies of other habits (Haasova et al.
+ * 2013); distance from the device is stimulus control. No line asks them to picture the act or
+ * weigh how it would feel: dwelling on a craving tends to build it (Kavanagh et al. 2005).
  */
 export const DECIDE = {
   mins: 10,
   title: "You don’t have to decide now.",
-  sub: "Push the decision back 10 minutes. If you still want to when the timer ends, decide then. Urges peak and pass, and most are a lot weaker 10 minutes later.",
+  sub: "If you still want to when the timer ends, decide then. Until then, keep your body busy.",
   lines: [
-    "The urge is promising something good. Think about how it actually goes.",
-    "The good part lasts a few minutes. Then what?",
-    "Picture right after. Phone in your hand, tab still open. How do you feel?",
-    "Wanting something and enjoying it run on different systems in the brain. The urge can promise more than it delivers.",
-    "Has it ever been as good as the urge said it would be?",
-    "Bored is when the urge gets loud. Give your hands something to do for these 10 minutes.",
+    "You don’t have to argue with it. Just don’t decide yet.",
+    "Put the phone somewhere you can’t reach from where you are.",
+    "Stand up and change rooms. The urge is tied to where you are.",
+    "Give your hands something to do: water, pushups, dishes, a shower.",
+    "Text someone. Anything. A reply changes the moment.",
+    "What’s the next thing on tonight? Start it now.",
   ],
   feelQ: "Honestly, 10 minutes after giving in, how do you usually feel?",
   feel: ["Worse than now", "About the same", "Better"],

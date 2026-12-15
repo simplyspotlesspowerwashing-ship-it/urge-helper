@@ -103,7 +103,7 @@ if (boosters.length !== 12) throw new Error("Expected 12 boosters");
 
 const skillsBody = section("## Skills library");
 const skills = parseTable(skillsBody).map(([name, what, length, unlocks, evidence]) => ({ name, what, length, unlocks, evidence }));
-if (skills.length !== 11) throw new Error("Expected 11 skills");
+if (skills.length !== 10) throw new Error("Expected 10 skills");
 
 const calendarBody = section("## Course calendar by track");
 const boldPara = (label) => calendarBody.match(new RegExp(`^\\*\\*${label}:\\*\\* (.+)$`, "m"))?.[1]?.trim();

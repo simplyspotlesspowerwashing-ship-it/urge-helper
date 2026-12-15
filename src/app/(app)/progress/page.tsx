@@ -60,7 +60,7 @@ export default function Progress() {
         <StatTile icon={<FlameIcon />} color="var(--c-dawn)" value={d.streak || "New"} label={d.streak ? (d.streak === 1 ? "practice day" : "practice days in a row") : "practice starts today"} />
         <StatTile icon={<SunIcon />} color="var(--c-dawn)" value={d.totalClean || "New"} label={d.totalClean ? (d.totalClean === 1 ? "clean day" : "total clean days") : "clean days start tonight"} />
         {d.practiceDays > d.streak && <StatTile icon={<CalIcon />} color="#5b5fa8" value={d.practiceDays} label={d.practiceDays === 1 ? "day practiced" : "days practiced"} />}
-        {d.urgesRidden > 0 && <StatTile icon={<WaveIcon />} color="var(--c-ember)" value={d.urgesRidden} label={d.urgesRidden === 1 ? "urge ridden out" : "urges ridden out"} />}
+        {d.urgesRidden > 0 && <StatTile icon={<WaveIcon />} color="var(--c-ember)" value={d.urgesRidden} label={d.urgesRidden === 1 ? "urge you got through" : "urges you got through"} />}
       </div>
 
       {insight && (

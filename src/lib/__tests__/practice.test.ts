@@ -24,9 +24,10 @@ describe("practice blocks", () => {
     for (const n of DAYS) expect(new Set(practiceFor(n, 20)).size, `day ${n}`).toBe(3);
   });
 
-  it("urge surfing waits for Day 4, when cravings are taught", () => {
+  it("the exit rehearsal waits for Day 4, when cravings are taught", () => {
     expect(programDay(1, 4)?.title).toBe("How a craving works");
-    for (const n of DAYS.filter((n) => n < 4)) expect(practiceFor(n, 20)).not.toContain("surf");
+    for (const n of DAYS.filter((n) => n < 4)) expect(practiceFor(n, 20)).not.toContain("exit");
+    expect(practiceFor(4, 10)).toEqual(["exit"]);
   });
 
   it("recall never runs on Day 1, and runs only when there are earlier questions", () => {

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { onboard, rateUrge, skipTo, u } from "./helpers";
 
 // Calm exercises sit on the public-domain photo set; other steps stay plain.
-test("photos: Breathe, the Urge tool's breathing and surf steps, and calm practices", async ({ page }) => {
+test("photos: Breathe, the Urge tool's breathing and think-it-through steps, and calm practices", async ({ page }) => {
   await page.goto(u("/breathe"));
   const backdrop = page.locator("[data-photo-backdrop]");
   await expect(backdrop).toHaveCount(1);
@@ -16,7 +16,8 @@ test("photos: Breathe, the Urge tool's breathing and surf steps, and calm practi
   await expect(backdrop).toHaveCount(0);
   await skipTo(page, "breathe");
   await expect(backdrop).toHaveCount(1);
-  await skipTo(page, "surf");
+  await skipTo(page, "forward");
+  await page.getByRole("button", { name: "Start" }).click();
   await expect(backdrop).toHaveCount(1);
 
   await onboard(page);

@@ -20,7 +20,7 @@ export const INTRO: ProgramDay = {
         { front: "Light", back: "Earned for every day you finish and every question you get right. It counts practice, not clean days." },
         { front: "Chests", back: "Day 7 of each week ends with a chest: extra light, and a streak shield." },
         { front: "Shields", back: "A shield covers one missed day so your practice streak survives. You can hold two." },
-        { front: "The Urge button", back: "Tap it any time an urge hits. It walks you through riding it out, step by step." },
+        { front: "The Urge button", back: "Tap it any time an urge hits. It walks you through what to do, step by step." },
       ],
     },
     {

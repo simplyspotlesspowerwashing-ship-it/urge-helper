@@ -62,7 +62,7 @@ test("urge session: low urge runs the whole path, drops to a win, then the minut
   await expect(page).toHaveURL(/\/course/);
   // Logged as a win.
   await page.goto(u("/progress"));
-  await expect(page.getByText(/urges? ridden out/).first()).toBeVisible();
+  await expect(page.getByText(/urges? you got through/).first()).toBeVisible();
   const log = await page.evaluate(() => JSON.parse(localStorage.getItem("uh.session.log") ?? "[]"));
   expect(log).toHaveLength(1);
   expect(log[0]).toMatchObject({ ratingStart: 5, ratingEnd: 2, trigger: "Bored", after: { mins: 20, backs: 1, done: true } });
@@ -198,10 +198,10 @@ test("give in: the button is on every screen, and pushes the decision back 10 mi
   await expect(step(page)).toHaveAttribute("data-step", "decide");
   await expect(giveIn).toHaveCount(0);
   await expect(page.locator("[data-decide-time]")).toHaveText("10:00");
-  // Their own reason comes first, then the lines about what the urge promises.
+  // Their own reason comes first, then lines about what to do with the 10 minutes.
   await expect(page.getByText("You said: “I want to sleep before midnight”")).toBeVisible();
   await page.clock.fastForward(9_500);
-  await expect(page.getByText("The urge is promising something good. Think about how it actually goes.")).toBeVisible();
+  await expect(page.getByText("You don’t have to argue with it. Just don’t decide yet.")).toBeVisible();
   await page.getByRole("button", { name: "Worse than now" }).click();
   await expect(page.getByText("Hold on to that. It’s the part the urge leaves out.")).toBeVisible();
   // Something to do while waiting; the timer keeps running and it comes back here.
@@ -213,7 +213,8 @@ test("give in: the button is on every screen, and pushes the decision back 10 mi
   await expect(page.locator("[data-decide-time]")).toHaveText(/^8:/);
   await expect(page.getByRole("button", { name: "Worse than now", pressed: true })).toBeVisible();
   // Give in mid quick round returns to the same timer instead of starting a new one.
-  await page.getByRole("button", { name: /^Ride it out/ }).click();
+  await expect(page.getByRole("button", { name: /^Ride it out/ })).toHaveCount(0);
+  await page.getByRole("button", { name: /^Walk it off/ }).click();
   await giveIn.click();
   await expect(page.locator("[data-decide-time]")).toHaveText(/^8:/);
   // Time's up: rate it; another 10 restarts the timer, back returns to the same step.

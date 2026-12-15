@@ -195,7 +195,7 @@ The core is the structure of the best-tested online program for problematic porn
 | --- | --- | --- |
 | CBT: chain analysis, thought work | Strongest for problematic porn use and gambling ([meta-analysis](https://pubmed.ncbi.nlm.nih.gov/40126561/), [gambling](https://pmc.ncbi.nlm.nih.gov/articles/PMC8997228)) | Course modules 2 and 5, slip protocol |
 | Motivational interviewing | Part of the tested Hands-off program | Intake, module 1 |
-| Mindfulness and urge surfing | Promising; core of mindfulness-based relapse prevention ([review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8533446)) | Module 4, daily practice, review tool |
+| Changing the situation | Standard relapse prevention: leave the place, put distance between you and the device, start something else | Module 4, urge session, daily practice |
 | ACT: values and acceptance | Small trials, promising ([trial](https://pubmed.ncbi.nlm.nih.gov/27157029/)) | Module 1, values cards |
 | Environment and cue control | Standard relapse prevention; paired with self-exclusion in gambling trials ([trial](https://clinicaltrials.gov/study/NCT06099522)) | Module 3 |
 | If-then plans | Medium-to-large effect across 94 studies ([review](https://www.socmot.uni-konstanz.de/sites/default/files/Gollwitzer_Oettingen_11_Planning_Goal_Striving.pdf)) | Modules 3–4, review tool |
@@ -256,7 +256,7 @@ Rules: one primary action per screen in Tide; Ember is reserved for the urge but
 
 **Milo:** the mascot appears in onboarding, check-ins, lessons, and milestones. He is absent from urge mode to keep it minimal. Style: simple flat illustration, a small set of poses (welcome, thinking, celebrating, resting). Commission one illustrator for a consistent set of about 12 poses.
 
-**Motion:** slow and calming. The wave animation in urge surfing rises and falls on a 6-second breathing cycle. All motion respects the device's reduce-motion setting.
+**Motion:** slow and calming. The breathing circle follows a slow cycle: 4 seconds in, 6 seconds out. All motion respects the device's reduce-motion setting.
 
 **Icons:** Tabler outline icons, one stroke weight throughout.
 
@@ -278,7 +278,7 @@ Evidence labels: **Strong** = peer-reviewed and replicated. **Moderate** = peer-
 | People speed up as they near a reward; coffee-card buyers bought about 20% faster near the end (Kivetz 2006) | Strong | Always show the next close finish line: "2 sessions to finish Module 2," "3 days to your 14-day practice mark" |
 | People value things they built themselves more (IKEA effect, Norton 2012) | Strong | The user's own words are the star: reasons, values, if-then plans, and their plan page are shown as theirs, in their words, with their name for each chain |
 | Experiences are remembered by their peak and their end (Kahneman 1993) | Strong | Design every session's last screen and the urge review's win screen as deliberate high points. Never end on a form |
-| Letting people use the product before signing up raised daily users about 20% (Duolingo) | Industry | "Start" goes straight into the first intake question. No account. Optional: a 60-second urge-surfing try on the landing page |
+| Letting people use the product before signing up raised daily users about 20% (Duolingo) | Industry | "Start" goes straight into the first intake question. No account. Optional: a 60-second try on the landing page |
 | 7-day-streak users were 2.4x more likely to return the next day; a milestone animation raised day-7 retention 1.7% (Duolingo) | Industry | Practice streak (never abstinence) with small milestone animations at 3, 7, 14, 30, 60, 100 days. Pausing protects it. Never a "you'll lose your streak" threat |
 | Duolingo's coach mascot raised day-14 retention 7.2%, though some staff found it annoying (Duolingo) | Industry | Milo appears briefly at key moments and can be hidden (already in Settings). Never in urge mode |
 | More frequent content updates predicted better adherence (Kelders 2012, 83 programs) | Moderate | Rotate content: daily line from the user's own reasons, a skill of the day, monthly boosters, and notification wording from a pool with no repeats within 14 days |
@@ -287,7 +287,7 @@ Evidence labels: **Strong** = peer-reviewed and replicated. **Moderate** = peer-
 
 - **Chapters, not lists.** Each module has its own title card and illustration scene, like a chapter in a book, so moving to a new module feels like arriving somewhere new.
 - **Varied exercise formats.** Card sorts, sliders, tap-to-build chains, short writing, timers, and guided audio. No two sessions in a row use the same format.
-- **Guided audio.** Recorded voice for urge surfing, body scan, and box breathing, with the option of text only.
+- **Guided audio.** Recorded voice for the urge session, body scan, and box breathing, with the option of text only.
 - **Motion with meaning.** The wave fills as a check-in completes, a check mark draws itself when a session ends, a dawn-colored rise marks milestones. Short (under 600 ms), calm, and off with reduce-motion.
 - **Personal insights.** After 2 weeks of data, a weekly card shows a real pattern from the user's own logs (for example, urges were weaker on days with 7+ hours of sleep). Only shown when the data supports it, and worded as a pattern, not a fact.
 - **Your week card.** A clean weekly summary styled like a postcard. The user can save it as an image; it never contains explicit words.
@@ -333,19 +333,19 @@ Known criticism of Duolingo's single path: it removed choice, and some users dis
 
 ### The world: a voyage from night to dawn
 
-The theme ties together the brand's existing pieces (Tide, Dawn, the wave, urge surfing). The course is a voyage along a coast, starting at night and ending at dawn. Each module is a place.
+The theme ties together the brand's existing pieces (Tide, Dawn, the wave). The course is a voyage along a coast, starting at night and ending at dawn. Each module is a place.
 
 | Module | Place | Idea |
 | --- | --- | --- |
 | 1. Why change | The Lighthouse | Your reasons light the way |
 | 2. Map your pattern | The Chart Room | Mapping the currents that pull you |
 | 3. Change your environment | The Harbor | Securing the boat before the storm |
-| 4. Skills while calm | The Surf Break | Learning to ride waves |
+| 4. Skills while calm | The Breakwater | Getting out of rough water fast |
 | 5. Thoughts that lead back | The Fog Bank | Seeing clearly through fog |
 | 6. Your long-term plan | Open Water at Dawn | Setting your own course |
 | Maintenance | The Coastline | Regular check-ins along a coast you know |
 
-**Milo, redesigned for this world:** a small sea otter (otters float calmly on their backs, which matches urge surfing). Built from the same rounded shapes. Personality: steady, warm, a little funny, never disappointed in you. About 12 poses: hello wave, idle float, blink, thinking, reading, small cheer, big cheer, resting, pointing, paddling, surfing, holding a lantern. Milo never looks sad or let down at the user, because guilt is what this program is built to avoid.
+**Milo, redesigned for this world:** a small sea otter (otters float calmly on their backs). Built from the same rounded shapes. Personality: steady, warm, a little funny, never disappointed in you. About 12 poses: hello wave, idle float, blink, thinking, reading, small cheer, big cheer, resting, pointing, paddling, holding a lantern. Milo never looks sad or let down at the user, because guilt is what this program is built to avoid.
 
 ### The Voyage path (Course tab)
 
@@ -363,7 +363,7 @@ All art is original, flat, built from rounded shapes, made by a person (not AI-g
 | Image | Where | Description |
 | --- | --- | --- |
 | Landing hero | Top of the landing page | A deep tide-teal band: short headline, one line of detail, one Get started button, a note that it runs in the browser and can be added to the home screen. Beside it (below it on phones), three phone frames showing real light-mode screens: the Learn path in front, the Me dashboard and the urge tool fanned behind. No numbers, badges or store buttons until real ones exist |
-| Module title cards (6) | Module start, Course path, Learn library | Each place from the table above, wide format, with Milo doing something that fits (holding a lantern, reading a chart, tying the boat, surfing, walking through fog, steering at dawn) |
+| Module title cards (6) | Module start, Course path, Learn library | Each place from the table above, wide format, with Milo doing something that fits (holding a lantern, reading a chart, tying the boat, sheltering behind the breakwater, walking through fog, steering at dawn) |
 | Milestone scenes (5) | 7, 30, 90, 180, 365 practice days or clean days | Same coast getting brighter: first buoy, lighthouse lit, harbor at sunrise, open water, full dawn. These also become the designs for the physical milestone tokens later |
 | Graduation scene | End of Module 6 | Full dawn, Milo standing on the boat's bow |
 | Empty states (about 6) | First day, no logs yet, offline, nothing to show | Small Milo vignettes with one helpful line each |
@@ -483,7 +483,7 @@ Six modules, adapted to each user. The Standard track runs one module per week; 
 | 1. Why change | Build the user's own motivation | What porn gives you and costs you; your values; the gap between them; your future self; commitment | Pros and cons grid; values ranking; letter to future self |
 | 2. Map your pattern | See the chain from trigger to act | How habits form; triggers; the chain; HALT; your top three chains | Chain analysis of a recent urge; risky-time review from logs |
 | 3. Change your environment | Remove cues before urges start | Device setup; room rules; time rules; apps and feeds; planning for travel and alone time | Guided device setup checklist; first if-then plans |
-| 4. Skills while calm | Make coping automatic | Urge surfing; delay and distract; movement; calling someone; practice day | Daily urge surfing practice; if-then rehearsal |
+| 4. Skills while calm | Make coping automatic | Change the situation; delay and distract; movement; calling someone; practice day | Daily exit-plan rehearsal; if-then rehearsal |
 | 5. Thoughts that lead back | Catch relapse thinking | "Just once"; "I already blew it"; shame and self-talk; stress and reward; practice day | Thought record; self-compassion exercise |
 | 6. Your long-term plan | Keep the gains | Warning signs; lifestyle balance (sleep, exercise, connection); your relapse prevention plan; graduation | Written relapse prevention plan; maintenance setup |
 
@@ -540,7 +540,7 @@ Every module has the same weekly shape on the Standard track. The Light and Inte
 | 9 | Practice week D: thoughts |
 | 10 | Module 6 and graduation |
 
-**Practice weeks (Intensive only):** each day is a 5-minute session. Days 1–5: repeat the module's core exercise on a new urge or day from the logs (a new chain analysis, a new if-then plan, a timed urge-surfing practice, or a new thought record). Day 6: the module's apply task again. Day 7: weekly review. The goal is repetition, because skills become automatic only after being practiced many times while calm.
+**Practice weeks (Intensive only):** each day is a 5-minute session. Days 1–5: repeat the module's core exercise on a new urge or day from the logs (a new chain analysis, a new if-then plan, a new exit plan, or a new thought record). Day 6: the module's apply task again. Day 7: weekly review. The goal is repetition, because skills become automatic only after being practiced many times while calm.
 
 **Reordering rule:** if intake shows mostly night and bedroom risks, Module 3 swaps places with Module 2, so environment changes start in week 2.
 
@@ -726,21 +726,21 @@ Safety note for the build: device instructions must be kept current and link to 
 
 ## Module 4: Skills while calm
 
-Method: mindfulness-based relapse prevention (urge surfing), exercise for cravings, stimulus delay, and social support. Goal: practice each skill while calm so it works automatically during a real urge. Each skill learned here joins the urge review rotation after two practices.
+Method: stimulus control (changing the situation), exercise for cravings, stimulus delay, and social support. Goal: practice each skill while calm so it works automatically during a real urge. Each skill learned here joins the urge review rotation after two practices.
 
-**Session 1: Urge surfing**
+**Session 1: Change the situation**
 
-Lesson: An urge feels like it will keep growing until you act. It won't. Urges rise, peak, and fade, like a wave. Urge surfing means watching that wave instead of obeying it or fighting it. Notice where you feel it in your body. Rate it. Breathe slowly. Watch it change. Each time you ride one out without acting, the habit loop gets a little weaker. It's much easier to learn this when you're calm, so today you practice with no urge at all.
+Lesson: Most slips don't come from one strong urge. They come from a situation: alone, late, phone in hand, nothing planned. Change the situation and you take away the easy path. Three moves do most of the work: put distance between you and the device, leave the room you're in, and start something that fills the next hour. You don't have to wait the urge out or argue with it. Moving first is the skill. It's easiest to plan while you're calm, so today you set yours for your riskiest time.
 
-Exercise: a guided 3-minute practice with the wave animation on a 6-second breath. The user imagines a mild urge from one of their chains and follows the steps: notice, locate, rate, breathe, watch.
+Exercise: pick your riskiest time, then set three things for it: where the phone goes, where you go, and what you do for the next hour. Then walk it once now: put the phone where it goes and stand where you'd go.
 
-Reflection: "Where in your body do urges usually show up?"
+Reflection: "Which of the three moves is hardest for you, and what would make it easier?"
 
-Saved: practice logged (skill unlocks after 2 practices).
+Saved: exit plan (saved as an if-then plan, shown in the Urge session's plan step).
 
 **Session 2: Delay and distract**
 
-Lesson: Urges come with a feeling of now. The delay skill breaks that: you don't decide anything for 10 minutes. During those 10 minutes, do something that takes your hands and attention, away from screens. Many urges lose most of their strength in that time. Distraction works best when it's planned, so build your list now.
+Lesson: Urges come with a feeling of now. The delay skill breaks that: you don't decide anything for 10 minutes. During those 10 minutes, do something that takes your hands and attention, away from screens. Deciding later, with your hands busy, takes the force out of that feeling of now. Distraction works best when it's planned, so build your list now.
 
 Exercise: build a distraction list of 5 activities that are absorbing, screen-free, and available at your risky times (for example: shower, push-ups, walk, cooking, a call, an instrument, cleaning one thing). Then try the 10-minute timer once.
 
@@ -780,7 +780,7 @@ Saved: the user's starting skill order for the review tool (automatic mode adjus
 
 **Apply day:** use one skill today, during a real urge or as practice. Log which one.
 
-**Faith reflection (if on):** "Many traditions practice stillness and prayer. How could a moment of stillness help you ride out an urge?"
+**Faith reflection (if on):** "Many traditions practice stillness and prayer. How could a moment of stillness help you before an urge builds?"
 
 ## Module 5: Thoughts that lead back
 
@@ -909,7 +909,7 @@ One short lesson a month during maintenance (3 minutes or less), each with one s
 | Month | Booster | Exercise |
 | --- | --- | --- |
 | 1 | Your why, revisited | Reread your reasons and values; update one |
-| 2 | Urge surfing refresh | One 3-minute guided practice |
+| 2 | Exit plan refresh | Set a fresh exit plan for a risky time coming up, then walk it once |
 | 3 | New triggers | Has anything changed (job, school, living situation)? Update the risk map |
 | 4 | Sleep and urges | Check your sleep logs against urge logs; set one sleep rule |
 | 5 | Loneliness and connection | Plan one real-life social thing this month |
@@ -956,18 +956,18 @@ This design follows the slip research: a visible reset to zero feeds the "I alre
 
 ## Urge review tool
 
-Ported from the earlier urgehelper.com session (December 2026), without the Milo mascot or chat. It is longer than the old 60–90 second review: about 10–20 minutes, because the urge needs time to peak and fall, and the user stays busy while it does. It opens from the "Having an urge? Help now" button, bottom right on every screen (site and app; hidden inside the session), from the coin, and from onboarding. It never asks for login.
+Ported from the earlier urgehelper.com session (December 2026), without the Milo mascot or chat. It is longer than the old 60–90 second review: about 10–20 minutes, because the risk is the next stretch of time, not one moment, and the user stays busy through it. It opens from the "Having an urge? Help now" button, bottom right on every screen (site and app; hidden inside the session), from the coin, and from onboarding. It never asks for login.
 
 **Path.** Built per session in `src/lib/session-path.ts` from the first rating and the trigger the user picks:
 
 - Rate (0–10 dial). If a commitment is active, the signed promise shows next with "Hold to keep it."
 - Step away (change rooms).
 - Why: the trigger, then the thoughts the urge brings ("Just this once"...), then what's true about each.
-- Strong urge (6 or more): lock it down (blocker or Screen Time), move (pushups, then steady movement, 3 min), the trigger's two strong-urge steps, muscle holds, ride it out, think it through, what matters, write it out, plan.
-- Otherwise: move, the trigger's two steps, think it through, ride it out, what matters, write it out, lock it down (unless already blocked), plan.
+- Strong urge (6 or more): lock it down (blocker or Screen Time), move (pushups, then steady movement, 3 min), the trigger's two strong-urge steps, muscle holds, think it through, what matters, write it out, plan.
+- Otherwise: move, the trigger's two steps, think it through, what matters, write it out, lock it down (unless already blocked), plan.
 - Trigger steps: stress → breathe, walk; bored → blocks, picture a place; lonely → reach out (text their person, or a scripted tap-reply talk-through if there's no one, with 988 if they mention self-harm), blocks; and so on. Each trigger shows its reason with a citation (`content/session.ts`).
 
-**End.** Rate again. Under 4: "Decide now, not mid-urge," an if-then plan (what I'll do when this ends; next time if X then Y), held to finish. 4 or more: "Still pulling at you?" offers another round (walk + blocks, then picture + dot + ride it out), up to two; after that it points to a CBT or ACT therapist instead. "I'm OK now" appears from the move step on and asks once ("Quieter isn't gone") before skipping to the plan.
+**End.** Rate again. Under 4: "Decide now, not mid-urge," an if-then plan (what I'll do when this ends; next time if X then Y), held to finish. 4 or more: "Still pulling at you?" offers another round (walk + blocks, then picture + dot), up to two; after that it points to a CBT or ACT therapist instead. "I'm OK now" appears from the move step on and asks once ("Quieter isn't gone") before skipping to the plan.
 
 **Leaving.** Close asks why: better, about to give in, not helping, no time. Each answer has a one-tap way to stay and a 3-second hold to quit. The answer is saved as the review's exit tap.
 
@@ -1003,7 +1003,7 @@ After graduation, the app shifts to light, low-effort continuing care. Research 
 
 | Element | Frequency | Content |
 | --- | --- | --- |
-| Daily practice | Optional, 3 minutes | Urge surfing, breathing, or a short mindfulness exercise, rotating |
+| Daily practice | Optional, 3 minutes | Movement, box breathing, or a body scan, rotating |
 | Morning check-in | Daily for 30 days, then user's choice (daily, 3x a week, weekly) | Same fields as the course |
 | Weekly check-in | Weekly | Lapses, strongest urge, stress level, sleep, one win |
 | Monthly re-score | Monthly | PPCS-6 again; the trend appears on Progress |
@@ -1027,8 +1027,7 @@ Each skill unlocks when the course teaches it, has a practice mode for calm mome
 | Skill | What it is | Length | Unlocks | Evidence basis |
 | --- | --- | --- | --- | --- |
 | Move | Stand up, leave the room, 20 squats or a brisk walk | 20 sec to 5 min | Day 1 | Exercise reduces cravings (research on quitting other habits) |
-| Urge surfing | Watch the urge rise and fall without acting | 3–5 min | Module 4 | Mindfulness-based relapse prevention |
-| Box breathing | 4 seconds in, hold, out, hold | 2 min | Day 1 | Common calming exercise; supports surfing |
+| Box breathing | 4 seconds in, hold, out, hold | 2 min | Day 1 | Common calming exercise |
 | Delay | Commit to waiting 10 minutes before deciding anything | 10 min | Module 4 | Cravings rise and fall over time |
 | Values card | Read your own reasons and values | 10 sec | Module 1 | ACT |
 | If-then plan | Run the plan written for this situation | 10 sec | Module 3 | Implementation intentions |
@@ -1110,15 +1109,15 @@ A written promise to practice, signed with your name or initials, for 2, 4 or 8 
 - **Journal** (Me, second box): free text with optional prompts (including "Where I want to be in 10 years") and an optional mood. Entries listed newest first, each deletable. Stored with the rest of the device data, and in the account backup if one is on.
 - **Explore** is a list of closed categories in three groups: Practice (coping skills), Learn how it works (one category per topic), and Watch, listen, go deeper (talks, podcasts, studies). Tapping a category opens its items; one is open at a time.
 
-## Future self, not urge surfing, as the headline exercise
+## Urge surfing removed
 
-The landing page's "Try it here" and the Urge tool's imagery step picture a good day 10 years from now, one prompt at a time, instead of urge surfing. Reason: urge surfing asks you to watch the urge's body sensations, which for a sexual urge means attending to arousal itself, and elaborating a craving tends to strengthen it (elaborated intrusion theory, Kavanagh et al., 2005). Evidence for urge surfing with porn specifically is one uncontrolled pilot (13 men, mindfulness-based relapse prevention). Episodic future thinking (vivid, positive, personal) reduced delay discounting in a 2022 meta-analysis of 47 studies, most with positive imagery, and lowered cigarette craving in a preliminary study; it is untested on porn cravings, so copy makes no promise. Urge surfing stays in the skills library and the course, last in the Explore list.
+Urge surfing is gone from the whole product: the Urge session's "Ride it out" step and quick round, the skills library, the course (Module 4, lesson 1 is now "Change the situation"), the daily practice blocks, the month-2 booster, and Explore. Reason: it asks you to watch the urge and its body sensations, which for a sexual urge means attending to arousal itself and keeps the thoughts in play; dwelling on a craving tends to build it (elaborated intrusion theory, Kavanagh et al., 2005). Evidence for urge surfing with porn specifically was one uncontrolled pilot (13 men). User feedback: it brought the thoughts back and preceded slips. What replaces it does not ask the user to attend to the urge at all: change the situation (distance from the device, a different room, the next hour planned), movement, delay with busy hands, and the future-self imagery below. Copy no longer promises that urges peak and fade within a set time.
 
-On the landing page it runs as a full-screen photo reel: tapping "Start the 60 seconds" opens a black overlay (portal on body, so the fixed header can't cover it; real fullscreen on screens 768px and wider) that cross-fades six photos, a new one every 10 seconds with a slow drift (photos run on their own clock; the five prompts change every 12 seconds), with a progress bar, Stop/Escape to close and body scroll locked. Reduced motion turns off the drift. The pool is 22 public-domain landscape photos from National Park Service Flickr accounts (no space photos); sources are in public/try/CREDITS.md and each photo shows a short caption. Images ship as WebP at 1280/1920/2560 wide with sizes set for cover on portrait screens. Each run opens on the section's own photo (northern lights), then five more drawn at random from the pool. Prompts (content/future.ts) are concrete, sensory and positive: waking rested in 10 years, someone you love in the next room, something you built, looking anyone in the eye, and 'one choice at a time'.
+The landing page's "Try it here" and the Urge tool's imagery step picture a good day 10 years from now, one prompt at a time. Episodic future thinking (vivid, positive, personal) reduced delay discounting in a 2022 meta-analysis of 47 studies, most with positive imagery, and lowered cigarette craving in a preliminary study; it is untested on porn cravings, so copy makes no promise. "I'm about to give in" no longer asks the user to picture the act or weigh how it would feel; its lines point at the device, the room and the next thing to do.
 
 ## Photos in calm exercises
 
-The same public-domain set (src/lib/photos.ts) sits behind the calm moments: Breathe (a new photo every 30 s, darkened), the Urge tool's "picture 10 years from now" step and its 60-second extra (a new photo every 10 s), and the "You rode it out" screen. Photos pick a fresh random order each time; with reduced motion they don't drift. Calm practices on the light screens (box breathing, body scan, self-compassion, urge surfing, values card in Explore and Tools) get a rounded photo band above the exercise. Rating, movement, the memory game and the hard-moment screens stay plain: photos are for settling, not for steps that need attention.
+The same public-domain set (src/lib/photos.ts) sits behind the calm moments: Breathe (a new photo every 30 s, darkened), the Urge tool's "picture 10 years from now" step and its 60-second extra (a new photo every 10 s), and the "You got through it" screen. Photos pick a fresh random order each time; with reduced motion they don't drift. Calm practices on the light screens (box breathing, body scan, self-compassion, values card in Explore and Tools) get a rounded photo band above the exercise. Rating, movement, the memory game and the hard-moment screens stay plain: photos are for settling, not for steps that need attention.
 
 No copy promises offline use.
 
@@ -1197,7 +1196,7 @@ At about $30 per starter token, 100 sales means about $3,000 before costs. Unit 
 
 - PPCS-6 score: at signup, end of course, and 3 months later. This is the primary outcome.
 - Lapse frequency trend per week, measured on progress, not streak.
-- Urge review success: share of sessions ending in "rode it out."
+- Urge review success: share of sessions ending in "got through it." To be replaced by behavior: no use at +90 minutes, time to next use, re-urge rate.
 - Module completion rate, and where people drop.
 - D7, D30, and D90 retention.
 - Token owners vs non-owners: completion and retention (correlation only, since buyers self-select).
@@ -1351,7 +1350,7 @@ Optional. Offered once, right after the plan is made (the screen after the last 
 
 A bottom tab between Learn and Me: an open library, separate from the plan. Nothing in it is required, unlocked by the course, or counted as plan progress. Content lives in `content/explore.ts`.
 
-- Practice coping skills: urge surfing, box breathing, move, delay, change the scene, reach out, thought check, self-compassion, body scan. Each has a page with why it works (with a source where one applies) and when to use it, then the same exercise the Urge button runs. Practice is logged as before. Any of these can be practiced from day 1. Stats, favorites and hiding moved to "Your skills" (`/tools`), linked from here. The Me tab no longer lists practice tools; the dashboard's Breathe shortcut opens the box breathing page.
+- Practice coping skills: box breathing, move, delay, change the scene, reach out, thought check, self-compassion, body scan. Each has a page with why it works (with a source where one applies) and when to use it, then the same exercise the Urge button runs. Practice is logged as before. Any of these can be practiced from day 1. Stats, favorites and hiding moved to "Your skills" (`/tools`), linked from here. The Me tab no longer lists practice tools; the dashboard's Breathe shortcut opens the box breathing page.
 - Learn how it works: short reads (2–3 minutes), in any order, four shown with "Show all", filterable by topic (Your brain; Myths, checked; Habits and change; Mind and calm). Each ends with "The short version", an optional skill to try, and its sources as DOI links. Which reads were opened is kept on the device only (`uh-explore-read`), not in the backup.
 - Watch, listen, go deeper: over 6 hours of talks and podcast episodes by the researchers themselves, and free full-text studies with a plain summary, split into Watch / Listen / Read the studies, three shown with "Show all". Each item notes where it says more than its evidence ("Worth knowing"). Opened in a new tab. Speakers must be the researcher behind the work or a recognized expert in it; skipped on purpose: sources that sell a reset or reboot, and guests whose claims are disputed by the field.
 - Rules for adding content: every claim traces to a peer-reviewed source listed with the read; every DOI must resolve and every link must be checked to exist; state limits of a study (sample, correlation vs cause) where a claim is often overstated; course copy rules apply (no named course trial, banned words); no sources from self-help "reboot" communities. `src/lib/__tests__/explore.test.ts` checks structure, DOI format and banned words.
@@ -1362,7 +1361,7 @@ Asked on the plan screen and changeable in Settings: "How much time can you give
 
 | Block | What you do | About | Source |
 |---|---|---|---|
-| Urge surfing | Watch a pictured urge rise and fall for 3 minutes (from Day 4, when cravings are taught) | 4 min | Mindfulness-based relapse prevention; Home practice in mindfulness programs |
+| Rehearse your exit | Pick a risky time coming up; set where the phone goes, where you go and what you do next; walk it once (from Day 4, when cravings are taught) | 4 min | Implementation intentions meta-analysis |
 | Two minutes of movement | Rate energy, move, rate again | 3 min | Exercise and cravings meta-analysis |
 | Recall from earlier days | 3 questions from earlier days: one from yesterday, the rest older | 2 min | Testing and pretesting effects; Spacing effect |
 | One new if-then plan | One risky moment, one exact response | 3 min | Implementation intentions meta-analysis |

@@ -6,7 +6,6 @@ export type Track = "light" | "standard" | "intensive";
 export type Goal = "quit" | "cutback";
 export type SkillId =
   | "move"
-  | "urgeSurfing"
   | "boxBreathing"
   | "delay"
   | "valuesCard"
@@ -190,7 +189,7 @@ export interface UrgeReview {
   /** Which main step: getting up and moving, or the memory grid. */
   path?: "move" | "game";
   /** The extra step picked when the urge was still strong. */
-  extra?: "move" | "game" | "future" | "surf" | "place" | "wait" | "reach";
+  extra?: "move" | "game" | "future" | "place" | "wait" | "reach";
   /** What set it off, tapped at the end (optional). */
   trigger?: string;
 }

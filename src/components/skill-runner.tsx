@@ -42,22 +42,6 @@ function DoneButton({ onDone, minSeconds, label = "Done" }: { onDone: () => void
   );
 }
 
-const SURF_STEPS = ["Notice where you feel it.", "Put a number on it, 1 to 10.", "Breathe slowly with the wave.", "Watch it rise. It always falls.", "Notice it change. Let it pass."];
-
-export function UrgeSurfing({ ctx, onDone, minSeconds = 60, guided = false }: { ctx: SkillContext; onDone: () => void; minSeconds?: number; guided?: boolean }) {
-  const s = useElapsed();
-  const step = guided ? SURF_STEPS[Math.min(SURF_STEPS.length - 1, Math.floor(s / 36))] : "Notice where you feel it. Watch it rise. It always falls.";
-  return (
-    <div>
-      <Wave running />
-      <div className="mt-4" aria-live="polite">
-        <Line big={ctx.big}>{step}</Line>
-      </div>
-      <DoneButton onDone={onDone} minSeconds={minSeconds} />
-    </div>
-  );
-}
-
 const BOX = ["Breathe in", "Hold", "Breathe out", "Hold"];
 export function BoxBreathing({ ctx, onDone, minSeconds = 60 }: { ctx: SkillContext; onDone: () => void; minSeconds?: number }) {
   const s = useElapsed();
@@ -288,8 +272,6 @@ export function SkillRunner({
   practice?: boolean;
 }) {
   switch (id) {
-    case "urgeSurfing":
-      return <UrgeSurfing ctx={ctx} onDone={onDone} minSeconds={practice ? 180 : 60} guided={practice} />;
     case "boxBreathing":
       return <BoxBreathing ctx={ctx} onDone={onDone} minSeconds={practice ? 120 : 60} />;
     case "delay":

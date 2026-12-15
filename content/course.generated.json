@@ -159,22 +159,22 @@
     {
       "n": 4,
       "title": "Skills while calm",
-      "method": "mindfulness-based relapse prevention (urge surfing), exercise for cravings, stimulus delay, and social support.",
+      "method": "stimulus control (changing the situation), exercise for cravings, stimulus delay, and social support.",
       "goal": "practice each skill while calm so it works automatically during a real urge. Each skill learned here joins the urge review rotation after two practices.",
-      "intro": "Method: mindfulness-based relapse prevention (urge surfing), exercise for cravings, stimulus delay, and social support. Goal: practice each skill while calm so it works automatically during a real urge. Each skill learned here joins the urge review rotation after two practices.",
+      "intro": "Method: stimulus control (changing the situation), exercise for cravings, stimulus delay, and social support. Goal: practice each skill while calm so it works automatically during a real urge. Each skill learned here joins the urge review rotation after two practices.",
       "sessions": [
         {
           "n": 1,
-          "title": "Urge surfing",
-          "lesson": "An urge feels like it will keep growing until you act. It won't. Urges rise, peak, and fade, like a wave. Urge surfing means watching that wave instead of obeying it or fighting it. Notice where you feel it in your body. Rate it. Breathe slowly. Watch it change. Each time you ride one out without acting, the habit loop gets a little weaker. It's much easier to learn this when you're calm, so today you practice with no urge at all.",
-          "exercise": "a guided 3-minute practice with the wave animation on a 6-second breath. The user imagines a mild urge from one of their chains and follows the steps: notice, locate, rate, breathe, watch.",
-          "reflection": "Where in your body do urges usually show up?",
-          "saved": "practice logged (skill unlocks after 2 practices)."
+          "title": "Change the situation",
+          "lesson": "Most slips don't come from one strong urge. They come from a situation: alone, late, phone in hand, nothing planned. Change the situation and you take away the easy path. Three moves do most of the work: put distance between you and the device, leave the room you're in, and start something that fills the next hour. You don't have to wait the urge out or argue with it. Moving first is the skill. It's easiest to plan while you're calm, so today you set yours for your riskiest time.",
+          "exercise": "pick your riskiest time, then set three things for it: where the phone goes, where you go, and what you do for the next hour. Then walk it once now: put the phone where it goes and stand where you'd go.",
+          "reflection": "Which of the three moves is hardest for you, and what would make it easier?",
+          "saved": "exit plan (saved as an if-then plan, shown in the Urge session's plan step)."
         },
         {
           "n": 2,
           "title": "Delay and distract",
-          "lesson": "Urges come with a feeling of now. The delay skill breaks that: you don't decide anything for 10 minutes. During those 10 minutes, do something that takes your hands and attention, away from screens. Many urges lose most of their strength in that time. Distraction works best when it's planned, so build your list now.",
+          "lesson": "Urges come with a feeling of now. The delay skill breaks that: you don't decide anything for 10 minutes. During those 10 minutes, do something that takes your hands and attention, away from screens. Deciding later, with your hands busy, takes the force out of that feeling of now. Distraction works best when it's planned, so build your list now.",
           "exercise": "build a distraction list of 5 activities that are absorbing, screen-free, and available at your risky times (for example: shower, push-ups, walk, cooking, a call, an instrument, cleaning one thing). Then try the 10-minute timer once.",
           "reflection": "Which activity on your list is easiest to start at 11 p.m.?",
           "saved": "distraction list (shown inside the Delay skill)."
@@ -205,7 +205,7 @@
         }
       ],
       "applyDay": "use one skill today, during a real urge or as practice. Log which one.",
-      "faith": "Many traditions practice stillness and prayer. How could a moment of stillness help you ride out an urge?"
+      "faith": "Many traditions practice stillness and prayer. How could a moment of stillness help you before an urge builds?"
     },
     {
       "n": 5,
@@ -324,8 +324,8 @@
     },
     {
       "month": 2,
-      "title": "Urge surfing refresh",
-      "exercise": "One 3-minute guided practice"
+      "title": "Exit plan refresh",
+      "exercise": "Set a fresh exit plan for a risky time coming up, then walk it once"
     },
     {
       "month": 3,
@@ -387,18 +387,11 @@
       "evidence": "Exercise reduces cravings (research on quitting other habits)"
     },
     {
-      "name": "Urge surfing",
-      "what": "Watch the urge rise and fall without acting",
-      "length": "3–5 min",
-      "unlocks": "Module 4",
-      "evidence": "Mindfulness-based relapse prevention"
-    },
-    {
       "name": "Box breathing",
       "what": "4 seconds in, hold, out, hold",
       "length": "2 min",
       "unlocks": "Day 1",
-      "evidence": "Common calming exercise; supports surfing"
+      "evidence": "Common calming exercise"
     },
     {
       "name": "Delay",
@@ -458,7 +451,7 @@
     }
   ],
   "weeklyReview": "the app shows the week's numbers first (check-ins done, urge count and average strength, lapses, the skill that worked best). Then three questions, each answered with taps or one line: What helped most this week? What got in the way? What's one change for next week? The answer to the last question becomes a reminder on the next Monday's Today page.",
-  "practiceWeeks": "each day is a 5-minute session. Days 1–5: repeat the module's core exercise on a new urge or day from the logs (a new chain analysis, a new if-then plan, a timed urge-surfing practice, or a new thought record). Day 6: the module's apply task again. Day 7: weekly review. The goal is repetition, because skills become automatic only after being practiced many times while calm.",
+  "practiceWeeks": "each day is a 5-minute session. Days 1–5: repeat the module's core exercise on a new urge or day from the logs (a new chain analysis, a new if-then plan, a new exit plan, or a new thought record). Day 6: the module's apply task again. Day 7: weekly review. The goal is repetition, because skills become automatic only after being practiced many times while calm.",
   "science": {
     "intro": "The core is the structure of the best-tested online program for problematic porn use (Hands-off): six modules built on motivational interviewing, CBT, and mindfulness, which cut problematic use sharply (d = 1.32) but lost 89% of users. Everything else is added either to fix dropout or because it has strong evidence in related addictions.",
     "introLinks": [
@@ -490,15 +483,10 @@
         "where": "Intake, module 1"
       },
       {
-        "method": "Mindfulness and urge surfing",
-        "evidence": "Promising; core of mindfulness-based relapse prevention",
-        "links": [
-          {
-            "label": "review",
-            "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8533446"
-          }
-        ],
-        "where": "Module 4, daily practice, review tool"
+        "method": "Changing the situation",
+        "evidence": "Standard relapse prevention: leave the place, put distance between you and the device, start something else",
+        "links": [],
+        "where": "Module 4, urge session, daily practice"
       },
       {
         "method": "ACT: values and acceptance",

@@ -9,6 +9,9 @@ import {
   BLEW_IT_EXAMPLES,
   COMPASSION_SCRIPT,
   DISTRACTIONS,
+  EXIT_NEXT,
+  EXIT_PHONE,
+  EXIT_PLACE,
   EXTRA_PLAN_SITUATIONS,
   FIRST_PLAN_MOMENTS,
   FIRST_PLAN_MOVES,
@@ -28,7 +31,7 @@ import { DEVICE_GUIDES, DEVICE_STEPS } from "@content/device-setup";
 import type { ExerciseKind } from "@content/types";
 import type { ProgramDay } from "@content/program";
 import { Button, Card, ListBuilder, Segmented, Slider, TagPicker, TextArea, TextInput, Tiles, TimeField, Toggle } from "./ui";
-import { Delay, ThoughtCheck, UrgeSurfing } from "./skill-runner";
+import { Delay, Move, ThoughtCheck } from "./skill-runner";
 import { Ring } from "./wave";
 import { patchSettings, setMeta, updateMeta } from "@/lib/db";
 import { logPractice, savePlan } from "@/lib/actions";
@@ -702,19 +705,89 @@ function IfThenPlans({ raw, onDone, repeat }: ExProps) {
 
 /* ---------------- Module 4 ---------------- */
 
-function SurfPractice({ raw, onDone }: ExProps) {
+/** One part of an exit plan: tap a preset or write your own. */
+function ExitPart({ q, options, pick, setPick, own, setOwn, placeholder }: { q: string; options: { label: string }[]; pick: string | null; setPick: (v: string | null) => void; own: string; setOwn: (v: string) => void; placeholder: string }) {
+  return (
+    <>
+      <Q>{q}</Q>
+      <Tiles label={q} options={options.map((o) => o.label)} value={pick} onChange={setPick} columns={2} />
+      <div className="mt-3">
+        <TextInput label="Or write your own" value={own} onChange={setOwn} placeholder={placeholder} />
+      </div>
+    </>
+  );
+}
+
+/**
+ * Module 4, lesson 1: change the situation. Set where the phone goes, where you go, and what you
+ * do for the next hour, for your riskiest time, then walk it once. Saved as an if-then plan.
+ */
+function ExitPlan({ onDone }: ExProps) {
+  const [moment, setMoment] = useState<string | null>(null);
+  const [ownIf, setOwnIf] = useState("");
+  const [phone, setPhone] = useState<string | null>(null);
+  const [ownPhone, setOwnPhone] = useState("");
+  const [place, setPlace] = useState<string | null>(null);
+  const [ownPlace, setOwnPlace] = useState("");
+  const [next, setNext] = useState<string | null>(null);
+  const [ownNext, setOwnNext] = useState("");
+  const [saved, setSaved] = useState(false);
+  const pickText = (own: string, list: { label: string; text: string }[], v: string | null) => own.trim() || list.find((x) => x.label === v)?.text || "";
+  const ifText = ownIf.trim() || FIRST_PLAN_MOMENTS.find((m) => m.label === moment)?.ifText || "";
+  const parts = [pickText(ownPhone, EXIT_PHONE, phone), pickText(ownPlace, EXIT_PLACE, place), pickText(ownNext, EXIT_NEXT, next)];
+  const ok = !!ifText && parts.every(Boolean);
+  const thenText = `${parts[0]}, ${parts[1]}, and ${parts[2]}`;
+  if (saved)
+    return (
+      <div>
+        <Card tint="tide">
+          <p className="text-sm text-muted">Your exit plan</p>
+          <p className="font-display mt-1 text-[1.25rem] leading-snug" data-exit-plan>
+            If {ifText}, then {thenText}.
+          </p>
+        </Card>
+        <p className="mt-6 text-[1.125rem]">Now walk it once. Put the phone where it goes, and go stand where you&rsquo;d go. Come back when you have.</p>
+        <Save
+          onClick={async () => {
+            await logPractice("changeScene", "session");
+            onDone();
+          }}
+        >
+          I walked it
+        </Save>
+        <Button tone="quiet" full className="mt-2" onClick={onDone}>
+          I&rsquo;ll walk it later
+        </Button>
+      </div>
+    );
   return (
     <div>
-      <p className="mb-4 text-muted">Imagine a mild urge from one of your chains, then follow the steps.</p>
-      <UrgeSurfing
-        ctx={{ meta: raw.meta }}
-        guided
-        minSeconds={180}
-        onDone={async () => {
-          await logPractice("urgeSurfing", "session");
-          onDone();
+      <Q>Your riskiest time</Q>
+      <Tiles label="Your riskiest time" options={FIRST_PLAN_MOMENTS.map((m) => m.label)} value={moment} onChange={setMoment} columns={2} />
+      <div className="mt-3">
+        <TextInput label="Or describe it (If…)" value={ownIf} onChange={setOwnIf} placeholder="I'm alone at my desk after 10 PM" />
+      </div>
+      <ExitPart q="Where the phone goes" options={EXIT_PHONE} pick={phone} setPick={setPhone} own={ownPhone} setOwn={setOwnPhone} placeholder="the phone goes in the car" />
+      <ExitPart q="Where you go" options={EXIT_PLACE} pick={place} setPick={setPlace} own={ownPlace} setOwn={setOwnPlace} placeholder="I go to the living room" />
+      <ExitPart q="What you do for the next hour" options={EXIT_NEXT} pick={next} setPick={setNext} own={ownNext} setOwn={setOwnNext} placeholder="I call my brother" />
+      {ok && (
+        <Card tint="tide" className="anim-rise mt-6">
+          <p className="text-sm text-muted">Your exit plan</p>
+          <p className="font-display mt-1 text-[1.25rem] leading-snug">
+            If {ifText}, then {thenText}.
+          </p>
+        </Card>
+      )}
+      <Save
+        disabled={!ok}
+        onClick={async () => {
+          const tag = ownIf.trim() ? undefined : FIRST_PLAN_MOMENTS.find((m) => m.label === moment)?.tag;
+          await savePlan({ ifText, thenText, source: "course", tags: tag ? [tag] : [] });
+          setSaved(true);
         }}
-      />
+      >
+        Save my exit plan
+      </Save>
     </div>
   );
 }
@@ -835,8 +908,8 @@ function PracticeDay({ raw, onDone }: ExProps) {
   if (stage === "skill")
     return (
       <div>
-        <p className="mb-4 text-muted">A practice run of the urge review&rsquo;s main step. Nothing is logged as an urge.</p>
-        <UrgeSurfing ctx={{ meta: raw.meta }} minSeconds={60} onDone={() => setStage(plans.length ? "picture" : "order")} />
+        <p className="mb-4 text-muted">A practice run of the first move: a minute of movement. Nothing is logged as an urge.</p>
+        <Move ctx={{ meta: raw.meta }} seconds={60} onDone={() => setStage(plans.length ? "picture" : "order")} />
       </div>
     );
   if (stage === "picture") {
@@ -864,7 +937,7 @@ function PracticeDay({ raw, onDone }: ExProps) {
         onClick={async () => {
           const ids = order.map((n) => reviewable.find((s) => s.name === n)!.id);
           await setMeta("startingSkillOrder", ids);
-          await logPractice("urgeSurfing", "session");
+          await logPractice("move", "session");
           onDone();
         }}
       />
@@ -1311,7 +1384,7 @@ const REGISTRY: Record<ExerciseKind, (p: ExProps) => ReactNode> = {
   timeRules: TimeRules,
   feedAudit: FeedAudit,
   ifThen: IfThenPlans,
-  surfPractice: SurfPractice,
+  exitPlan: ExitPlan,
   distraction: Distraction,
   move: MoveEx,
   reachOut: ReachOutEx,

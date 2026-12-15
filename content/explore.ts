@@ -42,7 +42,6 @@ export const S = {
   schultz2016: { label: "Schultz (2016). Dopamine reward prediction error coding. Dialogues in Clinical Neuroscience.", href: doi("10.31887/DCNS.2016.18.1/wschultz") },
   wood2016: { label: "Wood & Rünger (2016). Psychology of habit. Annual Review of Psychology.", href: doi("10.1146/annurev-psych-122414-033417") },
   lally2010: { label: "Lally et al. (2010). How are habits formed: Modelling habit formation in the real world. European Journal of Social Psychology.", href: doi("10.1002/ejsp.674") },
-  bowen2014: { label: "Bowen et al. (2014). Relative efficacy of mindfulness-based relapse prevention, standard relapse prevention, and treatment as usual. JAMA Psychiatry.", href: doi("10.1001/jamapsychiatry.2013.4546") },
   kuhn2014: { label: "Kühn & Gallinat (2014). Brain structure and functional connectivity associated with pornography consumption. JAMA Psychiatry.", href: doi("10.1001/jamapsychiatry.2014.93") },
   hagger2016: { label: "Hagger et al. (2016). A multilab preregistered replication of the ego-depletion effect. Perspectives on Psychological Science.", href: doi("10.1177/1745691616652873") },
   witkiewitz2004: { label: "Witkiewitz & Marlatt (2004). Relapse prevention for alcohol and drug problems: That was Zen, this is Tao. American Psychologist.", href: doi("10.1037/0003-066X.59.4.224") },
@@ -74,7 +73,7 @@ export const READS: Read[] = [
       "A strong urge is not proof that you'll enjoy it, or that you need it. It's a signal from a system that learned to flag certain cues as important. Signals can be noticed without being obeyed.",
     ],
     takeaway: "Craving and enjoyment run on different systems. An intense urge says more about past learning than about how good the thing will feel.",
-    tryIt: { skill: "urgeSurfing", label: "Practice noticing an urge without acting" },
+    tryIt: { skill: "delay", label: "Practice the 10-minute delay" },
     sources: [S.berridge2016],
   },
   {
@@ -211,10 +210,10 @@ export const READS: Read[] = [
       "## The rebound",
       "Afterward, when they were allowed to think about it, the people who had been suppressing thought about the white bear more than people who were never told to avoid it. Pushing a thought away kept it close by.",
       "## What this means for you",
-      "Fighting an urge in your head (don't think about it, don't think about it) tends to keep it front and center. Noticing it without arguing, or turning to something that occupies your hands and attention, works with how the mind behaves instead of against it.",
+      "Fighting an urge in your head (don't think about it, don't think about it) tends to keep it front and center. Skipping the argument and turning to something that occupies your hands and attention works with how the mind behaves instead of against it.",
     ],
-    takeaway: "Trying not to think about something makes it come back. Notice it, then redirect.",
-    tryIt: { skill: "urgeSurfing", label: "Practice urge surfing" },
+    takeaway: "Trying not to think about something makes it come back. Don't argue with it. Give your hands and attention something else.",
+    tryIt: { skill: "move", label: "Practice two minutes of movement" },
     sources: [S.wegner1987],
   },
   {
@@ -274,25 +273,6 @@ export const READS: Read[] = [
     sources: [S.gollwitzer2006],
   },
   {
-    id: "urge-surfing",
-    topic: "mind",
-    title: "Riding an urge instead of fighting it",
-    teaser: "Where urge surfing came from, and what the trials show.",
-    minutes: 3,
-    body: [
-      "Urge surfing comes from mindfulness-based relapse prevention, developed by Sarah Bowen, Alan Marlatt, and colleagues. The idea: an urge is like a wave. It builds, peaks, and passes. You can watch it without acting on it or fighting it.",
-      "## How it's done",
-      "Notice where you feel the urge in your body. Describe it to yourself: tight, warm, restless. Breathe and watch it change. You're not trying to make it go away, only to stay with it until it passes on its own.",
-      "## The evidence",
-      "In a trial with 286 people in addiction treatment, both mindfulness-based relapse prevention and standard relapse prevention did better than usual care. At 12 months, the mindfulness group had fewer days of drug use and heavy drinking than the other two groups.",
-      "## Why it helps",
-      "Each time you ride out an urge without acting, you get proof that urges pass. That makes the next one less scary.",
-    ],
-    takeaway: "Urges rise and fall. Watching one pass without acting teaches you that it will.",
-    tryIt: { skill: "urgeSurfing", label: "Practice urge surfing" },
-    sources: [S.bowen2014],
-  },
-  {
     id: "meditation-evidence",
     topic: "mind",
     title: "What meditation can and can't do",
@@ -349,13 +329,12 @@ export const READS: Read[] = [
 export const COPING: { id: SkillId; why: string; when: string; source?: Source }[] = [
   { id: "boxBreathing", why: "Slow breathing shifts the body toward its calming system, and counting gives your mind something to hold.", when: "When you feel wound up or restless.", source: S.zaccaro2018 },
   { id: "move", why: "Getting up and moving breaks the scene and burns off restlessness. Short bursts of exercise lower cravings in research on quitting other habits.", when: "When you're alone, in bed, or stuck in place." },
-  { id: "delay", why: "Urges peak and fade. Waiting 10 minutes before deciding anything lets the peak pass first.", when: "When the urge feels too strong to sit with." },
+  { id: "delay", why: "Urges come with a feeling of now. Waiting 10 minutes before deciding anything breaks that, and gives you time to change the situation.", when: "When the urge feels too strong to sit with." },
   { id: "changeScene", why: "Habits are triggered by places and situations. Leaving the place removes the cue.", when: "When you're in the spot where it usually happens.", source: S.wood2016 },
   { id: "reachOut", why: "Talking to someone interrupts the habit and lowers stress, one of the main craving triggers.", when: "Late at night, or when you feel alone with it.", source: S.sinha2008 },
   { id: "thoughtCheck", why: "Thoughts like \"just once\" or \"I already blew it\" make a slip more likely. Spotting them takes away some of their pull.", when: "When you notice yourself bargaining.", source: S.witkiewitz2004 },
   { id: "selfCompassion", why: "Kindness after a setback leads to more effort to improve, not less.", when: "After a slip or a rough day.", source: S.breines2012 },
   { id: "bodyScan", why: "A short scan trains noticing what's happening in your body before you react.", when: "When stress builds up, or before sleep.", source: S.goyal2014 },
-  { id: "urgeSurfing", why: "Watching an urge rise, peak, and fall without acting teaches you that it passes on its own. It comes from mindfulness-based relapse prevention.", when: "Any urge, once you can sit with it for a few minutes.", source: S.bowen2014 },
 ];
 
 export interface Media {
@@ -381,14 +360,6 @@ const pmc = (id: string) => `https://pmc.ncbi.nlm.nih.gov/articles/PMC${id}/`;
  */
 export const MEDIA: Media[] = [
   // Videos
-  {
-    kind: "video",
-    title: "A simple way to break a bad habit",
-    who: "Judson Brewer, psychiatrist and mindfulness researcher · TED",
-    minutes: 9,
-    why: "How getting curious about a craving, instead of fighting it, loosens a habit's hold. The idea behind urge surfing.",
-    href: "https://www.youtube.com/watch?v=-moW9jvvMr4",
-  },
   {
     kind: "video",
     title: "Dopamine jackpot! The science of pleasure",
@@ -422,14 +393,6 @@ export const MEDIA: Media[] = [
     why: "Brain imaging of how dopamine and the brain's self-control areas change with addiction, using overeating as the example.",
     note: "About drugs and food rather than porn. She presents addiction as a brain disease; that's the mainstream view in addiction medicine, though some researchers see it as a form of learning instead.",
     href: "https://www.youtube.com/watch?v=Mnd2-al4LCU",
-  },
-  {
-    kind: "video",
-    title: "Discover the secret of urge surfing",
-    who: "Sarah Bowen, psychologist and co-developer of mindfulness-based relapse prevention · Neurture",
-    minutes: 32,
-    why: "One of the people who built urge surfing into a treatment explains how it works and how to practice it.",
-    href: "https://www.youtube.com/watch?v=4z9_BKaDDkk",
   },
   {
     kind: "video",
@@ -555,14 +518,6 @@ export const MEDIA: Media[] = [
     who: "Kraus et al. (2018), World Psychiatry",
     why: "Two pages: the official definition, what counts and what doesn't, and why it's classed as an impulse control disorder.",
     href: pmc("5775124"),
-  },
-  {
-    kind: "study",
-    title: "Relative efficacy of mindfulness-based relapse prevention",
-    who: "Bowen et al. (2014), JAMA Psychiatry",
-    why: "The 286-person trial behind urge surfing. At 12 months, the mindfulness group had fewer days of drug use and heavy drinking.",
-    note: "People in addiction treatment for alcohol and drugs, not porn.",
-    href: pmc("4489711"),
   },
   {
     kind: "study",

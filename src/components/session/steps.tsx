@@ -12,7 +12,6 @@ import {
   JOURNAL_QS,
   MEANING_PICKS,
   PLACES,
-  SURF,
   TAGS,
   TALK,
   TEXTS,
@@ -760,40 +759,6 @@ export function PictureStep() {
   );
 }
 
-/* ---------- ride it out ---------- */
-/** A point on the wave: two cubic curves, M0 104 C60 102 100 18 150 16 C200 18 240 102 300 104. */
-function wavePoint(f: number): { x: number; y: number } {
-  const seg = f < 0.5 ? [[0, 104], [60, 102], [100, 18], [150, 16]] : [[150, 16], [200, 18], [240, 102], [300, 104]];
-  const t = f < 0.5 ? f * 2 : (f - 0.5) * 2;
-  const u = 1 - t;
-  const b = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
-  return { x: b.reduce((a, k, i) => a + k * seg[i][0], 0), y: b.reduce((a, k, i) => a + k * seg[i][1], 0) };
-}
-
-export function Surf() {
-  const s = useSession();
-  const [end, setEnd] = useState(false);
-  const sec = useSeconds();
-  const T = SURF.length * 10;
-  const pt = wavePoint(Math.min(1, sec / T));
-  return (
-    <Frame title="Ride it out." sub="Don’t fight it. Don’t feed it. Just watch it." early photo actions={end ? <Pill className="anim-fade" onClick={() => s.next()}>Continue</Pill> : undefined}>
-      <PromptCycle lines={SURF} per={10} onEnd={() => setEnd(true)} className="!justify-start" />
-      <svg className="h-[110px] w-full overflow-visible" viewBox="0 0 300 110" preserveAspectRatio="none" aria-hidden>
-        <defs>
-          <linearGradient id="wg" x1="0" x2="1">
-            <stop offset="0" stopColor="#fff" stopOpacity=".05" />
-            <stop offset=".5" stopColor="#fff" stopOpacity=".5" />
-            <stop offset="1" stopColor="#fff" stopOpacity=".05" />
-          </linearGradient>
-        </defs>
-        <path d="M0 104 C60 102 100 18 150 16 C200 18 240 102 300 104" fill="none" stroke="url(#wg)" strokeWidth="1.2" />
-        <circle cx={pt.x} cy={pt.y} r="4.5" fill="#fff" style={{ filter: "drop-shadow(0 0 6px rgba(255,190,150,.9))" }} />
-      </svg>
-    </Frame>
-  );
-}
-
 /* ---------- write it out ---------- */
 export function Journal() {
   const s = useSession();
@@ -971,7 +936,6 @@ export const STEP_VIEWS = {
   blocks: BlocksStep,
   picture: PictureStep,
   move: Move,
-  surf: Surf,
   journal: Journal,
   plan: Plan,
 } as const;

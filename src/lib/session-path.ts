@@ -21,17 +21,17 @@ export function buildSteps(trigger: TriggerKey | null, start: number | null, blo
   const tr = TRIGGERS.find((t) => t.k === trigger) ?? TRIGGERS[TRIGGERS.length - 1];
   const hi = (start ?? 0) >= HIGH;
   const ids: StepId[] = hi
-    ? ["rate", "away", "lock", "why", "move", ...tr.hi, "hold", "surf", "forward", "meaning", "journal", "plan"]
-    : ["rate", "away", "why", "move", ...tr.path, "forward", "surf", "meaning", "journal", ...(blocked ? [] : (["lock"] as StepId[])), "plan"];
+    ? ["rate", "away", "lock", "why", "move", ...tr.hi, "hold", "forward", "meaning", "journal", "plan"]
+    : ["rate", "away", "why", "move", ...tr.path, "forward", "meaning", "journal", ...(blocked ? [] : (["lock"] as StepId[])), "plan"];
   const out = ids.map(step);
   if (hi) out.find((s) => s.id === "move")!.est = "3 min";
   return out;
 }
 
-/** Still strong at the end: first a walk and blocks, then picture, dot and surf, inserted before the plan. */
+/** Still strong at the end: first a walk and blocks, then picture and dot, inserted before the plan. */
 export const EXTRA: StepId[][] = [
   ["walk", "blocks"],
-  ["picture", "dot", "surf"],
+  ["picture", "dot"],
 ];
 
 export function extend(steps: Step[], round: number): { steps: Step[]; at: number } {

@@ -178,11 +178,31 @@ export const FIRST_PLAN_MOMENTS: { label: string; ifText: string; tag?: "Morning
   { label: "Weekend afternoons", ifText: "it's a weekend afternoon", tag: "Afternoon" },
   { label: "Right after waking", ifText: "I've just woken up", tag: "Morning" },
 ];
+/** Module 4, lesson 1 "Change the situation": the three parts of an exit plan, as then-clauses. */
+export const EXIT_PHONE: { label: string; text: string }[] = [
+  { label: "Charging outside the bedroom", text: "the phone goes on the charger outside my bedroom" },
+  { label: "In another room", text: "the phone goes in another room" },
+  { label: "Blocker on, then put away", text: "I turn the blocker on and put the phone away" },
+  { label: "Handed to someone", text: "I hand the phone to someone" },
+];
+export const EXIT_PLACE: { label: string; text: string }[] = [
+  { label: "Where other people are", text: "I go where other people are" },
+  { label: "The kitchen", text: "I go to the kitchen" },
+  { label: "Outside", text: "I go outside" },
+  { label: "The shower", text: "I get in the shower" },
+];
+export const EXIT_NEXT: { label: string; text: string }[] = [
+  { label: "Cook or eat something", text: "I cook or eat something" },
+  { label: "A walk or the gym", text: "I go for a walk or to the gym" },
+  { label: "A show with someone", text: "I watch something with someone" },
+  { label: "A book or a project", text: "I pick up a book or a project" },
+  { label: "Get ready for bed", text: "I get ready for bed and sleep" },
+];
 export const FIRST_PLAN_MOVES: { label: string; thenText: string }[] = [
   { label: "Leave the room, go where people are", thenText: "I leave the room and go where other people are" },
   { label: "Phone goes in another room", thenText: "I put the phone in another room" },
   { label: "Delay 10 minutes, hands busy", thenText: "I wait ten minutes and do something with my hands" },
-  { label: "Open the Urge button, ride it out", thenText: "I open the Urge button and ride it out" },
+  { label: "Change rooms, open the Urge button", thenText: "I change rooms and open the Urge button" },
   { label: "Text or call someone", thenText: "I text or call someone" },
   { label: "20 squats or a short walk", thenText: "I do 20 squats or go for a short walk" },
 ];

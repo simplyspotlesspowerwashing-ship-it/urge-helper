@@ -148,8 +148,8 @@ export function Home() {
       {grad && (
         <Card tint="mist" className="mb-4">
           <h2 className="text-xl">Daily practice, optional</h2>
-          <p className="text-muted">3 minutes of {["urge surfing", "box breathing", "a body scan"][diffDays(grad, d.today) % 3]}.</p>
-          <ButtonLink href={`/tools?practice=${["urgeSurfing", "boxBreathing", "bodyScan"][diffDays(grad, d.today) % 3]}`} tone="secondary" full className="mt-4">
+          <p className="text-muted">3 minutes of {["movement", "box breathing", "a body scan"][diffDays(grad, d.today) % 3]}.</p>
+          <ButtonLink href={`/tools?practice=${["move", "boxBreathing", "bodyScan"][diffDays(grad, d.today) % 3]}`} tone="secondary" full className="mt-4">
             Practice
           </ButtonLink>
         </Card>

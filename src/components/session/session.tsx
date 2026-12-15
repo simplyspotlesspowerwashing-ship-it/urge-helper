@@ -2,7 +2,7 @@
 /**
  * The Urge session (ported from the first Urge Helper site): rate it, step away, name what led
  * here and the excuses the urge is making, move, two steps picked by the trigger, think it
- * through, ride it out, what matters, write it out, lock down access, rate again and decide an
+ * through, what matters, write it out, lock down access, rate again and decide an
  * if-then plan. Still strong at the end: more rounds. Then the minutes after, when slips cluster.
  * Leaving mid-session asks why first, and quitting takes a 3-second hold. "I'm about to give in"
  * is on every screen and pushes the decision back 10 minutes. The session saves its place, so
@@ -149,7 +149,7 @@ export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppR
     const a = s.ratingStart;
     const z = s.ratingEnd;
     store.save(log());
-    Voice.say(a != null && z != null && z < a ? `From ${a} to ${z}. You rode it out.` : "You stayed with it. That counts.");
+    Voice.say(a != null && z != null && z < a ? `From ${a} to ${z}. You got through it.` : "You stayed with it. That counts.");
     if (!saved.current) {
       saved.current = true;
       const id = await saveReview({ practice, rating1: a, rating2: z, rating3: null, skill: s.done.includes("move") ? "move" : null, skill2: null, outcome: a != null && z != null && z < a ? "win" : "help", exitTap: null });
@@ -438,7 +438,7 @@ export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppR
               <>
                 <h2 className="text-[1.75rem] leading-tight font-medium tracking-[-0.03em]">Wait. Why are you leaving?</h2>
                 <p className="text-white/60">
-                  You&rsquo;ve stuck with it {mins} minute{mins > 1 ? "s" : ""}. Urges peak and fade, usually within 15 to 20.
+                  You&rsquo;ve stuck with it {mins} minute{mins > 1 ? "s" : ""}. Leaving now is the easy path back to it.
                 </p>
                 {promise && <p className="text-[1.125rem] leading-snug">You promised: &ldquo;{promise.why}&rdquo;</p>}
                 <div className="flex flex-col gap-2">
@@ -492,7 +492,7 @@ function Finish({ d, mins, onAfter, onDone }: { d: Data; mins: number; onAfter: 
   const n = all.filter((s) => !s.practice && new Date(s.start).toDateString() === today).length;
   const top = topTags(all);
   return (
-    <Frame title={won ? "You rode it out." : "You stayed with it."} skip={false} early={false} photo actions={
+    <Frame title={won ? "You got through it." : "You stayed with it."} skip={false} early={false} photo actions={
       <>
         <Pill onClick={onAfter}>Next: the {store.afterMins()} minutes after</Pill>
         <Pill glass onClick={onDone}>

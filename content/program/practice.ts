@@ -11,7 +11,7 @@
  */
 export type DailyMinutes = 5 | 10 | 20;
 
-export type PracticeKind = "surf" | "move" | "review" | "ifThen" | "chain" | "thought" | "values" | "activity";
+export type PracticeKind = "exit" | "move" | "review" | "ifThen" | "chain" | "thought" | "values" | "activity";
 
 export interface PracticeDef {
   title: string;
@@ -25,12 +25,12 @@ export interface PracticeDef {
 }
 
 export const PRACTICE: Record<PracticeKind, PracticeDef> = {
-  surf: {
-    title: "Urge surfing",
-    how: "Picture a mild urge from a usual moment, then watch it rise and fall for three minutes without acting.",
-    why: "Mindfulness programs that ask for daily practice see better results in people who do more of it.",
+  exit: {
+    title: "Rehearse your exit",
+    how: "Pick a risky time coming up. Set where the phone goes, where you go and what you do next, then walk it once.",
+    why: "Across 94 studies, if-then plans helped people act on goals they already had. This one covers the hour after, not just the first move.",
     minutes: 4,
-    source: "Mindfulness-based relapse prevention",
+    source: "Implementation intentions meta-analysis",
   },
   move: {
     title: "Two minutes of movement",
@@ -85,22 +85,22 @@ export const PRACTICE: Record<PracticeKind, PracticeDef> = {
 
 /**
  * Blocks for each day of Unit 1, most useful first. The 10-minute plan gets the first block;
- * the 20-minute plan gets all three. Urge surfing starts on Day 4, the day cravings are taught.
+ * the 20-minute plan gets all three. The exit rehearsal starts on Day 4, the day cravings are taught.
  */
 const SCHEDULE: Record<number, [PracticeKind, PracticeKind, PracticeKind]> = {
   1: ["move", "activity", "values"],
   2: ["activity", "move", "review"],
   3: ["chain", "review", "move"],
-  4: ["surf", "review", "activity"],
-  5: ["chain", "surf", "review"],
-  6: ["ifThen", "review", "surf"],
-  7: ["review", "surf", "ifThen"],
-  8: ["surf", "review", "activity"],
+  4: ["exit", "review", "activity"],
+  5: ["chain", "move", "review"],
+  6: ["ifThen", "review", "move"],
+  7: ["review", "exit", "ifThen"],
+  8: ["move", "review", "activity"],
   9: ["values", "review", "ifThen"],
   10: ["thought", "review", "move"],
-  11: ["ifThen", "review", "surf"],
+  11: ["ifThen", "review", "exit"],
   12: ["thought", "review", "values"],
-  13: ["surf", "review", "activity"],
+  13: ["exit", "review", "activity"],
   14: ["review", "chain", "ifThen"],
 };
 

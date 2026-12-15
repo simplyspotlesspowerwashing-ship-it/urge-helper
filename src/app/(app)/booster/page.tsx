@@ -5,9 +5,8 @@ import { BOOSTERS } from "@content/course";
 import { RISK_GROUP_LABELS, RISK_MAP, type RiskGroup } from "@content/lists";
 import { BackLink, Button, ButtonLink, Card, Eyebrow, ListBuilder, Screen, TagPicker, TextArea, TextInput } from "@/components/ui";
 import { Exercise } from "@/components/exercises";
-import { UrgeSurfing } from "@/components/skill-runner";
 import { useAppData } from "@/components/shell";
-import { logPractice, savePlan } from "@/lib/actions";
+import { savePlan } from "@/lib/actions";
 import { diffDays } from "@/lib/appday";
 import { setMeta, updateMeta } from "@/lib/db";
 import { feedback } from "@/lib/feel";
@@ -103,15 +102,7 @@ function BoosterExercise({ idx, raw, d, onDone }: { idx: number; raw: Ctx["raw"]
       );
     case 2:
       return (
-        <UrgeSurfing
-          ctx={{ meta: raw.meta }}
-          guided
-          minSeconds={180}
-          onDone={async () => {
-            await logPractice("urgeSurfing");
-            onDone();
-          }}
-        />
+        <Exercise kind="exitPlan" raw={raw} onDone={onDone} repeat />
       );
     case 3:
       return risk ? (

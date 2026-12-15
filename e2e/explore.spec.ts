@@ -19,7 +19,8 @@ test("Explore: a tab of its own with practice, reads in any order, and outside l
   const skills = page.getByRole("button", { name: /Coping skills/ });
   await skills.click();
   await expect(skills).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator("[data-explore-practice] li")).toHaveCount(9);
+  await expect(page.locator("[data-explore-practice] li")).toHaveCount(8);
+  await expect(page.locator("[data-explore-practice]")).not.toContainText(/surf/i);
 
   // A reads topic: opening it closes the skills and lists only that topic.
   await page.getByRole("button", { name: /Myths, checked/ }).click();
@@ -55,13 +56,13 @@ test("Explore: a tab of its own with practice, reads in any order, and outside l
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/read.png`, fullPage: true });
 
   // Its skill: explainer first, then the exercise; logging works and the tab stays Explore.
-  await page.getByRole("link", { name: "Practice noticing an urge without acting" }).click();
-  await expect(page).toHaveURL(/\/explore\/practice\?id=urgeSurfing/);
+  await page.getByRole("link", { name: "Practice the 10-minute delay" }).click();
+  await expect(page).toHaveURL(/\/explore\/practice\?id=delay/);
   await expect(page.getByRole("heading", { name: "Why it works" })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Explore" })).toHaveAttribute("aria-current", "page");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/practice.png`, fullPage: true });
   await page.getByRole("button", { name: "Start practice" }).click();
-  await expect(page.getByText("Practice · Urge surfing")).toBeVisible();
+  await expect(page.getByText("Practice · Delay")).toBeVisible();
   await page.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("button", { name: "Start practice" })).toBeVisible();
 

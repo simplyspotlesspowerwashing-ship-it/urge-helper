@@ -149,13 +149,13 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   // Three moves that work from day one: flip each.
   const flips = page.locator('[data-card]:not([hidden]) button[aria-pressed="false"]');
   while (await flips.count()) await flips.first().click();
-  await expect(page.getByText(/Most urges have weakened or passed by then/)).toBeVisible();
+  await expect(page.getByText(/You decide after, not now/)).toBeVisible();
   await next.click();
   // The key line is set apart.
   await expect(page.locator("[data-card]:not([hidden]) [data-key-line]")).toHaveText("A plan made now, while you're calm, beats a decision made at full strength.");
   await page.getByRole("button", { name: "Quick question" }).click();
   // Recall question: a wrong pick shows the right answer and why, and costs nothing.
-  await page.getByRole("radio", { name: "Make it go away" }).click();
+  await page.getByRole("radio", { name: "Argue with it until it goes away" }).click();
   await expect(page.getByText("Not quite.")).toBeVisible();
   await page.getByRole("button", { name: "To the exercise" }).click();
   // The first if-then plan: riskiest moment plus first move, saved for the Urge button.
