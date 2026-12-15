@@ -7,7 +7,20 @@
  */
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BookOpen, ChartLineUp, Check, Compass, NotePencil, Flame, GearSix, Moon, Quotes, Sun, Target, Wind } from "@phosphor-icons/react/dist/ssr";
+import {
+  BookOpen,
+  ChartLineUp,
+  Check,
+  Compass,
+  NotePencil,
+  Flame,
+  GearSix,
+  Moon,
+  Quotes,
+  Sun,
+  Target,
+  Wind,
+} from "@phosphor-icons/react/dist/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { getSession } from "@content/course";
 import { Button, ButtonLink, Card } from "@/components/ui";
@@ -22,6 +35,13 @@ import { morningOn, rescoreDue, weeklyDue } from "@/lib/maintenance";
 import { setMissionDone } from "@/lib/actions";
 import { setMeta } from "@/lib/db";
 import type { EveningCheckin } from "@/lib/types";
+import {
+  commitmentDay,
+  commitmentFinished,
+  commitmentWeeks,
+  promiseLines,
+  type Commitment,
+} from "@/lib/commitment";
 
 function greeting(now: Date): string {
   const h = now.getHours();
@@ -52,12 +72,22 @@ export function Dashboard() {
   const grad = course.graduatedDay;
   const order = moduleOrderOf(course);
   const modulesDone = order.filter((m) => isModuleComplete(course, m)).length;
-  const plan = matchPlan(raw.plans, now, d.morningToday ? [d.morningToday.risk === "high" ? "high" : ""] : []);
+  const plan = matchPlan(
+    raw.plans,
+    now,
+    d.morningToday ? [d.morningToday.risk === "high" ? "high" : ""] : [],
+  );
   const evening = now.getHours() >= 17 || now.getHours() < 4;
   const lastWeekly = d.weeklies.at(-1)?.day ?? null;
-  const lastScore = raw.scores.filter((s) => s.kind !== "intake").at(-1)?.day ?? null;
-  const backupDue = settings.backupReminder === "monthly" && (!meta.lastBackupPrompt || diffDays(meta.lastBackupPrompt.slice(0, 10), d.today) >= 30) && diffDays(d.start, d.today) >= 7;
+  const lastScore =
+    raw.scores.filter((s) => s.kind !== "intake").at(-1)?.day ?? null;
+  const backupDue =
+    settings.backupReminder === "monthly" &&
+    (!meta.lastBackupPrompt ||
+      diffDays(meta.lastBackupPrompt.slice(0, 10), d.today) >= 30) &&
+    diffDays(d.start, d.today) >= 7;
   const why = meta.reasons?.[0] ?? meta.valueCard ?? null;
+  const commitment = meta.commitment ?? null;
   const tasks = buildTasks();
   const doneCount = tasks.filter((t) => t.state === "done").length;
   const streakMark = nextStreakMark(d.streak);
@@ -66,27 +96,66 @@ export function Dashboard() {
     <>
       <header className="mb-5 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[0.875rem] font-semibold text-muted">{formatDay(d.today, { weekday: "long", month: "long", day: "numeric" })}</p>
-          <h1 className="font-display text-[1.75rem] leading-tight">{greeting(now)}</h1>
+          <p className="text-[0.875rem] font-semibold text-muted">
+            {formatDay(d.today, {
+              weekday: "long",
+              month: "long",
+              day: "numeric",
+            })}
+          </p>
+          <h1 className="font-display text-[1.75rem] leading-tight">
+            {greeting(now)}
+          </h1>
         </div>
         <div className="flex shrink-0 items-center gap-3">
-          <span className="flex items-center gap-1 font-display text-[1.0625rem]" aria-label={`${d.streak}-day practice streak`}>
-            <Flame size={22} weight="fill" color={d.streak > 0 ? "#F28C28" : "var(--c-line)"} aria-hidden />
+          <span
+            className="flex items-center gap-1 font-display text-[1.0625rem]"
+            aria-label={`${d.streak}-day practice streak`}
+          >
+            <Flame
+              size={22}
+              weight="fill"
+              color={d.streak > 0 ? "#F28C28" : "var(--c-line)"}
+              aria-hidden
+            />
             {d.streak}
           </span>
-          <Link href="/settings" aria-label="Settings" className="flex h-10 w-10 items-center justify-center rounded-full active:bg-surface-2">
-            <GearSix size={24} weight="fill" color="var(--c-muted)" aria-hidden />
+          <Link
+            href="/settings"
+            aria-label="Settings"
+            className="flex h-10 w-10 items-center justify-center rounded-full active:bg-surface-2"
+          >
+            <GearSix
+              size={24}
+              weight="fill"
+              color="var(--c-muted)"
+              aria-hidden
+            />
           </Link>
         </div>
       </header>
 
-      <Hero total={d.totalClean} light={d.light} units={grad ? "Done" : `${modulesDone}/6`} />
+      <Hero
+        total={d.totalClean}
+        light={d.light}
+        units={grad ? "Done" : `${modulesDone}/6`}
+      />
 
       <nav aria-label="Quick actions" className="mt-5 grid grid-cols-5 gap-x-2">
         <Quick href="/breathe" icon={Wind} label="Breathe" tint="tide" />
-        <Quick href="/journal" icon={NotePencil} label="Journal" tint="indigo" />
+        <Quick
+          href="/journal"
+          icon={NotePencil}
+          label="Journal"
+          tint="indigo"
+        />
         <Quick href="/plan" icon={Compass} label="My plan" tint="dawn" />
-        <Quick href="/progress" icon={ChartLineUp} label="Progress" tint="mist" />
+        <Quick
+          href="/progress"
+          icon={ChartLineUp}
+          label="Progress"
+          tint="mist"
+        />
         <Quick href="/learn" icon={BookOpen} label="Lessons" tint="ember" />
       </nav>
 
@@ -97,8 +166,16 @@ export function Dashboard() {
             {doneCount} of {tasks.length} done
           </p>
         </div>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden>
-          <div className="h-full rounded-full bg-tide transition-[width] duration-500" style={{ width: `${(doneCount / Math.max(1, tasks.length)) * 100}%` }} />
+        <div
+          className="mt-3 h-2 overflow-hidden rounded-full bg-surface-2"
+          aria-hidden
+        >
+          <div
+            className="h-full rounded-full bg-tide transition-[width] duration-500"
+            style={{
+              width: `${(doneCount / Math.max(1, tasks.length)) * 100}%`,
+            }}
+          />
         </div>
         <ol className="mt-2">
           {tasks.map((t) => (
@@ -107,7 +184,8 @@ export function Dashboard() {
         </ol>
         {d.mondayNote && (
           <p className="mt-2 border-t border-line pt-3 text-[0.9375rem]">
-            <span className="font-semibold">Your change this week:</span> {d.mondayNote}
+            <span className="font-semibold">Your change this week:</span>{" "}
+            {d.mondayNote}
           </p>
         )}
       </Card>
@@ -115,8 +193,14 @@ export function Dashboard() {
       <Card className="mt-4 border-2 border-line">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-[1.375rem]">This week</h2>
-          <Link href="/progress" className="inline-flex min-h-11 items-center text-[0.9375rem] font-semibold text-tide-ink">
-            All progress <span aria-hidden className="ml-1">›</span>
+          <Link
+            href="/progress"
+            className="inline-flex min-h-11 items-center text-[0.9375rem] font-semibold text-tide-ink"
+          >
+            All progress{" "}
+            <span aria-hidden className="ml-1">
+              ›
+            </span>
           </Link>
         </div>
         <WeekDots today={d.today} active={d.activeDays} />
@@ -126,19 +210,51 @@ export function Dashboard() {
             : d.streak > 0
               ? `${d.streak}-day practice streak.`
               : "A check-in or a lesson today starts your practice streak."}
-          {d.shields > 0 && ` ${d.shields} streak ${d.shields === 1 ? "shield" : "shields"} ready for a missed day.`}
+          {d.shields > 0 &&
+            ` ${d.shields} streak ${d.shields === 1 ? "shield" : "shields"} ready for a missed day.`}
         </p>
       </Card>
 
-      {why && (
+      {commitment ? (
+        <CommitmentCard c={commitment} />
+      ) : (
         <Card tint="dawn" className="mt-4">
           <div className="flex items-start gap-3">
-            <Quotes size={28} weight="fill" color="var(--c-dawn)" aria-hidden className="mt-0.5 shrink-0" />
+            <Quotes
+              size={28}
+              weight="fill"
+              color="var(--c-dawn)"
+              aria-hidden
+              className="mt-0.5 shrink-0"
+            />
             <div className="min-w-0">
-              <p className="text-[0.8125rem] font-bold text-muted">Your reason</p>
-              <p className="font-display mt-1 text-[1.25rem] leading-snug">{why}</p>
-              <Link href="/plan" className="mt-2 inline-flex min-h-11 items-center text-[0.9375rem] font-semibold text-tide-ink">
-                Edit your reasons <span aria-hidden className="ml-1">›</span>
+              {why && (
+                <>
+                  <p className="text-[0.8125rem] font-bold text-muted">
+                    Your reason
+                  </p>
+                  <p className="font-display mt-1 text-[1.25rem] leading-snug">
+                    {why}
+                  </p>
+                </>
+              )}
+              <p
+                className={
+                  why
+                    ? "mt-3 text-[0.9375rem]"
+                    : "font-display text-[1.25rem] leading-snug"
+                }
+              >
+                Put it in writing: what you&rsquo;ll do, for how long, signed.
+              </p>
+              <Link
+                href="/commit"
+                className="mt-1 inline-flex min-h-11 items-center text-[0.9375rem] font-semibold text-tide-ink"
+              >
+                Make a commitment{" "}
+                <span aria-hidden className="ml-1">
+                  ›
+                </span>
               </Link>
             </div>
           </div>
@@ -148,7 +264,9 @@ export function Dashboard() {
       {grad && weeklyDue(lastWeekly, grad, d.today) && (
         <Card className="mt-4">
           <h2 className="text-xl">Weekly check-in</h2>
-          <p className="text-muted">About 1 minute: slips, strongest urge, stress, sleep, one win.</p>
+          <p className="text-muted">
+            About 1 minute: slips, strongest urge, stress, sleep, one win.
+          </p>
           <ButtonLink href="/checkin/weekly" full className="mt-4">
             Start
           </ButtonLink>
@@ -167,11 +285,16 @@ export function Dashboard() {
       {manySlips(d.map, d.today) && (
         <Card tint="mist" className="mt-4">
           <p>
-            This has been a hard week. That happens, and it doesn&apos;t erase your progress. If you&apos;d like more support, the{" "}
-            <Link href="/help" className="font-semibold text-tide-ink underline underline-offset-4">
+            This has been a hard week. That happens, and it doesn&apos;t erase
+            your progress. If you&apos;d like more support, the{" "}
+            <Link
+              href="/help"
+              className="font-semibold text-tide-ink underline underline-offset-4"
+            >
               Help page
             </Link>{" "}
-            explains therapy options and how to find someone who specializes in this.
+            explains therapy options and how to find someone who specializes in
+            this.
           </p>
         </Card>
       )}
@@ -179,10 +302,18 @@ export function Dashboard() {
       {d.backfillDays.length > 0 && (
         <Card className="mt-4">
           <p className="font-semibold">Missed an evening?</p>
-          <p className="text-[0.9375rem] text-muted">You can fill in a missed day for up to 3 days. After that it stays gray and counts as neither clean nor a slip.</p>
+          <p className="text-[0.9375rem] text-muted">
+            You can fill in a missed day for up to 3 days. After that it stays
+            gray and counts as neither clean nor a slip.
+          </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {d.backfillDays.map((day) => (
-              <ButtonLink key={day} small tone="secondary" href={`/checkin/evening?day=${day}`}>
+              <ButtonLink
+                key={day}
+                small
+                tone="secondary"
+                href={`/checkin/evening?day=${day}`}
+              >
                 {formatDay(day)}
               </ButtonLink>
             ))}
@@ -193,12 +324,21 @@ export function Dashboard() {
       {backupDue && (
         <Card className="mt-4">
           <p className="font-semibold">Monthly backup</p>
-          <p className="text-[0.9375rem] text-muted">Your data is only on this device. A backup file keeps it safe if the browser is cleared.</p>
+          <p className="text-[0.9375rem] text-muted">
+            Your data is only on this device. A backup file keeps it safe if the
+            browser is cleared.
+          </p>
           <div className="mt-3 flex gap-2">
             <ButtonLink href="/settings#data" small tone="secondary">
               Make a backup
             </ButtonLink>
-            <Button small tone="quiet" onClick={() => setMeta("lastBackupPrompt", new Date().toISOString())}>
+            <Button
+              small
+              tone="quiet"
+              onClick={() =>
+                setMeta("lastBackupPrompt", new Date().toISOString())
+              }
+            >
               Remind me next month
             </Button>
           </div>
@@ -216,17 +356,23 @@ export function Dashboard() {
         icon: Sun,
         color: "#C98A1E",
         title: "Morning check-in",
-        sub: d.morningToday ? `Done · today looks ${d.morningToday.risk} risk` : "3 questions, about 30 seconds",
+        sub: d.morningToday
+          ? `Done · today looks ${d.morningToday.risk} risk`
+          : "3 questions, about 30 seconds",
         href: "/checkin/morning",
         cta: "Check in",
         extra: d.morningToday ? (
           <div className="mt-2 rounded-xl bg-surface-2 px-3 py-2 text-[0.9375rem]">
             {plan ? (
               <>
-                <span className="font-semibold">If</span> {plan.ifText}, <span className="font-semibold">then</span> {plan.thenText}
+                <span className="font-semibold">If</span> {plan.ifText},{" "}
+                <span className="font-semibold">then</span> {plan.thenText}
               </>
             ) : (
-              <span className="text-muted">Your if-then plans show here once you write them. Until then, use the Urge button.</span>
+              <span className="text-muted">
+                Your if-then plans show here once you write them. Until then,
+                use the Urge button.
+              </span>
             )}
           </div>
         ) : undefined,
@@ -235,7 +381,9 @@ export function Dashboard() {
     // Today's lesson, while the course runs.
     if (!grad && !d.paused && (d.unit || course.unitDays.at(-1) === d.today)) {
       const doneToday = course.unitDays.at(-1) === d.today && !course.halfDone;
-      const name = d.unit ? unitTitle(d.unit, (m, n) => getSession(m, n).title) : null;
+      const name = d.unit
+        ? unitTitle(d.unit, (m, n) => getSession(m, n).title)
+        : null;
       const startable = !!d.unit && (!doneToday || d.canStart);
       out.push({
         key: "lesson",
@@ -243,7 +391,11 @@ export function Dashboard() {
         icon: BookOpen,
         color: "#1F8A7A",
         title: doneToday ? "Today's lesson" : (name ?? "Today's lesson"),
-        sub: doneToday ? (startable && name ? `Done · next up: ${name}` : "Done · the next one opens tomorrow") : "Today's lesson · about 3 minutes",
+        sub: doneToday
+          ? startable && name
+            ? `Done · next up: ${name}`
+            : "Done · the next one opens tomorrow"
+          : "Today's lesson · about 3 minutes",
         href: startable ? "/session" : undefined,
         cta: doneToday ? undefined : "Start",
       });
@@ -258,7 +410,11 @@ export function Dashboard() {
         title: m.title,
         sub: m.done ? "Mission done" : m.detail,
         action: (
-          <Button small tone={m.done ? "quiet" : "secondary"} onClick={() => setMissionDone(!m.done)}>
+          <Button
+            small
+            tone={m.done ? "quiet" : "secondary"}
+            onClick={() => setMissionDone(!m.done)}
+          >
             {m.done ? "Done · undo" : "Mark done"}
           </Button>
         ),
@@ -288,18 +444,41 @@ export function Dashboard() {
 }
 
 /** Clean days in a ring that fills toward the next milestone (7, 30, 90, 180, 365). */
-function Hero({ total, light, units }: { total: number; light: number; units: string }) {
+function Hero({
+  total,
+  light,
+  units,
+}: {
+  total: number;
+  light: number;
+  units: string;
+}) {
   const next = CLEAN_MILESTONES.find((m) => m > total) ?? null;
   const prev = [...CLEAN_MILESTONES].reverse().find((m) => m <= total) ?? 0;
   const frac = next ? (total - prev) / (next - prev) : 1;
   const R = 46;
   const CIRC = 2 * Math.PI * R;
   return (
-    <section aria-label="Clean days" className="rounded-2xl border-2 border-line bg-surface p-5" data-hero>
+    <section
+      aria-label="Clean days"
+      className="rounded-2xl border-2 border-line bg-surface p-5"
+      data-hero
+    >
       <div className="flex items-center gap-5">
         <div className="relative h-[112px] w-[112px] shrink-0">
-          <svg viewBox="0 0 112 112" className="h-full w-full -rotate-90" aria-hidden>
-            <circle cx="56" cy="56" r={R} fill="none" stroke="var(--c-surface-2)" strokeWidth="11" />
+          <svg
+            viewBox="0 0 112 112"
+            className="h-full w-full -rotate-90"
+            aria-hidden
+          >
+            <circle
+              cx="56"
+              cy="56"
+              r={R}
+              fill="none"
+              stroke="var(--c-surface-2)"
+              strokeWidth="11"
+            />
             {frac > 0 && (
               <circle
                 cx="56"
@@ -316,7 +495,10 @@ function Hero({ total, light, units }: { total: number; light: number; units: st
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
             {total > 0 ? (
-              <span className="font-display text-[2.5rem] leading-none" data-clean-days>
+              <span
+                className="font-display text-[2.5rem] leading-none"
+                data-clean-days
+              >
                 {total}
               </span>
             ) : (
@@ -333,20 +515,38 @@ function Hero({ total, light, units }: { total: number; light: number; units: st
                 ? `${next - total} ${next - total === 1 ? "day" : "days"} to your ${next}-day mark`
                 : "Past a full year"}
           </p>
-          <p className="mt-1 text-[0.875rem] text-muted">They add up and never reset.</p>
+          <p className="mt-1 text-[0.875rem] text-muted">
+            They add up and never reset.
+          </p>
         </div>
       </div>
       <dl className="mt-4 grid grid-cols-2 border-t-2 border-line pt-3">
-        <HeroStat label="Light" icon={<LightIcon size={16} />} value={String(light)} />
+        <HeroStat
+          label="Light"
+          icon={<LightIcon size={16} />}
+          value={String(light)}
+        />
         <HeroStat label="Units done" value={units} border />
       </dl>
     </section>
   );
 }
 
-function HeroStat({ label, value, icon, border }: { label: string; value: string; icon?: ReactNode; border?: boolean }) {
+function HeroStat({
+  label,
+  value,
+  icon,
+  border,
+}: {
+  label: string;
+  value: string;
+  icon?: ReactNode;
+  border?: boolean;
+}) {
   return (
-    <div className={`flex flex-col-reverse items-center ${border ? "border-l-2 border-line" : ""}`}>
+    <div
+      className={`flex flex-col-reverse items-center ${border ? "border-l-2 border-line" : ""}`}
+    >
       <dt className="text-[0.75rem] font-semibold text-muted">{label}</dt>
       <dd className="font-display flex items-center gap-1 text-[1.25rem] leading-tight">
         {icon}
@@ -356,13 +556,29 @@ function HeroStat({ label, value, icon, border }: { label: string; value: string
   );
 }
 
-function Quick({ href, icon: I, label, tint }: { href: string; icon: PhosphorIcon; label: string; tint: "tide" | "dawn" | "mist" | "ember" | "indigo" }) {
+function Quick({
+  href,
+  icon: I,
+  label,
+  tint,
+}: {
+  href: string;
+  icon: PhosphorIcon;
+  label: string;
+  tint: "tide" | "dawn" | "mist" | "ember" | "indigo";
+}) {
   const c = tint === "indigo" ? "#5B5FA8" : `var(--c-${tint})`;
   return (
-    <Link href={href} className="group flex flex-col items-center gap-1.5 py-1 text-center">
+    <Link
+      href={href}
+      className="group flex flex-col items-center gap-1.5 py-1 text-center"
+    >
       <span
         className="pressable flex h-14 w-14 items-center justify-center rounded-2xl group-active:translate-y-[3px]"
-        style={{ background: c, ["--edge" as string]: `color-mix(in oklab, ${c} 70%, black)` }}
+        style={{
+          background: c,
+          ["--edge" as string]: `color-mix(in oklab, ${c} 70%, black)`,
+        }}
       >
         <I size={28} weight="fill" color="#fff" aria-hidden />
       </span>
@@ -376,22 +592,43 @@ function TaskRow({ t }: { t: Task }) {
   const current = t.state === "current";
   const I = t.icon;
   return (
-    <li className="border-b border-line py-3 last:border-b-0" data-step={t.key} data-state={t.state}>
+    <li
+      className="border-b border-line py-3 last:border-b-0"
+      data-step={t.key}
+      data-state={t.state}
+    >
       <div className="flex items-center gap-3">
         <span
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
-          style={{ background: done ? t.color : `color-mix(in oklab, ${t.color} 16%, transparent)` }}
+          style={{
+            background: done
+              ? t.color
+              : `color-mix(in oklab, ${t.color} 16%, transparent)`,
+          }}
         >
-          {done ? <Check size={22} weight="bold" color="#fff" aria-hidden /> : <I size={22} weight="fill" color={t.color} aria-hidden />}
+          {done ? (
+            <Check size={22} weight="bold" color="#fff" aria-hidden />
+          ) : (
+            <I size={22} weight="fill" color={t.color} aria-hidden />
+          )}
         </span>
         <div className="min-w-0 flex-1">
           {current && (
-            <p className="text-[0.6875rem] font-extrabold" style={{ color: t.color }}>
+            <p
+              className="text-[0.6875rem] font-extrabold"
+              style={{ color: t.color }}
+            >
               Up next
             </p>
           )}
-          <p className={`leading-snug font-bold ${done ? "text-muted" : ""}`}>{t.title}</p>
-          {t.sub && <div className="text-[0.875rem] leading-snug text-muted">{t.sub}</div>}
+          <p className={`leading-snug font-bold ${done ? "text-muted" : ""}`}>
+            {t.title}
+          </p>
+          {t.sub && (
+            <div className="text-[0.875rem] leading-snug text-muted">
+              {t.sub}
+            </div>
+          )}
         </div>
         {!done && t.href && t.cta && (
           <Link
@@ -399,7 +636,11 @@ function TaskRow({ t }: { t: Task }) {
             className="pressable inline-flex min-h-11 shrink-0 items-center rounded-xl px-4 text-[0.9375rem] font-bold"
             style={
               current
-                ? { background: t.color, color: "#fff", boxShadow: `0 3px 0 0 color-mix(in oklab, ${t.color} 70%, black)` }
+                ? {
+                    background: t.color,
+                    color: "#fff",
+                    boxShadow: `0 3px 0 0 color-mix(in oklab, ${t.color} 70%, black)`,
+                  }
                 : { color: t.color, border: "2px solid var(--c-line)" }
             }
           >
@@ -418,14 +659,21 @@ function WeekDots({ today, active }: { today: string; active: Set<string> }) {
   const monday = addDays(today, -((weekday(today) + 6) % 7));
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
   return (
-    <ol className="mt-3 grid grid-cols-7 gap-1 text-center" aria-label="This week">
+    <ol
+      className="mt-3 grid grid-cols-7 gap-1 text-center"
+      aria-label="This week"
+    >
       {days.map((day, i) => {
         const on = active.has(day);
         const isToday = day === today;
         const future = diffDays(today, day) > 0;
         return (
           <li key={day} className="flex flex-col items-center gap-1">
-            <span className={`text-[0.75rem] font-semibold ${isToday ? "text-text" : "text-muted"}`}>{"MTWTFSS"[i]}</span>
+            <span
+              className={`text-[0.75rem] font-semibold ${isToday ? "text-text" : "text-muted"}`}
+            >
+              {"MTWTFSS"[i]}
+            </span>
             <span
               className={`flex h-9 w-9 items-center justify-center rounded-full ${on ? "bg-tide text-on-tide" : future ? "border-2 border-dashed border-line" : "bg-surface-2"} ${isToday ? "ring-2 ring-text ring-offset-2 ring-offset-surface" : ""}`}
               aria-label={`${formatDay(day)}${on ? ", practiced" : ""}${isToday ? ", today" : ""}`}
@@ -436,5 +684,59 @@ function WeekDots({ today, active }: { today: string; active: Set<string> }) {
         );
       })}
     </ol>
+  );
+}
+
+function CommitmentCard({ c }: { c: Commitment }) {
+  const { raw, d } = useAppData();
+  const weeks = commitmentWeeks(
+    c,
+    {
+      eveningDays: d.evenings.map((e) => e.day),
+      lessonDays: raw.unitLogs.map((l) => l.day),
+      urgeDays: raw.reviews.map((r) => r.day),
+    },
+    d.today,
+  );
+  const finished = commitmentFinished(c, d.today);
+  const day = commitmentDay(c, d.today);
+  const w =
+    weeks.find((x) => x.daysSoFar > 0 && x.daysSoFar < 7) ??
+    weeks.filter((x) => x.daysSoFar > 0).at(-1) ??
+    weeks[0];
+  return (
+    <Link
+      href="/commit"
+      className="mt-4 block rounded-[var(--radius-card)] bg-dawn-soft p-5"
+      data-commit-card
+    >
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="text-[0.8125rem] font-bold text-muted">My commitment</p>
+        <p className="text-[0.8125rem] font-bold text-muted">
+          {finished ? "Finished" : `Day ${day} of ${c.weeks * 7}`}
+        </p>
+      </div>
+      <p className="font-display mt-1 text-[1.25rem] leading-snug">
+        {finished
+          ? `You saw it through: ${c.weeks} weeks.`
+          : c.why || promiseLines(c)[0]}
+      </p>
+      {!finished && (
+        <p className="mt-2 text-[0.9375rem] text-muted">
+          This week:{" "}
+          {[
+            c.evenings && `${w.evenings}/7 evenings`,
+            c.lessonsPerWeek > 0 &&
+              `${w.lessonDays}/${c.lessonsPerWeek} lessons`,
+            c.urgeFirst && `Urge tool ${w.urgeUses}×`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      )}
+      <p className="mt-2 text-[0.9375rem] font-semibold text-tide-ink">
+        {finished ? "Make a new one" : "See it"} <span aria-hidden>›</span>
+      </p>
+    </Link>
   );
 }

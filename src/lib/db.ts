@@ -102,6 +102,9 @@ export interface MetaShape {
   installDismissed: string | null;
   applyLog: { unitId: string; day: DayKey; note: string }[];
   boosterNotes: { month: number; text: string; at: string }[];
+  /** The signed commitment (SPEC.md "Commitment"), and past ones. */
+  commitment: import("./commitment").Commitment | null;
+  pastCommitments: import("./commitment").Commitment[];
   /** Journal entries, newest last. */
   journal: { id: string; at: string; day: DayKey; text: string; mood?: number }[];
 }

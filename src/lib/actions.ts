@@ -446,3 +446,27 @@ export async function addJournal(text: string, mood: number | null, now = new Da
 export async function deleteJournal(id: string): Promise<void> {
   await updateMeta("journal", (prev) => (prev ?? []).filter((e) => e.id !== id));
 }
+
+/** Signs a new commitment, starting today. Any active one moves to the past list. */
+export async function signCommitment(c: Omit<import("./commitment").Commitment, "id" | "signedAt" | "start">, now = new Date()): Promise<void> {
+  const prev = await getMeta("commitment");
+  if (prev) await updateMeta("pastCommitments", (list) => [...(list ?? []), { ...prev, endedAt: prev.endedAt ?? now.toISOString() }]);
+  await setMeta("commitment", {
+    ...c,
+    why: c.why.trim().slice(0, 300),
+    ifSlip: c.ifSlip.trim().slice(0, 300),
+    signature: c.signature.trim().slice(0, 60),
+    id: `${now.getTime().toString(36)}`,
+    signedAt: now.toISOString(),
+    start: appDay(now),
+  });
+  await afterActivity(now);
+}
+
+/** Ends the commitment (early, or closing a finished one). */
+export async function endCommitment(now = new Date()): Promise<void> {
+  const prev = await getMeta("commitment");
+  if (!prev) return;
+  await updateMeta("pastCommitments", (list) => [...(list ?? []), { ...prev, endedAt: now.toISOString() }]);
+  await setMeta("commitment", null);
+}

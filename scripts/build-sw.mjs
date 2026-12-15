@@ -26,6 +26,7 @@ const ROUTES = [
   "/urge",
   "/breathe",
   "/journal",
+  "/commit",
   "/slip",
   "/help",
   "/p",

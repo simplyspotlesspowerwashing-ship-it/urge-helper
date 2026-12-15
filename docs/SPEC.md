@@ -1088,6 +1088,17 @@ Notifications work once the user saves the site to their home screen; the app pr
 
 An automated check-in buddy ("Tide") and a real-person peer partner were both tried in design and dropped: the buddy read as hokey, and the peer partner was ruled out. Accountability is being redesigned. Me shows five quick actions in one row: Breathe, Journal, My plan, Progress, Lessons.
 
+## Commitment
+
+A written promise to practice, signed with your name or initials, for 2, 4 or 8 weeks (`/commit`, offered from the reason card on Me). Writing a plan down and committing to it makes follow-through more likely than an intention kept in your head (implementation intentions; commitment devices).
+
+- **What you can promise:** check in every evening; a lesson on 3, 5 or 7 days a week; open the Urge tool before acting on an urge. Only things the app can see on this device. Never clean days, so keeping a commitment never depends on hiding a slip.
+- **Also written:** why (prefilled from your first reason) and what you'll do if you slip, decided ahead (lowers the "I've blown it" spiral).
+- **Shown:** the signed promise laid out like a short letter, day N of N, and each week's promised vs done (evenings x/7, lesson days x/target, Urge tool uses). Status per week: on track, behind, kept, not all kept, not started. Today's evening never counts as missed before it happens; lessons fall behind only once the target can't be reached.
+- **Me:** while active, the commitment card replaces the reason card and shows this week's counts.
+- **Change or end:** signing a new one replaces it from today; ending moves it to `pastCommitments`. When it finishes: "You saw it through", with how many weeks were kept in full.
+- **Money stake (not built):** if added, the stake would ride on the same practice promises, never on self-reported abstinence.
+
 ## Breathe, Journal and Explore layout
 
 - **Breathe** (Me, first box) opens straight into box breathing, full screen and dark: 3 seconds to settle, then in 4, hold 4, out 4, hold 4, a dot tracing the square while it swells and settles. 1, 3 (default) or 5 minutes. Ending after 30 seconds or more logs a box-breathing practice.
