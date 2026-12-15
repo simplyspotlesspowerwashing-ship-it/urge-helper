@@ -166,7 +166,7 @@ function player(): HTMLAudioElement {
   }
   return el;
 }
-const src = (id: string) => withBase(`/voice/${id}.m4a`);
+const src = (id: string) => withBase(`/voice/${id}.mp3`);
 
 export const Voice = {
   /** iOS only plays audio after a tap, so a tap primes the player. */

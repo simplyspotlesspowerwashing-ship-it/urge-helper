@@ -11,7 +11,7 @@ describe("voice clips", () => {
     const files = new Set(readdirSync("public/voice"));
     for (const t of SURF) {
       expect(Voice.has(t)).toBe(true);
-      expect(files.has(`${lineHash(t)}.m4a`)).toBe(true);
+      expect(files.has(`${lineHash(t)}.mp3`)).toBe(true);
     }
     expect(files.size).toBe(90);
     expect(FORWARD.some((t) => Voice.has(t))).toBe(false);
