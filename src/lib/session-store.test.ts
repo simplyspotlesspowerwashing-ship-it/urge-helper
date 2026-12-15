@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dueSlipCheck, nextAfterMins, topTags, type SessionLog } from "./session-store";
+import { LIVE_MAX, dueSlipCheck, nextAfterMins, restorable, topTags, type SessionLog } from "./session-store";
 
 const s = (p: Partial<SessionLog>): SessionLog => ({ start: 1, ratingStart: 5, ratingEnd: 2, trigger: null, tags: [], steps: 5, practice: false, ...p });
 const MIN = 60_000;
@@ -24,5 +24,18 @@ describe("session store helpers", () => {
   it("top tags need 3 tagged sessions", () => {
     expect(topTags([s({ tags: ["Bored"] }), s({ tags: ["Bored"] })])).toEqual([]);
     expect(topTags([s({ tags: ["Bored", "Tired"] }), s({ tags: ["Bored"] }), s({ tags: ["Tired", "Late night"] }), s({ tags: ["Bored"] })])).toEqual(["Bored", "Tired"]);
+  });
+  it("a session in progress is restorable for 2 hours, same mode only", () => {
+    const now = 10 * LIVE_MAX;
+    const l = { v: 1, at: now - 60_000, practice: false, steps: [{ id: "rate" }, { id: "away" }], idx: 1 };
+    expect(restorable(l, false, now)).toBe(true);
+    expect(restorable(l, true, now)).toBe(false);
+    expect(restorable({ ...l, at: now - LIVE_MAX }, false, now)).toBe(false);
+    expect(restorable({ ...l, at: now + 5 }, false, now)).toBe(false);
+    expect(restorable({ ...l, idx: 2 }, false, now)).toBe(false);
+    expect(restorable({ ...l, v: 2 }, false, now)).toBe(false);
+    expect(restorable({ ...l, steps: [] }, false, now)).toBe(false);
+    expect(restorable(null, false, now)).toBe(false);
+    expect(restorable("x", false, now)).toBe(false);
   });
 });

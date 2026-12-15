@@ -78,7 +78,7 @@ test("urge session: a strong urge locks things down first, and leaving takes a 3
   await expect(page.getByText("Lock it down.")).toBeVisible();
   await page.getByRole("button", { name: "Close" }).click();
   await expect(page.getByText("Wait. Why are you leaving?")).toBeVisible();
-  await page.getByRole("button", { name: "I’m about to give in" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "I’m about to give in" }).click();
   await expect(page.getByText("That’s the urge talking.")).toBeVisible();
   // Staying is one tap; quitting is a deliberate hold, and letting go early cancels it.
   const quit = page.getByRole("button", { name: "Hold 3 seconds to quit" });
@@ -88,10 +88,15 @@ test("urge session: a strong urge locks things down first, and leaving takes a 3
   await page.keyboard.up("Enter");
   await page.clock.fastForward(2_000);
   await expect(page).toHaveURL(/\/urge/);
-  await page.getByRole("button", { name: "Okay, one more minute" }).click();
+  // Staying pushes the decision back 10 minutes.
+  await page.getByRole("button", { name: "Decide in 10 minutes" }).click();
+  await expect(page.getByText("You don’t have to decide now.")).toBeVisible();
+  await page.clock.fastForward(10 * 60_000);
+  await rateUrge(page, 5);
+  await page.getByRole("button", { name: "Back to it" }).click();
   await expect(page.getByText("Lock it down.")).toBeVisible();
   await page.getByRole("button", { name: "Close" }).click();
-  await page.getByRole("button", { name: "I’m about to give in" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "I’m about to give in" }).click();
   await holdButton(page, "Hold 3 seconds to quit", 3000);
   await expect(page).toHaveURL(/\/course/);
 });
@@ -177,4 +182,114 @@ test("slip check: asks about the last session later, and a slip right after leng
   await page.getByRole("button", { name: "Yes, I held on" }).click();
   await expect(page.getByText("That’s huge.")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("uh.session.afterMins"))).toBe("30");
+});
+
+test("give in: the button is on every screen, and pushes the decision back 10 minutes", async ({ page }) => {
+  await onboard(page);
+  await page.clock.install();
+  await page.goto(u("/urge"));
+  const giveIn = page.getByRole("button", { name: "I’m about to give in" });
+  await expect(giveIn).toBeVisible();
+  await rateUrge(page, 8);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Done, I moved" }).click();
+  await expect(step(page)).toHaveAttribute("data-step", "lock");
+  await giveIn.click();
+  await expect(step(page)).toHaveAttribute("data-step", "decide");
+  await expect(giveIn).toHaveCount(0);
+  await expect(page.locator("[data-decide-time]")).toHaveText("10:00");
+  // Their own reason comes first, then the lines about what the urge promises.
+  await expect(page.getByText("You said: “I want to sleep before midnight”")).toBeVisible();
+  await page.clock.fastForward(9_500);
+  await expect(page.getByText("The urge is promising something good. Think about how it actually goes.")).toBeVisible();
+  await page.getByRole("button", { name: "Worse than now" }).click();
+  await expect(page.getByText("Hold on to that. It’s the part the urge leaves out.")).toBeVisible();
+  // Something to do while waiting; the timer keeps running and it comes back here.
+  await page.getByRole("button", { name: /^Breathe/ }).click();
+  await expect(page.getByText("Just breathe with the circle.")).toBeVisible();
+  await page.clock.fastForward(60_000);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(step(page)).toHaveAttribute("data-step", "decide");
+  await expect(page.locator("[data-decide-time]")).toHaveText(/^8:/);
+  await expect(page.getByRole("button", { name: "Worse than now", pressed: true })).toBeVisible();
+  // Give in mid quick round returns to the same timer instead of starting a new one.
+  await page.getByRole("button", { name: /^Ride it out/ }).click();
+  await giveIn.click();
+  await expect(page.locator("[data-decide-time]")).toHaveText(/^8:/);
+  // Time's up: rate it; another 10 restarts the timer, back returns to the same step.
+  await page.clock.fastForward(9 * 60_000);
+  await expect(page.getByText("Ten minutes. Where’s it at now?")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Back to it" })).toBeDisabled();
+  await rateUrge(page, 6);
+  await page.getByRole("button", { name: "Give me another 10 minutes" }).click();
+  await expect(page.locator("[data-decide-time]")).toHaveText("10:00");
+  await page.clock.fastForward(10 * 60_000);
+  await rateUrge(page, 2);
+  await page.getByRole("button", { name: "It eased. Back to it" }).click();
+  await expect(step(page)).toHaveAttribute("data-step", "lock");
+  // Also from the minutes after: back to the countdown, which kept running.
+  await skipTo(page, "plan");
+  await rateUrge(page, 1);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await holdButton(page, "Hold to finish");
+  await expect(giveIn).toBeVisible();
+  await page.getByRole("button", { name: /^Next: the/ }).click();
+  await giveIn.click();
+  await page.clock.fastForward(10 * 60_000);
+  await rateUrge(page, 1);
+  await page.getByRole("button", { name: /Back to it/ }).click();
+  await expect(step(page)).toHaveAttribute("data-step", "after");
+  await expect(page.locator("[data-after-time]")).toHaveText(/^(9|10):/);
+  // Leaving the minutes after takes the same hold, and is logged as ended early.
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "I don’t have time" }).click();
+  await holdButton(page, "Hold 3 seconds to quit", 3000);
+  await expect(page).toHaveURL(/\/course/);
+  const log = await page.evaluate(() => JSON.parse(localStorage.getItem("uh.session.log") ?? "[]"));
+  expect(log.at(-1)).toMatchObject({ decides: 3, after: { endedEarly: true } });
+  expect(await page.evaluate(() => localStorage.getItem("uh.session.live"))).toBeNull();
+});
+
+test("resume: leaving to turn on a blocker and coming back picks up on the same step", async ({ page }) => {
+  await onboard(page);
+  await page.goto(u("/urge"));
+  await rateUrge(page, 7);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Done, I moved" }).click();
+  await expect(page.getByText("Lock it down.")).toBeVisible();
+  // The app is closed (off to Settings) and opened again.
+  await page.reload();
+  await expect(step(page)).toHaveAttribute("data-step", "lock");
+  await expect(page.getByText("Picked up where you left off.")).toBeVisible();
+  await page.getByRole("button", { name: "It’s already on" }).click();
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(step(page)).toHaveAttribute("data-step", "why");
+  // Back via the app's Help now button: same place.
+  await page.goto(u("/course"));
+  await page.getByRole("link", { name: "Having an urge? Help now" }).click();
+  await expect(step(page)).toHaveAttribute("data-step", "why");
+  // A decide timer in progress survives too.
+  await page.getByRole("button", { name: "I’m about to give in" }).click();
+  await page.reload();
+  await expect(step(page)).toHaveAttribute("data-step", "decide");
+  // Start over is one tap.
+  await page.getByRole("button", { name: "Start over" }).click();
+  await expect(page.getByText("How bad is it right now?")).toBeVisible();
+  // Nothing rated yet: nothing to come back to.
+  await page.reload();
+  await expect(page.getByText("Picked up where you left off.")).toHaveCount(0);
+  // An old session isn't picked up.
+  await rateUrge(page, 4);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.evaluate(() => {
+    const l = JSON.parse(localStorage.getItem("uh.session.live")!);
+    localStorage.setItem("uh.session.live", JSON.stringify({ ...l, at: Date.now() - 3 * 3600_000 }));
+  });
+  await page.reload();
+  await expect(page.getByText("How bad is it right now?")).toBeVisible();
+  // Practice runs don't pick up a real session, and vice versa.
+  await rateUrge(page, 4);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.goto(u("/urge?practice=1"));
+  await expect(page.getByText("How bad is it right now?")).toBeVisible();
 });

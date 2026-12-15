@@ -187,7 +187,7 @@ export const TEXTS = ["Hey, rough night. Got five minutes to talk?", "Thinking o
 /** Why someone hits the X, and the answer to each. Leaving takes a deliberate hold. */
 export const LEAVE = {
   better: { t: "I feel better now", h: "Quieter isn’t gone.", p: "Right when it eases is when most people stop, and it’s when the urge sneaks back. Finish with a quick plan. It takes two minutes.", stay: "Finish with a plan" },
-  givein: { t: "I’m about to give in", h: "That’s the urge talking.", p: "It’s at its loudest right now, and the loudest point is the peak. Peaks pass. Stay one more minute and see.", stay: "Okay, one more minute" },
+  givein: { t: "I’m about to give in", h: "That’s the urge talking.", p: "It’s at its loudest right now, and the loudest point is the peak. You don’t have to win the argument. Just push the decision back 10 minutes.", stay: "Decide in 10 minutes" },
   nothelp: { t: "This isn’t helping", h: "Let’s switch it up.", p: "Not every tool works every time. Skip to the next one. The urge is already weaker than when you started, even if it doesn’t feel like it.", stay: "Try the next one" },
   time: { t: "I don’t have time", h: "Two minutes still counts.", p: "Even a couple more minutes cuts the urge. Finish this step, then decide.", stay: "Okay, back to it" },
 } as const;
@@ -203,3 +203,34 @@ export const QUICK: [StepId, string, string][] = [
 
 export const HOUR_PICKS = ["Go for a walk", "Call someone", "Read", "Cook something", "Go to sleep"];
 export const THEN_DEFAULTS = ["Put the phone in the kitchen", "Do 20 pushups", "Open Urge Helper", "Text my person"];
+
+/**
+ * "I'm about to give in": push the decision back 10 minutes instead of fighting it. Cravings
+ * peak and fade, so a delay alone takes much of the force out (Marlatt & Gordon 1985; urge
+ * delay in CBT). The lines go after the pleasure the urge promises: wanting and liking run on
+ * different brain systems, so the pull can promise more than the act delivers (Berridge &
+ * Robinson 2016), and questioning what you expect from it lowers the pull (expectancy
+ * challenge; Darkes & Goldman 1993). Boredom is the opening, so there's something to do.
+ */
+export const DECIDE = {
+  mins: 10,
+  title: "You don’t have to decide now.",
+  sub: "Push the decision back 10 minutes. If you still want to when the timer ends, decide then. Urges peak and pass, and most are a lot weaker 10 minutes later.",
+  lines: [
+    "The urge is promising something good. Think about how it actually goes.",
+    "The good part lasts a few minutes. Then what?",
+    "Picture right after. Phone in your hand, tab still open. How do you feel?",
+    "Wanting something and enjoying it run on different systems in the brain. The urge can promise more than it delivers.",
+    "Has it ever been as good as the urge said it would be?",
+    "Bored is when the urge gets loud. Give your hands something to do for these 10 minutes.",
+  ],
+  feelQ: "Honestly, 10 minutes after giving in, how do you usually feel?",
+  feel: ["Worse than now", "About the same", "Better"],
+  feelReply: {
+    "Worse than now": "Hold on to that. It’s the part the urge leaves out.",
+    "About the same": "So it doesn’t fix anything. It just costs you.",
+    "Better": "Maybe for a few minutes. Is that still true an hour later?",
+  } as Record<string, string>,
+  text: "Rough moment. Can you check on me in 10 minutes?",
+  endTitle: "Ten minutes. Where’s it at now?",
+};

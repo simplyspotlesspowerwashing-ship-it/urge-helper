@@ -391,8 +391,8 @@ export function Lock() {
       title="Lock it down."
       sub={
         late
-          ? "The moment this ends is when urges most often sneak back. Make it harder to act on before then. Turn on a blocker now. It takes a minute."
-          : "While it’s this strong, make it harder to act on. Turn on a blocker now. It takes a minute, and you’ll keep this open the whole time."
+          ? "The moment this ends is when urges most often sneak back. Make it harder to act on before then. Turn on a blocker now. It takes a minute, and this picks up right here when you’re back."
+          : "While it’s this strong, make it harder to act on. Turn on a blocker now. It takes a minute. Go do it; when you come back, this picks up right here."
       }
       actions={
         <Pill

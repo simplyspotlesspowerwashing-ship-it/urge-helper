@@ -31,6 +31,8 @@ export interface SessionLog {
   steps: number;
   practice: boolean;
   after?: { start: number; mins: number; backs: number; done?: boolean; endedEarly?: boolean };
+  /** Times "I'm about to give in" pushed the decision back. */
+  decides?: number;
   checked?: boolean;
 }
 
@@ -50,6 +52,16 @@ export const store = {
     else log.push(s);
     set("log", log.slice(-300));
   },
+  /** The session in progress, so leaving (to turn on a blocker, say) and coming back resumes it. */
+  live: () => get<unknown>("live", null),
+  setLive: (v: unknown) => set("live", v),
+  clearLive() {
+    try {
+      localStorage.removeItem(KEY + "live");
+    } catch {
+      /* blocked */
+    }
+  },
   slips: () => get<{ at: number; sid: number; when: string; what: string[] }[]>("slips", []),
   addSlip(x: { at: number; sid: number; when: string; what: string[] }) {
     set("slips", [...get<unknown[]>("slips", []), x].slice(-200));
@@ -62,6 +74,14 @@ export function dueSlipCheck(log: SessionLog[], now: number): SessionLog | null 
   if (!last || !last.end || last.checked || last.practice) return null;
   const ago = now - last.end;
   return ago >= 45 * 60_000 && ago <= 36 * 3_600_000 ? last : null;
+}
+
+/** A session in progress is picked up again for 2 hours after its last change. */
+export const LIVE_MAX = 2 * 3_600_000;
+export function restorable(x: unknown, practice: boolean, now: number): boolean {
+  if (!x || typeof x !== "object") return false;
+  const l = x as { v?: unknown; at?: unknown; practice?: unknown; steps?: unknown; idx?: unknown };
+  return l.v === 1 && typeof l.at === "number" && now - l.at >= 0 && now - l.at < LIVE_MAX && l.practice === practice && Array.isArray(l.steps) && l.steps.length > 0 && typeof l.idx === "number" && l.idx >= 0 && l.idx < l.steps.length;
 }
 
 /** A slip soon after a session makes the next session's "minutes after" 10 longer, up to 40. */

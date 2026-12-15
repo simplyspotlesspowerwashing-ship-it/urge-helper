@@ -4,7 +4,9 @@
  * here and the excuses the urge is making, move, two steps picked by the trigger, think it
  * through, ride it out, what matters, write it out, lock down access, rate again and decide an
  * if-then plan. Still strong at the end: more rounds. Then the minutes after, when slips cluster.
- * Leaving mid-session asks why first, and quitting takes a 3-second hold.
+ * Leaving mid-session asks why first, and quitting takes a 3-second hold. "I'm about to give in"
+ * is on every screen and pushes the decision back 10 minutes. The session saves its place, so
+ * leaving to turn on a blocker and coming back picks up on the same step.
  */
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -13,14 +15,17 @@ import { addJournal, saveReview, savePlan, tagReview } from "@/lib/actions";
 import { appDay } from "@/lib/appday";
 import { commitmentFinished, promiseLines } from "@/lib/commitment";
 import { EXTRA, buildSteps, canEndEarly, extend, stepOf, type Step } from "@/lib/session-path";
-import { store, topTags, type SessionLog } from "@/lib/session-store";
+import { restorable, store, topTags, type SessionLog } from "@/lib/session-store";
 import type { Raw as AppRaw } from "@/lib/derive";
 import { Music, Voice, setSound } from "./audio";
 import { SessionCtx, type SessionApi } from "./context";
+import { Decide } from "./decide";
 import { DarkSheet, HoldButton, Pill, RowButton, fmt } from "./kit";
 import { Frame, STEP_VIEWS } from "./steps";
 
-type Mode = "flow" | "finish" | "after" | "afterDone" | "quick" | "quickStep";
+type Mode = "flow" | "finish" | "after" | "afterDone" | "quick" | "quickStep" | "decide";
+/** Where "I'm about to give in" returns to. */
+type Back = "flow" | "finish" | "after" | "afterDone";
 
 interface Data {
   start: number;
@@ -34,28 +39,74 @@ interface Data {
   early: boolean;
   plan: { hour: string; iff: string; then: string } | null;
   after: { start: number; mins: number; backs: number; said: number[]; done?: boolean; endedEarly?: boolean } | null;
+  /** The 10-minute delay in progress. */
+  decide: { start: number; from: Back; feel: string | null } | null;
+  decides: { at: number; feel: string | null; z: number | null; more: boolean }[];
+}
+
+interface Live {
+  v: 1;
+  at: number;
+  practice: boolean;
+  steps: Step[];
+  idx: number;
+  mode: Mode;
+  quickFrom: "after" | "decide";
+  data: Data;
+  saved: boolean;
+}
+
+const fresh = (): Data => ({ start: Date.now(), ratingStart: null, ratingEnd: null, trigger: null, tags: [], done: [], skipped: [], extended: 0, early: false, plan: null, after: null, decide: null, decides: [] });
+
+function readLive(practice: boolean): Live | null {
+  const l = store.live();
+  if (!restorable(l, practice, Date.now())) return null;
+  const x = l as Live;
+  // A quick round restarts from its menu; the review was already saved once past the plan.
+  let mode: Mode = x.mode === "quickStep" ? x.quickFrom : x.mode;
+  if (mode === "decide" && !x.data.decide) mode = "flow";
+  if (mode === "after" && !x.data.after) mode = "finish";
+  const past = mode !== "flow" && !(mode === "decide" && x.data.decide?.from === "flow");
+  return { ...x, mode, data: { ...fresh(), ...x.data }, saved: x.saved || past };
 }
 
 export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppRaw; practice: boolean; locked: boolean; home: string; extras: React.ReactNode }) {
   const router = useRouter();
+  const [boot] = useState(() => readLive(practice));
+  const [restored, setRestored] = useState(!!boot);
   const [blocked] = useState(() => store.blocked());
-  const [steps, setSteps] = useState<Step[]>(() => buildSteps(null, null, false));
-  const [idx, setIdx] = useState(0);
-  const [mode, setMode] = useState<Mode>("flow");
+  const [steps, setSteps] = useState<Step[]>(() => boot?.steps ?? buildSteps(null, null, false));
+  const [idx, setIdx] = useState(boot?.idx ?? 0);
+  const [mode, setMode] = useState<Mode>(boot?.mode ?? "flow");
   const [quickId, setQuickId] = useState<StepId | null>(null);
+  const [quickFrom, setQuickFrom] = useState<"after" | "decide">(boot?.quickFrom ?? "after");
   const [leave, setLeave] = useState<null | "ask" | LeaveKey>(null);
   const [earlySheet, setEarlySheet] = useState(false);
   const [sound, setSoundState] = useState(true);
   const [mins, setMins] = useState(1);
   const [afterBack, setAfterBack] = useState(false);
   // Session data: state for rendering, mirrored in a ref so handlers that run back to back see each other's writes.
-  const [data, setData] = useState<Data>(() => ({ start: Date.now(), ratingStart: null, ratingEnd: null, trigger: null, tags: [], done: [], skipped: [], extended: 0, early: false, plan: null, after: null }));
+  const [data, setData] = useState<Data>(() => boot?.data ?? fresh());
   const dr = useRef(data);
   const upd = (f: (x: Data) => Data) => {
     dr.current = f(dr.current);
     setData(dr.current);
   };
-  const saved = useRef(false);
+  const saved = useRef(boot?.saved ?? false);
+  // Set on exit, so a state change that lands after leaving can't save the session back.
+  const closed = useRef(false);
+
+  // Save the place on every change, once there's something to come back to.
+  useEffect(() => {
+    if (closed.current || (data.ratingStart == null && !data.decide)) return;
+    const live: Live = { v: 1, at: Date.now(), practice, steps, idx, mode, quickFrom, data, saved: saved.current };
+    store.setLive(live);
+  }, [steps, idx, mode, quickFrom, data, practice]);
+  useEffect(() => {
+    if (!restored) return;
+    const t = setTimeout(() => setRestored(false), 8000);
+    return () => clearTimeout(t);
+  }, [restored]);
   const minsNow = () => Math.max(1, Math.round((Date.now() - dr.current.start) / 60000));
 
   // Music starts with the session (the tap that opened it counts); a first tap here also works.
@@ -87,6 +138,7 @@ export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppR
       steps: s.done.length,
       practice,
       after: s.after ? { start: s.after.start, mins: s.after.mins, backs: s.after.backs, done: s.after.done, endedEarly: s.after.endedEarly } : undefined,
+      decides: s.decides.length || undefined,
     };
   };
 
@@ -108,7 +160,7 @@ export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppR
 
   const next = (skipped = false) => {
     if (mode === "quickStep") {
-      setMode("after");
+      setMode(quickFrom);
       setQuickId(null);
       return;
     }
@@ -127,7 +179,40 @@ export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppR
       await saveReview({ practice, rating1: s.ratingStart, rating2: s.ratingEnd, rating3: null, skill: null, skill2: null, outcome: "left", exitTap: tap });
     }
     if (s.after) store.save(log());
+    closed.current = true;
+    store.clearLive();
     router.push(home);
+  };
+
+  /** "I'm about to give in": push the decision back 10 minutes, then return to where they were. */
+  const giveIn = () => {
+    if (mode === "decide") return;
+    if (mode === "quickStep" && quickFrom === "decide" && dr.current.decide) {
+      setQuickId(null);
+      return setMode("decide");
+    }
+    const from: Back = mode === "quick" || mode === "quickStep" ? "after" : mode;
+    setQuickId(null);
+    upd((x) => ({ ...x, decide: { start: Date.now(), from, feel: null } }));
+    setMode("decide");
+  };
+  const endDecide = (z: number | null, more: boolean) => {
+    const d = dr.current.decide;
+    if (!d) return;
+    upd((x) => ({ ...x, decides: [...x.decides, { at: d.start, feel: d.feel, z, more }], decide: more ? { start: Date.now(), from: d.from, feel: d.feel } : null }));
+    if (!more) setMode(d.from);
+  };
+  const startOver = () => {
+    store.clearLive();
+    const f = fresh();
+    dr.current = f;
+    setData(f);
+    saved.current = false;
+    setSteps(buildSteps(null, null, false));
+    setIdx(0);
+    setMode("flow");
+    setQuickId(null);
+    setRestored(false);
   };
 
   const keepGoing = () => {
@@ -192,8 +277,11 @@ export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppR
 
   const cur = mode === "quickStep" && quickId ? stepOf(quickId) : steps[idx];
   const View = cur ? STEP_VIEWS[cur.id] : null;
-  const label = mode === "finish" ? "Complete" : mode === "after" || mode === "quick" ? `The next ${data.after?.mins ?? 20} minutes` : mode === "afterDone" ? "Done" : cur ? `${cur.label} · ${cur.est}` : "";
-  const filled = mode === "flow" ? idx : steps.length;
+  const label =
+    mode === "decide" ? "Decide in 10 minutes" : mode === "finish" ? "Complete" : mode === "after" || mode === "quick" ? `The next ${data.after?.mins ?? 20} minutes` : mode === "afterDone" ? "Done" : cur ? `${cur.label} · ${cur.est}` : "";
+  const flowish = mode === "flow" || (mode === "decide" && data.decide?.from === "flow");
+  const filled = flowish ? idx : steps.length;
+  const inAfter = mode === "after" || mode === "quick" || mode === "quickStep" || (mode === "decide" && data.decide?.from === "after");
 
   return (
     <SessionCtx.Provider value={api}>
@@ -202,7 +290,7 @@ export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppR
           <div className="flex flex-1 gap-1" aria-hidden>
             {steps.map((s, i) => (
               <i key={i} className="relative h-[2px] flex-1 overflow-hidden rounded bg-white/15">
-                <i className="absolute inset-0 origin-left bg-white transition-transform duration-1000" style={{ transform: `scaleX(${i < filled ? 1 : i === filled && mode === "flow" ? 0.4 : 0})` }} />
+                <i className="absolute inset-0 origin-left bg-white transition-transform duration-1000" style={{ transform: `scaleX(${i < filled ? 1 : i === filled && flowish ? 0.4 : 0})` }} />
               </i>
             ))}
           </div>
@@ -226,8 +314,12 @@ export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppR
             aria-label="Close"
             className="grid h-10 w-10 place-items-center rounded-full text-white/70 hover:text-white"
             onClick={() => {
-              if (mode !== "flow") return void exit();
-              if (dr.current.ratingStart == null) return router.push(home);
+              if (mode === "finish" || mode === "afterDone") return void exit();
+              if (dr.current.ratingStart == null) {
+                closed.current = true;
+                store.clearLive();
+                return router.push(home);
+              }
               setMins(minsNow());
               setLeave("ask");
             }}
@@ -237,10 +329,25 @@ export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppR
             </svg>
           </button>
         </div>
-        <p className="px-5 text-[0.8125rem] tracking-wide text-white/50 uppercase" data-step-label>
-          {practice ? "Practice · " : ""}
-          {label}
-        </p>
+        <div className="flex min-h-10 items-center justify-between gap-3 px-5">
+          <p className="text-[0.8125rem] tracking-wide text-white/50 uppercase" data-step-label>
+            {practice ? "Practice · " : ""}
+            {label}
+          </p>
+          {mode !== "decide" && (
+            <button type="button" onClick={giveIn} className="min-h-9 shrink-0 rounded-full bg-[#ffb877]/15 px-3.5 text-[0.8125rem] font-semibold text-[#ffd9b3] hover:bg-[#ffb877]/25" data-givein>
+              I&rsquo;m about to give in
+            </button>
+          )}
+        </div>
+        {restored && (
+          <div className="anim-fade mx-5 mt-1 flex items-center justify-between gap-3 rounded-2xl bg-white/[0.08] px-4 py-2.5 text-[0.9375rem]" role="status">
+            <span>Picked up where you left off.</span>
+            <button type="button" className="min-h-9 shrink-0 text-white/60 underline underline-offset-4 hover:text-white" onClick={startOver}>
+              Start over
+            </button>
+          </div>
+        )}
 
         <div className="relative mx-auto flex w-full max-w-[560px] flex-1 flex-col overflow-x-hidden overflow-y-auto">
           {(mode === "flow" || mode === "quickStep") && View && <View key={`${mode}-${idx}-${cur!.id}-${data.extended}`} />}
@@ -276,6 +383,7 @@ export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppR
                     title={n}
                     sub={sub}
                     onClick={() => {
+                      setQuickFrom("after");
                       setQuickId(k);
                       setMode("quickStep");
                     }}
@@ -285,6 +393,24 @@ export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppR
             </Frame>
           )}
           {mode === "afterDone" && <AfterDone mins={data.after?.mins ?? 20} onDone={() => exit()} />}
+          {mode === "decide" && data.decide && (
+            <Decide
+              key={data.decide.start}
+              start={data.decide.start}
+              reason={reason}
+              promise={promise?.why ?? null}
+              contact={contact}
+              feel={data.decide.feel}
+              onFeel={(f) => upd((x) => ({ ...x, decide: x.decide && { ...x.decide, feel: f } }))}
+              onQuick={(k) => {
+                setQuickFrom("decide");
+                setQuickId(k);
+                setMode("quickStep");
+              }}
+              onBack={(z) => endDecide(z, false)}
+              onMore={(z) => endDecide(z, true)}
+            />
+          )}
         </div>
 
         {earlySheet && (
@@ -330,13 +456,24 @@ export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppR
                   onClick={() => {
                     const k = leave;
                     setLeave(null);
-                    if (k === "better") jump("plan");
-                    if (k === "nothelp") next(true);
+                    if (k === "givein") giveIn();
+                    else if (mode === "flow" && k === "better") jump("plan");
+                    else if (mode === "flow" && k === "nothelp") next(true);
+                    else if (inAfter && k === "nothelp") setMode("quick");
                   }}
                 >
                   {LEAVE[leave].stay}
                 </Pill>
-                <HoldButton glass text="Hold 3 seconds to quit" doneText="Bye for now" ms={3000} onDone={() => exit(({ better: "passed", nothelp: "didnthelp", time: "notnow", givein: null } as const)[leave])} />
+                <HoldButton
+                  glass
+                  text="Hold 3 seconds to quit"
+                  doneText="Bye for now"
+                  ms={3000}
+                  onDone={() => {
+                    if (dr.current.after) upd((x) => ({ ...x, after: x.after && { ...x.after, endedEarly: true } }));
+                    void exit(({ better: "passed", nothelp: "didnthelp", time: "notnow", givein: null } as const)[leave]);
+                  }}
+                />
               </>
             )}
           </DarkSheet>
