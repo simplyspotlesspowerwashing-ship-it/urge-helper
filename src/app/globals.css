@@ -481,5 +481,5 @@ html[data-motion="reduce"] *::after {
   from { transform: scale(1.14) translate3d(2%, 1%, 0); }
   to { transform: scale(1.02) translate3d(0, 0, 0); }
 }
-.reel-drift-a { animation: reel-drift-a 20s ease-out both; }
-.reel-drift-b { animation: reel-drift-b 20s ease-out both; }
+.reel-drift-a { animation: reel-drift-a 12s ease-out both; }
+.reel-drift-b { animation: reel-drift-b 12s ease-out both; }

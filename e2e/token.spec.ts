@@ -87,10 +87,18 @@ test("landing: Try it here runs 60 seconds of picturing 10 years ahead, then off
   const vp = page.viewportSize()!;
   expect(box).toMatchObject({ x: 0, y: 0, width: vp.width, height: vp.height });
   expect(await page.evaluate(() => document.body.style.overflow)).toBe("hidden");
-  await page.clock.runFor(15_500);
+  // Photos change every 10 s on their own clock; prompts every 12 s.
+  await expect(reel.getByText(/Sunrise on Yellowstone Lake/)).toBeVisible();
+  await page.clock.runFor(10_500);
+  await expect(reel.getByText(/Madison River/)).toBeVisible();
+  await expect(tryIt.getByText("It's a good day, 10 years from now. Where do you wake up?")).toBeVisible();
+  await page.clock.runFor(5_000);
   await expect(tryIt.getByText("Who's around you? Picture their faces.")).toBeVisible();
-  await page.clock.runFor(45_000);
+  await page.clock.runFor(35_000);
+  await expect(reel.getByText(/Artemis II/)).toBeVisible();
+  await page.clock.runFor(10_000);
   await expect(tryIt.getByText("That’s who this is for.")).toBeVisible();
+  await expect(reel.getByText(/Artemis II/)).toBeVisible();
   // Close returns to the page; Do it again would restart.
   await reel.getByRole("button", { name: "Close" }).click();
   await expect(reel).toHaveCount(0);

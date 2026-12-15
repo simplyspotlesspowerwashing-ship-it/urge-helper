@@ -1,6 +1,6 @@
 # Try it here: photo credits
 
-All six are US federal government works, in the public domain (no permission or attribution
+All seven are US federal government works, in the public domain (no permission or attribution
 required; credited anyway). Downloaded once, resized to 1280/1920/2560-wide WebP. No other edits.
 
 | File | Photo | Source |
@@ -11,3 +11,4 @@ required; credited anyway). Downloaded once, resized to 1280/1920/2560-wide WebP
 | proud-* | Morning Light on Grand Teton. National Park Service (Grand Teton NP) | https://www.flickr.com/photos/grandtetonnps/40323150280/ (Public Domain Mark) |
 | summit-* | Grand at sunrise. National Park Service (Grand Teton NP) | https://www.flickr.com/photos/grandtetonnps/32834626561/ (Public Domain Mark) |
 | earth-* | An orbital sunrise breaks above the clouds (iss073e0028091), International Space Station, May 11, 2025. NASA | https://images.nasa.gov/details/iss073e0028091 (NASA media, not copyrighted) |
+| earthset-* | A Breathtaking Earthset from Orion (art002e021278), Artemis II lunar flyby, April 6, 2026. NASA | https://images.nasa.gov/details/art002e021278 (NASA media, not copyrighted) |

@@ -19,7 +19,9 @@ import { withBase } from "@/lib/base";
 const SECONDS = FUTURE_SECONDS;
 const PROMPTS = FUTURE_PROMPTS;
 
-/** One photo per prompt, then the closing one. Credits are shown small, like a gallery caption. */
+/** A new photo every PHOTO_SECONDS, independent of the prompts; the last one stays for the end
+ * screen. Credits are shown small, like a gallery caption. */
+const PHOTO_SECONDS = 10;
 const REEL = [
   {
     key: "wake",
@@ -41,6 +43,10 @@ const REEL = [
     key: "summit",
     credit: "The Grand Teton at sunrise · National Park Service",
   },
+  {
+    key: "earthset",
+    credit: "Earth setting behind the Moon, Artemis II · NASA",
+  },
 ] as const;
 const IDLE = {
   key: "night",
@@ -57,6 +63,8 @@ type Stage = "idle" | "running" | "done";
 export function TryIt() {
   const [stage, setStage] = useState<Stage>("idle");
   const [elapsed, setElapsed] = useState(0);
+  // Bumped on each start so the photos remount and their drift starts over.
+  const [run, setRun] = useState(0);
   const started = useRef(0);
   const sectionRef = useRef<HTMLElement>(null);
   const [warm, setWarm] = useState(false);
@@ -118,6 +126,7 @@ export function TryIt() {
   }, [open, close]);
 
   const start = () => {
+    setRun((n) => n + 1);
     setElapsed(0);
     setStage("running");
     setWarm(true);
@@ -135,7 +144,10 @@ export function TryIt() {
     PROMPTS.length - 1,
     Math.floor(elapsed / (SECONDS / PROMPTS.length)),
   );
-  const shown = stage === "done" ? REEL.length - 1 : step;
+  const shown =
+    stage === "done"
+      ? REEL.length - 1
+      : Math.min(REEL.length - 1, Math.floor(elapsed / PHOTO_SECONDS));
   const prompt = PROMPTS[step];
   const left = Math.ceil(SECONDS - elapsed);
 
@@ -210,7 +222,7 @@ export function TryIt() {
           >
             {REEL.map((r, i) => (
               <div
-                key={r.key}
+                key={`${run}-${r.key}`}
                 className="absolute inset-0 transition-opacity duration-[2000ms] ease-out"
                 style={{ opacity: i === shown ? 1 : 0 }}
                 aria-hidden
@@ -221,7 +233,7 @@ export function TryIt() {
                   sizes="(max-aspect-ratio: 3/2) 150vh, 100vw"
                   alt=""
                   decoding="async"
-                  className={`h-full w-full object-cover ${still ? "" : i % 2 ? "reel-drift-b" : "reel-drift-a"}`}
+                  className={`h-full w-full object-cover ${still || i > shown ? "" : i % 2 ? "reel-drift-b" : "reel-drift-a"}`}
                 />
               </div>
             ))}
@@ -233,7 +245,7 @@ export function TryIt() {
             <button
               type="button"
               onClick={close}
-              className="absolute top-4 right-4 z-10 min-h-12 rounded-full bg-black/35 px-5 font-semibold text-white backdrop-blur-sm md:top-6 md:right-6"
+              className="absolute top-4 right-4 z-10 min-h-12 rounded-full bg-white/15 px-5 font-semibold text-white ring-1 ring-white/30 backdrop-blur-sm md:top-6 md:right-6"
             >
               {stage === "done" ? "Close" : "Stop"}
             </button>
