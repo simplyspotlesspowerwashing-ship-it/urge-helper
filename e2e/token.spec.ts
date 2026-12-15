@@ -77,14 +77,29 @@ test("landing: Try it here runs 60 seconds of picturing 10 years ahead, then off
   await page.clock.install();
   await page.goto(u("/"));
   await page.locator("[data-hero-cta]").getByRole("link", { name: "Try it first" }).click();
-  const tryIt = page.locator("[data-try]");
+  const tryIt = page.locator("[data-try], [data-try-reel]");
   await expect(tryIt.getByText(/urge surfing/i)).toHaveCount(0);
   await tryIt.getByRole("button", { name: "Start the 60 seconds" }).click();
   await expect(tryIt.getByText("It's a good day, 10 years from now. Where do you wake up?")).toBeVisible();
+  // It takes the whole window: a photo reel over everything, page scroll locked.
+  const reel = page.locator("[data-try-reel]");
+  const box = await reel.boundingBox();
+  const vp = page.viewportSize()!;
+  expect(box).toMatchObject({ x: 0, y: 0, width: vp.width, height: vp.height });
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe("hidden");
   await page.clock.runFor(15_500);
   await expect(tryIt.getByText("Who's around you? Picture their faces.")).toBeVisible();
   await page.clock.runFor(45_000);
   await expect(tryIt.getByText("That’s who this is for.")).toBeVisible();
+  // Close returns to the page; Do it again would restart.
+  await reel.getByRole("button", { name: "Close" }).click();
+  await expect(reel).toHaveCount(0);
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
+  await tryIt.getByRole("button", { name: "Start the 60 seconds" }).click();
+  await page.keyboard.press("Escape");
+  await expect(reel).toHaveCount(0);
+  await tryIt.getByRole("button", { name: "Start the 60 seconds" }).click();
+  await page.clock.runFor(61_000);
   await tryIt.getByRole("link", { name: "Get started" }).click();
   await expect(page).toHaveURL(/\/onboarding\/?$/);
 });
