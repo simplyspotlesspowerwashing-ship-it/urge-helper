@@ -175,3 +175,6 @@ export function pickReviewSkills(ranked: SkillId[], reviewCount: number): [Skill
   if (second && reviewCount % 5 === 4) return [second, first];
   return [first, second ?? (first === "urgeSurfing" ? "boxBreathing" : "urgeSurfing")];
 }
+
+/** Skills you sit still for: these practices show a photo band (src/components/photo-backdrop.tsx). */
+export const CALM_SKILLS: ReadonlySet<SkillId> = new Set<SkillId>(["boxBreathing", "bodyScan", "selfCompassion", "urgeSurfing", "valuesCard"]);

@@ -2,11 +2,12 @@
 /**
  * Breathe: straight into box breathing, full screen and dark. In 4, hold 4, out 4, hold 4.
  * A dot traces the square one side per phase while the square swells on the in-breath and
- * settles on the out-breath. Slow, paced breathing calms arousal (Zaccaro et al., 2018).
+ * settles on the out-breath, over a slow public-domain photo reel. Slow, paced breathing calms arousal (Zaccaro et al., 2018).
  */
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui";
+import { PhotoBackdrop } from "@/components/photo-backdrop";
 import { logPractice } from "@/lib/actions";
 import { feedback } from "@/lib/feel";
 
@@ -50,7 +51,8 @@ export default function Breathe() {
 
   if (doneMs != null)
     return (
-      <main id="main" className="mx-auto flex min-h-dvh max-w-[34rem] flex-col items-center justify-center px-6 text-center">
+      <main id="main" className="relative isolate mx-auto flex min-h-dvh max-w-[34rem] flex-col items-center justify-center px-6 text-center">
+        <PhotoBackdrop />
         <p className="font-display text-[2rem] leading-tight">Nicely done.</p>
         <p className="mt-2 text-muted">
           {Math.max(1, Math.round(doneMs / 60000))} {Math.max(1, Math.round(doneMs / 60000)) === 1 ? "minute" : "minutes"} of slow breathing.
@@ -111,7 +113,9 @@ function Session({ onEnd }: { onEnd: (ms: number) => void }) {
   const scale = stage !== "breathe" ? 0.85 : phase === 0 ? 0.85 + 0.15 * f : phase === 1 ? 1 : phase === 2 ? 1 - 0.15 * f : 0.85;
   const left = Math.max(0, Math.ceil((total - ms) / 1000));
   return (
-    <main id="main" className="mx-auto flex min-h-dvh max-w-[34rem] flex-col px-6 pt-4 pb-10" data-breathe={stage}>
+    <main id="main" className="relative isolate mx-auto flex min-h-dvh max-w-[34rem] flex-col px-6 pt-4 pb-10" data-breathe={stage}>
+      {/* A slow photo behind the square, a new one every 30 seconds. */}
+      <PhotoBackdrop every={30} />
       <div className="flex items-center justify-between">
         <span className="text-[0.875rem] text-muted">Box breathing</span>
         <button type="button" className="min-h-12 px-2 font-semibold text-muted" onClick={() => end(stage === "breathe" ? ms : 0)}>

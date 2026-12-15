@@ -87,18 +87,26 @@ test("landing: Try it here runs 60 seconds of picturing 10 years ahead, then off
   const vp = page.viewportSize()!;
   expect(box).toMatchObject({ x: 0, y: 0, width: vp.width, height: vp.height });
   expect(await page.evaluate(() => document.body.style.overflow)).toBe("hidden");
-  // Photos change every 10 s on their own clock; prompts every 12 s.
-  await expect(reel.getByText(/Sunrise on Yellowstone Lake/)).toBeVisible();
+  // Opens on the photo already on the section; after that a new photo every 10 s (prompts every
+  // 12 s), in a shuffled order, never repeating within a run.
+  const caption = reel.locator("p").filter({ hasText: / · (National Park Service|NASA)$/ });
+  await expect(caption).toHaveText(/Northern lights, Glacier/);
+  const seen = [await caption.textContent()];
   await page.clock.runFor(10_500);
-  await expect(reel.getByText(/Madison River/)).toBeVisible();
+  await expect(caption).not.toHaveText(/Northern lights/);
   await expect(tryIt.getByText("It's a good day, 10 years from now. Where do you wake up?")).toBeVisible();
+  seen.push(await caption.textContent());
   await page.clock.runFor(5_000);
   await expect(tryIt.getByText("Who's around you? Picture their faces.")).toBeVisible();
-  await page.clock.runFor(35_000);
-  await expect(reel.getByText(/Artemis II/)).toBeVisible();
+  for (let i = 0; i < 4; i++) {
+    await page.clock.runFor(i === 0 ? 5_000 : 10_000);
+    await expect(caption).not.toHaveText(seen.at(-1)!);
+    seen.push(await caption.textContent());
+  }
+  expect(new Set(seen).size).toBe(6);
   await page.clock.runFor(10_000);
   await expect(tryIt.getByText("That’s who this is for.")).toBeVisible();
-  await expect(reel.getByText(/Artemis II/)).toBeVisible();
+  await expect(caption).toHaveText(seen[5]!);
   // Close returns to the page; Do it again would restart.
   await reel.getByRole("button", { name: "Close" }).click();
   await expect(reel).toHaveCount(0);

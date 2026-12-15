@@ -6,6 +6,8 @@ import type { ModuleNumber } from "@content/types";
 import { IconEye, IconEyeOff, IconStar, IconStarFilled } from "@tabler/icons-react";
 import { BackLink, Button, Card, PageTitle, Screen } from "@/components/ui";
 import { SkillRunner } from "@/components/skill-runner";
+import { PhotoBand } from "@/components/photo-backdrop";
+import { CALM_SKILLS as CALM } from "@/lib/skills";
 import { useAppData } from "@/components/shell";
 import { logPractice } from "@/lib/actions";
 import { updateMeta } from "@/lib/db";
@@ -38,6 +40,7 @@ export default function Tools() {
             Close
           </button>
         </div>
+        {CALM.has(running) && <PhotoBand className="mt-4" />}
         <div className="mt-6">
           <SkillRunner
             id={running}

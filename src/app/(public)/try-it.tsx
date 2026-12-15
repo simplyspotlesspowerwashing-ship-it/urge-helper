@@ -14,7 +14,15 @@ import { LANDING } from "@content/landing";
 import { FUTURE_PROMPTS, FUTURE_SECONDS } from "@content/future";
 import { useClientValue } from "@/lib/hooks";
 import { track } from "@/lib/actions";
-import { withBase } from "@/lib/base";
+import {
+  IDLE_PHOTO,
+  PHOTOS,
+  PHOTO_SIZES,
+  photoSrc,
+  photoSrcSet,
+  shuffled,
+  type Photo,
+} from "@/lib/photos";
 
 const SECONDS = FUTURE_SECONDS;
 const PROMPTS = FUTURE_PROMPTS;
@@ -22,41 +30,13 @@ const PROMPTS = FUTURE_PROMPTS;
 /** A new photo every PHOTO_SECONDS, independent of the prompts; the last one stays for the end
  * screen. Credits are shown small, like a gallery caption. */
 const PHOTO_SECONDS = 10;
-const REEL = [
-  {
-    key: "wake",
-    credit: "Sunrise on Yellowstone Lake · National Park Service",
-  },
-  {
-    key: "people",
-    credit: "Madison River, Yellowstone · National Park Service",
-  },
-  {
-    key: "proud",
-    credit: "Morning light on Grand Teton · National Park Service",
-  },
-  {
-    key: "earth",
-    credit: "Sunrise over the Atlantic from the Space Station · NASA",
-  },
-  {
-    key: "summit",
-    credit: "The Grand Teton at sunrise · National Park Service",
-  },
-  {
-    key: "earthset",
-    credit: "Earth setting behind the Moon, Artemis II · NASA",
-  },
-] as const;
-const IDLE = {
-  key: "night",
-  credit: "Northern lights, Glacier National Park · National Park Service",
-};
-
-const src = (key: string, w: 1280 | 1920 | 2560) =>
-  withBase(`/try/${key}-${w}.webp`);
-const srcSet = (key: string) =>
-  `${src(key, 1280)} 1280w, ${src(key, 1920)} 1920w, ${src(key, 2560)} 2560w`;
+const REEL = PHOTOS;
+const IDLE = IDLE_PHOTO;
+/** Photo slots in one run: the section's own photo first, then the rest in a fresh order. */
+const SLOTS = Math.ceil(FUTURE_SECONDS / PHOTO_SECONDS);
+const runOrder = (): Photo[] => [IDLE, ...shuffled(REEL).slice(0, SLOTS - 1)];
+const src = photoSrc;
+const srcSet = photoSrcSet;
 
 type Stage = "idle" | "running" | "done";
 
@@ -65,6 +45,10 @@ export function TryIt() {
   const [elapsed, setElapsed] = useState(0);
   // Bumped on each start so the photos remount and their drift starts over.
   const [run, setRun] = useState(0);
+  const [order, setOrder] = useState<Photo[]>(() => [
+    IDLE,
+    ...REEL.slice(0, SLOTS - 1),
+  ]);
   const started = useRef(0);
   const sectionRef = useRef<HTMLElement>(null);
   const [warm, setWarm] = useState(false);
@@ -127,6 +111,7 @@ export function TryIt() {
 
   const start = () => {
     setRun((n) => n + 1);
+    setOrder(runOrder());
     setElapsed(0);
     setStage("running");
     setWarm(true);
@@ -146,8 +131,8 @@ export function TryIt() {
   );
   const shown =
     stage === "done"
-      ? REEL.length - 1
-      : Math.min(REEL.length - 1, Math.floor(elapsed / PHOTO_SECONDS));
+      ? order.length - 1
+      : Math.min(order.length - 1, Math.floor(elapsed / PHOTO_SECONDS));
   const prompt = PROMPTS[step];
   const left = Math.ceil(SECONDS - elapsed);
 
@@ -162,7 +147,7 @@ export function TryIt() {
       <img
         src={src(IDLE.key, 1920)}
         srcSet={srcSet(IDLE.key)}
-        sizes="(max-aspect-ratio: 3/2) 150vh, 100vw"
+        sizes={PHOTO_SIZES}
         alt=""
         loading="lazy"
         decoding="async"
@@ -171,6 +156,12 @@ export function TryIt() {
       <div
         className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/35 to-black/10"
         aria-hidden
+      />
+      {/* Soft seam from the hero (pairs with data-hero-seam). Trial: delete both to remove. */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-[#0b1118] to-transparent md:h-56"
+        aria-hidden
+        data-try-seam
       />
 
       <div className="mx-auto w-full max-w-6xl px-5 pt-32 pb-16 md:pb-24">
@@ -203,7 +194,7 @@ export function TryIt() {
               key={r.key}
               src={src(r.key, 1920)}
               srcSet={srcSet(r.key)}
-              sizes="(max-aspect-ratio: 3/2) 150vh, 100vw"
+              sizes={PHOTO_SIZES}
               alt=""
               decoding="async"
             />
@@ -220,7 +211,7 @@ export function TryIt() {
             aria-label="Picture 10 years from now"
             data-try-reel
           >
-            {REEL.map((r, i) => (
+            {order.map((r, i) => (
               <div
                 key={`${run}-${r.key}`}
                 className="absolute inset-0 transition-opacity duration-[2000ms] ease-out"
@@ -230,7 +221,7 @@ export function TryIt() {
                 <img
                   src={src(r.key, 1920)}
                   srcSet={srcSet(r.key)}
-                  sizes="(max-aspect-ratio: 3/2) 150vh, 100vw"
+                  sizes={PHOTO_SIZES}
                   alt=""
                   decoding="async"
                   className={`h-full w-full object-cover ${still || i > shown ? "" : i % 2 ? "reel-drift-b" : "reel-drift-a"}`}
@@ -315,7 +306,7 @@ export function TryIt() {
                 </>
               )}
               <p className="mt-6 text-right text-[0.75rem] text-white/55">
-                {REEL[shown].credit}
+                {order[shown].credit}
               </p>
             </div>
           </div>,

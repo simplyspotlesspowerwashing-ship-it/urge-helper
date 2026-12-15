@@ -5,6 +5,8 @@ import { COPING, READS } from "@content/explore";
 import Link from "next/link";
 import { BackLink, Button, Card, Empty, Screen } from "@/components/ui";
 import { SkillRunner } from "@/components/skill-runner";
+import { PhotoBand } from "@/components/photo-backdrop";
+import { CALM_SKILLS as CALM } from "@/lib/skills";
 import { useAppData } from "@/components/shell";
 import { logPractice } from "@/lib/actions";
 import { matchPlan } from "@/lib/derive";
@@ -41,6 +43,7 @@ export default function ExplorePractice() {
             Close
           </button>
         </div>
+        {CALM.has(c.id) && <PhotoBand className="mt-4" />}
         <div className="mt-6">
           <SkillRunner
             id={c.id}

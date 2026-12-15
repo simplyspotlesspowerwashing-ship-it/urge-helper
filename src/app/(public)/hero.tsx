@@ -89,6 +89,12 @@ export function Hero() {
         style={{ background: "linear-gradient(165deg, #0b302d 0%, #0f4842 48%, #17695d 100%)" }}
         aria-label="Introduction"
       >
+        {/* Soft seam into the Try it photo (pairs with data-try-seam). Trial: delete both to remove. */}
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[#0b1118] md:h-40"
+          aria-hidden
+          data-hero-seam
+        />
         <div className="relative mx-auto grid max-w-6xl items-center gap-y-10 px-5 pt-[104px] md:min-h-[min(100svh,56rem)] md:grid-cols-[1.2fr_1fr] md:gap-x-10 md:pt-[72px]">
           <div className="md:py-16">
             <h1 className="anim-rise text-balance text-[clamp(2.25rem,10.2vw,2.75rem)] leading-[1.02] tracking-[-0.015em] md:text-[2.75rem] lg:text-[3.75rem] xl:text-[4.25rem]" style={{ animationDelay: "200ms" }}>

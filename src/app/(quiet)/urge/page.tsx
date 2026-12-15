@@ -12,6 +12,7 @@ import { Delay, IfThen, ReachOut, ValuesCard } from "@/components/skill-runner";
 import { GuidedMove, PatternGame, Picture, TRIGGERS } from "@/components/urge-steps";
 import { Ring } from "@/components/wave";
 import { WaveCrash } from "@/components/wave-crash";
+import { PhotoBackdrop } from "@/components/photo-backdrop";
 import { useAppData } from "@/components/shell";
 import { saveReview, tagReview } from "@/lib/actions";
 import { matchPlan } from "@/lib/derive";
@@ -134,8 +135,11 @@ export default function Urge() {
   escalations.sort((a, b) => Number(b.id === preferred) - Number(a.id === preferred));
 
   return (
-    <Screen className="flex min-h-dvh flex-col pt-4 pb-10">
+    <Screen className="relative isolate flex min-h-dvh flex-col pt-4 pb-10">
       <WaveCrash />
+      {/* Photos for the calm moments: picturing the future (a new one every 10 s) and the win. */}
+      {(step === "picture" || (step === "extra" && extra === "future")) && <PhotoBackdrop every={10} />}
+      {step === "win" && <PhotoBackdrop />}
       <div className="flex items-center justify-between">
         <span className="text-sm text-muted">{practice ? "Practice run" : ""}</span>
         {step === "win" || step === "hard" ? (
