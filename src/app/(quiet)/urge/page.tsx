@@ -11,6 +11,8 @@ import { useClientValue, useQueryParam } from "@/lib/hooks";
 export default function Urge() {
   const { raw, d } = useAppData();
   const practice = useQueryParam("practice") === "1";
+  // From a check-in: "It's pulling again" goes straight to the re-entry with tonight's plan.
+  const reentry = useQueryParam("back") === "1";
   // Opened by a coin tap: offer the morning check-in as the other way in, if it isn't done.
   const fromCoin = useQueryParam("src") === "coin";
   // Opened past the PIN: the user's own words stay hidden.
@@ -22,7 +24,7 @@ export default function Urge() {
   const extras = (
     <>
       {!practice && (
-        <Link href="/slip" className="block min-h-11 pt-2 text-center text-[0.9375rem] text-white/55 underline underline-offset-4">
+        <Link href="/slipped" className="block min-h-11 pt-2 text-center text-[0.9375rem] text-white/55 underline underline-offset-4">
           I already slipped
         </Link>
       )}
@@ -34,5 +36,5 @@ export default function Urge() {
     </>
   );
 
-  return <UrgeSession raw={raw} practice={practice} locked={locked} home={home} extras={extras} />;
+  return <UrgeSession key={reentry ? "back" : "new"} raw={raw} practice={practice} locked={locked} home={home} extras={extras} reentry={reentry} />;
 }

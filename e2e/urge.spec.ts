@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { holdButton, onboard, rateUrge, skipTo, u } from "./helpers";
+import { holdButton, lockPlan, onboard, rateUrge, skipTo, u } from "./helpers";
 
 const step = (page: Page) => page.locator("[data-urge-session]");
 
@@ -39,23 +39,37 @@ test("urge session: low urge runs the whole path, drops to a win, then the minut
   await skipTo(page, "plan");
   await rateUrge(page, 2);
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("Decide now, not mid-urge.")).toBeVisible();
-  // The trigger picked earlier fills in the if-then.
-  await expect(page.getByRole("button", { name: /bored/i, pressed: true }).first()).toBeVisible();
-  await page.getByRole("button", { name: "Go for a walk" }).click();
-  await holdButton(page, "Hold to finish");
+  // The next few hours, one question a screen, then hold.
+  await expect(page.getByText("Where does the phone go tonight?")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
+  await page.getByRole("button", { name: "Charging outside the bedroom" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("Your own").fill("Fold the laundry");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Text my person" }).click();
+  await holdButton(page, "Hold to lock it in");
   await expect(step(page)).toHaveAttribute("data-step", "finish");
-  await expect(page.locator("[data-drop]")).toContainText("5");
-  await expect(page.locator("[data-drop]")).toContainText("2");
-  await page.getByRole("button", { name: "Next: the 20 minutes after" }).click();
+  await expect(page.getByText("Session done. Now the next few hours.")).toBeVisible();
+  await expect(page.locator("[data-drop]")).toHaveCount(0);
+  await expect(page.locator("[data-tonight]")).toContainText("Charging outside the bedroom");
+  await expect(page.locator("[data-tonight]")).toContainText("Fold the laundry");
+  await expect(page.locator("[data-tonight]")).toContainText("Text my person");
+  await expect(page.locator("[data-checkins]")).toContainText("bedtime");
+  const a = await page.evaluate(() => JSON.parse(localStorage.getItem("uh.session.aftershock")!));
+  expect(a).toMatchObject({ phone: "Charging outside the bedroom", next: "Fold the laundry", back: "Text my person", bed: "23:00", answers: {} });
+  await page.getByRole("button", { name: "Stay with it: the next 20 minutes" }).click();
   await expect(step(page)).toHaveAttribute("data-step", "after");
   await expect(page.locator("[data-after-time]")).toHaveText("20:00");
   await page.clock.fastForward(60_000);
   await expect(page.locator("[data-after-time]")).toHaveText("19:00");
-  // It's coming back: one quick round, and the countdown keeps running.
+  // It's coming back: same plan, one action, and the countdown keeps running.
   await page.getByRole("button", { name: "It’s coming back" }).click();
-  await expect(page.getByText("Quick round. Pick one.")).toBeVisible();
-  await page.getByRole("button", { name: "Back to the countdown" }).click();
+  await expect(step(page)).toHaveAttribute("data-step", "reentry");
+  await expect(page.locator("[data-reentry]")).toContainText("charging outside the bedroom");
+  await expect(page.locator("[data-reentry]")).toContainText("fold the laundry");
+  await page.getByRole("button", { name: "Stand up and move" }).click();
+  await expect(step(page)).toHaveAttribute("data-step", "quickStep");
+  await skipTo(page, "after");
   await page.clock.fastForward(20 * 60_000);
   await expect(page.getByText("You made it through.")).toBeVisible();
   await page.getByRole("button", { name: "Done" }).click();
@@ -66,6 +80,7 @@ test("urge session: low urge runs the whole path, drops to a win, then the minut
   const log = await page.evaluate(() => JSON.parse(localStorage.getItem("uh.session.log") ?? "[]"));
   expect(log).toHaveLength(1);
   expect(log[0]).toMatchObject({ ratingStart: 5, ratingEnd: 2, trigger: "Bored", after: { mins: 20, backs: 1, done: true } });
+  expect(log[0].clear90).toBeUndefined();
 });
 
 test("urge session: a strong urge locks things down first, and leaving takes a 3-second hold", async ({ page }) => {
@@ -123,7 +138,7 @@ test("urge session: still strong at the end runs another round", async ({ page }
   // After two extra rounds, it points to real help instead of another round.
   await expect(page.getByText(/therapist who does CBT or ACT/)).toBeVisible();
   await page.getByRole("button", { name: "I’m good, lock it in" }).click();
-  await holdButton(page, "Hold to finish");
+  await lockPlan(page);
   await expect(step(page)).toHaveAttribute("data-step", "finish");
 });
 
@@ -202,8 +217,12 @@ test("give in: the button is on every screen, and pushes the decision back 10 mi
   await expect(page.getByText("You said: “I want to sleep before midnight”")).toBeVisible();
   await page.clock.fastForward(9_500);
   await expect(page.getByText("You don’t have to argue with it. Just don’t decide yet.")).toBeVisible();
-  await page.getByRole("button", { name: "Worse than now" }).click();
-  await expect(page.getByText("Hold on to that. It’s the part the urge leaves out.")).toBeVisible();
+  // No "how will you feel" question: one action, the rest behind "Something else".
+  await expect(page.getByRole("button", { name: "Worse than now" })).toHaveCount(0);
+  await expect(page.locator("[data-decide-more]")).toHaveCount(0);
+  await page.getByRole("button", { name: "Something else" }).click();
+  await expect(page.locator("[data-decide-more]")).toBeVisible();
+  await expect(page.locator("[data-decide-more]").getByRole("button", { name: /^Walk it off/ })).toHaveCount(0);
   // Something to do while waiting; the timer keeps running and it comes back here.
   await page.getByRole("button", { name: /^Breathe/ }).click();
   await expect(page.getByText("Just breathe with the circle.")).toBeVisible();
@@ -211,10 +230,9 @@ test("give in: the button is on every screen, and pushes the decision back 10 mi
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(step(page)).toHaveAttribute("data-step", "decide");
   await expect(page.locator("[data-decide-time]")).toHaveText(/^8:/);
-  await expect(page.getByRole("button", { name: "Worse than now", pressed: true })).toBeVisible();
   // Give in mid quick round returns to the same timer instead of starting a new one.
   await expect(page.getByRole("button", { name: /^Ride it out/ })).toHaveCount(0);
-  await page.getByRole("button", { name: /^Walk it off/ }).click();
+  await page.getByRole("button", { name: "Walk it off while the timer runs" }).click();
   await giveIn.click();
   await expect(page.locator("[data-decide-time]")).toHaveText(/^8:/);
   // Time's up: rate it; another 10 restarts the timer, back returns to the same step.
@@ -232,9 +250,9 @@ test("give in: the button is on every screen, and pushes the decision back 10 mi
   await skipTo(page, "plan");
   await rateUrge(page, 1);
   await page.getByRole("button", { name: "Continue" }).click();
-  await holdButton(page, "Hold to finish");
+  await lockPlan(page);
   await expect(giveIn).toBeVisible();
-  await page.getByRole("button", { name: /^Next: the/ }).click();
+  await page.getByRole("button", { name: /^Stay with it: the next/ }).click();
   await giveIn.click();
   await page.clock.fastForward(10 * 60_000);
   await rateUrge(page, 1);

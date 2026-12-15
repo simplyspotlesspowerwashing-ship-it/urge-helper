@@ -171,10 +171,10 @@ export const UNIT_1: ProgramDay[] = [
     },
     exercise: {
       kind: "pick",
-      prompt: "What does an urge feel like for you? Pick all that fit.",
-      options: ["Restless or fidgety", "Tight chest or stomach", "Racing thoughts", "Warmth or arousal", "Bored and empty", "A sudden 'just this once' thought", "Hard to focus", "Hard to tell"],
+      prompt: "What usually comes right before an urge for you? Pick all that fit.",
+      options: ["Alone with my phone", "In bed at night", "Bored with nothing planned", "Stressed or wound up", "Tired", "Scrolling social media", "After a rough day", "Hard to tell"],
       multi: true,
-      followUp: "Knowing your early signs lets you act before the urge builds.",
+      followUp: "Those are your early signs. When one shows up, move first, before the urge builds.",
     },
     mission: {
       title: "Move first, once",

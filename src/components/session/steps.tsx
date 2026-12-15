@@ -4,18 +4,15 @@
  * session context (useSession) and calls next() when done. Inner screens (pick, then run) are
  * local state. Citations sit with the content in content/session.ts and in SPEC.md.
  */
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import {
-  FIX,
-  FORWARD,
+  BACK_PICKS,
   HOUR_PICKS,
-  JOURNAL_QS,
   MEANING_PICKS,
+  PHONE_PICKS,
   PLACES,
-  TAGS,
   TALK,
   TEXTS,
-  THEN_DEFAULTS,
   THOUGHTS,
   TRIGGERS,
   TRUTH,
@@ -30,12 +27,13 @@ import { Voice } from "./audio";
 import { Blocks } from "./blocks";
 import { Figure, PROGRAMS, type Interval } from "./figure";
 import { Chips, Dial, HoldButton, Pill, PromptCycle, RowButton, fmt, useSeconds } from "./kit";
-import { useSession } from "./context";
+import { SessionCtx, useSession } from "./context";
 
 /** Title, sub, body and buttons, revealed in order. Skip and "I'm OK now" go underneath. */
 export function Frame({ title, sub, children, actions, skip = true, early, photo }: { title?: string; sub?: React.ReactNode; children?: React.ReactNode; actions?: React.ReactNode; skip?: boolean; early?: boolean; photo?: boolean }) {
-  const s = useSession();
-  const showEarly = early ?? s.canEndEarly;
+  // Also used outside a session (the after-a-slip flow): no Skip or "I'm OK now" there.
+  const s = useContext(SessionCtx);
+  const showEarly = !!s && (early ?? s.canEndEarly);
   const head = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     head.current?.focus({ preventScroll: true });
@@ -51,7 +49,7 @@ export function Frame({ title, sub, children, actions, skip = true, early, photo
       {sub && <p className="max-w-[36ch] text-base leading-relaxed text-white/60">{sub}</p>}
       <div className="flex min-h-0 flex-1 flex-col gap-4">{children}</div>
       {actions && <div className="flex w-full flex-col gap-2">{actions}</div>}
-      {(skip || showEarly) && (
+      {s && (skip || showEarly) && (
         <div className="flex justify-center gap-2">
           {skip && (
             <button type="button" className="min-h-11 px-3 text-[0.9375rem] text-white/55 hover:text-white" onClick={() => s.next(true)}>
@@ -69,7 +67,6 @@ export function Frame({ title, sub, children, actions, skip = true, early, photo
   );
 }
 
-const Lab = ({ children }: { children: React.ReactNode }) => <p className="text-sm font-semibold text-white/60">{children}</p>;
 const Center = ({ children }: { children: React.ReactNode }) => <div className="grid min-h-[200px] flex-1 place-items-center">{children}</div>;
 const Prompt = ({ children }: { children: React.ReactNode }) => <p className="max-w-[18ch] text-center text-[clamp(26px,7vw,36px)] leading-[1.15] tracking-[-0.03em]">{children}</p>;
 
@@ -323,26 +320,6 @@ export function Meaning() {
     <Frame title="Now think about what matters." sub="Pick one, then hold it in your mind for a moment." actions={<Pill disabled={!v[0]} onClick={() => setRun(v[0] as (typeof MEANING_PICKS)[number])}>Start</Pill>}>
       {s.reason && <p className="text-[clamp(22px,6vw,30px)] leading-snug tracking-[-0.03em]">&ldquo;{s.reason}&rdquo;</p>}
       <Chips items={MEANING_PICKS} value={v} onChange={setV} />
-    </Frame>
-  );
-}
-
-/* ---------- think it through ---------- */
-export function Forward() {
-  const s = useSession();
-  const [run, setRun] = useState(false);
-  const [end, setEnd] = useState(false);
-  if (run)
-    return (
-      <Frame skip={false} photo actions={end ? <Pill onClick={() => s.next()}>Continue</Pill> : undefined}>
-        <PromptCycle lines={FORWARD} per={9} onEnd={() => setEnd(true)} />
-      </Frame>
-    );
-  return (
-    <Frame title="Think it through." sub="A few quick questions about what comes after. Don’t picture the urge itself. Just think about how you’d feel later." actions={<Pill onClick={() => setRun(true)}>Start</Pill>}>
-      <Center>
-        <Prompt>The urge only talks about right now. This is about the rest of your night.</Prompt>
-      </Center>
     </Frame>
   );
 }
@@ -759,117 +736,42 @@ export function PictureStep() {
   );
 }
 
-/* ---------- write it out ---------- */
-export function Journal() {
-  const s = useSession();
-  const [tags, setTags] = useState<string[]>([]);
-  const [mode, setMode] = useState<"pick" | "type" | "pen">("pick");
-  const [text, setText] = useState("");
-  const [copied, setCopied] = useState<number | null>(null);
-  const sec = useSeconds(mode === "pen");
-  const save = async (m: "typed" | "notebook") => {
-    s.setTags(tags);
-    await s.saveJournal(text, tags, m);
-    s.next();
-  };
-  if (mode === "type")
-    return (
-      <Frame title="Write it out." actions={<Pill onClick={() => save("typed")}>Save entry</Pill>}>
-        <p className="text-white/60">{JOURNAL_QS.join(" ")}</p>
-        <textarea autoFocus className="min-h-[180px] w-full rounded-2xl bg-white/[0.08] px-4 py-3.5 text-base text-white outline-none placeholder:text-white/40" rows={8} maxLength={3000} placeholder="Start anywhere." value={text} onChange={(e) => setText(e.target.value)} aria-label="Journal entry" />
-        <p className="text-sm text-white/50">Saved to your journal in this app.</p>
-      </Frame>
-    );
-  if (mode === "pen")
-    return (
-      <Frame title="Grab your notebook." sub="Write your answers on paper. Take as long as you need." actions={<Pill onClick={() => save("notebook")}>I wrote it</Pill>}>
-        <ol className="list-decimal space-y-2 pl-5 text-[1.0625rem] leading-snug">
-          {JOURNAL_QS.map((q) => (
-            <li key={q}>{q}</li>
-          ))}
-        </ol>
-        <p className="mt-auto text-center text-sm text-white/50 tabular-nums">{sec < 90 ? fmt(90 - sec) : "Take your time."}</p>
-      </Frame>
-    );
-  return (
-    <Frame
-      title="Write it out."
-      sub="Now that it’s eased a little, get it on the page. Writing it down is how you start to see your own patterns."
-      actions={
-        <>
-          <Pill onClick={() => setMode("type")}>Type it here</Pill>
-          <Pill glass onClick={() => setMode("pen")}>
-            I&rsquo;ll use my notebook
-          </Pill>
-        </>
-      }
-    >
-      <Chips items={TAGS} value={tags} onChange={setTags} multi label="What was going on" />
-      {tags.filter((t) => FIX[t]).map((t) => (
-        <p key={t} className="text-[0.9375rem] leading-snug">
-          <b className="font-semibold">{t}.</b> {FIX[t]}
-        </p>
-      ))}
-      {tags.includes("Lonely") &&
-        TEXTS.map((t, i) => (
-          <div key={t} className="flex items-center gap-2.5 rounded-2xl bg-white/[0.08] px-4 py-2.5">
-            <p className="flex-1 text-[0.9375rem]">{t}</p>
-            <button
-              type="button"
-              className="min-h-10 rounded-full bg-white/[0.1] px-3 text-sm"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(t);
-                  setCopied(i);
-                } catch {
-                  /* clipboard blocked */
-                }
-              }}
-            >
-              {copied === i ? "Copied" : "Copy"}
-            </button>
-          </div>
-        ))}
-      <ol className="mt-1 list-decimal space-y-1.5 pl-5 text-white/80">
-        {JOURNAL_QS.map((q) => (
-          <li key={q}>{q}</li>
-        ))}
-      </ol>
-    </Frame>
-  );
-}
-
 /* ---------- where's it at now, then the if-then plan ---------- */
 export function Plan() {
   const s = useSession();
   const [v, setV] = useState<number | null>(null);
-  const [page, setPage] = useState<"rate" | "still" | "lock">("rate");
-  const tr = TRIGGERS.find((t) => t.k === s.trigger);
+  const [page, setPage] = useState<"rate" | "still" | "phone" | "next" | "back">("rate");
+  const [phone, setPhone] = useState<string[]>([]);
   const [hour, setHour] = useState<string[]>([]);
   const [own, setOwn] = useState("");
-  const [iff, setIff] = useState<string[]>(tr ? [tr.iff] : []);
-  const [then, setThen] = useState<string[]>(tr ? [tr.then] : []);
+  const [back, setBack] = useState<string[]>([]);
   const more = s.canExtend;
-  if (page === "lock") {
-    const thens = [...new Set([tr?.then, ...THEN_DEFAULTS].filter(Boolean) as string[])];
+  // The next few hours, one question per screen: the risk is the evening, not just this urge.
+  if (page === "phone")
     return (
-      <Frame
-        title="Decide now, not mid-urge."
-        sub="Make the call while you’re clear-headed. Future you will thank you."
-        skip={false}
-        early={false}
-        actions={<HoldButton text="Hold to finish" onDone={() => s.finishPlan({ hour: own.trim() || hour[0] || "", iff: iff[0] || "", then: then[0] || "" })} />}
-      >
-        <Lab>When this ends and the phone’s still in my hand, I’ll</Lab>
-        <Chips items={HOUR_PICKS} value={hour} onChange={setHour} />
-        <input className="w-full rounded-2xl bg-white/[0.08] px-4 py-3.5 text-base text-white outline-none placeholder:text-white/40" placeholder="Or write your own" maxLength={60} value={own} onChange={(e) => setOwn(e.target.value)} aria-label="Your own" />
-        <Lab>Next time, if I’m</Lab>
-        <Chips items={TRIGGERS.map((t) => t.iff)} value={iff} onChange={setIff} />
-        <Lab>then I’ll</Lab>
-        <Chips items={thens} value={then} onChange={setThen} />
+      <Frame title="Where does the phone go tonight?" sub="For the next few hours. Distance does what willpower can’t." skip={false} early={false} actions={<Pill disabled={!phone[0]} onClick={() => setPage("next")}>Continue</Pill>}>
+        <Chips items={PHONE_PICKS} value={phone} onChange={setPhone} label="Where the phone goes" />
       </Frame>
     );
-  }
+  if (page === "next")
+    return (
+      <Frame title="What are you doing next?" sub="Pick it now, so you don’t have to decide with the phone in your hand." skip={false} early={false} actions={<Pill disabled={!own.trim() && !hour[0]} onClick={() => setPage("back")}>Continue</Pill>}>
+        <Chips items={HOUR_PICKS} value={hour} onChange={setHour} label="What you’re doing next" />
+        <input className="w-full rounded-2xl bg-white/[0.08] px-4 py-3.5 text-base text-white outline-none placeholder:text-white/40" placeholder="Or write your own" maxLength={60} value={own} onChange={(e) => setOwn(e.target.value)} aria-label="Your own" />
+      </Frame>
+    );
+  if (page === "back")
+    return (
+      <Frame
+        title="If it comes back tonight, you’ll…"
+        sub="Decided now, while you’re clear-headed."
+        skip={false}
+        early={false}
+        actions={<HoldButton text="Hold to lock it in" onDone={() => s.finishPlan({ phone: phone[0] || "", hour: own.trim() || hour[0] || "", back: back[0] || "" })} />}
+      >
+        <Chips items={BACK_PICKS} value={back} onChange={setBack} label="If it comes back" />
+      </Frame>
+    );
   if (page === "still")
     return (
       <Frame
@@ -880,7 +782,7 @@ export function Plan() {
         actions={
           <>
             <Pill onClick={s.keepGoing}>Keep going</Pill>
-            <Pill glass onClick={() => setPage("lock")}>
+            <Pill glass onClick={() => setPage("phone")}>
               I&rsquo;m good, lock it in
             </Pill>
           </>
@@ -898,7 +800,7 @@ export function Plan() {
             disabled={v == null}
             onClick={() => {
               s.setEnd(v!);
-              setPage(v! < 4 ? "lock" : "still");
+              setPage(v! < 4 ? "phone" : "still");
             }}
           >
             Continue
@@ -927,7 +829,6 @@ export const STEP_VIEWS = {
   why: Why,
   reach: Reach,
   meaning: Meaning,
-  forward: Forward,
   walk: Walk,
   lock: Lock,
   hold: Hold,
@@ -936,7 +837,6 @@ export const STEP_VIEWS = {
   blocks: BlocksStep,
   picture: PictureStep,
   move: Move,
-  journal: Journal,
   plan: Plan,
 } as const;
 

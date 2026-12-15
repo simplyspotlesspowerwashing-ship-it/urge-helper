@@ -1,21 +1,23 @@
 "use client";
 /**
  * The Urge session (ported from the first Urge Helper site): rate it, step away, name what led
- * here and the excuses the urge is making, move, two steps picked by the trigger, think it
- * through, what matters, write it out, lock down access, rate again and decide an
- * if-then plan. Still strong at the end: more rounds. Then the minutes after, when slips cluster.
+ * here and the excuses the urge is making, move, two steps picked by the trigger, what matters,
+ * lock down access, rate again, then lock in the next few hours (where the phone goes, what's
+ * next, what to do if it comes back). Still strong at the end: more rounds. Then the minutes
+ * after, and check-ins at +30, +90 minutes and bedtime (aftershock-check.tsx), because the risk
+ * is the evening, not the one urge. Success is measured by behavior (clear at +90), not a rating.
  * Leaving mid-session asks why first, and quitting takes a 3-second hold. "I'm about to give in"
  * is on every screen and pushes the decision back 10 minutes. The session saves its place, so
  * leaving to turn on a blocker and coming back picks up on the same step.
  */
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { LEAVE, QUICK, TRIGGERS, type LeaveKey, type StepId, type TriggerKey } from "@content/session";
-import { addJournal, saveReview, savePlan, tagReview } from "@/lib/actions";
+import { LEAVE, QUICK, STEP_INFO, TRIGGERS, type LeaveKey, type StepId, type TriggerKey } from "@content/session";
+import { saveReview, tagReview } from "@/lib/actions";
 import { appDay } from "@/lib/appday";
 import { commitmentFinished, promiseLines } from "@/lib/commitment";
 import { EXTRA, buildSteps, canEndEarly, extend, stepOf, type Step } from "@/lib/session-path";
-import { restorable, store, topTags, type SessionLog } from "@/lib/session-store";
+import { checkTimes, restorable, store, type Aftershock, type SessionLog } from "@/lib/session-store";
 import type { Raw as AppRaw } from "@/lib/derive";
 import { Music, Voice, setSound } from "./audio";
 import { SessionCtx, type SessionApi } from "./context";
@@ -23,9 +25,9 @@ import { Decide } from "./decide";
 import { DarkSheet, HoldButton, Pill, RowButton, fmt } from "./kit";
 import { Frame, STEP_VIEWS } from "./steps";
 
-type Mode = "flow" | "finish" | "after" | "afterDone" | "quick" | "quickStep" | "decide";
+type Mode = "flow" | "finish" | "after" | "afterDone" | "quick" | "quickStep" | "decide" | "reentry";
 /** Where "I'm about to give in" returns to. */
-type Back = "flow" | "finish" | "after" | "afterDone";
+type Back = "flow" | "finish" | "after" | "afterDone" | "reentry";
 
 interface Data {
   start: number;
@@ -37,11 +39,12 @@ interface Data {
   skipped: string[];
   extended: number;
   early: boolean;
-  plan: { hour: string; iff: string; then: string } | null;
+  /** The next few hours. (Older saved sessions have iff/then instead of phone/back.) */
+  plan: { hour: string; phone?: string; back?: string } | null;
   after: { start: number; mins: number; backs: number; said: number[]; done?: boolean; endedEarly?: boolean } | null;
   /** The 10-minute delay in progress. */
-  decide: { start: number; from: Back; feel: string | null } | null;
-  decides: { at: number; feel: string | null; z: number | null; more: boolean }[];
+  decide: { start: number; from: Back } | null;
+  decides: { at: number; z: number | null; more: boolean }[];
 }
 
 interface Live {
@@ -62,18 +65,31 @@ function readLive(practice: boolean): Live | null {
   const l = store.live();
   if (!restorable(l, practice, Date.now())) return null;
   const x = l as Live;
+  // Steps that were since removed (surf, journal, forward) are dropped from a saved session.
+  const keep = x.steps.filter((st) => st.id in STEP_INFO);
+  const idx = Math.min(x.steps.slice(0, x.idx).filter((st) => st.id in STEP_INFO).length, keep.length - 1);
+  if (!keep.length) return null;
   // A quick round restarts from its menu; the review was already saved once past the plan.
   let mode: Mode = x.mode === "quickStep" ? x.quickFrom : x.mode;
   if (mode === "decide" && !x.data.decide) mode = "flow";
   if (mode === "after" && !x.data.after) mode = "finish";
   const past = mode !== "flow" && !(mode === "decide" && x.data.decide?.from === "flow");
-  return { ...x, mode, data: { ...fresh(), ...x.data }, saved: x.saved || past };
+  return { ...x, steps: keep, idx, mode, data: { ...fresh(), ...x.data }, saved: x.saved || past };
 }
 
-export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppRaw; practice: boolean; locked: boolean; home: string; extras: React.ReactNode }) {
+/** "It's pulling again" from a check-in: straight to the 2-minute re-entry with tonight's plan. */
+function reentryBoot(): Live | null {
+  const a = store.aftershock();
+  if (!a) return null;
+  const now = Date.now();
+  const data: Data = { ...fresh(), plan: { hour: a.next, phone: a.phone, back: a.back }, after: { start: now, mins: store.afterMins(), backs: 1, said: [] } };
+  return { v: 1, at: now, practice: false, steps: buildSteps(null, null, false), idx: 0, mode: "reentry", quickFrom: "after", data, saved: true };
+}
+
+export function UrgeSession({ raw, practice, locked, home, extras, reentry = false }: { raw: AppRaw; practice: boolean; locked: boolean; home: string; extras: React.ReactNode; reentry?: boolean }) {
   const router = useRouter();
-  const [boot] = useState(() => readLive(practice));
-  const [restored, setRestored] = useState(!!boot);
+  const [boot] = useState(() => (reentry && !practice ? reentryBoot() : null) ?? readLive(practice));
+  const [restored, setRestored] = useState(!!boot && boot.mode !== "reentry");
   const [blocked] = useState(() => store.blocked());
   const [steps, setSteps] = useState<Step[]>(() => boot?.steps ?? buildSteps(null, null, false));
   const [idx, setIdx] = useState(boot?.idx ?? 0);
@@ -98,7 +114,7 @@ export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppR
 
   // Save the place on every change, once there's something to come back to.
   useEffect(() => {
-    if (closed.current || (data.ratingStart == null && !data.decide)) return;
+    if (closed.current || (data.ratingStart == null && !data.decide && !data.after)) return;
     const live: Live = { v: 1, at: Date.now(), practice, steps, idx, mode, quickFrom, data, saved: saved.current };
     store.setLive(live);
   }, [steps, idx, mode, quickFrom, data, practice]);
@@ -148,11 +164,18 @@ export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppR
     setMode("finish");
     const a = s.ratingStart;
     const z = s.ratingEnd;
-    store.save(log());
-    Voice.say(a != null && z != null && z < a ? `From ${a} to ${z}. You got through it.` : "You stayed with it. That counts.");
+    const l = log();
+    store.save(l);
+    // The check-ins at +30, +90 and bedtime run from here (aftershock-check.tsx).
+    if (!practice && s.plan) {
+      const sh: Aftershock = { sid: s.start, start: l.end!, phone: s.plan.phone ?? "", next: s.plan.hour, back: s.plan.back ?? "", bed: store.bedtime(), answers: {} };
+      store.setAftershock(sh);
+    }
+    Voice.say("Session done. Now the next few hours.");
     if (!saved.current) {
       saved.current = true;
-      const id = await saveReview({ practice, rating1: a, rating2: z, rating3: null, skill: s.done.includes("move") ? "move" : null, skill2: null, outcome: a != null && z != null && z < a ? "win" : "help", exitTap: null });
+      // A finished session is the win; whether it held is asked at +90 minutes, not read off a rating.
+      const id = await saveReview({ practice, rating1: a, rating2: z, rating3: null, skill: s.done.includes("move") ? "move" : null, skill2: null, outcome: "win", exitTap: null });
       const tr = TRIGGERS.find((t) => t.k === s.trigger);
       if (tr && id) await tagReview(id, tr.t);
     }
@@ -193,13 +216,13 @@ export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppR
     }
     const from: Back = mode === "quick" || mode === "quickStep" ? "after" : mode;
     setQuickId(null);
-    upd((x) => ({ ...x, decide: { start: Date.now(), from, feel: null } }));
+    upd((x) => ({ ...x, decide: { start: Date.now(), from } }));
     setMode("decide");
   };
   const endDecide = (z: number | null, more: boolean) => {
     const d = dr.current.decide;
     if (!d) return;
-    upd((x) => ({ ...x, decides: [...x.decides, { at: d.start, feel: d.feel, z, more }], decide: more ? { start: Date.now(), from: d.from, feel: d.feel } : null }));
+    upd((x) => ({ ...x, decides: [...x.decides, { at: d.start, z, more }], decide: more ? { start: Date.now(), from: d.from } : null }));
     if (!more) setMode(d.from);
   };
   const startOver = () => {
@@ -252,20 +275,9 @@ export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppR
       upd((x) => ({ ...x, trigger: k }));
       rebuild(k, dr.current.ratingStart);
     },
-    setTags: (t) => upd((x) => ({ ...x, tags: t })),
     setBlocked: () => store.setBlocked(),
-    saveJournal: async (text, tags, m) => {
-      if (practice) return;
-      const s = dr.current;
-      const tr = TRIGGERS.find((t) => t.k === s.trigger);
-      const meta = [`Urge session${s.ratingStart != null ? `, urge ${s.ratingStart}/10` : ""}`, tr ? `set off by: ${tr.t.toLowerCase()}` : "", tags.length ? `going on: ${tags.join(", ").toLowerCase()}` : "", m === "notebook" ? "written in my notebook" : ""]
-        .filter(Boolean)
-        .join(" · ");
-      await addJournal(text.trim() ? `${text.trim()}\n\n${meta}` : meta, null);
-    },
     finishPlan: (p) => {
       upd((x) => ({ ...x, plan: p }));
-      if (p.iff && p.then && !practice) void savePlan({ ifText: p.iff, thenText: p.then, source: "user", tags: dr.current.trigger ? [dr.current.trigger] : [] });
       next();
     },
     stepIndex: (id) => steps.findIndex((s) => s.id === id),
@@ -278,10 +290,10 @@ export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppR
   const cur = mode === "quickStep" && quickId ? stepOf(quickId) : steps[idx];
   const View = cur ? STEP_VIEWS[cur.id] : null;
   const label =
-    mode === "decide" ? "Decide in 10 minutes" : mode === "finish" ? "Complete" : mode === "after" || mode === "quick" ? `The next ${data.after?.mins ?? 20} minutes` : mode === "afterDone" ? "Done" : cur ? `${cur.label} · ${cur.est}` : "";
+    mode === "decide" ? "Decide in 10 minutes" : mode === "reentry" ? "Back in" : mode === "finish" ? "Tonight’s plan" : mode === "after" || mode === "quick" ? `The next ${data.after?.mins ?? 20} minutes` : mode === "afterDone" ? "Done" : cur ? `${cur.label} · ${cur.est}` : "";
   const flowish = mode === "flow" || (mode === "decide" && data.decide?.from === "flow");
   const filled = flowish ? idx : steps.length;
-  const inAfter = mode === "after" || mode === "quick" || mode === "quickStep" || (mode === "decide" && data.decide?.from === "after");
+  const inAfter = mode === "after" || mode === "quick" || mode === "quickStep" || mode === "reentry" || (mode === "decide" && (data.decide?.from === "after" || data.decide?.from === "reentry"));
 
   return (
     <SessionCtx.Provider value={api}>
@@ -315,7 +327,7 @@ export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppR
             className="grid h-10 w-10 place-items-center rounded-full text-white/70 hover:text-white"
             onClick={() => {
               if (mode === "finish" || mode === "afterDone") return void exit();
-              if (dr.current.ratingStart == null) {
+              if (dr.current.ratingStart == null && !dr.current.after) {
                 closed.current = true;
                 store.clearLive();
                 return router.push(home);
@@ -351,17 +363,29 @@ export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppR
 
         <div className="relative mx-auto flex w-full max-w-[560px] flex-1 flex-col overflow-x-hidden overflow-y-auto">
           {(mode === "flow" || mode === "quickStep") && View && <View key={`${mode}-${idx}-${cur!.id}-${data.extended}`} />}
-          {mode === "finish" && <Finish d={data} mins={mins} onAfter={startAfter} onDone={() => exit()} />}
+          {mode === "finish" && <Finish d={data} practice={practice} onAfter={startAfter} onDone={() => exit()} />}
+          {mode === "reentry" && (
+            <Reentry
+              plan={data.plan}
+              onMove={() => {
+                setQuickFrom("after");
+                setQuickId("move");
+                setMode("quickStep");
+              }}
+              onOther={() => setMode("quick")}
+            />
+          )}
           {mode === "after" && data.after && (
             <After
               after={data.after}
               plan={data.plan?.hour ?? ""}
+              phone={data.plan?.phone ?? ""}
               back={afterBack}
               onSaid={(m) => upd((x) => ({ ...x, after: x.after && { ...x.after, said: [...x.after.said, m] } }))}
               onBack={() => {
                 setAfterBack(true);
                 upd((x) => ({ ...x, after: x.after && { ...x.after, backs: x.after.backs + 1 } }));
-                setMode("quick");
+                setMode("reentry");
               }}
               onEnd={() => {
                 upd((x) => ({ ...x, after: x.after && { ...x.after, endedEarly: true } }));
@@ -400,8 +424,6 @@ export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppR
               reason={reason}
               promise={promise?.why ?? null}
               contact={contact}
-              feel={data.decide.feel}
-              onFeel={(f) => upd((x) => ({ ...x, decide: x.decide && { ...x.decide, feel: f } }))}
               onQuick={(k) => {
                 setQuickFrom("decide");
                 setQuickId(k);
@@ -483,57 +505,66 @@ export function UrgeSession({ raw, practice, locked, home, extras }: { raw: AppR
   );
 }
 
-function Finish({ d, mins, onAfter, onDone }: { d: Data; mins: number; onAfter: () => void; onDone: () => void }) {
-  const a = d.ratingStart;
-  const z = d.ratingEnd;
-  const won = a != null && z != null && z < a;
-  const all = store.log();
+const clock = (t: number) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+/**
+ * The end of the session is not the end of the risk. No "from 8 to 2": a lower rating isn't the
+ * goal. The screen shows tonight's plan and when the check-ins come, and bedtime can be changed.
+ */
+function Finish({ d, practice, onAfter, onDone }: { d: Data; practice: boolean; onAfter: () => void; onDone: () => void }) {
+  const [bed, setBed] = useState(() => store.bedtime());
+  const [end] = useState(() => Date.now());
+  const all = store.log().filter((s) => !s.practice && s.end);
   const today = new Date().toDateString();
-  const n = all.filter((s) => !s.practice && new Date(s.start).toDateString() === today).length;
-  const top = topTags(all);
+  const n = all.filter((s) => new Date(s.start).toDateString() === today).length;
+  const clear = all.filter((s) => s.clear90).length;
+  const t = checkTimes({ sid: 0, start: end, phone: "", next: "", back: "", bed, answers: {} });
+  const p = d.plan;
+  const rows = p ? ([["Phone", p.phone], ["Next", p.hour], ["If it comes back", p.back]] as const).filter(([, v]) => v) : [];
   return (
-    <Frame title={won ? "You got through it." : "You stayed with it."} skip={false} early={false} photo actions={
+    <Frame title="Session done. Now the next few hours." sub="This is where it’s won or lost: alone, later, with the phone. Here’s tonight’s plan." skip={false} early={false} photo actions={
       <>
-        <Pill onClick={onAfter}>Next: the {store.afterMins()} minutes after</Pill>
+        <Pill onClick={onAfter}>Stay with it: the next {store.afterMins()} minutes</Pill>
         <Pill glass onClick={onDone}>
           I&rsquo;m done for now
         </Pill>
       </>
     }>
-      {a != null && z != null && (
-        <div className="flex items-center justify-center gap-4 py-2" data-drop>
-          <span className="text-[clamp(96px,30vw,150px)] leading-[0.9] font-light tracking-[-0.06em] text-white/25 tabular-nums">{a}</span>
-          <i className="text-[22px] text-white/50 not-italic">→</i>
-          <span className="text-[clamp(96px,30vw,150px)] leading-[0.9] font-light tracking-[-0.06em] tabular-nums">{z}</span>
+      {rows.length > 0 && (
+        <dl className="flex flex-col gap-2 rounded-2xl bg-white/[0.08] px-4 py-3.5" data-tonight>
+          {rows.map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-4">
+              <dt className="text-white/55">{k}</dt>
+              <dd className="text-right font-medium">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {!practice && (
+        <div className="flex flex-col gap-2 leading-relaxed" data-checkins>
+          <p>
+            Check-ins at <b>{clock(t.c30)}</b>, <b>{clock(t.c90)}</b> and bedtime. One tap each.
+          </p>
+          <label className="flex items-center justify-between gap-3 text-white/70">
+            Bedtime tonight
+            <input
+              type="time"
+              className="rounded-xl bg-white/[0.1] px-3 py-2 text-white"
+              value={bed}
+              onChange={(e) => {
+                if (!e.target.value) return;
+                setBed(e.target.value);
+                store.setBedtime(e.target.value);
+                const a = store.aftershock();
+                if (a && a.sid === d.start) store.setAftershock({ ...a, bed: e.target.value });
+              }}
+            />
+          </label>
         </div>
       )}
-      <div className="flex justify-center gap-6 text-center">
-        {[
-          [mins, "minutes"],
-          [d.done.length, "steps"],
-          [all.filter((s) => !s.practice).length, "total"],
-        ].map(([v, l]) => (
-          <div key={l}>
-            <b className="block text-[22px] font-normal tabular-nums">{v}</b>
-            <span className="text-xs tracking-wide text-white/50 uppercase">{l}</span>
-          </div>
-        ))}
-      </div>
-      {d.plan?.iff && d.plan.then && (
-        <p className="text-center leading-relaxed">
-          If I&rsquo;m {d.plan.iff.toLowerCase()}, I&rsquo;ll {d.plan.then.toLowerCase()}.
-        </p>
-      )}
-      {top.length > 0 && (
-        <p className="text-center leading-relaxed">
-          Something to notice: <b>{top[0].toLowerCase()}</b>
-          {top[1] && (
-            <>
-              {" "}
-              and <b>{top[1].toLowerCase()}</b>
-            </>
-          )}{" "}
-          keep coming up.
+      {all.length > 1 && (
+        <p className="text-center text-white/60">
+          {all.length} sessions so far{clear ? `, ${clear} still clear 90 minutes later` : ""}.
         </p>
       )}
       {n >= 3 && (
@@ -545,13 +576,42 @@ function Finish({ d, mins, onAfter, onDone }: { d: Data; mins: number; onAfter: 
   );
 }
 
+/** It's coming back: same plan, one action (move), then back to the countdown. */
+function Reentry({ plan, onMove, onOther }: { plan: Data["plan"]; onMove: () => void; onOther: () => void }) {
+  useEffect(() => {
+    Voice.say("It’s back. Same plan. Stand up first.");
+  }, []);
+  return (
+    <Frame
+      title="It’s back. Same plan."
+      sub="No need to start over. Move first, then back to the countdown."
+      skip={false}
+      early={false}
+      actions={
+        <>
+          <Pill onClick={onMove}>Stand up and move</Pill>
+          <Pill glass onClick={onOther}>
+            Something else
+          </Pill>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-3 text-[clamp(22px,6vw,28px)] leading-snug tracking-[-0.02em]" data-reentry>
+        {plan?.phone && <p>Phone: {plan.phone.toLowerCase()}.</p>}
+        {plan?.hour && <p>Next: {plan.hour.toLowerCase()}.</p>}
+        {!plan?.phone && !plan?.hour && <p>Change rooms. Phone out of reach.</p>}
+      </div>
+    </Frame>
+  );
+}
+
 /**
  * The minutes after. Slips cluster right after a session ends: the urge has eased but isn't
  * gone, and they're alone with the phone. Self-control mostly works by avoiding temptation,
  * not resisting it (Milyavskaya & Inzlicht 2017; Duckworth et al. 2016), so the session stays
  * open, checks in every 5 minutes, and one tap starts a quick round.
  */
-function After({ after: A, plan, back, onSaid, onBack, onEnd, onDone }: { after: NonNullable<Data["after"]>; plan: string; back: boolean; onSaid: (m: number) => void; onBack: () => void; onEnd: () => void; onDone: () => void }) {
+function After({ after: A, plan, phone, back, onSaid, onBack, onEnd, onDone }: { after: NonNullable<Data["after"]>; plan: string; phone: string; back: boolean; onSaid: (m: number) => void; onBack: () => void; onEnd: () => void; onDone: () => void }) {
   const total = A.mins * 60;
   const [now, setNow] = useState(() => Date.now());
   const [noteUntil, setNoteUntil] = useState(0);
@@ -594,7 +654,13 @@ function After({ after: A, plan, back, onSaid, onBack, onEnd, onDone }: { after:
           Right after an urge eases is when it most often sneaks back. Keep this open.{" "}
           {plan ? (
             <>
-              Your plan: <b className="text-white">{plan.toLowerCase()}</b>.
+              Your plan: <b className="text-white">{plan.toLowerCase()}</b>
+              {phone && (
+                <>
+                  , phone <b className="text-white">{phone.toLowerCase()}</b>
+                </>
+              )}
+              .
             </>
           ) : (
             "Do something with your hands, away from where you were."
@@ -633,7 +699,7 @@ function AfterDone({ mins, onDone }: { mins: number; onDone: () => void }) {
   useEffect(() => {
     Voice.say("That’s it. The hardest part is behind you.");
   }, []);
-  return <Frame title="You made it through." sub={`${mins} minutes past the session, and you held on. The riskiest stretch is behind you.`} skip={false} early={false} photo actions={<Pill onClick={onDone}>Done</Pill>} />;
+  return <Frame title="You made it through." sub={`${mins} minutes past the session, and you held on. The check-ins pick up from here.`} skip={false} early={false} photo actions={<Pill onClick={onDone}>Done</Pill>} />;
 }
 
 

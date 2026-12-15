@@ -167,3 +167,13 @@ export async function skipTo(page: Page, step: string) {
   }
   await expect(root).toHaveAttribute("data-step", step);
 }
+
+/** The end of a session: phone, next hour, if it comes back, then the hold. */
+export async function lockPlan(page: Page, phone = "In another room", next = "Read", back = "Change rooms") {
+  await page.getByRole("button", { name: phone }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: next }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: back }).click();
+  await holdButton(page, "Hold to lock it in");
+}

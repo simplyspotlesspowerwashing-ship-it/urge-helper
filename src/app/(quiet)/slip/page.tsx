@@ -3,6 +3,7 @@
  * Slip protocol: steady → what happened (typed, in their own words, with optional quick tags) →
  * what was missing (or "I chose to do it": the thought that tipped it and what they hoped to get)
  * → a plan for that exact moment → back on track. No red, no zero counters, no "start over".
+ * This is the look back, best the next day. Right after a slip, /slipped (a guided reset) comes first.
  */
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -15,6 +16,7 @@ import { matchPlan, timeBucket } from "@/lib/derive";
 import { feedback } from "@/lib/feel";
 import { suggestPlan } from "@/lib/slip";
 import { useQueryParam } from "@/lib/hooks";
+import { store } from "@/lib/session-store";
 
 const STEPS = ["steady", "happened", "missing", "plan", "done"] as const;
 type Step = (typeof STEPS)[number];
@@ -25,6 +27,7 @@ export default function Slip() {
   const router = useRouter();
   const { raw, d, now } = useAppData();
   const dayParam = useQueryParam("day");
+  const from = useQueryParam("from");
   const forDay: DayKey | undefined =
     dayParam && /^\d{4}-\d{2}-\d{2}$/.test(dayParam) && diffDays(dayParam, d.today) >= 0 && diffDays(dayParam, d.today) <= 3 ? dayParam : undefined;
 
@@ -84,6 +87,7 @@ export default function Slip() {
       new Date(),
       forDay,
     );
+    store.setSlipAt(null);
     feedback("done");
     setSaving(false);
     setStep("done");
@@ -100,6 +104,15 @@ export default function Slip() {
         <div className="mt-10">
           <p className="font-display text-[1.75rem] leading-snug">You came back. That&rsquo;s the part that matters.</p>
           <p className="mt-4 text-[1.0625rem]">A slip is part of most recoveries, and it doesn&rsquo;t erase your progress. Let&rsquo;s look at what happened so next time goes differently.</p>
+          {!from && (
+            <Card tint="dawn" className="mt-6">
+              <p className="font-semibold">Did it just happen?</p>
+              <p className="mt-1">Looking back can wait until tomorrow. Right now, the next hour matters more.</p>
+              <ButtonLink href="/slipped" full className="mt-4">
+                Reset the next hour first
+              </ButtonLink>
+            </Card>
+          )}
           {d.totalClean > 0 && (
             <Card className="mt-8 text-center">
               <p className="font-display text-5xl">{d.totalClean}</p>

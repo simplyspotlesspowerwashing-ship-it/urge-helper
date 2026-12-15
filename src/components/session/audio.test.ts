@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { lineHash, Voice } from "./audio";
-import { FORWARD } from "@content/session";
 
 describe("voice clips", () => {
   it("hashes lines the way the clips were named", () => {
@@ -13,6 +12,5 @@ describe("voice clips", () => {
     expect(ids).toEqual(files);
     expect(files.length).toBe(81);
     expect(Voice.has("Read your promise. Then press and hold to keep it.")).toBe(true);
-    expect(FORWARD.some((t) => Voice.has(t))).toBe(false);
   });
 });

@@ -987,7 +987,7 @@ Ported from the earlier urgehelper.com session (December 2026), without the Milo
 
 ## Slip protocol
 
-A slip is treated as information about the pattern, the way a therapist would treat it, and is built to prevent the "I already blew it" spiral that turns one lapse into a full relapse. No time estimates or "mostly taps" lines: they read as dismissive.
+The steps below are the next-day look back (/slip). The in-the-moment reset is "I just slipped" (see the hours-after section). A slip is treated as information about the pattern, the way a therapist would treat it, and is built to prevent the "I already blew it" spiral that turns one lapse into a full relapse. No time estimates or "mostly taps" lines: they read as dismissive.
 
 1. **Steady.** "You came back. That's the part that matters." A slip is part of most recoveries and doesn't erase progress. Total clean days shown, unchanged.
 2. **What happened.** Typed first: "Tell it start to finish, in your own words" (required). Then optional quick tags for the plan: time, place, mood, HALT, device, what happened right before. A short chain analysis.
@@ -1114,6 +1114,33 @@ A written promise to practice, signed with your name or initials, for 2, 4 or 8 
 Urge surfing is gone from the whole product: the Urge session's "Ride it out" step and quick round, the skills library, the course (Module 4, lesson 1 is now "Change the situation"), the daily practice blocks, the month-2 booster, and Explore. Reason: it asks you to watch the urge and its body sensations, which for a sexual urge means attending to arousal itself and keeps the thoughts in play; dwelling on a craving tends to build it (elaborated intrusion theory, Kavanagh et al., 2005). Evidence for urge surfing with porn specifically was one uncontrolled pilot (13 men). User feedback: it brought the thoughts back and preceded slips. What replaces it does not ask the user to attend to the urge at all: change the situation (distance from the device, a different room, the next hour planned), movement, delay with busy hands, and the future-self imagery below. Copy no longer promises that urges peak and fade within a set time.
 
 The landing page's "Try it here" and the Urge tool's imagery step picture a good day 10 years from now, one prompt at a time. Episodic future thinking (vivid, positive, personal) reduced delay discounting in a 2022 meta-analysis of 47 studies, most with positive imagery, and lowered cigarette craving in a preliminary study; it is untested on porn cravings, so copy makes no promise. "I'm about to give in" no longer asks the user to picture the act or weigh how it would feel; its lines point at the device, the room and the next thing to do.
+
+## The hours after an urge, and "I just slipped"
+
+The crisis session is cut to what works when someone is weakest: distance from the device, movement, delay, a reason, a plan. Changes from the evidence review:
+
+- **Out of the crisis session:** "Write it out" (journal) and "Think it through" (play it forward). Writing and reasoning about the urge mid-craving keeps it in play; both stay available in calm practice and in the next-day look back.
+- **"I'm about to give in" (10 minutes):** one action, "Walk it off while the timer runs". "Something else" opens a text to the user's person and the quick list. The "how will you feel after" question is gone: it asked the user to picture the act.
+- **Breathing is optional.** No trigger path starts with it; it stays in the quick list. Stress now runs hold → blocks → walk.
+- **Outcome measure is behaviour.** The before/after urge rating ("a→z") is no longer the headline. The app counts sessions that were still clear 90 minutes later (from the +90 check-in, the bedtime check-in, a slip report, or the next-day question).
+- **Course Day 4:** the body-sensation question ("warmth or arousal") is replaced by "What usually comes right before an urge for you?" (situations, not sensations).
+
+**End of a session: lock in the next few hours.** Three short pages: where the phone goes (charging outside the bedroom, another room, blocker on, handed to someone), what the next hour is, and what to do if it comes back. Hold to lock it in. The finish screen shows the plan and the check-in times.
+
+**Check-ins at +30 min, +90 min and bedtime** (bedtime set on the finish screen, default 23:00, at least 2 h after). Each asks one thing: All good / It's pulling again / I slipped. A missed check-in is skipped, not stacked: only the latest due one shows. Check-ins stop after a slip, after bedtime, or 14 hours. They show when the app is open; a device notification fires only while the app is running in the background. Background delivery after the app is closed needs the push server (not in the static preview).
+
+**Re-entry.** "It's pulling again" (or "It's coming back" from the after screen) opens the Urge tool on a short screen: "It's back. Same plan.", the phone and next-hour lines, and one action (stand up and move). No re-rating, no starting over.
+
+**"I just slipped" (/slipped) is separate from the look back (/slip).** Right after a slip, the risk is the abstinence violation effect: "I already blew it" turns one lapse into a binge (Marlatt & Gordon 1985; Curry et al. 1987). Self-compassion after a failure increases the motivation to do better (Breines & Chen 2012). The guided reset, one step per screen:
+
+1. Stop here: close it.
+2. Get up and change rooms (60-second count).
+3. Six short lines, one at a time: one slip is one slip; the next hour decides more than the last one did.
+4. What still counts: days, sessions, times still clear, the reason.
+5. The next thing (sleep first when it's late).
+6. Where the phone goes. Hold to lock it in. That starts the check-ins again.
+
+No questions about what happened. The look back is offered the next day (at least 6 hours later, a later calendar day, within 3 days): "Yesterday was a hard one. Look at what happened", or "Not today". Opening /slip with no prior reset offers "Reset the next hour first".
 
 ## Photos in calm exercises
 

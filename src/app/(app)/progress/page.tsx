@@ -13,10 +13,14 @@ import { HEAT_DAYS, HEAT_TIMES, riskHeatmap, weeklySeries } from "@/lib/progress
 import { weekNumbers } from "@/lib/review";
 import { findInsight } from "@/lib/trends";
 import { skill } from "@/lib/skills";
+import { useClientValue } from "@/lib/hooks";
+import { store } from "@/lib/session-store";
 import type { SkillId } from "@/lib/types";
 
 export default function Progress() {
   const { raw, d } = useAppData();
+  // The outcome that counts after an urge: still clear at the 90-minute check-in.
+  const clear90 = useClientValue(() => store.log().filter((x) => !x.practice && x.clear90).length, 0);
   // Only weeks since the person started: no empty history before day one.
   const weeks = useMemo(() => {
     let start = raw.meta.intake ? appDay(new Date(raw.meta.intake.completedAt)) : d.today;
@@ -61,6 +65,7 @@ export default function Progress() {
         <StatTile icon={<SunIcon />} color="var(--c-dawn)" value={d.totalClean || "New"} label={d.totalClean ? (d.totalClean === 1 ? "clean day" : "total clean days") : "clean days start tonight"} />
         {d.practiceDays > d.streak && <StatTile icon={<CalIcon />} color="#5b5fa8" value={d.practiceDays} label={d.practiceDays === 1 ? "day practiced" : "days practiced"} />}
         {d.urgesRidden > 0 && <StatTile icon={<WaveIcon />} color="var(--c-ember)" value={d.urgesRidden} label={d.urgesRidden === 1 ? "urge you got through" : "urges you got through"} />}
+        {clear90 > 0 && <StatTile icon={<SunIcon />} color="var(--c-tide)" value={clear90} label={clear90 === 1 ? "time still clear 90 minutes later" : "times still clear 90 minutes later"} />}
       </div>
 
       {insight && (

@@ -5,15 +5,24 @@ const ids = (s: { id: string }[]) => s.map((x) => x.id);
 
 describe("session path", () => {
   it("a mild habit urge: blocks then picture, blocker step before the plan", () => {
-    expect(ids(buildSteps("habit", 3, false))).toEqual(["rate", "away", "why", "move", "blocks", "picture", "forward", "meaning", "journal", "lock", "plan"]);
+    expect(ids(buildSteps("habit", 3, false))).toEqual(["rate", "away", "why", "move", "blocks", "picture", "meaning", "lock", "plan"]);
   });
   it("skips the blocker step once a blocker is on", () => {
     expect(ids(buildSteps("stress", 2, true))).not.toContain("lock");
   });
   it("a strong urge locks down early, adds a hold and a longer move", () => {
     const s = buildSteps("lonely", 6, false);
-    expect(ids(s)).toEqual(["rate", "away", "lock", "why", "move", "blocks", "reach", "hold", "forward", "meaning", "journal", "plan"]);
+    expect(ids(s)).toEqual(["rate", "away", "lock", "why", "move", "blocks", "reach", "hold", "meaning", "plan"]);
     expect(s.find((x) => x.id === "move")!.est).toBe("3 min");
+  });
+  it("no reflection mid-crisis, and breathing is never automatic", () => {
+    for (const t of ["stress", "bored", "lonely", "down", "tired", "cue", "habit"] as const)
+      for (const r of [2, 8]) {
+        const s = ids(buildSteps(t, r, false));
+        expect(s).not.toContain("journal");
+        expect(s).not.toContain("forward");
+        expect(s, `${t} ${r}`).not.toContain("breathe");
+      }
   });
   it("no trigger falls back to habit", () => {
     expect(ids(buildSteps(null, null, false))).toEqual(ids(buildSteps("habit", null, false)));

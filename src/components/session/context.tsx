@@ -15,10 +15,8 @@ export interface SessionApi {
   setStart: (v: number) => void;
   setEnd: (v: number) => void;
   setTrigger: (k: TriggerKey) => void;
-  setTags: (t: string[]) => void;
   setBlocked: () => void;
-  saveJournal: (text: string, tags: string[], mode: "typed" | "notebook") => Promise<void>;
-  finishPlan: (p: { hour: string; iff: string; then: string }) => void;
+  finishPlan: (p: { phone: string; hour: string; back: string }) => void;
   stepIndex: (id: StepId) => number;
   /** The signed promise, unless locked behind the PIN. */
   promise: { why: string; lines: string[]; signature: string } | null;

@@ -1,12 +1,13 @@
 "use client";
 /**
- * "I'm about to give in": a 10-minute delay with the decision pushed back, lines that question
- * the pleasure the urge promises, something to do, and a text to their person. The timer runs
+ * "I'm about to give in": a 10-minute delay with the decision pushed back. One action on the
+ * screen (walk it off); the rest of the list and a text to their person sit one tap away. The
+ * lines point at the device, the room and the next thing to do, never at the act. The timer runs
  * from a saved start time, so it keeps counting if they leave and come back.
  */
 import { useEffect, useState } from "react";
 import { DECIDE, QUICK, type StepId } from "@content/session";
-import { Chips, Dial, Pill, RowButton, fmt } from "./kit";
+import { Dial, Pill, RowButton, fmt } from "./kit";
 import { Frame } from "./steps";
 
 export function Decide({
@@ -14,8 +15,6 @@ export function Decide({
   reason,
   promise,
   contact,
-  feel,
-  onFeel,
   onQuick,
   onBack,
   onMore,
@@ -24,8 +23,6 @@ export function Decide({
   reason: string | null;
   promise: string | null;
   contact: { name: string; phone: string } | null;
-  feel: string | null;
-  onFeel: (f: string) => void;
   onQuick: (k: StepId) => void;
   onBack: (z: number | null) => void;
   onMore: (z: number | null) => void;
@@ -33,6 +30,7 @@ export function Decide({
   const total = DECIDE.mins * 60;
   const [now, setNow] = useState(() => Date.now());
   const [z, setZ] = useState<number | null>(null);
+  const [more, setMore] = useState(false);
   useEffect(() => {
     const i = setInterval(() => setNow(Date.now()), 500);
     let lock: { release: () => Promise<void> } | null = null;
@@ -91,24 +89,27 @@ export function Decide({
         </p>
       </div>
 
-      <div className="flex flex-col gap-2.5 rounded-2xl bg-white/[0.05] p-4">
-        <p className="text-sm font-semibold text-white/70">{DECIDE.feelQ}</p>
-        <Chips items={DECIDE.feel} value={feel ? [feel] : []} onChange={(v) => v[0] && onFeel(v[0])} label={DECIDE.feelQ} />
-        {feel && <p className="anim-fade leading-snug text-[#ffe2c4]">{DECIDE.feelReply[feel]}</p>}
+      <div className="mt-auto flex flex-col gap-2.5">
+        <Pill onClick={() => onQuick("walk")}>Walk it off while the timer runs</Pill>
+        {!more && (
+          <Pill glass onClick={() => setMore(true)}>
+            Something else
+          </Pill>
+        )}
       </div>
-
-      {contact?.phone && (
-        <a className="grid min-h-[54px] place-items-center rounded-full bg-white px-7 text-[1.0625rem] font-semibold text-[#0b1118]" href={`sms:${contact.phone}?&body=${encodeURIComponent(DECIDE.text)}`}>
-          Text {contact.name}: &ldquo;Check on me in 10&rdquo;
-        </a>
+      {more && (
+        <div className="anim-fade flex flex-col gap-2" data-decide-more>
+          {contact?.phone && (
+            <a className="flex min-h-[64px] flex-col justify-center rounded-2xl bg-white/[0.08] px-5 py-3 text-left" href={`sms:${contact.phone}?&body=${encodeURIComponent(DECIDE.text)}`}>
+              <b className="text-[1.0625rem] font-semibold">Text {contact.name}</b>
+              <span className="text-sm text-white/55">&ldquo;Check on me in 10&rdquo;</span>
+            </a>
+          )}
+          {QUICK.filter(([k]) => k !== "walk").map(([k, n, sub]) => (
+            <RowButton key={k} title={n} sub={sub} onClick={() => onQuick(k)} />
+          ))}
+        </div>
       )}
-
-      <p className="text-sm font-semibold text-white/60">While you wait, pick one. The timer keeps running.</p>
-      <div className="flex flex-col gap-2">
-        {QUICK.map(([k, n, sub]) => (
-          <RowButton key={k} title={n} sub={sub} onClick={() => onQuick(k)} />
-        ))}
-      </div>
     </Frame>
   );
 }

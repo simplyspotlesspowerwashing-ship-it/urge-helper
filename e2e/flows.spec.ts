@@ -32,9 +32,10 @@ test("onboarding builds a plan and Learn shows the first level", async ({ page }
 
 test("slip protocol keeps clean days, saves a plan, and marks the evening", async ({ page }) => {
   await onboard(page);
-  await page.goto(u("/urge"));
-  await page.getByRole("link", { name: "I already slipped" }).click();
+  // The look back. Opened cold, it offers the reset first.
+  await page.goto(u("/slip"));
   await expect(page.getByText("You came back. That’s the part that matters.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Reset the next hour first" })).toHaveAttribute("href", /\/slipped/);
   await expect(page.getByText(/doesn.t erase your progress/)).toBeVisible();
   await expect(page.getByText(/mostly taps/)).toHaveCount(0);
   // Fresh user: no "0 clean days" card (no zero counters).

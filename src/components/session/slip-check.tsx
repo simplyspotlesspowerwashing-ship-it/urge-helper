@@ -15,7 +15,11 @@ export function SlipCheck() {
   const [what, setWhat] = useState<string[]>([]);
   const [mins, setMins] = useState(0);
   useEffect(() => {
-    const r = requestAnimationFrame(() => setLast(dueSlipCheck(store.log(), Date.now())));
+    // Sessions with their own check-ins (aftershock-check.tsx) aren't asked about twice.
+    const r = requestAnimationFrame(() => {
+      const l = dueSlipCheck(store.log(), Date.now());
+      setLast(l && store.aftershock()?.sid !== l.start ? l : null);
+    });
     return () => cancelAnimationFrame(r);
   }, []);
   if (!last) return null;
@@ -29,7 +33,7 @@ export function SlipCheck() {
           <p className="text-white/60">After your last session, did you stay clear? Be honest. It only helps this get better for you, and it stays on this device.</p>
           <Pill
             onClick={() => {
-              mark();
+              store.save({ ...last, checked: true, clear90: true });
               setPage("ok");
             }}
           >
@@ -58,6 +62,9 @@ export function SlipCheck() {
           <h2 className="text-[1.75rem] leading-tight font-medium tracking-[-0.03em]">That&rsquo;s huge.</h2>
           <p className="text-white/60">Every urge you get through without giving in makes the next one a little easier to get through.</p>
           <Pill onClick={close}>Thanks</Pill>
+          <Link href="/journal" onClick={close} className="grid min-h-11 place-items-center text-[0.9375rem] text-white/55">
+            Write a few lines about it in your journal
+          </Link>
         </>
       )}
       {page === "slip" && (
@@ -71,7 +78,7 @@ export function SlipCheck() {
             disabled={!when.length}
             onClick={() => {
               store.addSlip({ at: Date.now(), sid: last.start, when: when[0], what });
-              mark();
+              store.save({ ...last, checked: true, clear90: when[0] === "Later that day" ? last.clear90 : false });
               const n = nextAfterMins(store.afterMins(), when[0]);
               store.setAfterMins(n);
               setMins(n);
@@ -97,7 +104,7 @@ export function SlipCheck() {
           </p>
           <Pill onClick={close}>Okay</Pill>
           <Link href="/slip" onClick={close} className="grid min-h-11 place-items-center text-[0.9375rem] text-white/55">
-            What to do after a slip
+            Look at what happened
           </Link>
         </>
       )}

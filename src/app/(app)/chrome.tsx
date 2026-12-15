@@ -1,6 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
 import { AppProvider, TabBar, UrgeButton } from "@/components/shell";
+import { AftershockCheck } from "@/components/session/aftershock-check";
 import { SlipCheck } from "@/components/session/slip-check";
 
 /** Screens in the bright course world get the Foam background in light mode. */
@@ -18,6 +19,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
         {tabs && <TabBar />}
         <UrgeButton aboveTabs={tabs} />
         <SlipCheck />
+        <AftershockCheck />
       </AppProvider>
     </div>
   );

@@ -12,11 +12,9 @@ export type StepId =
   | "breathe"
   | "blocks"
   | "dot"
-  | "journal"
   | "reach"
   | "meaning"
   | "plan"
-  | "forward"
   | "walk"
   | "picture"
   | "lock"
@@ -30,11 +28,9 @@ export const STEP_INFO: Record<StepId, { label: string; est: string }> = {
   breathe: { label: "Breathe", est: "45 sec" },
   blocks: { label: "Stack", est: "3 min" },
   dot: { label: "Follow the dot", est: "40 sec" },
-  journal: { label: "Write it out", est: "2 min" },
   reach: { label: "Reach out", est: "2 min" },
   meaning: { label: "What matters", est: "1 min" },
   plan: { label: "Lock it in", est: "45 sec" },
-  forward: { label: "Think it through", est: "1 min" },
   walk: { label: "Walk it off", est: "10 min" },
   picture: { label: "Somewhere else", est: "1 min" },
   lock: { label: "Lock it down", est: "1 min" },
@@ -46,8 +42,8 @@ export type TriggerKey = "stress" | "bored" | "lonely" | "down" | "tired" | "cue
 /** What set the urge off decides the two middle steps; iff/then seed the closing if-then plan. */
 export const TRIGGERS: { k: TriggerKey; t: string; path: [StepId, StepId]; hi: [StepId, StepId]; iff: string; then: string; why: string }[] = [
   {
-    k: "stress", t: "Stressed or anxious", path: ["breathe", "blocks"], hi: ["breathe", "blocks"], iff: "Stressed or wound up", then: "Breathe, then walk it off",
-    why: "Stress and anxiety came right before binges in a 10-week diary study (Wordecha et al. 2018), so you calm your body first with long exhales (Balban et al. 2023).",
+    k: "stress", t: "Stressed or anxious", path: ["hold", "blocks"], hi: ["blocks", "dot"], iff: "Stressed or wound up", then: "Walk it off",
+    why: "Stress and anxiety came right before binges in a 10-week diary study (Wordecha et al. 2018). Hard muscle work burns off the wound-up feeling faster than sitting still, and short bouts of exercise lowered cravings in studies of other habits (Haasova et al. 2013). Breathing is there in the quick list if you want it.",
   },
   {
     k: "bored", t: "Bored", path: ["blocks", "dot"], hi: ["blocks", "dot"], iff: "Bored with nothing on", then: "Do 20 pushups",
@@ -58,12 +54,12 @@ export const TRIGGERS: { k: TriggerKey; t: string; path: [StepId, StepId]; hi: [
     why: "Using porn to escape bad feelings is tied to problem use (Bőthe et al. 2021). Connection is the real fix, so you reach out first, or talk it through here if there’s no one.",
   },
   {
-    k: "down", t: "Down or upset", path: ["picture", "blocks"], hi: ["blocks", "picture"], iff: "Down or upset", then: "Write it out here",
+    k: "down", t: "Down or upset", path: ["picture", "blocks"], hi: ["blocks", "picture"], iff: "Down or upset", then: "Text someone or go for a walk",
     why: "Low mood came before binges (Wordecha et al. 2018). Picturing somewhere you love lifts you and crowds out the urge’s pictures (Knäuper et al. 2011), and stacking blocks finishes the job.",
   },
   {
-    k: "tired", t: "Tired or up late", path: ["breathe", "blocks"], hi: ["breathe", "blocks"], iff: "Up late and tired", then: "Put the phone in the kitchen",
-    why: "Late at night, alone with your phone, is the classic risky situation that CBT programs plan around (Hallberg et al. 2019; Bőthe et al. 2021). You settle down, then the plan gets you to sleep.",
+    k: "tired", t: "Tired or up late", path: ["blocks", "dot"], hi: ["blocks", "dot"], iff: "Up late and tired", then: "Put the phone in the kitchen",
+    why: "Late at night, alone with your phone, is the classic risky situation that CBT programs plan around (Hallberg et al. 2019; Bőthe et al. 2021). Two short tasks fill your head, then the plan gets the phone out of the bedroom and you to sleep.",
   },
   {
     k: "cue", t: "Saw something that set it off", path: ["dot", "blocks"], hi: ["dot", "blocks"], iff: "Something sets me off", then: "Look away and leave the room",
@@ -136,15 +132,6 @@ export const meaningLines = (pick: (typeof MEANING_PICKS)[number]) => [
 ];
 
 /** Think past the urge to how it ends: the long-term-consequences strategy from regulation-of-craving research. */
-export const FORWARD = [
-  "If you gave in, how would you feel ten minutes later?",
-  "How would you feel about it tomorrow morning?",
-  "What would it cost you? Your time, your streak, how you see yourself.",
-  "Now think about getting through today instead.",
-  "How would you feel tomorrow morning then?",
-  "That’s the version worth choosing.",
-];
-
 export const WALK = [
   "Pick up the pace a little.", "Swing your arms. Breathe through your nose.", "Name five things you can see.", "Notice your feet hitting the ground.",
   "If the urge comes back, pick up the pace.", "Feel the air on your face.", "Halfway. You’re doing it.", "Four things you can hear.", "Keep the pace up a little longer.", "Almost there. Start heading back.",
@@ -159,16 +146,6 @@ export const placeLines = (place: string) => [
   "Feel it. The air on your skin, the ground under you.",
   "Stay a little longer. Nothing to do but be there.",
 ];
-
-export const JOURNAL_QS = ["What was happening right before it hit?", "What were you actually feeling underneath it?", "What helped most just now?", "What would you tell a friend who felt this way?"];
-export const TAGS = ["Hungry", "Angry", "Lonely", "Tired", "Bored", "Stressed", "Anxious", "Sad", "In bed", "Late night"];
-export const FIX: Record<string, string> = {
-  Hungry: "Go eat something, even something small, and drink some water.",
-  Angry: "Write one sentence about what got to you, then let it sit until tomorrow.",
-  Tired: "Honestly, sleep is the best move. Leave the phone charging outside your room.",
-  Lonely: "Reach out to one person. It doesn’t have to be deep.",
-};
-export const TEXTS = ["Hey, rough night. Got five minutes to talk?", "Thinking of you. How’s your week going?", "Want to grab food or walk tomorrow?"];
 
 /** Why someone hits the X, and the answer to each. Leaving takes a deliberate hold. */
 export const LEAVE = {
@@ -188,7 +165,15 @@ export const QUICK: [StepId, string, string][] = [
 ];
 
 export const HOUR_PICKS = ["Go for a walk", "Call someone", "Read", "Cook something", "Go to sleep"];
-export const THEN_DEFAULTS = ["Put the phone in the kitchen", "Do 20 pushups", "Open Urge Helper", "Text my person"];
+
+/**
+ * The next few hours. The risk is the evening, not the urge: slips cluster after a session ends,
+ * alone with the phone. So the plan covers where the device goes, what happens next, and what
+ * to do if it comes back (if-then plans: Gollwitzer & Sheeran 2006; stimulus control).
+ */
+export const TEXTS = ["Hey, rough night. Got five minutes to talk?", "Thinking of you. How’s your week going?", "Want to grab food or walk tomorrow?"];
+export const PHONE_PICKS = ["Charging outside the bedroom", "In another room", "Blocker on, then put away", "Handed to someone"];
+export const BACK_PICKS = ["Open Help now", "Change rooms", "Text my person", "Do 20 squats", "Go to sleep"];
 
 /**
  * "I'm about to give in": push the decision back 10 minutes and spend them changing the
@@ -209,13 +194,26 @@ export const DECIDE = {
     "Text someone. Anything. A reply changes the moment.",
     "What’s the next thing on tonight? Start it now.",
   ],
-  feelQ: "Honestly, 10 minutes after giving in, how do you usually feel?",
-  feel: ["Worse than now", "About the same", "Better"],
-  feelReply: {
-    "Worse than now": "Hold on to that. It’s the part the urge leaves out.",
-    "About the same": "So it doesn’t fix anything. It just costs you.",
-    "Better": "Maybe for a few minutes. Is that still true an hour later?",
-  } as Record<string, string>,
   text: "Rough moment. Can you check on me in 10 minutes?",
   endTitle: "Ten minutes. Where’s it at now?",
+};
+
+/**
+ * Right after a slip: a guided reset, not an analysis. The danger now is the abstinence violation
+ * effect: "I've already blown it" turns one slip into a binge (Marlatt & Gordon 1985; Curry,
+ * Marlatt & Gordon 1987). Self-criticism after a setback lowers the effort to do better, and
+ * self-kindness raises it (Breines & Chen 2012). So: close it, move, answer the "blown it"
+ * thought, show what still counts, and lock in the next hour. Looking at what happened waits
+ * until the next day.
+ */
+export const SLIPPED = {
+  lines: [
+    "This was one slip. It isn’t who you are.",
+    "Right now your mind may say: I’ve already blown it, so why stop now.",
+    "That thought is how one slip turns into a whole night. It’s a feeling, not a fact.",
+    "Nothing you built is gone. Every day you showed up still counts.",
+    "Feeling bad means you care where this goes. Keep the care. Let go of the shame.",
+    "The only job left tonight is the next hour.",
+  ],
+  next: ["Go to sleep", "Take a shower", "Eat something", "Go for a walk", "Call someone", "Read"],
 };

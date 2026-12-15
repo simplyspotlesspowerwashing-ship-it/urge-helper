@@ -34,6 +34,71 @@ export interface SessionLog {
   /** Times "I'm about to give in" pushed the decision back. */
   decides?: number;
   checked?: boolean;
+  /** The behavior that counts: still clear at the +90 minute check-in (null: they slipped). */
+  clear90?: boolean;
+}
+
+/** The hours after a session: the plan for them and the three check-ins (+30, +90, bedtime). */
+export type CheckKey = "c30" | "c90" | "bed";
+export type CheckAnswer = "clear" | "back" | "slip" | "missed";
+export interface Aftershock {
+  sid: number;
+  /** When the session ended: the check-ins count from here. */
+  start: number;
+  phone: string;
+  next: string;
+  back: string;
+  /** Bedtime tonight, "HH:MM". */
+  bed: string;
+  answers: Partial<Record<CheckKey, CheckAnswer>>;
+}
+
+/** After this long, an unanswered aftershock is dropped. */
+export const AFTERSHOCK_MAX = 14 * 3_600_000;
+/** How long after bedtime the bedtime check-in can still show. */
+export const BED_GRACE = 3 * 3_600_000;
+export const CHECK_LABEL: Record<CheckKey, string> = { c30: "30 minutes", c90: "90 minutes", bed: "Bedtime" };
+
+/** When each check-in is due. Bedtime is today's (or, past midnight, the next) bedtime after the session, and at least 2 hours after it. */
+export function checkTimes(a: Aftershock): Record<CheckKey, number> {
+  const [h, m] = a.bed.split(":").map(Number);
+  const d = new Date(a.start);
+  d.setHours(h || 0, m || 0, 0, 0);
+  while (d.getTime() < a.start) d.setDate(d.getDate() + 1);
+  const bed = Math.max(d.getTime(), a.start + 120 * 60_000);
+  return { c30: a.start + 30 * 60_000, c90: a.start + 90 * 60_000, bed };
+}
+
+/** The check-in to show now: the latest one that's due and unanswered. Earlier unanswered ones count as missed. */
+export function dueCheck(a: Aftershock | null, now: number): { key: CheckKey; missed: CheckKey[] } | null {
+  if (!a || now - a.start > AFTERSHOCK_MAX) return null;
+  if (a.answers.c90 === "slip" || a.answers.c30 === "slip" || a.answers.bed) return null;
+  const t = checkTimes(a);
+  // The night is over 3 hours after bedtime: a stale bedtime check-in never shows the next morning.
+  if (now > t.bed + BED_GRACE) return null;
+  const due = (["c30", "c90", "bed"] as CheckKey[]).filter((k) => now >= t[k] && !a.answers[k]);
+  if (!due.length) return null;
+  const key = due[due.length - 1];
+  return { key, missed: due.slice(0, -1) };
+}
+
+/** The day after a slip, a short look back at what happened: due from 6 hours later, on a later calendar day, for 3 days. */
+export function slipReviewDue(at: number | null, now: number): boolean {
+  if (!at) return false;
+  const later = new Date(now).toDateString() !== new Date(at).toDateString();
+  return later && now - at >= 6 * 3_600_000 && now - at <= 3 * 24 * 3_600_000;
+}
+
+/** What still counts after a slip: none of it resets. */
+/** checkinDays are day keys, "YYYY-MM-DD". */
+export function keptStats(log: SessionLog[], checkinDays: string[]): { sessions: number; clear: number; days: number } {
+  const real = log.filter((s) => !s.practice && s.end);
+  const key = (t: number) => {
+    const d = new Date(t);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+  const days = new Set([...real.map((s) => key(s.start)), ...checkinDays]);
+  return { sessions: real.length, clear: real.filter((s) => s.clear90).length, days: days.size };
 }
 
 export const AFTER_DEFAULT = 20;
@@ -62,6 +127,29 @@ export const store = {
       /* blocked */
     }
   },
+  bedtime: () => get<string>("bedtime", "23:00"),
+  setBedtime: (v: string) => set("bedtime", v),
+  aftershock: () => get<Aftershock | null>("aftershock", null),
+  setAftershock: (a: Aftershock | null) => set("aftershock", a),
+  answer(key: CheckKey, v: CheckAnswer, missed: CheckKey[] = []) {
+    const a = get<Aftershock | null>("aftershock", null);
+    if (!a) return;
+    const answers = { ...a.answers, [key]: v };
+    for (const k of missed) answers[k] ??= "missed";
+    set("aftershock", { ...a, answers });
+    // The +90 check is the outcome that counts; bedtime "clear" implies it too.
+    if (key === "c90" || (key === "bed" && v === "clear") || v === "slip") {
+      const log = get<SessionLog[]>("log", []);
+      const i = log.findIndex((x) => x.start === a.sid);
+      if (i >= 0 && (log[i].clear90 === undefined || v === "slip")) {
+        log[i] = { ...log[i], clear90: v !== "slip", checked: true };
+        set("log", log);
+      }
+    }
+  },
+  /** When the last slip was reported in the moment; the next day offers a look back. */
+  slipAt: () => get<number | null>("slipAt", null),
+  setSlipAt: (v: number | null) => set("slipAt", v),
   slips: () => get<{ at: number; sid: number; when: string; what: string[] }[]>("slips", []),
   addSlip(x: { at: number; sid: number; when: string; what: string[] }) {
     set("slips", [...get<unknown[]>("slips", []), x].slice(-200));

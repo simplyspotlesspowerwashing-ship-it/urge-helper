@@ -3,7 +3,8 @@
  * Urge Helper site. What set the urge off picks the two middle steps. A strong urge (6+)
  * leaves little room for reflection, and distraction works better at high intensity, so it
  * gets a blocker step, one more distraction and a silent hold, and the reflective steps move
- * later (Sheppes et al. 2011, 2014).
+ * later (Sheppes et al. 2011, 2014). Writing and thinking it through are not in the session at all:
+ * reflection waits until the urge is over (the next day's check, the journal).
  */
 import { STEP_INFO, TRIGGERS, type StepId, type TriggerKey } from "@content/session";
 
@@ -21,8 +22,8 @@ export function buildSteps(trigger: TriggerKey | null, start: number | null, blo
   const tr = TRIGGERS.find((t) => t.k === trigger) ?? TRIGGERS[TRIGGERS.length - 1];
   const hi = (start ?? 0) >= HIGH;
   const ids: StepId[] = hi
-    ? ["rate", "away", "lock", "why", "move", ...tr.hi, "hold", "forward", "meaning", "journal", "plan"]
-    : ["rate", "away", "why", "move", ...tr.path, "forward", "meaning", "journal", ...(blocked ? [] : (["lock"] as StepId[])), "plan"];
+    ? ["rate", "away", "lock", "why", "move", ...tr.hi, "hold", "meaning", "plan"]
+    : ["rate", "away", "why", "move", ...tr.path, "meaning", ...(blocked ? [] : (["lock"] as StepId[])), "plan"];
   const out = ids.map(step);
   if (hi) out.find((s) => s.id === "move")!.est = "3 min";
   return out;
