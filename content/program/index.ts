@@ -96,36 +96,59 @@ function dayQuestions(m: ModuleNumber, k: number): RecallQ[] {
 }
 
 /**
- * Every recall question from days before day n of unit m, in day order. Units after the first
- * also draw on all of Unit 1, the foundation every later unit builds on.
+ * Every recall question from days before day n of unit m, in day order: all earlier units (Unit 1
+ * is the foundation every later unit builds on), then earlier days of this unit.
  */
 export function reviewPool(n: number, m: ModuleNumber = 1): RecallQ[] {
   const out: RecallQ[] = [];
-  if (m !== 1) for (const d of UNIT_1) out.push(...dayQuestions(1, d.n));
+  for (let u = 1; u < m; u++) for (const d of PROGRAM[u as ModuleNumber] ?? []) out.push(...dayQuestions(u as ModuleNumber, d.n));
   for (let k = 1; k < n; k++) out.push(...dayQuestions(m, k));
   return out;
 }
 
 /**
- * Three recall questions for day n of unit m: one from yesterday and the rest from older days, so older
- * ideas keep coming back (spacing). `seed` varies the pick between days and users.
+ * Days after a lesson when its questions come back. Retrieval spaced over growing gaps holds
+ * longer than the same practice massed together (spaced retrieval meta-analysis).
  */
-export function pickReview(n: number, seed: number, count = 3, m: ModuleNumber = 1): RecallQ[] {
+export const REVIEW_GAPS = [1, 3, 7, 21, 60] as const;
+
+/** A stable key for a recall question, used to bring back ones answered wrong. */
+export function recallKey(q: Pick<RecallQ, "unit" | "from" | "q">): string {
+  return `${q.unit}:${q.from}:${q.q}`;
+}
+
+/**
+ * Recall questions for day n of unit m. The last question answered wrong comes back first, then
+ * one from yesterday's lesson, then from lessons 3, 7, 21 or 60 days back, then the rest at random.
+ * `seed` varies the pick between days and users.
+ */
+export function pickReview(n: number, seed: number, count = 3, m: ModuleNumber = 1, missed: string[] = []): RecallQ[] {
   const pool = reviewPool(n, m);
   if (pool.length <= count) return pool;
   const rnd = (i: number) => {
     const x = Math.sin(seed * 9301 + i * 49297) * 233280;
     return x - Math.floor(x);
   };
-  const recent = pool.filter((q) => q.unit === m && q.from === n - 1);
-  const older = pool.filter((q) => !recent.includes(q));
   const picked: RecallQ[] = [];
-  if (recent.length) picked.push(recent[Math.floor(rnd(0) * recent.length)]);
-  const rest = older.length >= count - picked.length ? older : pool.filter((q) => !picked.includes(q));
-  const shuffled = rest.map((q, i) => ({ q, r: rnd(i + 1) })).sort((a, b) => a.r - b.r).map((x) => x.q);
-  for (const q of shuffled) {
-    if (picked.length >= count) break;
-    if (!picked.includes(q)) picked.push(q);
-  }
+  const add = (q: RecallQ | undefined) => {
+    if (q && picked.length < count && !picked.includes(q)) picked.push(q);
+  };
+  const byKey = new Map(pool.map((q) => [recallKey(q), q]));
+  // The most recent miss comes back first: a wrong answer restarts that question's spacing.
+  add(byKey.get(missed[missed.length - 1] ?? ""));
+  const today = programDayNumber(m, n);
+  const fromGap = (gap: number, i: number) => {
+    const from = pool.filter((q) => programDayNumber(q.unit, q.from) === today - gap && !picked.includes(q));
+    return from.length ? from[Math.floor(rnd(i) * from.length)] : undefined;
+  };
+  // Yesterday's lesson always comes back; the longer gaps share the remaining slots, in a
+  // seed-shuffled order, so 21- and 60-day reviews aren't crowded out by the short ones.
+  add(fromGap(1, 0));
+  const longer = REVIEW_GAPS.slice(1)
+    .map((gap, i) => ({ gap, r: rnd(i + 1) }))
+    .sort((a, b) => a.r - b.r);
+  longer.forEach(({ gap }, i) => add(fromGap(gap, i + 5)));
+  const shuffled = pool.map((q, i) => ({ q, r: rnd(i + 10) })).sort((a, b) => a.r - b.r).map((x) => x.q);
+  for (const q of shuffled) add(q);
   return picked;
 }

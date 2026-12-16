@@ -61,6 +61,8 @@ export interface MetaShape {
   contact: { name: string; phone: string; template: string };
   permission: { thought: string; answer: string }[];
   blewIt: string;
+  /** Recall questions last answered wrong (keys from recallKey), so they come back at the next review. */
+  reviewMissed: string[];
   compassion: string[];
   replacements: Record<string, string>;
   dailyReward: string;

@@ -5,7 +5,7 @@
  */
 import { useState } from "react";
 import { REPLACEMENTS, VALUE_CARDS } from "@content/lists";
-import { LIGHT, PRACTICE, pickReview, programDayNumber, type PracticeKind, type RecallQ } from "@content/program";
+import { LIGHT, PRACTICE, pickReview, programDayNumber, recallKey, type PracticeKind, type RecallQ } from "@content/program";
 import type { ModuleNumber } from "@content/types";
 import { Button, Card, Eyebrow, Segmented, TextArea, TextInput, Tiles } from "./ui";
 import { Exercise } from "./exercises";
@@ -95,7 +95,7 @@ function Body({ kind, dayN, module, raw, onDone }: { kind: PracticeKind; dayN: n
     case "thought":
       return <Exercise kind="thoughtRecord" raw={raw} onDone={onDone} repeat />;
     case "review":
-      return <Review dayN={dayN} module={module} onDone={onDone} />;
+      return <Review dayN={dayN} module={module} missed={raw.meta.reviewMissed ?? []} onDone={onDone} />;
     case "values":
       return <ValuesInAction raw={raw} onDone={onDone} />;
     case "activity":
@@ -109,8 +109,8 @@ function seedFor(dayN: number): number {
   return dayN * 31 + d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate();
 }
 
-function Review({ dayN, module, onDone }: { dayN: number; module: ModuleNumber; onDone: () => void }) {
-  const [qs] = useState<RecallQ[]>(() => pickReview(dayN, seedFor(programDayNumber(module, dayN)), 3, module));
+function Review({ dayN, module, missed, onDone }: { dayN: number; module: ModuleNumber; missed: string[]; onDone: () => void }) {
+  const [qs] = useState<RecallQ[]>(() => pickReview(dayN, seedFor(programDayNumber(module, dayN)), 3, module, missed));
   const [k, setK] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   if (!qs.length)
@@ -140,6 +140,12 @@ function Review({ dayN, module, onDone }: { dayN: number; module: ModuleNumber; 
               onClick={() => {
                 setPicked(j);
                 feedback(j === q.answer ? "done" : "tap");
+                // A wrong answer brings the question back at the next review; a right one clears it.
+                const key = recallKey(q);
+                void updateMeta("reviewMissed", (prev) => {
+                  const rest = (prev ?? []).filter((x) => x !== key);
+                  return j === q.answer ? rest : [...rest, key].slice(-20);
+                });
               }}
               className={`pressable flex min-h-14 w-full items-center rounded-[var(--radius-card)] border-2 px-4 py-3 text-left font-semibold ${
                 reveal && j === q.answer ? "border-tide bg-tide-soft" : reveal && picked === j ? "border-ember bg-surface" : "border-line bg-surface"

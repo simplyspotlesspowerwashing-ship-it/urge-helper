@@ -1,6 +1,6 @@
 /**
  * Unit 4, Skills while calm: what to do when an urge is already here. Changing the situation,
- * delay and distraction, movement, reaching out, a full rehearsal, and choosing the skills that
+ * delay and distraction, movement, making room for an urge (ACT willingness), a full rehearsal, and choosing the skills that
  * work for this user. One week; day 7 is the review.
  */
 import type { ProgramDay } from "./types";
@@ -132,7 +132,7 @@ export const UNIT_4: ProgramDay[] = [
     },
     exercise: { kind: "move", prompt: "Rate your energy from 1 to 10, move for 2 minutes right now (squats, a walk, stairs), then rate it again." },
     mission: {
-      title: "Move first, once",
+      title: "Two minutes, then decide",
       detail: "The next time an urge shows up, move for two minutes before doing anything else. Notice the before-and-after.",
     },
     reflection: "What changed after 2 minutes?",
@@ -141,44 +141,57 @@ export const UNIT_4: ProgramDay[] = [
   {
     module: 4,
     n: 4,
-    title: "Reach out",
-    hook: "Why hiding feeds the habit, and the smallest way to stop.",
+    title: "Room for the urge",
+    hook: "Why fighting an urge keeps it loud, and the skill that works better.",
     cards: [
-      "Hiding feeds this habit. Secrecy keeps the whole thing in one head, usually late at night, with nobody to interrupt the chain. Connection weakens it: not because someone fixes it, but because you aren't alone with it.",
+      {
+        t: "predict",
+        q: "In a trial of about 2,400 adults quitting cigarettes, an app built on acceptance skills beat a standard quit app. What did the analysis point to behind the difference?",
+        options: ["Stronger warnings about health", "Learning to accept cravings instead of fighting them", "More reminders each day"],
+        answer: 1,
+        reveal: "After a year, 28 percent of people with the acceptance-based app had quit, against 21 percent with the standard one. Part of that gain ran through one skill: accepting cravings rather than fighting them. Acceptance-based therapy has also cut porn viewing in a small trial.",
+      },
+      "Fighting an urge feels like the right move: argue with it, push it away, grit your teeth. But a fight keeps your attention locked on the urge, and every round still feels like losing. Willingness is a different move. You let the urge be there, as a feeling in your body and a stream of thoughts, and you keep doing what you'd planned.",
+      {
+        t: "flip",
+        prompt: "Fighting it, then making room for it. Tap each.",
+        items: [
+          { front: "\"I can't stand this\"", back: "\"This is an urge. It's uncomfortable, and I can have it while I put the phone in the kitchen.\"" },
+          { front: "Arguing with every thought", back: "\"I'm having the thought that one look won't matter.\" Noticed, not obeyed." },
+          { front: "Waiting for it to go before you act", back: "Start your plan now, with the urge still there. It doesn't have to leave first." },
+          { front: "Treating a strong urge as an emergency", back: "Strong isn't the same as in charge. You can feel a 9 and still walk out of the room." },
+        ],
+      },
+      "Picture driving a bus. The urge is a loud passenger shouting directions from the back. You can't throw it off, and arguing takes your eyes off the road. You can let it shout and keep driving where you planned. The goal isn't to feel nothing. It's to have the urge and still choose.",
       {
         t: "truefalse",
         items: [
-          { s: "Reaching out means telling someone everything.", true: false, why: "A message like 'Rough night, can you talk for five minutes?' is enough. Details are optional." },
-          { s: "Talking to someone about anything at all can break an urge.", true: true, why: "Contact changes your state and your attention. The topic doesn't have to be the habit." },
-          { s: "If no one knows, it's not really a problem.", true: false, why: "Secrecy usually makes it harder: no interruptions, no support, and shame stays in charge." },
+          { s: "Making room for an urge means giving in to it.", true: false, why: "Willingness is about the feeling, not the action. You let the urge be there and do your plan anyway." },
+          { s: "Trying hard not to think about something tends to bring it back.", true: true, why: "Pushed-down thoughts tend to rebound. Unit 5 goes further into this." },
+          { s: "You have to wait until the urge drops before you can act.", true: false, why: "Your plan works with the urge still there. Acting while it's loud is the whole skill." },
         ],
       },
-      "You don't need a confession. A ready-made message saved in your phone means that when you need it, you only press send. Pick the person now: a friend, a sibling, a partner, someone from your faith community or a group. The best person is someone who'll answer and won't lecture.",
-      {
-        t: "flip",
-        prompt: "Messages you can save now. Tap each.",
-        items: [
-          { front: "No details", back: "'Rough night. Can you call for five minutes?'" },
-          { front: "With some context", back: "'Working on a habit I'm trying to change. It's a hard night. Distract me?'" },
-          { front: "Just contact", back: "'What are you up to? Tell me something good from your day.'" },
-        ],
-      },
-      "This app also has an accountability partner who gets facts only: whether you checked in, never details. It's optional, and it isn't the same as a friend you can call. Both help. Today the goal is one person and one saved message.",
+      "Willingness works with your other skills, not instead of them. Changing the scene, delaying, moving and messaging your person all get easier once you stop waiting to feel ready. Today you'll pick the line you'll say to yourself when an urge shows up, so it's ready before you need it.",
     ],
-    keyLine: "Connection weakens it: not because someone fixes it, but because you aren't alone with it.",
+    keyLine: "The goal isn't to feel nothing. It's to have the urge and still choose.",
     check: {
-      q: "What's the smallest useful version of reaching out?",
-      options: ["Telling someone the full story", "A saved message like 'Rough night, can you talk?'", "Waiting until you've been clean a month"],
+      q: "An urge is at 8 and your plan is to leave the room. What does willingness look like?",
+      options: ["Wait until it drops below 5, then leave", "Leave now, with the urge still there", "Argue with it until it gives up"],
       answer: 1,
-      why: "Contact is what helps. A short message is easy to send and doesn't require explaining anything.",
+      why: "Willingness means acting on your plan while the urge is present. It doesn't have to leave first.",
     },
-    exercise: { kind: "reachOut", prompt: "Choose one person and save a ready-to-send message. Optionally, set up an accountability partner." },
+    exercise: {
+      kind: "pick",
+      prompt: "Pick the line you'll say to yourself when an urge shows up. You can change it later.",
+      options: ["This is an urge. I can have it and still choose.", "Loud isn't the same as in charge.", "I'm having the thought that I need this.", "Feel it, and do the plan anyway.", "It can come along. It doesn't get to drive."],
+      followUp: "Say it once now, out loud or in your head. Next time an urge shows up, say it first, then start your plan.",
+    },
     mission: {
-      title: "Make contact, about anything",
-      detail: "Send your person a message before tomorrow about anything at all. You're making the route familiar before you need it.",
+      title: "Act with the urge still there",
+      detail: "Next time an urge shows up, say your line, then start your plan before the urge has dropped. Notice that you could.",
     },
-    reflection: "What makes reaching out hard for you?",
-    sources: ["Psychotherapy for problematic pornography use"],
+    reflection: "What usually happens when you try to fight an urge head-on?",
+    sources: ["App-delivered ACT for quitting cigarettes", "ACT for problematic pornography viewing", "Thought suppression"],
   },
   {
     module: 4,
@@ -276,14 +289,14 @@ export const UNIT_4: ProgramDay[] = [
     title: "Unit 4 review",
     hook: "Unit 4 review, and this week's reward.",
     cards: [
-      "A week of skills. You have an exit for your riskiest hour, a delay list, a movement routine, a person to message, a rehearsed routine and a record of what works for you. That's a full kit.",
+      "A week of skills. You have an exit for your riskiest hour, a delay list, a movement routine, a way to make room for an urge, a rehearsed routine and a record of what works for you. That's a full kit.",
       {
         t: "flip",
         prompt: "Quick recall. Answer before you tap.",
         items: [
           { front: "The three parts of an exit", back: "Where the phone goes, where you go, what you do for the next hour." },
           { front: "What makes a distraction work?", back: "Absorbing, screen-free, available at your risky time, decided ahead." },
-          { front: "The smallest way to reach out", back: "A saved message: 'Rough night, can you talk?'" },
+          { front: "Willingness, in one line", back: "Have the urge and still choose: start the plan while it's still there." },
           { front: "What tracked most with results in CBT?", back: "Practice between sessions, and doing it well." },
         ],
       },

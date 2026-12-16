@@ -1,8 +1,8 @@
 /**
  * Unit 3, Change your environment: cue control, friction, if-then plans, and deciding ahead.
  * One week; day 7 is the review. Unit 1 Day 5 already introduced room rules, so this unit goes
- * further: devices, hours, feeds, if-then plans tied to the user's chains, fresh starts, and
- * commitments made in advance.
+ * further: devices, hours, feeds, if-then plans tied to the user's chains, replacements for the
+ * jobs the habit did, and commitments made in advance.
  */
 import type { ProgramDay } from "./types";
 
@@ -191,44 +191,44 @@ export const UNIT_3: ProgramDay[] = [
   {
     module: 3,
     n: 5,
-    title: "Fresh starts",
-    hook: "Why a change of setting is a window to change a habit.",
+    title: "Filling the gap",
+    hook: "What takes over the jobs the habit used to do.",
     cards: [
+      "On Day 2 of the course you named the jobs the habit does for you: stress relief, boredom, loneliness, sleep, reward. Those needs don't leave when the habit does. If nothing new takes the job, the old route stays open.",
       {
         t: "predict",
-        q: "Researchers followed students who moved to a new university. What happened to their old habits, like exercise or TV watching?",
-        options: ["Habits came along unchanged", "Habits held only where the new setting matched the old one", "All habits disappeared"],
+        q: "In a study of about 2,600 people, which reasons for watching were linked to problem use?",
+        options: ["Only pleasure", "Stress relief, boredom and escaping feelings, as well as pleasure", "None; reasons didn't matter"],
         answer: 1,
-        reveal: "Where the setting changed, old habits broke up and what students intended started to guide what they did. Where it stayed the same, the habit came along.",
+        reveal: "Several jobs each linked to problem use. That's why one replacement rarely covers it: each job needs its own.",
       },
-      "That's the hopeful side of habit research. Habits are tied to settings. When the setting changes, the habit loses its grip for a while. That opens a window where what you want can take over. You don't have to wait for a move to get that window. You can make smaller ones.",
-      "Small changes to the setting count: the desk in a different spot, a new evening routine, the bed used only for sleep, the laptop living in the kitchen. Each one takes away part of a cue your brain had learned. Combine a change with an if-then plan and the new routine has somewhere to go.",
+      "A good replacement does the same job, is available at the same time, and is something you'd actually choose. A walk replaces stress relief well in the afternoon and badly at midnight. A call replaces loneliness well, if there's someone to call. Match the replacement to the job and the hour.",
       {
         t: "flip",
-        prompt: "Small fresh starts. Tap each.",
+        prompt: "A job, and replacements that fit it. Tap each.",
         items: [
-          { front: "Rearrange one room", back: "Move the desk, the chair or the bed. The cue tied to that spot weakens." },
-          { front: "Change one routine", back: "A new first 20 minutes after work or before bed. Same time, different first move." },
-          { front: "Use a landmark", back: "A new week, month or birthday is a natural point to reset a rule. Pick one and use it." },
-          { front: "Travel and big changes", back: "A trip, a new job or a move is a window. Set your rules on day one there, not day ten." },
+          { front: "Stress relief", back: "A walk, a hard workout, a shower, writing the worry down with one next step." },
+          { front: "Boredom", back: "A project with a next step ready, an instrument, a game with friends, a book on paper." },
+          { front: "Loneliness", back: "A call, a standing weekly plan, a club or a class, a group in your community." },
+          { front: "Help falling asleep", back: "A wind-down: phone away, dim light, an audiobook or reading, a set bedtime." },
         ],
       },
-      "Also look at your rooms again. Your chains from last unit may point to a place you didn't set rules for on Day 5. Today, add a rule for that room.",
+      "Also give yourself a reward on purpose. One small, real thing you enjoy, built into each day. It makes the life you're building feel worth protecting, and it quiets 'I deserve it' because you've already given yourself something.",
     ],
-    keyLine: "When the setting changes, the habit loses its grip for a while.",
+    keyLine: "Match the replacement to the job and the hour.",
     check: {
-      q: "Why is a new job, a move or a trip a good time to set new rules?",
-      options: ["You'll have more willpower there", "The old cues are missing, so old habits have less grip", "It isn't; change makes everything harder"],
+      q: "Your top job is loneliness, mostly late at night. Which replacement fits best?",
+      options: ["A run", "A standing late call or message with a friend, plus a wind-down", "Scrolling social media"],
       answer: 1,
-      why: "Habits are tied to settings. A new setting is a window where what you intend can guide what you do, as long as you set rules early.",
+      why: "It does the same job at the same hour. A run at midnight isn't realistic, and scrolling often leads back.",
     },
-    exercise: { kind: "roomRules", prompt: "Look at the rooms in your top chains. Pick at least 2 rules, including one for a room you haven't set a rule for yet, or write your own." },
+    exercise: { kind: "replacements", prompt: "For each of your top jobs, choose a replacement. Then pick one daily reward to schedule." },
     mission: {
-      title: "Make one small fresh start",
-      detail: "Change one thing about a risky room or routine tonight: move something, change the first move after work, or make the bed for sleep only.",
+      title: "Use one replacement on purpose",
+      detail: "Today, when one of your jobs comes up, use the replacement you chose, even if there's no urge. You're building the new route.",
     },
-    reflection: "What's one change of setting coming up that you could use as a fresh start?",
-    sources: ["Changing circumstances disrupt habits", "Habits in everyday life"],
+    reflection: "What did you do for fun before this habit took up so much space?",
+    sources: ["Pornography use motivations"],
   },
   {
     module: 3,
@@ -284,7 +284,7 @@ export const UNIT_3: ProgramDay[] = [
     title: "Unit 3 review",
     hook: "Unit 3 review, and this week's reward.",
     cards: [
-      "A week of building. Your devices, your hours, your feeds, your rooms and your plans are set up differently than they were seven days ago. That work keeps paying off on nights you don't think about it at all.",
+      "A week of building. Your devices, your hours, your feeds, your plans and your replacements are set up differently than they were seven days ago. That work keeps paying off on nights you don't think about it at all.",
       {
         t: "flip",
         prompt: "Quick recall. Answer before you tap.",
@@ -292,7 +292,7 @@ export const UNIT_3: ProgramDay[] = [
           { front: "What do people with strong self-control do?", back: "Arrange their lives so they face fewer temptations, and need self-control less." },
           { front: "Rule or hope?", back: "'Phone on the hall charger at 10:30' is a rule. 'Try not to stay up' is a hope." },
           { front: "What makes an if-then plan hold?", back: "A specific 'if' you'll recognize, and a physical 'then' small enough to do tired." },
-          { front: "Why use a fresh start?", back: "When the setting changes, the habit loses its grip for a while." },
+          { front: "What makes a good replacement?", back: "It does the same job, at the same hour, and it's something you'd actually choose." },
         ],
       },
       "Check what's actually working. Settings drift: a filter gets switched off 'for a minute', the phone creeps back to the bedroom, a muted app gets reinstalled. Drift is normal. Catching it early is the skill.",
@@ -300,7 +300,7 @@ export const UNIT_3: ProgramDay[] = [
         t: "truefalse",
         items: [
           { s: "Once your setup is done, it keeps itself working.", true: false, why: "Settings drift. A quick weekly check catches it before a chain does." },
-          { s: "A change of setting gives you a window to change a habit.", true: true, why: "Habits are tied to settings, so a new one loosens the old link." },
+          { s: "One replacement can cover every job the habit did.", true: false, why: "Each job needs its own. Stress, boredom and loneliness call for different things at different hours." },
           { s: "If-then plans should describe how you'll feel.", true: false, why: "They should describe what you'll do. Actions are what the cue can trigger." },
         ],
       },

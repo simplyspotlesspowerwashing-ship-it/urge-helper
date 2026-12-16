@@ -34,7 +34,7 @@ export const UNIT_2: ProgramDay[] = [
       {
         t: "truefalse",
         items: [
-          { s: "Habits run mainly on what you intend in the moment.", true: false, why: "Once a loop is well learned, the setting starts it. That's why changing the setting works better than promising yourself." },
+          { s: "A 'dopamine detox' resets your brain's reward system.", true: false, why: "Dopamine mostly drives wanting, the pull toward something, more than the pleasure itself. It isn't a tank you can drain and refill. The useful part of a 'detox' is cutting cues, which is what this unit and the next are for." },
           { s: "Knowing your cue gives you a place to act before the routine starts.", true: true, why: "The cue comes first, so it's the earliest point where you can step in." },
           { s: "The reward is always as big as the urge promised.", true: false, why: "Many people find, when they look closely, that it's smaller and shorter than expected. Noticing that gap loosens the loop." },
         ],
@@ -53,7 +53,7 @@ export const UNIT_2: ProgramDay[] = [
       detail: "Before tomorrow, catch one cue in the moment: a time, a place or a feeling that usually comes first. You don't have to do anything about it yet. Just name it to yourself: 'That's a cue.'",
     },
     reflection: "Was the reward what you expected?",
-    sources: ["Habits in everyday life", "Psychotherapy for problematic pornography use"],
+    sources: ["Habits in everyday life", "Wanting and liking", "Psychotherapy for problematic pornography use"],
   },
   {
     module: 2,

@@ -1,6 +1,6 @@
 /**
  * Unit 6, Your long-term plan: relapse prevention planning and continuing care. Warning signs,
- * lifestyle balance, replacing what the habit did, how long change takes, future high-risk
+ * lifestyle balance, sex, desire and choosing your goal, how long change takes, future high-risk
  * times, the written plan, and maintenance. One week; day 7 is the review and set-up.
  */
 import type { ProgramDay } from "./types";
@@ -95,44 +95,59 @@ export const UNIT_6: ProgramDay[] = [
   {
     module: 6,
     n: 3,
-    title: "Filling the gap",
-    hook: "What takes over the jobs the habit used to do.",
+    title: "Sex, desire and your goal",
+    hook: "What the research says about desire and masturbation, and why your goal is yours to set.",
     cards: [
-      "On Day 2 of the course you named the jobs the habit does for you: stress relief, boredom, loneliness, sleep, reward. Those needs don't leave when the habit does. If nothing new takes the job, the old route stays open.",
       {
-        t: "predict",
-        q: "In a study of about 2,600 people, which reasons for watching were linked to problem use?",
-        options: ["Only pleasure", "Stress relief, boredom and escaping feelings, as well as pleasure", "None; reasons didn't matter"],
-        answer: 1,
-        reveal: "Several jobs each linked to problem use. That's why one replacement rarely covers it: each job needs its own.",
-      },
-      "A good replacement does the same job, is available at the same time, and is something you'd actually choose. A walk replaces stress relief well in the afternoon and badly at midnight. A call replaces loneliness well, if there's someone to call. Match the replacement to the job and the hour.",
-      {
-        t: "flip",
-        prompt: "A job, and replacements that fit it. Tap each.",
+        t: "truefalse",
         items: [
-          { front: "Stress relief", back: "A walk, a hard workout, a shower, writing the worry down with one next step." },
-          { front: "Boredom", back: "A project with a next step ready, an instrument, a game with friends, a book on paper." },
-          { front: "Loneliness", back: "A call, a standing weekly plan, a club or a class, a group in your community." },
-          { front: "Help falling asleep", back: "A wind-down: phone away, dim light, an audiobook or reading, a set bedtime." },
+          { s: "Strong sexual desire means something is wrong with you.", true: false, why: "Desire is a normal part of being human. This course is about changing a habit, not getting rid of desire." },
+          { s: "Masturbation has been shown to harm health.", true: false, why: "There's no good evidence that masturbation itself harms physical or mental health." },
+          { s: "When porn clashes with your values, the habit can feel more out of control than the amount alone would explain.", true: true, why: "Across many studies, conflict with your values goes with feeling addicted and distressed, beyond how much someone actually watches." },
         ],
       },
-      "Also give yourself a reward on purpose. One small, real thing you enjoy, built into each day. It makes the life you're building feel worth protecting, and it quiets 'I deserve it' because you've already given yourself something.",
+      "That last point matters. When the habit clashes with what you believe, each slip can feel like proof that something is deeply wrong with you, and that shame feeds the next round. Your values are a good reason to change. Shame is a poor engine for it.",
+      {
+        t: "flip",
+        prompt: "Goals people choose. Tap each.",
+        items: [
+          { front: "No porn", back: "Clear and specific. Masturbation stays a separate, personal choice." },
+          { front: "No porn and no masturbation", back: "A fine goal if it comes from your values or faith. A wider goal has more ways to break, so plan for slips without shame." },
+          { front: "Less, not none, for now", back: "A real step. Many people narrow it further once the first change holds." },
+        ],
+      },
+      "Whichever you pick, choose it on purpose, for your own reasons, and keep it clear enough to recover from a slip. The wider the goal, the more ways there are to 'break' it, and every break invites 'I already blew it'. A goal you chose is easier to keep than one a forum handed you.",
+      {
+        t: "flip",
+        prompt: "What porn leaves out. Tap each.",
+        items: [
+          { front: "Endless novelty", back: "Real intimacy runs on attention to one person, including the ordinary parts." },
+          { front: "No awkwardness", back: "Real sex includes talking, fumbling and laughing. That's part of it, not a flaw." },
+          { front: "Nobody else's feelings", back: "Consent and what you both want are the point, not obstacles to it." },
+        ],
+      },
+      "If you have a partner, you don't owe them every detail of your history. But a shared plan ('I'm working on a habit, and late evenings are hard for me') usually goes better than a secret. Decide what you want to share and when, the same way you chose your goal.",
+      "One more thing. Some people have sexual thoughts they find repugnant, that feel stuck, and that they check or argue with over and over. That pattern can be OCD rather than desire, and it needs different help: a clinician who treats OCD. The skills in this course aren't built for it. The Help page says where to turn.",
     ],
-    keyLine: "Match the replacement to the job and the hour.",
+    keyLine: "A goal you chose is easier to keep than one a forum handed you.",
     check: {
-      q: "Your top job is loneliness, mostly late at night. Which replacement fits best?",
-      options: ["A run", "A standing late call or message with a friend, plus a wind-down", "Scrolling social media"],
+      q: "Why does a clear goal you chose yourself help after a slip?",
+      options: ["It means you won't slip", "It leaves less room for 'I've blown everything' and the shame that follows", "It doesn't; any goal works the same"],
       answer: 1,
-      why: "It does the same job at the same hour. A run at midnight isn't realistic, and scrolling often leads back.",
+      why: "A specific goal you chose on purpose gives a slip less room to turn into a verdict on yourself.",
     },
-    exercise: { kind: "replacements", prompt: "For each of your top jobs, choose a replacement. Then pick one daily reward to schedule." },
+    exercise: {
+      kind: "pick",
+      prompt: "Which goal fits you right now? There's no right answer, and you can change it later.",
+      options: ["No porn; masturbation is my own separate choice", "No porn and no masturbation, for my own reasons", "Less porn for now, working toward none", "Not sure yet"],
+      followUp: "Put it in one sentence, in your own words. If it ever starts to feel like someone else's rule, come back and choose again.",
+    },
     mission: {
-      title: "Use one replacement on purpose",
-      detail: "Today, when one of your jobs comes up, use the replacement you chose, even if there's no urge. You're building the new route.",
+      title: "Say your goal in one sentence",
+      detail: "Write your goal in one plain sentence in your own words, and read it once before bed tonight.",
     },
-    reflection: "What did you do for fun before this habit took up so much space?",
-    sources: ["Pornography use motivations"],
+    reflection: "Where did your idea of what your goal should be come from?",
+    sources: ["Moral incongruence", "Abstinence violation effect"],
   },
   {
     module: 6,
@@ -215,6 +230,13 @@ export const UNIT_6: ProgramDay[] = [
           { front: "Feeling fixed", back: "If I catch myself thinking I don't need this anymore, then I do one check-in and one setup check." },
         ],
       },
+      {
+        t: "predict",
+        q: "Researchers followed students who moved to a new university. What happened to old habits like exercise or TV watching?",
+        options: ["They came along unchanged", "They held only where the new setting matched the old one", "They all disappeared"],
+        answer: 1,
+        reveal: "Where the setting changed, old habits loosened and what students intended started to guide what they did. A move, a new job or a trip cuts both ways: old cues are missing, and so is your setup. Set your rules on day one there, not day ten.",
+      },
       "You'll pick two hard times you can see coming and write an if-then plan for each. When one arrives, the plan is already there, made by the calm version of you.",
     ],
     keyLine: "Feeling good is the goal. Dropping everything that got you there is the risk.",
@@ -230,7 +252,7 @@ export const UNIT_6: ProgramDay[] = [
       detail: "Find the next hard time on your calendar and add a note to that day with your plan.",
     },
     reflection: "What's the next high-risk time on your calendar?",
-    sources: ["Implementation intentions meta-analysis", "Abstinence violation effect"],
+    sources: ["Implementation intentions meta-analysis", "Abstinence violation effect", "Changing circumstances disrupt habits"],
   },
   {
     module: 6,
@@ -305,6 +327,16 @@ export const UNIT_6: ProgramDay[] = [
           { s: "Finishing the course means the work is done.", true: false, why: "The skills keep working as long as you use them. Light maintenance keeps them in reach." },
           { s: "Lighter, ongoing check-ins can help keep gains after a program ends.", true: true, why: "That's the finding behind continuing care, and why maintenance mode exists." },
           { s: "You can come back to any lesson at any time.", true: true, why: "Every lesson stays in Learn, and every skill stays in the Urge button." },
+        ],
+      },
+      {
+        t: "flip",
+        prompt: "Times to add a professional, whatever your numbers say. Tap each.",
+        items: [
+          { front: "It's causing serious harm", back: "Trouble with the law, money, work or a relationship. A clinician who treats compulsive sexual behavior can help." },
+          { front: "Thoughts that feel stuck and repugnant", back: "Unwanted sexual thoughts you check or argue with over and over can be OCD, which has its own treatment." },
+          { front: "Low mood or anxiety that hangs on", back: "Worth seeing a doctor or therapist on its own terms, whatever happens with the habit." },
+          { front: "No change after a few months of steady effort", back: "Not a failure. A therapist trained in ACT or CBT adds what an app can't." },
         ],
       },
       "Today you'll set up maintenance: how often to check in, when a booster lesson comes, and whether to keep your partner. Then you graduate. Whatever your numbers look like, you've learned how your habit works and how to change it. That knowledge stays.",

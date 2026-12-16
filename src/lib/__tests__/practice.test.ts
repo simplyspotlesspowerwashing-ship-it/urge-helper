@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BLOCKS_FOR, PRACTICE, TIME_CHOICES, pickReview, programDay, programDayNumber, practiceFor, reviewPool, sessionCount, type PracticeKind } from "@content/program";
+import { BLOCKS_FOR, PRACTICE, TIME_CHOICES, REVIEW_GAPS, pickReview, programDay, programDayNumber, practiceFor, recallKey, reviewPool, sessionCount, type PracticeKind } from "@content/program";
 import { SOURCES } from "@content/science";
 
 const DAYS = Array.from({ length: sessionCount(1) }, (_, i) => i + 1);
@@ -82,10 +82,25 @@ describe("recall review", () => {
     }
   });
 
-  it("covers older days across seeds (spacing)", () => {
+  it("brings lessons back on a spaced schedule: 1, 3, 7, 21 and 60 days later", () => {
+    expect(REVIEW_GAPS).toEqual([1, 3, 7, 21, 60]);
+    // Day 10: the lessons 1, 3 and 7 days back are days 9, 7 and 3.
+    for (let seed = 0; seed < 20; seed++) expect(pickReview(10, seed).map((q) => q.from).sort((a, b) => a - b)).toEqual([3, 7, 9]);
+    // Day 49 (Unit 6 Day 7): yesterday always, and the 21-day lesson (Day 28) isn't crowded out.
     const froms = new Set<number>();
-    for (let seed = 0; seed < 50; seed++) for (const q of pickReview(10, seed)) froms.add(q.from);
-    expect(froms.size).toBeGreaterThanOrEqual(6);
+    for (let seed = 0; seed < 30; seed++) {
+      const days = pickReview(7, seed, 3, 6).map((q) => programDayNumber(q.unit, q.from));
+      expect(days).toContain(48);
+      for (const d of days) froms.add(d);
+    }
+    expect(froms).toContain(28);
+  });
+  it("a question answered wrong comes back first at the next review", () => {
+    const missedQ = reviewPool(10)[0];
+    const qs = pickReview(10, 3, 3, 1, [recallKey(missedQ)]);
+    expect(qs[0]).toEqual(missedQ);
+    expect(qs).toHaveLength(3);
+    expect(pickReview(10, 3, 3, 1, ["no-such-question"])).toHaveLength(3);
   });
 });
 
@@ -100,13 +115,14 @@ describe("practice and recall in Units 2 to 6", () => {
         expect(practiceFor(n, 5, m)).toEqual([]);
       }
   });
-  it("recall in a later unit draws on Unit 1 and earlier days of the same unit, never later ones", () => {
+  it("recall in a later unit draws on earlier units and earlier days of the same unit, never later ones", () => {
     for (const m of LATER)
       for (let n = 1; n <= sessionCount(m); n++) {
         const pool = reviewPool(n, m);
         expect(pool.some((q) => q.unit === 1)).toBe(true);
         for (const q of pool) if (q.unit === m) expect(q.from).toBeLessThan(n);
-        expect(pool.every((q) => q.unit === 1 || q.unit === m)).toBe(true);
+        expect(pool.every((q) => q.unit <= m)).toBe(true);
+        expect(pool.every((q) => programDayNumber(q.unit, q.from) < programDayNumber(m, n))).toBe(true);
         expect(pickReview(n, 7, 3, m)).toHaveLength(3);
       }
   });

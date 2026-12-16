@@ -114,7 +114,7 @@ const LATER: Record<number, [PracticeKind, PracticeKind, PracticeKind][]> = {
   3: [["ifThen", "review", "exit"], ["exit", "review", "ifThen"], ["ifThen", "review", "move"], ["ifThen", "review", "exit"], ["exit", "review", "activity"], ["ifThen", "review", "values"], ["review", "ifThen", "exit"]],
   4: [["exit", "review", "move"], ["move", "review", "exit"], ["move", "review", "activity"], ["values", "review", "exit"], ["exit", "review", "ifThen"], ["move", "review", "exit"], ["review", "exit", "move"]],
   5: [["thought", "review", "values"], ["thought", "review", "move"], ["thought", "review", "chain"], ["values", "review", "thought"], ["values", "review", "thought"], ["thought", "review", "exit"], ["review", "thought", "values"]],
-  6: [["chain", "review", "values"], ["activity", "review", "values"], ["activity", "review", "move"], ["values", "review", "activity"], ["ifThen", "review", "exit"], ["review", "ifThen", "values"], ["review", "values", "activity"]],
+  6: [["chain", "review", "values"], ["activity", "review", "values"], ["values", "review", "activity"], ["values", "review", "activity"], ["ifThen", "review", "exit"], ["review", "ifThen", "values"], ["review", "values", "activity"]],
 };
 
 /** How many extra blocks each daily-time choice adds after the core day (about 3 minutes). */

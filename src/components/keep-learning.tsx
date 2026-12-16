@@ -14,11 +14,11 @@ import { ButtonLink } from "./ui";
 /** Reads that go with each unit, most relevant first. Every id must exist in READS. */
 export const READS_FOR_UNIT: Record<ModuleNumber, string[]> = {
   1: ["willpower", "wanting-vs-liking", "one-slip", "cue-spike"],
-  2: ["habit-loop", "cue-spike", "stress", "wanting-vs-liking"],
+  2: ["habit-loop", "wanting-vs-liking", "withdrawal", "cue-spike", "stress"],
   3: ["if-then", "habit-loop", "willpower", "cue-spike"],
-  4: ["slow-breathing", "stress", "if-then", "meditation-evidence"],
+  4: ["white-bear", "slow-breathing", "stress", "if-then"],
   5: ["white-bear", "self-compassion", "one-slip", "willpower"],
-  6: ["ninety-days", "one-slip", "self-compassion", "habit-loop"],
+  6: ["your-goal", "ninety-days", "testosterone", "one-slip", "self-compassion"],
 };
 
 export function KeepLearning({ module = 1, title = "Want to keep learning today?" }: { module?: ModuleNumber; title?: string }) {
