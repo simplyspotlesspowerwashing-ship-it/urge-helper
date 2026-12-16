@@ -8,6 +8,7 @@ import { useApp, type AppData } from "@/lib/hooks";
 import { setSounds, feedback } from "@/lib/feel";
 import { verifyPin } from "@/lib/pin";
 import { maintainProgram, markInstalled } from "@/lib/actions";
+import { syncPartner } from "@/lib/partner-client";
 import type { Settings } from "@/lib/types";
 import { TabIcon, type TabIconName } from "./art";
 import { Moon, Sun } from "@phosphor-icons/react/dist/ssr";
@@ -372,6 +373,8 @@ export function AppProvider({ children, quiet }: { children: ReactNode; quiet?: 
     if (!intake || maintained.current) return;
     maintained.current = true;
     void maintainProgram();
+    // Catch the partner up on anything a failed send missed, and pick up their answer to the invite.
+    void syncPartner();
   }, [intake]);
 
   const ready = !!app && (free || !needIntake || !!intake);

@@ -17,7 +17,7 @@ export const INTRO: ProgramDay = {
       prompt: "Tap each one to see how it works.",
       items: [
         { front: "The path", back: "One day opens at a time. Missed days never count against you. The path waits." },
-        { front: "Light", back: "Earned for every day you finish and every question you get right. It counts practice, not clean days." },
+        { front: "Light", back: "Earned by doing things: finishing a day, doing your mission in real life, checking in, getting through an urge. Never for clean days, so being honest never costs you. Save it toward a reward you pick." },
         { front: "Chests", back: "Day 7 of each week ends with a chest: extra light, and a streak shield." },
         { front: "Shields", back: "A shield covers one missed day so your practice streak survives. You can hold two." },
         { front: "The Urge button", back: "Tap it any time an urge hits. It walks you through what to do, step by step." },

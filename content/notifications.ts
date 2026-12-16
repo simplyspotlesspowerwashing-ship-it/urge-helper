@@ -8,7 +8,7 @@ export type NotificationKind = "morning" | "session" | "risky" | "evening" | "re
 export const NOTIFICATION_TEXT: Record<Exclude<NotificationKind, "milestone">, string> = {
   morning: "Good morning. 30 seconds to set up your day.",
   session: "Today's level is ready. A few minutes.",
-  risky: "Heads up: this is usually a harder time. Your plan is ready.",
+  risky: "Your usual time. How's it going?",
   evening: "How did today go?",
   reentry: "Welcome back whenever you're ready. 2 minutes to catch up.",
   rescore: "Your monthly check-up is ready.",
@@ -21,7 +21,7 @@ export function milestoneText(days: number): string {
 export const NOTIFICATION_URL: Record<NotificationKind, string> = {
   morning: "/checkin/morning",
   session: "/today",
-  risky: "/today",
+  risky: "/pulse",
   evening: "/checkin/evening",
   reentry: "/today",
   milestone: "/progress",

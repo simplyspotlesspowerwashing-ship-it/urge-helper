@@ -76,9 +76,15 @@ export interface MetaShape {
   /** The NFC coin paired with this device, and how often it has been tapped. */
   token: import("./token").TokenState;
   /** Today's real-world mission from the last session done. */
-  mission: { id: string; day: DayKey; title: string; detail: string; done: boolean; rewarded?: boolean; followedUp?: boolean };
+  mission: { id: string; day: DayKey; title: string; detail: string; done: boolean; rewarded?: boolean; followedUp?: boolean; outcome?: string };
   /** Light: points earned only by practicing (sessions, right answers, missions, weekly chests). Never taken away. */
-  light: { total: number; days: Record<DayKey, number> };
+  light: import("./light").LightState;
+  /** Accountability partner link (partner-client.ts): the server id and this device's token. */
+  partner: import("./partner-client").PartnerMeta;
+  /** Risk-time check-ins answered, as app days (the last 60). They count as showing up. */
+  pulses: DayKey[];
+  /** A real reward the user chose, unlocked by light (light.ts). */
+  reward: import("./light").RewardGoal;
   /** Streak shields: one earned per completed program week, at most 2; each covers one missed day. */
   shields: { count: number; used: DayKey[] };
   /** Weekly chests already opened, by unit id. */

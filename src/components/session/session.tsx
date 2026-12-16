@@ -26,6 +26,8 @@ import { Decide } from "./decide";
 import { DarkSheet, HoldButton, Pill, RowButton } from "./kit";
 import { Stay } from "./stay";
 import { Frame, STEP_VIEWS } from "./steps";
+import { useLightToast } from "@/components/light-toast";
+import { syncPartner } from "@/lib/partner-client";
 
 type Mode = "flow" | "finish" | "after" | "afterDone" | "quick" | "quickStep" | "decide" | "reentry";
 /** Where "I'm about to give in" returns to. */
@@ -98,6 +100,7 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
   const [mode, setMode] = useState<Mode>(boot?.mode ?? "flow");
   const [quickId, setQuickId] = useState<StepId | null>(null);
   const [quickFrom, setQuickFrom] = useState<"after" | "decide">(boot?.quickFrom ?? "after");
+  const [lightToast, earn] = useLightToast();
   const [leave, setLeave] = useState<null | "ask" | LeaveKey>(null);
   const [earlySheet, setEarlySheet] = useState(false);
   const [sound, setSoundState] = useState(true);
@@ -167,6 +170,10 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
     const z = s.ratingEnd;
     const l = log();
     store.save(l);
+    if (!practice) {
+      earn("urge");
+      void syncPartner();
+    }
     // The check-ins at +30, +90 and bedtime run from here (aftershock-check.tsx).
     if (!practice && s.plan) {
       const sh: Aftershock = { sid: s.start, start: l.end!, phone: s.plan.phone ?? "", next: s.plan.hour, back: s.plan.back ?? "", bed: store.bedtime(), answers: {} };
@@ -224,6 +231,7 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
     const d = dr.current.decide;
     if (!d) return;
     upd((x) => ({ ...x, decides: [...x.decides, { at: d.start, z, more }], decide: more ? { start: Date.now(), from: d.from } : null }));
+    if (!practice) earn("decide");
     if (!more) setMode(d.from);
   };
   const startOver = () => {
@@ -300,6 +308,7 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
   return (
     <SessionCtx.Provider value={api}>
       <div className="fixed inset-0 isolate z-50 flex flex-col bg-[#0b1118] text-white" data-urge-session data-step={mode === "flow" ? cur?.id : mode}>
+        {lightToast}
         <div className="flex items-center gap-3.5 px-5 pt-[max(14px,env(safe-area-inset-top))] pb-1.5">
           <div className="flex flex-1 gap-1" aria-hidden>
             {steps.map((s, i) => (
@@ -402,6 +411,7 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
                 }
                 upd((x) => ({ ...x, after: x.after && { ...x.after, done: true } }));
                 store.save(log());
+                if (!practice) earn("stay");
                 setMode("afterDone");
               }}
             />

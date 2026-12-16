@@ -47,5 +47,5 @@ export type DayExercise =
   | { kind: "pick"; prompt: string; options: string[]; multi?: boolean; followUp?: string }
   | { kind: "ruler"; prompt: string; lowQ: string; upQ: string };
 
-/** Light (points) a day can earn: finishing, each interactive card answered right, the mission, each practice block. */
-export const LIGHT = { session: 10, correct: 5, mission: 5, weekBonus: 20, practice: 5 } as const;
+/** Light from the course: finishing a day, each right answer, the mission done in real life (worth the most), each practice block. Real-world actions earn through src/lib/light.ts. */
+export const LIGHT = { session: 10, correct: 3, mission: 15, weekBonus: 20, practice: 5 } as const;

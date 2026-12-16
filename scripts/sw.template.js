@@ -160,6 +160,8 @@ self.addEventListener("push", (event) => {
         icon: BASE + "/icons/leaf-192.png",
         badge: BASE + "/icons/badge-72.png",
         data: { url },
+        // The risk-time check-in answers in one tap where the phone supports buttons (Android, desktop).
+        ...(kind === "risky" ? { actions: [{ action: "clear", title: "All good" }, { action: "pull", title: "Feeling a pull" }] } : {}),
       });
     })(),
   );
@@ -167,7 +169,9 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || BASE + "/today";
+  let url = (event.notification.data && event.notification.data.url) || BASE + "/today";
+  if (event.action === "clear") url = BASE + "/pulse?a=clear";
+  if (event.action === "pull") url = BASE + "/urge";
   event.waitUntil(
     (async () => {
       const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });

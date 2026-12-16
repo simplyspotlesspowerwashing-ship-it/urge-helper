@@ -13,7 +13,6 @@ import { exportAll, importAll, parseBackup } from "@/lib/backup";
 import { patchSettings, setMeta } from "@/lib/db";
 import type { EventName } from "@/lib/events";
 import { setSounds } from "@/lib/feel";
-import { encodeSummary, weekSummary } from "@/lib/partner";
 import { hashPin, isValidPin } from "@/lib/pin";
 import { TRACK_INFO } from "@/lib/plan";
 import { TIME_CHOICES } from "@content/program";
@@ -76,7 +75,7 @@ export default function SettingsPage() {
   const { raw, d } = useAppData();
   const s = raw.settings;
   const set = (p: Partial<Settings>) => patchSettings(p);
-  const [sheet, setSheet] = useState<null | "pin" | "delete" | "partner" | "events" | "pace" | "restart">(null);
+  const [sheet, setSheet] = useState<null | "pin" | "delete" | "events" | "pace" | "restart">(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [confirmText, setConfirmText] = useState("");
   const [pendingTrack, setPendingTrack] = useState<Track | null>(null);
@@ -119,28 +118,6 @@ export default function SettingsPage() {
     if (!confirm("Replace everything on this device with this backup?")) return;
     await importAll(parsed);
     setMsg("Backup restored.");
-  };
-
-  const partnerLink = () => {
-    const summary = weekSummary(
-      {
-        activeDays: d.activeDays,
-        checkinDays: raw.checkins.filter((c) => c.kind !== "weekly").map((c) => c.day),
-        unitDays: raw.unitLogs.map((u) => u.day),
-        slipDays: raw.slips.map((x) => x.day),
-        shareLapses: !!s.partner?.shareLapses,
-      },
-      d.today,
-    );
-    return `${location.origin}/p#${encodeSummary(summary)}`;
-  };
-  const sharePartner = async () => {
-    const url = partnerLink();
-    if (navigator.share) await navigator.share({ url, text: "My week" }).catch(() => undefined);
-    else {
-      await navigator.clipboard?.writeText(url);
-      setMsg("Link copied.");
-    }
   };
 
   return (
@@ -286,32 +263,11 @@ export default function SettingsPage() {
         {s.quickHide && <Toggle label="Shake to hide" checked={s.shakeToHide} onChange={(v) => set({ shakeToHide: v })} />}
       </Group>
 
-      <Group title="Support" id="partner" summary={s.partner ? `Partner: ${s.partner.name}` : "Share a weekly summary"}>
-        {s.partner ? (
-          <>
-            <p>
-              Partner: <strong>{s.partner.name}</strong>. They see a weekly summary by link: practice days, check-ins, and sessions done. Never details.
-            </p>
-            <Toggle label="Include slips" hint="Off by default." checked={s.partner.shareLapses} onChange={(v) => set({ partner: { ...s.partner!, shareLapses: v } })} />
-            {(
-              <div className="grid grid-cols-2 gap-3">
-                <Button small tone="secondary" onClick={sharePartner}>
-                  Share this week
-                </Button>
-                <Button small tone="quiet" onClick={() => set({ partner: null })}>
-                  Remove partner
-                </Button>
-              </div>
-            )}
-          </>
-        ) : (
-          <>
-            <p className="text-muted">Share a weekly summary with someone you trust, by link. Counts only.</p>
-            <Button small tone="secondary" onClick={() => setSheet("partner")}>
-              Add a partner
-            </Button>
-          </>
-        )}
+      <Group title="Support" id="partner" summary={raw.meta.partner && raw.meta.partner.state !== "ended" ? `Partner: ${raw.meta.partner.partner}` : s.partner ? `Partner: ${s.partner.name}` : "Add an accountability partner"}>
+        <p className="text-muted">Someone who gets a weekly note and a heads-up if you go quiet. Facts only, never details.</p>
+        <ButtonLink small tone="secondary" href="/partner">
+          Accountability partner
+        </ButtonLink>
       </Group>
 
       <Group title="Display" summary={`${s.theme === "system" ? "System" : s.theme === "dark" ? "Dark" : "Light"} theme`}>
@@ -442,7 +398,6 @@ export default function SettingsPage() {
         />
       </Sheet>
 
-      <PartnerSheet open={sheet === "partner"} onClose={() => setSheet(null)} defaultName={raw.meta.contact?.name ?? ""} />
 
       <Sheet open={sheet === "events"} onClose={() => setSheet(null)} title="What is counted">
         <p className="text-muted">Only after you say yes. Each count has no ID and no text.</p>
@@ -513,25 +468,3 @@ function PinSetter({ onDone }: { onDone: (pin: string) => Promise<void> }) {
   );
 }
 
-function PartnerSheet({ open, onClose, defaultName }: { open: boolean; onClose: () => void; defaultName: string }) {
-  const [name, setName] = useState(defaultName);
-  return (
-    <Sheet open={open} onClose={onClose} title="Add a partner">
-      <p className="text-muted">They get a link you send them each week. Practice days, check-ins, and sessions done. Never lapses unless you turn that on, and never triggers or anything you write.</p>
-      <div className="mt-4">
-        <TextInput label="Their name (stays on this device)" value={name} onChange={setName} maxLength={60} />
-      </div>
-      <Button
-        full
-        className="mt-6"
-        disabled={!name.trim()}
-        onClick={async () => {
-          await patchSettings({ partner: { name: name.trim(), shareLapses: false } });
-          onClose();
-        }}
-      >
-        Add
-      </Button>
-    </Sheet>
-  );
-}

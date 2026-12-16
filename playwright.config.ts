@@ -14,6 +14,8 @@ export default defineConfig({
     command: `npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: true,
+    // The partner tests read invites from the in-memory outbox and run the scheduler's tick.
+    env: { PARTNER_TEST_OUTBOX: "1", CRON_SECRET: "test-secret" },
     timeout: 60_000,
   },
 });

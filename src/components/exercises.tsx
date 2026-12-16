@@ -903,7 +903,7 @@ function ReachOutEx({ raw, onDone }: ExProps) {
       <TextInput label="Who would you reach out to?" value={name} onChange={setName} maxLength={60} />
       <TextInput label="Their number (optional, stays on this device)" value={phone} onChange={setPhone} type="tel" inputMode="tel" maxLength={30} />
       <TextArea label="Your ready-to-send message" value={template} onChange={setTemplate} rows={2} maxLength={280} />
-      <Toggle label="Make them my accountability partner" hint="They get a link with counts only, never details. Set it up in Settings, Support." checked={partner} onChange={setPartner} />
+      <Toggle label="Make them my accountability partner" hint="They'd get a weekly note and a heads-up if you go quiet, never details. You'll finish setting it up on My plan." checked={partner} onChange={setPartner} />
       <Save
         disabled={!name.trim() || !template.trim()}
         onClick={async () => {

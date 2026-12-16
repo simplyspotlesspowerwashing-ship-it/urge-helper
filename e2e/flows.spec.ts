@@ -139,7 +139,7 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   await expect(page.getByText("Not quite: false.")).toBeVisible();
   await page.getByRole("button", { name: "False", exact: true }).first().click();
   await page.getByRole("button", { name: "True", exact: true }).first().click();
-  await expect(page.getByLabel("10 light earned this session")).toBeVisible();
+  await expect(page.getByLabel("6 light earned this session")).toBeVisible();
   await next.click();
   await next.click();
   // A number from the research; sources live on The science page, not in the card.
@@ -175,7 +175,7 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   await page.getByRole("button", { name: "Save" }).click();
   await page.getByRole("radio", { name: "Useful" }).click();
   await expect(page.getByText("Day 1 done.")).toBeVisible();
-  await expect(page.getByLabel("20 light")).toBeVisible();
+  await expect(page.getByLabel("16 light")).toBeVisible();
   await expect(page.getByText("Tomorrow · Day 2")).toBeVisible();
   // Today's mission is repeated on the end screen.
   await expect(page.locator("[data-end-mission]")).toContainText("Get tonight's plan ready");
@@ -190,8 +190,8 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   await expect(page.getByRole("button", { name: "Done · undo" })).toBeVisible();
   await page.getByRole("button", { name: "Done · undo" }).click();
   await page.getByRole("button", { name: "Mark done" }).click();
-  // Introduction 15 (10 + one right answer), Day 1 20, mission 5.
-  await expect(page.locator("dd", { hasText: /^40$/ })).toBeVisible();
+  // Introduction 13 (10 + one right answer), Day 1 16, mission 15.
+  await expect(page.locator("dd", { hasText: /^44$/ })).toBeVisible();
   await page.goto(u("/learn"));
   await expect(page.getByText("Your first urge plan")).toBeVisible();
   // The plan from Day 1 is in My plan, ready for the Urge button.

@@ -1,4 +1,6 @@
 "use client";
+import { useLightToast } from "@/components/light-toast";
+import { syncPartner } from "@/lib/partner-client";
 /**
  * The check-ins after a session (or after a slip): +30 minutes, +90 minutes and bedtime. One tap
  * each, worded so nothing on screen says what the app is for. "It's pulling again" opens the
@@ -21,6 +23,7 @@ const TITLE: Record<CheckKey, string> = {
 };
 
 export function AftershockCheck() {
+  const [lightToast, earn] = useLightToast();
   const router = useRouter();
   const [due, setDue] = useState<ReturnType<typeof dueCheck>>(null);
   const [review, setReview] = useState(false);
@@ -64,6 +67,7 @@ export function AftershockCheck() {
   if (ok)
     return (
       <DarkSheet>
+        {lightToast}
         <div data-aftershock="ok">
           <h2 className="text-[1.75rem] leading-tight font-medium tracking-[-0.03em]">{ok === "bed" ? "Good night." : "Good. Keep the plan going."}</h2>
           <p className="mt-3 text-white/60">{ok === "bed" ? "Phone out of the room, and that’s the day done." : "If it pulls, tap Help now. Don’t wait to see where it goes."}</p>
@@ -78,6 +82,9 @@ export function AftershockCheck() {
     const a = store.aftershock();
     const answer = (v: "clear" | "back" | "slip") => {
       store.answer(due.key, v, due.missed);
+      // Answering is what earns, whatever the answer: "I slipped" earns the same as "All good".
+      if (!due.missed) earn("pulse");
+      void syncPartner(v === "slip" ? { kind: "slip" } : undefined);
       setDue(null);
       if (v === "clear") setOk(due.key);
       if (v === "back") router.push("/urge?back=1");

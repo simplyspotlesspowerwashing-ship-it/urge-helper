@@ -55,9 +55,10 @@ test("day shots", async ({ page }) => {
   // Day 2: the mission follow-up, a guess-first card, and flip cards.
   await page.goto(u("/session"));
   // The follow-up only asks about an earlier day's mission, so it doesn't appear in a same-day tester run.
-  if (await page.getByText("Did you get to it?").isVisible()) {
+  if (await page.getByText("Did you do it?").isVisible()) {
     await shot("09-followup");
     await page.getByRole("button", { name: "Yes", exact: true }).click();
+    await page.locator("[data-followup] button[aria-pressed]").first().click();
     await page.getByRole("button", { name: "Today’s lesson" }).click();
   }
   await shot("11-predict");

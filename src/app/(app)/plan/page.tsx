@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { IconPencil, IconTrash } from "@tabler/icons-react";
 import { ESCALATIONS, INTAKE_VALUES, RISK_GROUP_LABELS, RISK_MAP, type EscalationId, type RiskGroup } from "@content/lists";
-import { BackLink, Button, Card, ListBuilder, PageTitle, Screen, Sheet, TagPicker, TextInput, Tiles } from "@/components/ui";
+import { BackLink, Button, ButtonLink, Card, ListBuilder, PageTitle, Screen, Sheet, TagPicker, TextInput, Tiles } from "@/components/ui";
 import { rpSections, rpText } from "@/lib/rp";
 import { useAppData } from "@/components/shell";
 import { deletePlan, savePlan, updatePlan } from "@/lib/actions";
@@ -107,6 +107,21 @@ export default function MyPlan() {
         <Button small tone="secondary" className="no-print mt-3" onClick={() => setEditing("new")}>
           Add a plan
         </Button>
+      </Section>
+
+      <Section title="Accountability partner" id="partner">
+        <Card>
+          {m.partner && m.partner.state !== "ended" ? (
+            <p>
+              <strong>{m.partner.partner}</strong> · &ldquo;{m.partner.goal}&rdquo; · {m.partner.state === "active" ? "active" : m.partner.state === "invited" ? "invite sent" : "not active"}
+            </p>
+          ) : (
+            <p className="text-muted">Someone who gets a weekly note and a heads-up if you go quiet. Facts only, about a goal you name your way.</p>
+          )}
+          <ButtonLink small tone="secondary" className="no-print mt-3" href="/partner">
+            {m.partner && m.partner.state !== "ended" ? "Manage" : "Set one up"}
+          </ButtonLink>
+        </Card>
       </Section>
 
       <Section title="When I’m bored" id="bored">

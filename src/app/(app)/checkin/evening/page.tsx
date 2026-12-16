@@ -11,6 +11,7 @@ import { CheckinScene } from "@/components/art";
 import { DoneFill } from "@/components/done-fill";
 import { useAppData } from "@/components/shell";
 import { completeUnit, saveEvening } from "@/lib/actions";
+import { syncPartner } from "@/lib/partner-client";
 import { formatDay } from "@/lib/appday";
 import { SKILLS } from "@/lib/skills";
 import { useQueryParam } from "@/lib/hooks";
@@ -46,9 +47,10 @@ export default function Evening() {
 
   const valid = lapse !== null && urges !== null && (urges === "0" || strongest !== null);
 
+  const [gained, setGained] = useState(0);
   const save = async () => {
     if (!valid) return;
-    await saveEvening({
+    const got = await saveEvening({
       day,
       lapse: lapse!,
       urges: urges!,
@@ -62,6 +64,8 @@ export default function Evening() {
     if (applyUnit && applyDone) {
       await completeUnit(applyUnit.id, { rating: null, reflection: applyNote, faith: "" });
     }
+    setGained(got);
+    if (lapse) void syncPartner({ kind: "slip" });
     if (lapse) router.replace(`/slip?from=evening&day=${day}`);
     else setDone(true);
   };
@@ -73,7 +77,7 @@ export default function Evening() {
     return (
       <Screen>
         <CheckinScene kind="evening" />
-        <DoneFill text={win.trim() ? "Logged, win included." : "Logged. Rest well."} onDone={() => router.replace("/me")} />
+        <DoneFill text={`${win.trim() ? "Logged, win included." : "Logged. Rest well."}${gained ? ` +${gained} light.` : ""}`} onDone={() => router.replace("/me")} />
       </Screen>
     );
 

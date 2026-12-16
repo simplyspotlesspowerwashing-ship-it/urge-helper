@@ -38,11 +38,12 @@ export async function onboard(page: Page, opts: { reasons?: string; minutes?: 5 
  * Returns the end-screen text.
  */
 export async function runProgramDay(page: Page, opts: { followUp?: "Yes" | "Not yet" } = {}) {
-  const followUp = page.getByText("Did you get to it?");
+  const followUp = page.getByText("Did you do it?");
   const lessonHeading = page.locator("article h1");
   await expect(followUp.or(lessonHeading)).toBeVisible();
   if (await followUp.isVisible()) {
     await page.getByRole("button", { name: opts.followUp ?? "Yes", exact: true }).click();
+    await page.locator("[data-followup] button[aria-pressed]").first().click();
     await page.getByRole("button", { name: "Today’s lesson" }).click();
   }
   await playLessonCards(page);

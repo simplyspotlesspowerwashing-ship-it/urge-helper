@@ -33,10 +33,11 @@ export default function Morning() {
   const [planId, setPlanId] = useState<number | null>(prev?.planId ?? null);
   const chosen = live.find((p) => p.id === planId) ?? suggested;
   const [done, setDone] = useState(false);
+  const [gained, setGained] = useState(0);
 
   const save = async () => {
     if (!mood || !sleep || !risk) return;
-    await saveMorning({ mood, sleep, risk, planId: chosen?.id ?? null });
+    setGained(await saveMorning({ mood, sleep, risk, planId: chosen?.id ?? null }));
     setDone(true);
   };
 
@@ -44,7 +45,7 @@ export default function Morning() {
     return (
       <Screen>
         <CheckinScene kind="morning" />
-        <DoneFill text="Checked in. Have a steady day." onDone={() => router.replace("/me")} />
+        <DoneFill text={`Checked in. Have a steady day.${gained ? ` +${gained} light.` : ""}`} onDone={() => router.replace("/me")} />
       </Screen>
     );
 

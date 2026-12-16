@@ -14,6 +14,7 @@ import { weekNumbers } from "@/lib/review";
 import { findInsight } from "@/lib/trends";
 import { skill } from "@/lib/skills";
 import { useClientValue } from "@/lib/hooks";
+import { RewardGoal } from "@/components/reward-goal";
 import { store } from "@/lib/session-store";
 import type { SkillId } from "@/lib/types";
 
@@ -67,6 +68,8 @@ export default function Progress() {
         {d.urgesRidden > 0 && <StatTile icon={<WaveIcon />} color="var(--c-ember)" value={d.urgesRidden} label={d.urgesRidden === 1 ? "urge you got through" : "urges you got through"} />}
         {clear90 > 0 && <StatTile icon={<SunIcon />} color="var(--c-tide)" value={clear90} label={clear90 === 1 ? "time still clear 90 minutes later" : "times still clear 90 minutes later"} />}
       </div>
+
+      <RewardGoal goal={raw.meta.reward} total={raw.meta.light?.total ?? 0} />
 
       {insight && (
         <Card className="mt-4" tint="dawn">

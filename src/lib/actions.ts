@@ -1,4 +1,6 @@
 "use client";
+import { earn, type EarnKind } from "./light";
+import { syncPartner } from "./partner-client";
 import { withBase } from "@/lib/base";
 /**
  * Every write the app makes. Each action keeps the adaptive rules and anonymous events in step.
@@ -95,7 +97,7 @@ export async function finishOnboarding(intake: Intake, opts: { dailyMinutes: 5 |
 
 /* ---------------- Check-ins ---------------- */
 
-export async function saveMorning(c: Omit<MorningCheckin, "kind" | "at" | "day" | "id">, now = new Date()): Promise<void> {
+export async function saveMorning(c: Omit<MorningCheckin, "kind" | "at" | "day" | "id">, now = new Date()): Promise<number> {
   const day = appDay(now);
   const existing = await db().checkins.where({ kind: "morning", day }).first();
   const row: MorningCheckin = { kind: "morning", day, at: now.toISOString(), ...c };
@@ -103,9 +105,10 @@ export async function saveMorning(c: Omit<MorningCheckin, "kind" | "at" | "day" 
   else await db().checkins.add(row);
   await afterActivity(now);
   await track("checkin_done", { kind: "morning" });
+  return existing ? 0 : earnLight("checkin", now);
 }
 
-export async function saveEvening(c: Omit<EveningCheckin, "kind" | "at" | "id">, now = new Date()): Promise<void> {
+export async function saveEvening(c: Omit<EveningCheckin, "kind" | "at" | "id">, now = new Date()): Promise<number> {
   const existing = await db().checkins.where({ kind: "evening", day: c.day }).first();
   const row: EveningCheckin = { kind: "evening", at: now.toISOString(), ...c, backfilled: c.day !== appDay(now) };
   if (existing?.id) await db().checkins.update(existing.id, row);
@@ -113,6 +116,8 @@ export async function saveEvening(c: Omit<EveningCheckin, "kind" | "at" | "id">,
   await afterActivity(now);
   await runAdaptive(now);
   await track("checkin_done", { kind: "evening" });
+  // A late (backfilled) check-in still counts as honest logging, but only one per day earns.
+  return existing ? 0 : earnLight("checkin", now);
 }
 
 export async function saveWeekly(c: Omit<WeeklyCheckin, "kind" | "at" | "day" | "id">, now = new Date()): Promise<void> {
@@ -303,6 +308,7 @@ export function scoreBand(score: number): "below" | "at" {
 /* ---------------- Activity bookkeeping ---------------- */
 
 async function afterActivity(now: Date): Promise<void> {
+  void syncPartner();
   const intake = await getMeta("intake");
   if (!intake) return;
   const start = appDay(new Date(intake.completedAt));
@@ -352,9 +358,21 @@ export async function awardLight(n: number, now = new Date()): Promise<number> {
   await updateMeta("light", (l) => {
     const cur = l ?? { total: 0, days: {} };
     total = cur.total + n;
-    return { total, days: { ...cur.days, [day]: (cur.days[day] ?? 0) + n } };
+    return { ...cur, total, days: { ...cur.days, [day]: (cur.days[day] ?? 0) + n } };
   });
   return total;
+}
+
+/** Light for a real-world action, within its daily cap. Returns what was added (0 at the cap). */
+export async function earnLight(kind: EarnKind, now = new Date()): Promise<number> {
+  const day = appDay(now);
+  let gained = 0;
+  await updateMeta("light", (l) => {
+    const r = earn(l, kind, day);
+    gained = r.gained;
+    return r.next;
+  });
+  return gained;
 }
 
 /** Marks the current mission done or not; the first time it's done earns light once. */

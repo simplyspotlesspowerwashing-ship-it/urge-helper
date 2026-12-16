@@ -21,7 +21,7 @@ import { awardLight, completeUnit, markHalfDone, openChest, saveScore, saveWeekl
 import { DAILY_LEVELS, unitTitle } from "@/lib/calendar";
 import { findInsight } from "@/lib/trends";
 import type { ChestReward } from "@/lib/rewards";
-import { setMeta } from "@/lib/db";
+import { setMeta, updateMeta } from "@/lib/db";
 import { Check as CheckMark, ShieldCheck, Sparkle, TreasureChest } from "@phosphor-icons/react/dist/ssr";
 import { feedback } from "@/lib/feel";
 import { weekNumbers } from "@/lib/review";
@@ -480,11 +480,27 @@ function weekOf(day: ProgramDay): number {
   return Math.ceil(dayNumber(day) / 7);
 }
 
+/** What to say back after "How did it go?" / "What got in the way?". Each answer gets a concrete next step. */
+const WENT: Record<string, string> = {
+  "It helped": "Good. Something that worked once is worth keeping. It can go into your plan.",
+  "Harder than I thought": "That's normal for something new. Doing it while it's hard is the part that builds the skill.",
+  "Didn't make a difference": "That's useful to know. Not every tool fits everyone. Keep the ones that work and drop the rest.",
+};
+const BLOCKED: Record<string, string> = {
+  Forgot: "Tie it to something you already do every day: after brushing your teeth, or when you plug in your phone. A cue you already have beats a reminder you'll ignore.",
+  "No chance to": "Fair. Try it at the next chance that comes up today, alongside the new mission.",
+  "Didn't feel like it": "That's the habit talking: small things feel pointless right before they help. Do the smallest version, for one minute.",
+  "Didn't fit my life": "Change it so it fits. The point is the idea behind it, not the exact steps.",
+};
+
 /** Yesterday's (or the last) mission, asked about once. Yes earns light; "Not yet" costs nothing. */
 function FollowUp({ mission, onNext, onLight }: { mission: NonNullable<ReturnType<typeof useAppData>["raw"]["meta"]["mission"]>; onNext: () => void; onLight: (n: number, saved?: boolean) => void }) {
   const [answer, setAnswer] = useState<null | "yes" | "no">(null);
+  const [how, setHow] = useState<string | null>(null);
+  const [gained, setGained] = useState(false);
+  const opts = answer === "yes" ? WENT : BLOCKED;
   return (
-    <div className="mt-6">
+    <div className="mt-6" data-followup>
       <Eyebrow>Your last mission</Eyebrow>
       <Card tint="dawn" className="mt-2">
         <h2 className="font-display text-[1.375rem] leading-snug">{mission.title}</h2>
@@ -492,7 +508,7 @@ function FollowUp({ mission, onNext, onLight }: { mission: NonNullable<ReturnTyp
       </Card>
       {answer === null ? (
         <>
-          <h3 className="font-display mt-6 text-[1.25rem]">Did you get to it?</h3>
+          <h3 className="font-display mt-6 text-[1.25rem]">Did you do it?</h3>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <Button
               onClick={async () => {
@@ -500,7 +516,10 @@ function FollowUp({ mission, onNext, onLight }: { mission: NonNullable<ReturnTyp
                 feedback("done");
                 // Saved at once (and only once), and shown in this session's running total.
                 const rewarded = await setMissionDone(true);
-                if (rewarded) onLight(LIGHT.mission, true);
+                if (rewarded) {
+                  onLight(LIGHT.mission, true);
+                  setGained(true);
+                }
               }}
             >
               Yes
@@ -518,15 +537,31 @@ function FollowUp({ mission, onNext, onLight }: { mission: NonNullable<ReturnTyp
         </>
       ) : (
         <div className="anim-rise mt-6" role="status">
-          {answer === "yes" ? (
+          {answer === "yes" && (
             <p className="text-[1.0625rem] font-semibold">
-              Nice. Doing it in real life is where the change happens.
-              <LightPop n={LIGHT.mission} />
+              Doing it in real life is where the change happens.
+              {gained && <LightPop n={LIGHT.mission} />}
             </p>
-          ) : (
-            <p className="text-[1.0625rem]">That&rsquo;s fine. Nothing is lost. If it still fits, try it today alongside the new one.</p>
           )}
-          <Button full className="mt-6" onClick={onNext}>
+          <h3 className="font-display mt-4 text-[1.25rem]">{answer === "yes" ? "How did it go?" : "What got in the way?"}</h3>
+          <div className="mt-3 grid gap-2">
+            {Object.keys(opts).map((k) => (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={how === k}
+                onClick={async () => {
+                  setHow(k);
+                  await updateMeta("mission", (m) => (m ? { ...m, outcome: k } : m!));
+                }}
+                className={`pressable min-h-12 rounded-[var(--radius-card)] border-2 px-4 py-2 text-left font-semibold ${how === k ? "border-tide bg-tide text-on-tide" : "border-line bg-surface"}`}
+              >
+                {k}
+              </button>
+            ))}
+          </div>
+          {how && <p className="anim-rise mt-4 text-[1.0625rem]">{opts[how]}</p>}
+          <Button full className="mt-6" disabled={!how} onClick={onNext}>
             Today&rsquo;s lesson
           </Button>
         </div>

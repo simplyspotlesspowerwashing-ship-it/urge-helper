@@ -1,4 +1,6 @@
 "use client";
+import { useLightToast } from "@/components/light-toast";
+import { syncPartner } from "@/lib/partner-client";
 /**
  * "I just slipped": a guided reset in the same dark style as the Urge session, one action per
  * screen. Its job is to stop one slip turning into a night (content/session.ts SLIPPED). It asks
@@ -37,6 +39,7 @@ export default function Slipped() {
       [kept.clear, kept.clear === 1 ? "time still clear 90 minutes later" : "times still clear 90 minutes later"],
     ] as const
   ).filter(([v]) => v > 0);
+  const [lightToast, earn] = useLightToast();
   const go = () => setStep(ORDER[ORDER.indexOf(step) + 1]);
   const home = raw.meta.intake ? "/course" : "/";
   const picks = late ? SLIPPED.next : SLIPPED.next.filter((x) => x !== "Go to sleep").concat("Go to sleep");
@@ -52,11 +55,14 @@ export default function Slipped() {
     const last = store.log().at(-1);
     store.addSlip({ at: now, sid: last?.start ?? 0, when: last?.end && now - last.end < 3_600_000 ? "Within the hour" : "Later that day", what: [] });
     if (last?.end && now - last.end < 36 * 3_600_000 && last.clear90 === undefined) store.save({ ...last, clear90: false, checked: true });
+    earn("slipReset");
+    void syncPartner({ kind: "slip" });
     setStep("done");
   };
 
   return (
     <div className="fixed inset-0 isolate z-50 flex flex-col bg-[#0b1118] text-white" data-slipped={step}>
+      {lightToast}
       <div className="flex gap-1 px-5 pt-[max(18px,env(safe-area-inset-top))]" aria-hidden>
         {ORDER.map((s, i) => (
           <i key={s} className={`h-[2px] flex-1 rounded ${i <= ORDER.indexOf(step) ? "bg-white" : "bg-white/15"}`} />
