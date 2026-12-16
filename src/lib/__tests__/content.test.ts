@@ -104,6 +104,45 @@ describe("daily program days", () => {
         }
         if (c.t === "flip") expect(c.items.length, d.title).toBeGreaterThanOrEqual(2);
         if (c.t === "stat") expect(SOURCES.some((x) => x.label.startsWith(c.source)), `${d.title}: ${c.source}`).toBe(true);
+        if (c.t === "scene") {
+          expect(c.options.length, d.title).toBeGreaterThanOrEqual(2);
+          expect(c.options.length, d.title).toBeLessThanOrEqual(4);
+          for (const o of c.options) expect(o.then.length, `${d.title}: ${o.text}`).toBeGreaterThan(40);
+        }
+        if (c.t === "sort") {
+          expect(c.items.length, d.title).toBeGreaterThanOrEqual(3);
+          expect(new Set(c.items.map((i) => i.g)).size, `${d.title}: a sort with one group teaches nothing`).toBe(2);
+        }
+        if (c.t === "try") {
+          expect(c.seconds, d.title).toBeGreaterThanOrEqual(15);
+          expect(c.seconds, d.title).toBeLessThanOrEqual(90);
+          if (c.after.includes("{n}")) expect(c.counter, `${d.title}: {n} needs a counter`).toBeTruthy();
+        }
+      }
+  });
+  it("lessons are something to do, not only to read: nearly every day has a scene, a sort, a live try or your own answers", () => {
+    const hands = (d: (typeof DAYS)[number]) => d.cards.some((c) => typeof c !== "string" && ["scene", "sort", "try", "yours"].includes(c.t));
+    const without = DAYS.filter((d) => !hands(d)).map((d) => `${d.module}:${d.n}`);
+    expect(without.length, without.join(", ")).toBeLessThanOrEqual(1);
+    const kinds = new Set(DAYS.flatMap((d) => d.cards.flatMap((c) => (typeof c === "string" ? [] : [c.t]))));
+    for (const k of ["scene", "sort", "try", "yours"]) expect(kinds.has(k as never), k).toBe(true);
+  });
+  it("no two days in a row are built the same way", () => {
+    const shape = (d: (typeof DAYS)[number]) => d.cards.map((c) => (typeof c === "string" ? "x" : c.t)).join(",");
+    for (let i = 1; i < DAYS.length; i++) if (DAYS[i].module === DAYS[i - 1].module) expect(shape(DAYS[i]), `${DAYS[i].module}:${DAYS[i].n}`).not.toBe(shape(DAYS[i - 1]));
+  });
+  it("a lesson only brings back answers from an exercise that comes earlier in the course", () => {
+    // Where each kind of answer is first collected: [unit, day]. Reasons come from onboarding.
+    const first: Record<string, [number, number]> = {
+      reason: [0, 0], jobs: [1, 2], roomRules: [1, 5], value: [1, 8], gap: [1, 9], triggers: [2, 2], chain: [2, 6],
+      curfew: [3, 2], replacements: [3, 5], distractions: [4, 2], warningSigns: [6, 1],
+    };
+    for (const d of DAYS)
+      for (const c of d.cards) {
+        if (typeof c === "string" || c.t !== "yours") continue;
+        const [u, n] = first[c.from];
+        expect(d.module > u || (d.module === u && d.n > n), `${d.module}:${d.n} brings back ${c.from}`).toBe(true);
+        expect(c.fallback.length, `${d.title}: the fallback stands in for skipped answers`).toBeGreaterThan(40);
       }
   });
   it("the key line appears word for word in one text card", () => {

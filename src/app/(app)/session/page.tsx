@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CORE_EXERCISE, getModule, getSession, lessonParagraphs, PLACES, PRACTICE_WEEKS_TEXT, PRACTICE_WEEK_NAMES } from "@content/course";
-import { hasProgram, isWeekEnd, LIGHT, practiceFor, programDay, programDayNumber, sessionCount, type DailyMinutes, type PracticeKind, type ProgramDay } from "@content/program";
+import { hasProgram, isWeekEnd, LIGHT, practiceFor, programDay, programDayNumber, sessionCount, type DailyMinutes, type PracticeKind, type ProgramDay, type YoursSource } from "@content/program";
 import type { ModuleNumber } from "@content/types";
 import { PPCS6_CUTOFF } from "@content/ppcs6";
 import { BackLink, Button, ButtonLink, Card, Eyebrow, Progress, Screen, Segmented, TextArea, TextInput } from "@/components/ui";
@@ -258,7 +258,7 @@ function SessionRun({ onAgain }: { onAgain: () => void }) {
       <div ref={topRef} tabIndex={-1} className="outline-none">
         {step.t === "lesson" &&
           (programDay(mod, step.s) ? (
-            <DayLesson day={programDay(mod, step.s)!} onNext={next} onLight={addLight} />
+            <DayLesson day={programDay(mod, step.s)!} mine={raw.meta} onNext={next} onLight={addLight} />
           ) : (
             <Lesson module={mod} s={step.s} onNext={next} />
           ))}
@@ -421,7 +421,7 @@ function Lesson({ module, s, onNext }: { module: ModuleNumber; s: number; onNext
  * cards (guess first, true or false, flip, a number from the research) unlock Next once done.
  * All cards stay mounted, so going Back shows what was already answered.
  */
-function DayLesson({ day, onNext, onLight }: { day: ProgramDay; onNext: () => void; onLight: (n: number) => void }) {
+function DayLesson({ day, mine, onNext, onLight }: { day: ProgramDay; mine?: YoursSource; onNext: () => void; onLight: (n: number) => void }) {
   const [c, setC] = useState(0);
   const [ready, setReady] = useState<Set<number>>(() => new Set());
   const total = day.cards.length;
@@ -439,7 +439,7 @@ function DayLesson({ day, onNext, onLight }: { day: ProgramDay; onNext: () => vo
       <div className="mt-5 min-h-[12rem]" aria-live="polite">
         {day.cards.map((card, k) => (
           <div key={k} hidden={k !== c} className="anim-rise" data-card={k}>
-            <LessonCardView card={card} keyLine={day.keyLine} active={k === c} onReady={readyFns[k]} onLight={onLight} />
+            <LessonCardView card={card} keyLine={day.keyLine} active={k === c} mine={mine} onReady={readyFns[k]} onLight={onLight} />
           </div>
         ))}
       </div>

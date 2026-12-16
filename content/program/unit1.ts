@@ -46,6 +46,25 @@ export const UNIT_1: ProgramDay[] = [
         answer: 1,
         reveal: "For most people urges cluster: late at night, home alone, phone in hand, after a bad day. That's good news. A hard moment you can see coming is one you can plan for.",
       },
+      {
+        t: "scene",
+        setup: "It's 11 PM. You're in bed, scrolling nothing in particular. Then the familiar pull shows up, and your thumb already knows the way.",
+        q: "What do you do in the next ten seconds?",
+        options: [
+          {
+            text: "Tell yourself to be strong and keep scrolling",
+            then: "Same bed, same phone, same position, with only willpower in the way. It can work, but it means winning the same fight again tomorrow night, at the hour you're most tired.",
+          },
+          {
+            text: "Put the phone on the charger across the room and get up",
+            then: "That's 'change the scene' and 'put distance in the way' at once. The pull may still be there for a while, but the easy path is gone and you've bought time to choose.",
+          },
+          {
+            text: "Wait and see how strong it gets",
+            then: "Waiting hands the decision to the urge. The stronger it gets, the harder it is to think clearly. Today's plan is about deciding before that point, not during it.",
+          },
+        ],
+      },
       "Because the hardest moments repeat, you can get ahead of them. A plan made now, while you're calm, beats a decision made at full strength. Researchers call this an if-then plan: 'If it's after 11 and I'm in bed, then the phone goes on the hall charger.' Across 94 studies, plans like this helped people follow through on goals they already had.",
       "Here's what the next weeks look like. Each day takes about three minutes: a short lesson, one exercise, and a mission to try in real life. You'll map your own pattern, set up your space, build skills for the moment itself, learn to answer the thoughts that pull you back, and finish with a plan to keep going. Expect urges to stick around for a while, and expect hard days. Neither means it isn't working.",
     ],
@@ -88,6 +107,25 @@ export const UNIT_1: ProgramDay[] = [
           { front: "Home alone on a Saturday", back: "Boredom, loneliness, or both" },
         ],
       },
+      {
+        t: "scene",
+        setup: "6:40 PM. You get home after a long day, tired and wired at once. You drop onto the couch and the phone is already in your hand.",
+        q: "What is the habit most likely being hired for right now?",
+        options: [
+          {
+            text: "Sex, plain and simple",
+            then: "Sometimes, yes. But notice the timing: right after a hard day, on the couch, tired. For a lot of people the real job at this hour is switching off.",
+          },
+          {
+            text: "Switching off after the day",
+            then: "That's the common one at this hour. And it's useful to know, because switching off can be done other ways: a shower, a walk, food, a show with someone, ten minutes lying down without the phone.",
+          },
+          {
+            text: "Nothing, it's just boredom",
+            then: "Boredom is a job too, and a real one. The question today is which jobs come up most for you, because each one needs its own replacement later.",
+          },
+        ],
+      },
       "Sam noticed most of his urges came after work, when he got home tired and wired. The job wasn't really sex. It was switching off. Once he knew that, the fix wasn't only 'try harder.' It was a different way to switch off at 6 PM.",
       "Later in the program you'll find other ways to do each job. For now you're only naming them. You can't replace something until you know what it's doing.",
     ],
@@ -127,6 +165,25 @@ export const UNIT_1: ProgramDay[] = [
         items: [
           { s: "Logging a slip breaks your practice streak.", true: false, why: "The streak counts showing up. An honest slip still counts as a practice day." },
           { s: "A few weeks of check-ins can show your riskiest hour.", true: true, why: "The Progress page turns your check-ins into patterns, like the time and day urges cluster." },
+        ],
+      },
+      {
+        t: "scene",
+        setup: "Last night was rough, and you slipped. This morning the check-in asks how last night went.",
+        q: "What do you put?",
+        options: [
+          {
+            text: "Skip the check-in today",
+            then: "Understandable, and very common. But the days you'd rather not log are the ones with the most to teach. A gap in the log is a gap in the map.",
+          },
+          {
+            text: "Mark it as a clean night",
+            then: "It feels better for a moment. But now your plan is built on a night that didn't happen, and the chain that led to the slip stays invisible.",
+          },
+          {
+            text: "Log it honestly, with the time and what was going on",
+            then: "This is the useful one. Your practice streak still counts the day, and you've just recorded the exact situation your next plan needs to cover.",
+          },
         ],
       },
       "A plan for 11 PM in bed is very different from a plan for Saturday afternoon. You can only build the right one if you know which one you need.",
@@ -185,6 +242,33 @@ export const UNIT_1: ProgramDay[] = [
           { front: "Feeling", back: "Bored, stressed, lonely, or wound up after a rough day." },
         ],
       },
+      {
+        t: "sort",
+        prompt: "Wanting or enjoying? Sort each one.",
+        groups: ["Wanting", "Enjoying"],
+        items: [
+          {
+            s: "The pull to open the app when you see your phone on the bed",
+            g: 0,
+            why: "That's wanting: a cue setting off a prediction. It can be strong even when the act itself isn't much fun anymore.",
+          },
+          {
+            s: "How it actually felt twenty minutes in",
+            g: 1,
+            why: "That's enjoying. Many people notice it's flatter than the pull promised. Wanting and enjoying can come apart.",
+          },
+          {
+            s: "Feeling restless the moment you're alone in the house",
+            g: 0,
+            why: "Wanting again. Being alone is a cue, and the restlessness is the prediction firing.",
+          },
+          {
+            s: "The relief right afterwards, and how long it lasted",
+            g: 1,
+            why: "That's the payoff side. Noticing how short it was is useful information, not a judgment.",
+          },
+        ],
+      },
       "When urges go unanswered, the learned link weakens over time. When they're followed by the habit, it gets stronger. That's the whole game in two sentences. You don't have to beat an urge at full strength: catch it early, change the cue, and have something to do instead. Tomorrow: changing the cues.",
     ],
     keyLine: "An urge is a learned prediction, not an order.",
@@ -234,6 +318,25 @@ export const UNIT_1: ProgramDay[] = [
       },
       "Friction works even when it isn't airtight. Anyone can get around a blocker or walk to the kitchen for a phone. The point is the delay: a few extra steps give the urge time to pass, and you time to choose.",
       {
+        t: "scene",
+        setup: "It's 11:20 PM. You're in bed with your phone at 14%. The charger is in the wall right beside you.",
+        q: "Which version of tonight is easiest on you?",
+        options: [
+          {
+            text: "Plug it in beside the bed, promise to put it down soon",
+            then: "The cue stays within arm's reach all night, at the hour you're most tired. You'll need to win the same decision every time you wake up.",
+          },
+          {
+            text: "Take the charger to the kitchen and plug the phone in there",
+            then: "Thirty seconds of effort now, and the strongest cue is out of the room. If an urge shows up at 1 AM, there's a walk and a lit kitchen between you and it.",
+          },
+          {
+            text: "Keep the phone but turn on the blocker first",
+            then: "Better than nothing: friction helps even when you could get around it. Pairing it with distance, phone out of the room, makes it stronger still.",
+          },
+        ],
+      },
+      {
         t: "truefalse",
         items: [
           { s: "A blocker is only useful if it's impossible to get around.", true: false, why: "Delay is the point. Most urges weaken in minutes, so even a small obstacle often does the job." },
@@ -281,6 +384,14 @@ export const UNIT_1: ProgramDay[] = [
           { front: "How you feel afterward", back: "The relief lasts minutes. The low mood can last the evening." },
         ],
       },
+      {
+        t: "try",
+        title: "Quick count: what has it cost you?",
+        steps: "Start the timer and name, in your head, every cost of the habit you can think of. Sleep, time, mood, money, how you feel the next morning, things you've put off. Tap once for each one.",
+        seconds: 30,
+        counter: "Named one",
+        after: "You named {n}. Whatever the number, those are yours, and the exercise today puts them on paper next to the good parts, so you can weigh them fairly.",
+      },
       "Also look at what's hard about changing: losing your main way to unwind for a while, or worrying you'll fail. Each one is a problem you can plan for later.",
     ],
     keyLine: "You're making a fair list, the way you'd weigh any big decision.",
@@ -314,6 +425,13 @@ export const UNIT_1: ProgramDay[] = [
           { front: "Why name the jobs the habit does?", back: "You can't replace something until you know what it's doing." },
           { front: "Fight the urge, or change the cue?", back: "Change the cue. It's easier than beating the urge at full strength." },
         ],
+      },
+      {
+        t: "yours",
+        from: "reason",
+        lead: "On your first day you wrote down why you're doing this:",
+        then: "After a week, do these still feel true? If one has grown stronger or changed, that's worth noticing. Reasons are allowed to evolve.",
+        fallback: "On your first day you thought about why you're doing this. After a week, does that reason still feel true? Say it to yourself in one sentence. If it has changed, that's worth noticing.",
       },
       "Look back without grading yourself. Which days were easier? Which were harder? What was different: sleep, stress, being alone, a particular time of day?",
       "Many people notice in week one that urges cluster: the same few times, places, and feelings. That's good news. A pattern you can see is a pattern you can plan for.",
@@ -370,6 +488,21 @@ export const UNIT_1: ProgramDay[] = [
           { s: "Picking the values that sound best works just as well as picking honest ones.", true: false, why: "Values you don't really hold have no pull at 1 AM. Honest ones do." },
         ],
       },
+      {
+        t: "sort",
+        prompt: "A value or a goal? Sort each one.",
+        groups: ["Value", "Goal"],
+        items: [
+          { s: "Being honest with the people close to me", g: 0, why: "A value: there's no finish line. You can act on it today, and again tomorrow." },
+          {
+            s: "90 days without watching",
+            g: 1,
+            why: "A goal: it has an end date. Goals are useful, but they can be broken. A value can't be 'broken', only returned to.",
+          },
+          { s: "Taking care of my health", g: 0, why: "A value: a direction you keep moving in." },
+          { s: "In bed by 11 on weeknights", g: 1, why: "A goal, and a good one. It serves a value like health or being rested." },
+        ],
+      },
       "Jordan's top value was being present with his kids. He didn't use it to shame himself. He used it as a question at 10 PM: 'What would help me be the dad I want to be tomorrow morning?' Usually the answer was sleep.",
       "Pick what's true for you, not what sounds good. Your top values will come back in your hardest moments: the Urge tool can show them when you need them most.",
     ],
@@ -414,7 +547,13 @@ export const UNIT_1: ProgramDay[] = [
           { front: "Self-respect", back: "Keeping a secret that doesn't match who you want to be." },
         ],
       },
-      "Look back at your values from Day 8 and your costs from Day 6. Your gap sentence usually sits right where they meet.",
+      {
+        t: "yours",
+        from: "value",
+        lead: "Yesterday you picked these as your top values:",
+        then: "Your gap sentence usually sits right where one of these meets the costs you listed on Day 6. Keep them in view while you write it.",
+        fallback: "Think back to the values you'd pick as most important to you, and the costs you listed on Day 6. Your gap sentence usually sits right where they meet.",
+      },
     ],
     keyLine: "It's the distance between where you are and where you want to be, and distances can be closed.",
     check: {
@@ -461,6 +600,25 @@ export const UNIT_1: ProgramDay[] = [
           { s: "Your importance number can change from week to week.", true: true, why: "It moves with sleep, stress, and how the week went. Your reasons don't have to." },
         ],
       },
+      {
+        t: "scene",
+        setup: "Two weeks ago you'd have rated your confidence a 7. After a hard week, it's a 4.",
+        q: "What's the most useful next step?",
+        options: [
+          {
+            text: "Decide it isn't working and stop",
+            then: "A drop after a hard week is one of the most normal things in habit change. It's a reading, not a verdict.",
+          },
+          {
+            text: "Ask why it isn't a 2, then what would move it up one point",
+            then: "That's the ruler at work. 'Why not a 2?' finds what's still holding. 'What would make it a 5?' gives you something small to do this week.",
+          },
+          {
+            text: "Wait until you feel motivated again",
+            then: "Motivation tends to follow action more than it leads it. One small step usually brings confidence back faster than waiting does.",
+          },
+        ],
+      },
       "Your answer can change from day to day. It often drops after a hard night and rises after a good week. What helps is knowing your own reasons well enough that a bad night doesn't erase them.",
     ],
     keyLine: "The useful question isn't 'why not 10?' It's 'why not 3?'",
@@ -495,6 +653,25 @@ export const UNIT_1: ProgramDay[] = [
         options: ["Getting expert advice", "Giving advice to someone else", "Both the same"],
         answer: 1,
         reveal: "In a study of over 2,000 people, giving advice motivated them more than getting it, and most people guessed the opposite. Explaining how to change seems to strengthen your own case.",
+      },
+      {
+        t: "scene",
+        setup: "A friend texts you late at night: 'I slipped again. I'm hopeless. I don't know why I bother.'",
+        q: "What would you text back?",
+        options: [
+          {
+            text: "'You just need to try harder.'",
+            then: "Most people wouldn't send this to a friend. It adds shame and no plan, and shame tends to push people toward hiding, not change.",
+          },
+          {
+            text: "'One slip doesn't erase the work. What happened right before it?'",
+            then: "Kind, and useful: it treats the slip as information and turns toward the next plan. Hold onto it. Today you'll write this kind of advice, and it counts for you too.",
+          },
+          {
+            text: "'Honestly, maybe it's not a big deal.'",
+            then: "Kind in intent, but it skips past what they told you matters to them. Taking their goal seriously is part of being on their side.",
+          },
+        ],
       },
       "Psychologists call small techniques like this wise interventions. They work by changing how you see yourself and your situation, not by adding rules.",
       "A related idea. Self-control isn't a fixed trait you have or don't. It works more like a set of skills, and skills grow with practice. People who see it that way tend to keep going after setbacks, because a hard day becomes practice instead of proof.",
@@ -552,6 +729,13 @@ export const UNIT_1: ProgramDay[] = [
         answer: 1,
         reveal: "Specific words in your own voice are easier to reach and harder to argue with. That's why the letter is yours, not ours.",
       },
+      {
+        t: "yours",
+        from: "reason",
+        lead: "If you're not sure where to start, start with the reasons you gave on your first day:",
+        then: "Write to the version of you who has forgotten these for an hour. Be specific: what would you want them to remember?",
+        fallback: "If you're not sure where to start, start with the reason you began this course. Write to the version of you who has forgotten it for an hour.",
+      },
       "Many people find a reason in this letter they didn't know they had. That reason is a strength you already have.",
       "Your letter is private: no person reads it. The Urge tool can bring it back when it might help, and you'll reread it at the end of the program.",
     ],
@@ -586,6 +770,25 @@ export const UNIT_1: ProgramDay[] = [
         ],
       },
       "Today you'll choose that person and save a short message you could send. You decide if and when to send it. Saving it now means you don't have to find words in a hard moment, when finding words is the hardest part.",
+      {
+        t: "scene",
+        setup: "You've decided to tell one person you're working on something. You're not sure how.",
+        q: "Which approach tends to go best?",
+        options: [
+          {
+            text: "Tell them everything, late at night, right after a slip",
+            then: "Honest, but the timing works against you: you're at your rawest, and they're caught off guard. It can still go well, but it's the hard way.",
+          },
+          {
+            text: "A short message while you're calm: 'I'm working on a habit. Can I text you on hard nights?'",
+            then: "This is the one that usually goes best. It's clear, it asks for something specific, and it doesn't require any details you don't want to share.",
+          },
+          {
+            text: "Wait until you've fixed it, then tell them",
+            then: "That puts off support until you need it least. Connection does the most good while the work is still hard.",
+          },
+        ],
+      },
       "If no one comes to mind yet, that's okay. The Help page lists other places to turn, including therapists who work with this.",
     ],
     keyLine: "Hiding feeds the habit. Connection weakens it.",
@@ -619,6 +822,13 @@ export const UNIT_1: ProgramDay[] = [
           { front: "Self-control is...", back: "a set of skills that grow with practice." },
           { front: "Hiding feeds the habit. What weakens it?", back: "Connection." },
         ],
+      },
+      {
+        t: "yours",
+        from: "jobs",
+        lead: "Two weeks ago you named the main jobs the habit does for you:",
+        then: "Unit 2 maps where those jobs show up in your day: the times, places and feelings. That map is how you get to the early links.",
+        fallback: "Two weeks ago you named the jobs the habit does for you, like switching off, sleep or relief from boredom. Unit 2 maps where those jobs show up in your day.",
       },
       "None of that is about willpower. It's the groundwork the next units build on. People who know their reasons hold on longer when it gets hard.",
       "Unit 2 is the Chart Room. You'll map your triggers and the chain of small steps that leads to the habit, using your check-ins from these two weeks, and learn the HALT check: are you hungry, angry, lonely, or tired?",

@@ -160,6 +160,14 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   await page.getByRole("radio", { name: "At random, with no pattern" }).click();
   await expect(page.getByText(/A hard moment you can see coming is one you can plan for/)).toBeVisible();
   await next.click();
+  // Your move: nothing is scored, Next waits for one pick, and the other paths stay open to explore.
+  await expect(next).toBeDisabled();
+  await page.getByRole("button", { name: "Put the phone on the charger across the room and get up" }).click();
+  await expect(page.getByText(/the easy path is gone/)).toBeVisible();
+  await expect(page.getByText("Tap the others to see where they lead.")).toBeVisible();
+  await page.getByRole("button", { name: "Wait and see how strong it gets" }).click();
+  await expect(page.getByText(/Waiting hands the decision to the urge/)).toBeVisible();
+  await next.click();
   // The key line is set apart.
   await expect(page.locator("[data-card]:not([hidden]) [data-key-line]")).toHaveText("A plan made now, while you're calm, beats a decision made at full strength.");
   await next.click();

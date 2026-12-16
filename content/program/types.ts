@@ -36,7 +36,27 @@ export type LessonCard =
   /** Cards to flip: tap the front to see the back. */
   | { t: "flip"; prompt: string; items: { front: string; back: string }[] }
   /** A number from the research, counted up, with what it means and where it's from. */
-  | { t: "stat"; value: number; suffix?: string; label: string; source: string };
+  | { t: "stat"; value: number; suffix?: string; label: string; source: string }
+  /**
+   * A moment to step into, in the second person: pick what you'd do, and see what tends to happen
+   * next. Nothing is scored; every path can be opened, so the lesson is in the comparison.
+   */
+  | { t: "scene"; setup: string; q: string; options: { text: string; then: string }[] }
+  /** Put each example in one of two groups. Teaches a distinction by using it. */
+  | { t: "sort"; prompt: string; groups: [string, string]; items: { s: string; g: 0 | 1; why: string }[] }
+  /**
+   * A short experiment done right now, with a timer. With `counter`, a big button counts taps
+   * (each time a thought comes back, say); `after` can show the count as {n}.
+   */
+  | { t: "try"; title: string; steps: string; seconds: number; counter?: string; after: string }
+  /**
+   * The person's own earlier answers brought back into a later lesson. `from` names which answers;
+   * `fallback` stands in when they skipped that exercise.
+   */
+  | { t: "yours"; from: YoursKey; lead: string; then: string; fallback: string };
+
+/** Answers saved by earlier exercises that a later lesson can bring back. */
+export type YoursKey = "reason" | "value" | "gap" | "jobs" | "roomRules" | "triggers" | "chain" | "curfew" | "replacements" | "distractions" | "warningSigns";
 
 /** Generic exercise formats for program days, alongside the existing course exercise kinds. */
 export type DayExerciseKind = "reflect" | "pick" | "ruler";

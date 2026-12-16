@@ -73,6 +73,12 @@ export async function playLessonCards(page: Page) {
     while (await tf.count()) await tf.first().click();
     const flips = card.locator('button[aria-pressed="false"]');
     while (await flips.count()) await flips.first().click();
+    const scene = card.locator('button[aria-expanded="false"]');
+    if (await scene.count()) await scene.first().click();
+    const sort = card.locator("[data-sort-group]").first();
+    while (await sort.count()) await sort.click();
+    const skipTry = card.getByRole("button", { name: "Skip", exact: true });
+    if (await skipTry.count()) await skipTry.click();
     const quick = page.getByRole("button", { name: "Quick question" });
     if (await quick.isVisible()) {
       await quick.click();

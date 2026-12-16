@@ -30,6 +30,17 @@ export const UNIT_2: ProgramDay[] = [
           { front: "Reward", back: "A stretch of not thinking about tomorrow. Then sleep comes later than it should." },
         ],
       },
+      {
+        t: "sort",
+        prompt: "Cue or reward? Sort each one.",
+        groups: ["Cue", "Reward"],
+        items: [
+          { s: "Getting into bed with the phone", g: 0, why: "A cue: the place and the object that start the loop." },
+          { s: "The stress of the day going quiet for a while", g: 1, why: "A reward: what the loop pays out. This one says the job is stress relief." },
+          { s: "Sunday evening dread about the week", g: 0, why: "A cue, and an inside one: a feeling that sets the loop going." },
+          { s: "Feeling numb enough to fall asleep", g: 1, why: "A reward. If sleep is the payoff, a better route to sleep is part of the fix." },
+        ],
+      },
       "Look closely at the reward. The reward tells you what the loop is really for. If it's relief from stress, the loop is a stress tool. If it's company, it's a loneliness tool. You don't have to get rid of the need. You need another route to it.",
       {
         t: "truefalse",
@@ -77,6 +88,22 @@ export const UNIT_2: ProgramDay[] = [
           { front: "Outside: phone in bed", back: "Change the setting. The phone charges in another room, and the bed stops being a cue." },
           { front: "Inside: stressed after work", back: "Give the feeling another route: a walk, a shower, a call, ten minutes of something absorbing." },
           { front: "Both: home alone on a weekend", back: "Plan the day ahead of time. Unplanned hours alone are where many slips start." },
+        ],
+      },
+      {
+        t: "sort",
+        prompt: "Outside or inside? Sort each trigger.",
+        groups: ["Outside", "Inside"],
+        items: [
+          { s: "Being home alone on a Saturday", g: 0, why: "Outside: a situation. Those are the easiest to plan around." },
+          {
+            s: "Feeling rejected after a message goes unanswered",
+            g: 1,
+            why: "Inside: a feeling. People tend to notice these last, which is why they're worth naming.",
+          },
+          { s: "The laptop open in bed", g: 0, why: "Outside: a place and a device together." },
+          { s: "A restless, can't-settle feeling", g: 1, why: "Inside. Restlessness often shows up before the urge itself." },
+          { s: "Scrolling a feed late at night", g: 0, why: "Outside, and often an early link in the chain." },
         ],
       },
       "Your check-ins already record times, moods and places. The app has sorted them by how often they showed up before urges. Today you'll check that list against your own sense of things. You know things a log doesn't, and a log catches things memory smooths over.",
@@ -128,6 +155,25 @@ export const UNIT_2: ProgramDay[] = [
         answer: 1,
         reveal: "At 9 PM there's no urge yet, only a small choice. Leaving the laptop in the living room costs almost nothing then. At 11:15 it costs a lot.",
       },
+      {
+        t: "scene",
+        setup: "Friday. Your housemates are away for the weekend. Plans with a friend fall through, and you think: 'Fine, I'll just stay in and rest.' You take the laptop to bed to watch a show.",
+        q: "Which of these choices is the 'seemingly irrelevant decision'?",
+        options: [
+          {
+            text: "Letting the plans fall through",
+            then: "Plans fall through. That one wasn't really your choice. The links to look at are the ones you made next.",
+          },
+          {
+            text: "Taking the laptop to bed",
+            then: "That's the one. It doesn't look like a decision about the habit, but it puts you alone, in bed, with a screen, on a free night. A small choice that sets up the big one.",
+          },
+          {
+            text: "Wanting to rest",
+            then: "Resting is fine and often needed. The question is where and how. Resting on the couch with a show is a different night than resting in bed with the laptop.",
+          },
+        ],
+      },
       "Chain analysis is a standard part of the CBT programs that worked in trials. It isn't about blame. It's like a coach reviewing a game: what happened, in what order, and where a different move was cheapest. The earliest link you can reach is usually the best one to plan for.",
     ],
     keyLine: "The earliest link you can reach is usually the best one to plan for.",
@@ -171,6 +217,25 @@ export const UNIT_2: ProgramDay[] = [
           { front: "Tired", back: "Bed, without the phone. Tired is the state that most often turns 'one video' into an hour." },
         ],
       },
+      {
+        t: "scene",
+        setup: "It's 11 PM. You skipped dinner, slept five hours last night, and the urge is strong.",
+        q: "What answers it best?",
+        options: [
+          {
+            text: "Grit your teeth and hold out with willpower",
+            then: "Possible, but you're asking a tired, hungry brain to do the hardest thing. HALT says to answer the need first.",
+          },
+          {
+            text: "Eat something simple and go to bed",
+            then: "That answers two of the four letters at once. Urges often drop noticeably once the body's real need is met.",
+          },
+          {
+            text: "Scroll something harmless to take your mind off it",
+            then: "Scrolling while tired in bed keeps you close to the cue and awake longer. It often leads back to the chain.",
+          },
+        ],
+      },
       "From today your evening check-in includes HALT tags. After a couple of weeks you'll see which state shows up most before your urges. For most people it's one or two, and that tells you which need to plan for first.",
     ],
     keyLine: "HALT works because it turns a vague urge into a need you can answer.",
@@ -212,6 +277,13 @@ export const UNIT_2: ProgramDay[] = [
           { front: "Flat, nothing feels good", back: "Do one small thing that used to feel good, even if it doesn't yet. Mood often follows action." },
           { front: "Wound up after an argument", back: "Move hard for two minutes. Then decide what, if anything, to say." },
         ],
+      },
+      {
+        t: "try",
+        title: "Name it",
+        steps: "Think of something mildly stressful from this week: not the worst thing, just something. Start the timer. Notice the feeling it brings up and where you feel it in your body: chest, stomach, shoulders, jaw. Then put a name on it, in a few words.",
+        seconds: 30,
+        after: "That's the skill. A named feeling, like 'worry about money, tight in the chest', is easier to answer than a vague bad mood. You can do this in ten seconds when an urge shows up.",
       },
       "You don't have to like the feeling. Naming it is a strong first step: 'this is stress about money' is easier to sit with than a vague pressure in your chest. A feeling you can name is a feeling you can plan for. The aim is to make the feeling something you can carry for a while, not something you have to escape right now.",
     ],
@@ -260,6 +332,13 @@ export const UNIT_2: ProgramDay[] = [
           { front: "The after-a-fight chain", back: "Weakest link: going off alone to 'cool down' with a screen. Go for a walk instead." },
         ],
       },
+      {
+        t: "yours",
+        from: "triggers",
+        lead: "On Day 2 you ranked these as your top triggers:",
+        then: "Your chains will usually start with one of them. As you name your three, check which trigger sits at the start of each.",
+        fallback: "Think of the triggers that come up most for you: a time, a place, a feeling. Your chains will usually start with one of them.",
+      },
       "These three chains become the backbone of your plan. Next unit you'll set up your space around them, and later you'll write an if-then plan for each. Watch for one chain at a time. Catching one early, even once, teaches you more than any lesson can.",
     ],
     keyLine: "Most people find that a few patterns cause most of their slips.",
@@ -293,6 +372,13 @@ export const UNIT_2: ProgramDay[] = [
           { front: "Where's the best place to break a chain?", back: "The earliest link you can reach, usually a small choice before any urge." },
           { front: "Why name a feeling?", back: "A feeling you can name is a feeling you can plan for." },
         ],
+      },
+      {
+        t: "yours",
+        from: "chain",
+        lead: "Your three chains, as you named them:",
+        then: "Next week you'll build your setting around these. Which one did you notice most this week?",
+        fallback: "Think of the chain that came up most for you this week, from trigger to slip. Next week you'll build your setting around it.",
       },
       "Look back at the week. Did knowing your cues change anything, even once? Did you catch a link earlier than you would have a month ago? Small catches are the point. Each one is practice at the exact moment that matters.",
       {

@@ -31,6 +31,13 @@ export const UNIT_5: ProgramDay[] = [
           { front: "\"No one will know.\"", back: "Play it forward: you'll know. That's the person you're doing this for." },
         ],
       },
+      {
+        t: "try",
+        title: "Play it forward",
+        steps: "Pick the permission thought that sounds most like yours, like 'just once' or 'I deserve it.' Start the timer and play the story forward: what happens one minute after? Thirty minutes? The next morning?",
+        seconds: 30,
+        after: "That's the whole skill. The thought stopped the story at the good part, and you finished it. Next time, you only need the first few seconds of this.",
+      },
       "You don't have to win the debate. You only have to recognize the voice. Many people find it helps to give their permission thoughts a name, like an old sales pitch you've heard before. A pitch you recognize is easy to turn down.",
     ],
     keyLine: "The answer is to finish the story.",
@@ -60,6 +67,14 @@ export const UNIT_5: ProgramDay[] = [
         options: ["They stopped thinking about it after a minute", "The bear kept coming back, and more so later", "They forgot the instruction"],
         answer: 1,
         reveal: "They kept thinking about it. And people who had tried to suppress the thought thought about it more afterward than people who had been allowed to think about it all along.",
+      },
+      {
+        t: "try",
+        title: "The white bear, live",
+        steps: "For the length of the timer, don't think about a white bear. Any white bear. Every time one shows up, tap.",
+        seconds: 30,
+        counter: "There it is",
+        after: "It showed up {n} times. Most people get several. That's what happens when you try to push a thought away: you have to keep checking for it. Today's lesson is about doing something else instead.",
       },
       "That's the problem with 'just don't think about it'. Pushing a thought away keeps you checking whether it's gone, and the checking brings it back. Urges work the same way. Fighting every thought about the habit can keep the habit at the center of your attention.",
       {
@@ -132,6 +147,25 @@ export const UNIT_5: ProgramDay[] = [
           { front: "It's pointless", back: "'I'll never change.' → 'I've had more good days this month than last. This is one data point.'" },
         ],
       },
+      {
+        t: "scene",
+        setup: "It's 7:30 PM. You slipped half an hour ago. The thought arrives: 'Tonight's ruined anyway. Might as well.'",
+        q: "What do you tell yourself?",
+        options: [
+          {
+            text: "'It's ruined. Start again tomorrow.'",
+            then: "This is the abstinence violation effect in action. One slip becomes a lost evening, then a lost week. Nothing about the slip requires the second one.",
+          },
+          {
+            text: "'That happened. The next hour is still mine.'",
+            then: "This is the move. Then something concrete: leave the room, eat, text someone, log what led up to it. A slip followed by a good hour is a very different night.",
+          },
+          {
+            text: "'I'm hopeless at this.'",
+            then: "A harsh verdict that also isn't true. People who slip and recover are doing exactly what successful change looks like.",
+          },
+        ],
+      },
       "This program never resets your practice to zero, on purpose. Your skills, your plans and your good days don't disappear when you slip. A slip is information, not a verdict. Today you'll write the answer you want to hear on that night, in your own words. The app shows it to you after a slip, and in Thought check.",
     ],
     keyLine: "A slip is information, not a verdict.",
@@ -163,6 +197,17 @@ export const UNIT_5: ProgramDay[] = [
         options: ["Their age", "A clash with their own values or beliefs", "Which device they used"],
         answer: 1,
         reveal: "Much of the distress came from a gap between behavior and values. If that's you, the goal is to live by those values, not to punish yourself into it.",
+      },
+      {
+        t: "sort",
+        prompt: "Guilt or shame? Sort each thought.",
+        groups: ["Guilt", "Shame"],
+        items: [
+          { s: "'I did something that doesn't fit who I want to be.'", g: 0, why: "Guilt: about the act, and it points toward repair." },
+          { s: "'I'm disgusting.'", g: 1, why: "Shame: about the whole self. It points toward hiding." },
+          { s: "'Tomorrow I'll do my check-in and look at what happened.'", g: 0, why: "Guilt doing its job: a plan." },
+          { s: "'No one can ever know about this.'", g: 1, why: "Shame. Hiding is where this habit grows." },
+        ],
       },
       "None of this makes the habit fine if it isn't fine for you. It means harshness isn't the tool. Here's the difference in practice. Shame after a slip: 'I'm disgusting, I'll never change.' Guilt after a slip: 'That's not who I want to be. It started when I took my phone to bed. Tonight it charges in the kitchen.' Same event, very different next day.",
       {
@@ -212,6 +257,13 @@ export const UNIT_5: ProgramDay[] = [
           { front: "What do I need right now?", back: "Sleep, a walk, a call, food, a plan for tomorrow. Answer the question, then do the thing." },
         ],
       },
+      {
+        t: "try",
+        title: "Three lines",
+        steps: "Think of a recent moment you were hard on yourself. Start the timer. If it feels okay, put a hand on your chest. Say, in your head: 'This is hard right now. Lots of people struggle with this. What would help me right now?'",
+        seconds: 30,
+        after: "How did that feel? It can feel strange at first, and that's normal. With practice it becomes something you reach for on a hard night.",
+      },
       "The third question is the one that changes the night. Self-criticism asks 'what's wrong with me?' and has no answer. Self-compassion asks 'what do I need?' and usually has a simple one. Today you'll practice the script once and change the words until they sound like you.",
     ],
     keyLine: "Self-criticism asks 'what's wrong with me?' and has no answer.",
@@ -245,6 +297,17 @@ export const UNIT_5: ProgramDay[] = [
           { front: "3. How true it felt", back: "From 0 to 100, in the moment. Often 80 or 90." },
           { front: "4. An answer", back: "What you'd tell a friend. 'I do deserve something good. A call, a shower, sleep.'" },
           { front: "5. How true it feels now", back: "Rate it again. A drop from 85 to 40 is a big change." },
+        ],
+      },
+      {
+        t: "sort",
+        prompt: "A thought or a fact? Sort each one.",
+        groups: ["Thought", "Fact"],
+        items: [
+          { s: "'I'll never change.'", g: 0, why: "A thought: a prediction dressed as a fact." },
+          { s: "'I slipped on Tuesday.'", g: 1, why: "A fact. It happened, and it's useful to know." },
+          { s: "'Everyone else finds this easy.'", g: 0, why: "A thought. You can't see inside other people's nights." },
+          { s: "'I did my check-in four days this week.'", g: 1, why: "A fact, and one the first thought tends to leave out." },
         ],
       },
       "The point isn't to prove the thought wrong. Sometimes the thought is partly right: you did have a terrible week. The point is to see what it leaves out, and what else is also true. A thought you've looked at in daylight has less pull the next time it shows up at night.",
@@ -293,6 +356,13 @@ export const UNIT_5: ProgramDay[] = [
           { front: "The abstinence violation effect", back: "'I already blew it, so it doesn't matter.' The story after a slip that turns one into many." },
           { front: "Guilt or shame?", back: "Guilt: 'I did something.' Shame: 'I am bad.' Guilt leads to repair, shame to hiding." },
         ],
+      },
+      {
+        t: "yours",
+        from: "value",
+        lead: "The values you ranked in week two:",
+        then: "When a familiar thought comes back, these are what it's competing with. Which one has helped you most when a thought got loud?",
+        fallback: "Think of what matters to you most: the values you ranked in week two. When a familiar thought comes back, those are what it's competing with.",
       },
       "Thoughts come back. That's normal, and it doesn't mean the skills failed. Each time you recognize a familiar thought a bit earlier, or answer it a bit more calmly, the pattern weakens.",
       {

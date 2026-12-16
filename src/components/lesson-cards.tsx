@@ -5,8 +5,8 @@
  * Right answers earn light; wrong ones cost nothing and still show the explanation.
  */
 import { useEffect, useState } from "react";
-import type { LessonCard } from "@content/program";
-import { LIGHT } from "@content/program";
+import type { LessonCard, YoursSource } from "@content/program";
+import { LIGHT, yoursFor } from "@content/program";
 import { feedback } from "@/lib/feel";
 import { Sparkle } from "@phosphor-icons/react/dist/ssr";
 
@@ -25,7 +25,7 @@ export function LightPop({ n }: { n: number }) {
 
 type CardProps = { onReady: () => void; onLight: (n: number) => void };
 
-export function LessonCardView({ card, keyLine, active = true, ...p }: { card: LessonCard; keyLine: string; active?: boolean } & CardProps) {
+export function LessonCardView({ card, keyLine, active = true, mine, ...p }: { card: LessonCard; keyLine: string; active?: boolean; mine?: YoursSource } & CardProps) {
   if (typeof card === "string") return <TextCard text={card} keyLine={keyLine} onReady={p.onReady} />;
   switch (card.t) {
     case "predict":
@@ -36,6 +36,14 @@ export function LessonCardView({ card, keyLine, active = true, ...p }: { card: L
       return <FlipCard card={card} onReady={p.onReady} />;
     case "stat":
       return <StatCard card={card} onReady={p.onReady} active={active} />;
+    case "scene":
+      return <SceneCard card={card} onReady={p.onReady} />;
+    case "sort":
+      return <SortCard card={card} {...p} />;
+    case "try":
+      return <TryCard card={card} onReady={p.onReady} active={active} />;
+    case "yours":
+      return <YoursCard card={card} mine={mine} onReady={p.onReady} />;
   }
 }
 
@@ -218,6 +226,208 @@ function StatCard({ card, onReady, active }: { card: Extract<LessonCard, { t: "s
         {card.suffix}
       </p>
       <p className="mt-3 text-[1.0625rem] leading-relaxed">{card.label}</p>
+    </div>
+  );
+}
+
+/** A moment to step into. Every path can be opened; nothing is scored. */
+function SceneCard({ card, onReady }: { card: Extract<LessonCard, { t: "scene" }>; onReady: () => void }) {
+  const [open, setOpen] = useState<number[]>([]);
+  return (
+    <div>
+      <Eyebrow>Your move</Eyebrow>
+      <p className="rounded-[var(--radius-card)] bg-mist-soft p-4 text-[1.0625rem] leading-relaxed">{card.setup}</p>
+      <p className="font-display mt-4 text-[1.25rem] leading-snug">{card.q}</p>
+      <ul className="mt-4 space-y-3">
+        {card.options.map((o, k) => {
+          const shown = open.includes(k);
+          return (
+            <li key={o.text}>
+              <button
+                type="button"
+                aria-expanded={shown}
+                onClick={() => {
+                  if (shown) return;
+                  setOpen([...open, k]);
+                  feedback("tap");
+                  onReady();
+                }}
+                className={`pressable flex min-h-14 w-full items-center rounded-[var(--radius-card)] border-2 px-4 py-3 text-left font-semibold ${
+                  shown ? (k === open[0] ? "border-tide bg-tide-soft" : "border-line bg-tide-soft/40") : "border-line bg-surface"
+                }`}
+              >
+                {o.text}
+              </button>
+              {shown && (
+                <p className="anim-rise mt-2 px-1 text-[1rem] leading-relaxed" role="status">
+                  {o.then}
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {open.length > 0 && open.length < card.options.length && <p className="mt-3 text-[0.875rem] text-muted">Tap the others to see where they lead.</p>}
+    </div>
+  );
+}
+
+/** Put each example in one of two groups, one at a time, then see them all. */
+function SortCard({ card, onReady, onLight }: { card: Extract<LessonCard, { t: "sort" }> } & CardProps) {
+  const [put, setPut] = useState<(0 | 1)[]>([]);
+  const i = put.length;
+  const done = i >= card.items.length;
+  const last = i > 0 ? card.items[i - 1] : null;
+  const lastOk = last ? put[i - 1] === last.g : false;
+  return (
+    <div>
+      <Eyebrow>Sort them</Eyebrow>
+      <p className="font-display text-[1.25rem] leading-snug">{card.prompt}</p>
+      {!done ? (
+        <div className="mt-4">
+          <p className="text-[0.8125rem] font-bold text-muted">
+            {i + 1} of {card.items.length}
+          </p>
+          <p key={i} className="anim-rise mt-1 rounded-[var(--radius-card)] border-2 border-line bg-surface p-4 text-[1.0625rem] font-semibold">
+            {card.items[i].s}
+          </p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {card.groups.map((g, k) => (
+              <button
+                key={g}
+                type="button"
+                data-sort-group={k}
+                className="pressable min-h-14 rounded-xl border-2 border-tide bg-bg px-2 font-bold"
+                onClick={() => {
+                  const ok = card.items[i].g === k;
+                  feedback(ok ? "done" : "tap");
+                  if (ok) onLight(LIGHT.correct);
+                  const next = [...put, k as 0 | 1];
+                  setPut(next);
+                  if (next.length === card.items.length) onReady();
+                }}
+              >
+                {g}
+              </button>
+            ))}
+          </div>
+          {last && (
+            <p key={`f${i}`} className="anim-rise mt-3 text-[0.9375rem]" role="status">
+              <span className={`font-bold ${lastOk ? "text-tide-ink" : "text-ember"}`}>{lastOk ? "Yes." : `That one's ${card.groups[last.g].toLowerCase()}.`}</span> {last.why}
+              {lastOk && <LightPop n={LIGHT.correct} />}
+            </p>
+          )}
+        </div>
+      ) : (
+        <ul className="anim-rise mt-4 space-y-2" role="status">
+          {card.items.map((it, k) => (
+            <li key={it.s} className="rounded-xl bg-surface p-3">
+              <p className="font-semibold">
+                {it.s} <span className="text-tide-ink">→ {card.groups[it.g]}</span>
+              </p>
+              <p className="mt-1 text-[0.9375rem] text-muted">{put[k] === it.g ? it.why : `You said ${card.groups[put[k]].toLowerCase()}. ${it.why}`}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** A short experiment to do right now, with a timer and an optional tap counter. */
+function TryCard({ card, onReady, active }: { card: Extract<LessonCard, { t: "try" }>; onReady: () => void; active: boolean }) {
+  const [stage, setStage] = useState<"ready" | "running" | "done">("ready");
+  const [left, setLeft] = useState(card.seconds);
+  const [n, setN] = useState(0);
+  const finish = () => {
+    setStage("done");
+    onReady();
+  };
+  useEffect(() => {
+    if (stage !== "running" || !active) return;
+    const id = setTimeout(() => {
+      if (left > 1) return setLeft(left - 1);
+      setLeft(0);
+      setStage("done");
+      feedback("done");
+      onReady();
+    }, 1000);
+    return () => clearTimeout(id);
+  }, [stage, left, active, onReady]);
+  return (
+    <div>
+      <Eyebrow>Try it now</Eyebrow>
+      <p className="font-display text-[1.3125rem] leading-snug">{card.title}</p>
+      <p className="mt-2 text-[1.0625rem] leading-relaxed">{card.steps}</p>
+      {stage === "ready" && (
+        <div className="mt-5 flex gap-3">
+          <button type="button" className="pressable min-h-14 flex-1 rounded-full bg-tide px-5 font-extrabold text-white" onClick={() => setStage("running")}>
+            Start · {card.seconds} seconds
+          </button>
+          <button type="button" className="pressable min-h-14 rounded-full border-2 border-line px-5 font-bold" onClick={finish}>
+            Skip
+          </button>
+        </div>
+      )}
+      {stage === "running" && (
+        <div className="mt-5">
+          <div className="h-3 overflow-hidden rounded-full bg-line" aria-hidden>
+            <div className="h-full rounded-full bg-tide transition-[width] duration-1000 ease-linear" style={{ width: `${(1 - (left - 1) / card.seconds) * 100}%` }} />
+          </div>
+          <p className="mt-2 text-center font-bold tabular-nums" aria-hidden>
+            {left}s
+          </p>
+          <span className="sr-only">{left % 10 === 0 ? `${left} seconds left` : ""}</span>
+          {card.counter && (
+            <button
+              type="button"
+              className="pressable mt-3 flex min-h-24 w-full flex-col items-center justify-center rounded-[var(--radius-card)] border-2 border-dawn bg-dawn-soft font-extrabold"
+              onClick={() => {
+                setN((x) => x + 1);
+                feedback("tap");
+              }}
+            >
+              <span className="font-display text-[2.25rem] leading-none text-dawn-ink">{n}</span>
+              <span className="mt-1">{card.counter}</span>
+            </button>
+          )}
+          <button type="button" className="mt-3 w-full text-center text-[0.9375rem] font-semibold text-muted underline underline-offset-2" onClick={finish}>
+            Stop early
+          </button>
+        </div>
+      )}
+      {stage === "done" && (
+        <p className="anim-rise mt-5 rounded-[var(--radius-card)] bg-tide-soft p-4 text-[1.0625rem] leading-relaxed" role="status">
+          {card.after.replace("{n}", String(n))}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Their own earlier answers, brought back into today's lesson. */
+function YoursCard({ card, mine, onReady }: { card: Extract<LessonCard, { t: "yours" }>; mine?: YoursSource; onReady: () => void }) {
+  useEffect(onReady, [onReady]);
+  const lines = yoursFor(mine, card.from);
+  if (!lines.length)
+    return (
+      <div>
+        <Eyebrow>Make it yours</Eyebrow>
+        <p className="text-[1.125rem] leading-relaxed">{card.fallback}</p>
+      </div>
+    );
+  return (
+    <div>
+      <Eyebrow>From your own answers</Eyebrow>
+      <p className="text-[1.125rem] leading-relaxed">{card.lead}</p>
+      <ul className="mt-3 space-y-2">
+        {lines.map((l) => (
+          <li key={l} className="font-display rounded-[var(--radius-card)] border-l-4 border-dawn bg-dawn-soft px-4 py-3 text-[1.125rem] leading-snug">
+            {l}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-[1.0625rem] leading-relaxed">{card.then}</p>
     </div>
   );
 }

@@ -9,7 +9,8 @@ import { UNIT_5 } from "./unit5";
 import { UNIT_6 } from "./unit6";
 import { INTRO, INTRO_ID } from "./intro";
 
-export type { ProgramDay, DayExercise, DayExerciseKind, LessonCard } from "./types";
+export type { ProgramDay, DayExercise, DayExerciseKind, LessonCard, YoursKey } from "./types";
+export { yoursFor, type YoursSource } from "./yours";
 export { LIGHT } from "./types";
 export { PRACTICE, practiceFor, reviewDays, BLOCKS_FOR, TIME_CHOICES } from "./practice";
 export type { DailyMinutes, PracticeKind, PracticeDef } from "./practice";
@@ -91,6 +92,14 @@ export function cardText(c: LessonCard): string {
       return c.items.map((i) => `${i.front}: ${i.back}`).join(" ");
     case "stat":
       return `${c.value}${c.suffix ?? ""} ${c.label}`;
+    case "scene":
+      return `${c.setup} ${c.q} ${c.options.map((o) => `${o.text}. ${o.then}`).join(" ")}`;
+    case "sort":
+      return `${c.prompt} ${c.items.map((i) => `${i.s}: ${c.groups[i.g]}. ${i.why}`).join(" ")}`;
+    case "try":
+      return `${c.title} ${c.steps} ${c.after}`;
+    case "yours":
+      return `${c.lead} ${c.then}`;
   }
 }
 
@@ -126,6 +135,8 @@ function dayQuestions(m: ModuleNumber, k: number): RecallQ[] {
     if (c.t === "predict") out.push({ unit: m, from: k, q: recallWording(c.q), options: c.options, answer: c.answer, why: c.reveal });
     if (c.t === "truefalse")
       for (const it of c.items) out.push({ unit: m, from: k, q: `True or false: ${it.s}`, options: ["True", "False"], answer: it.true ? 0 : 1, why: it.why });
+    if (c.t === "sort")
+      for (const it of c.items) out.push({ unit: m, from: k, q: `${c.groups[0]} or ${c.groups[1].toLowerCase()}? ${it.s}`, options: [...c.groups], answer: it.g, why: it.why });
   }
   return out;
 }
