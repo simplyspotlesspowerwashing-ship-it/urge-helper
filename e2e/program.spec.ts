@@ -10,6 +10,9 @@ test("tester mode: all 14 days of Unit 1 run, two 7-day weeks with a chest each;
   await page.goto(u("/course"));
   await expect(page.getByText("Week 1 · Days 1–7")).toBeVisible();
   await expect(page.getByText("Week 2 · Days 8–14")).toBeAttached();
+  // Later units carry on the count: Unit 2 is week 3, Unit 6 ends on day 49.
+  await expect(page.getByText("Week 3 · Days 15–21")).toBeAttached();
+  await expect(page.getByText("Week 7 · Days 43–49")).toBeAttached();
 
   await page.goto(u("/session"));
   await runIntro(page);
@@ -155,3 +158,21 @@ test("5 minutes a day: no practice blocks", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Got it" })).toBeVisible();
   await expect(page.locator('[data-step="practice"]')).toHaveCount(0);
 });
+
+for (const m of [2, 3, 4, 5, 6] as const) {
+  test(`tester mode: every day of Unit ${m} runs end to end, lesson to rating`, async ({ page }) => {
+    test.setTimeout(360_000);
+    await onboard(page);
+    await page.goto(u("/settings?tester=1"));
+    await page.locator("summary", { hasText: "Program" }).click();
+    await expect(page.getByRole("switch", { name: /Tester mode/ })).toBeChecked();
+    for (let n = 1; n <= 7; n++) {
+      await test.step(`Unit ${m} Day ${n}`, async () => {
+        await page.goto(u(`/session?unit=m${m}-s${n}`));
+        await runProgramDay(page);
+        // Global day numbers carry on from Unit 1's 14 days.
+        await expect(page.getByText(`Day ${14 + (m - 2) * 7 + n} previewed.`)).toBeVisible();
+      });
+    }
+  });
+}

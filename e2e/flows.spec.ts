@@ -146,14 +146,25 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   await expect(page.getByText(/studies with over 2,000 people/)).toBeVisible();
   await expect(page.getByText(/^Source:/)).toHaveCount(0);
   await next.click();
+  // Why it's hard to stop: the relief-and-regret loop.
+  await expect(page.getByText(/Why it's hard to stop is no mystery/)).toBeVisible();
+  await next.click();
   await next.click();
   // Three moves that work from day one: flip each.
   const flips = page.locator('[data-card]:not([hidden]) button[aria-pressed="false"]');
   while (await flips.count()) await flips.first().click();
   await expect(page.getByText(/You decide after, not now/)).toBeVisible();
   await next.click();
+  // Guess first: a wrong guess shows the answer and costs nothing.
+  await expect(next).toBeDisabled();
+  await page.getByRole("radio", { name: "At random, with no pattern" }).click();
+  await expect(page.getByText(/A hard moment you can see coming is one you can plan for/)).toBeVisible();
+  await next.click();
   // The key line is set apart.
   await expect(page.locator("[data-card]:not([hidden]) [data-key-line]")).toHaveText("A plan made now, while you're calm, beats a decision made at full strength.");
+  await next.click();
+  // Day 1 closes with what the next weeks look like.
+  await expect(page.getByText(/Here's what the next weeks look like/)).toBeVisible();
   await page.getByRole("button", { name: "Quick question" }).click();
   // Recall question: a wrong pick shows the right answer and why, and costs nothing.
   await page.getByRole("radio", { name: "Argue with it until it goes away" }).click();
@@ -183,6 +194,10 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   // One session a day: the next one waits for tomorrow.
   await page.goto(u("/session"));
   await expect(page.getByText("Done for today.")).toBeVisible();
+  // Someone ready to learn more gets somewhere to go: reads for the unit, practice, Explore.
+  await expect(page.locator("[data-keep-learning]")).toBeVisible();
+  await expect(page.locator("[data-keep-learning] a[href^='/explore/read?id=']")).toHaveCount(2);
+  await expect(page.getByRole("link", { name: /Open Explore/ })).toBeVisible();
   // The mission sits on the Me tab until ticked off; doing it earns light once.
   await page.goto(u("/me"));
   await expect(page.getByText("Get tonight's plan ready")).toBeVisible();

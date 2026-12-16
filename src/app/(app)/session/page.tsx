@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CORE_EXERCISE, getModule, getSession, lessonParagraphs, PLACES, PRACTICE_WEEKS_TEXT, PRACTICE_WEEK_NAMES } from "@content/course";
-import { hasProgram, isWeekEnd, LIGHT, practiceFor, programDay, sessionCount, type DailyMinutes, type PracticeKind, type ProgramDay } from "@content/program";
+import { hasProgram, isWeekEnd, LIGHT, practiceFor, programDay, programDayNumber, sessionCount, type DailyMinutes, type PracticeKind, type ProgramDay } from "@content/program";
 import type { ModuleNumber } from "@content/types";
 import { PPCS6_CUTOFF } from "@content/ppcs6";
 import { BackLink, Button, ButtonLink, Card, Eyebrow, Progress, Screen, Segmented, TextArea, TextInput } from "@/components/ui";
@@ -16,6 +16,7 @@ import { Exercise } from "@/components/exercises";
 import { LessonCardView, LightIcon, LightPop } from "@/components/lesson-cards";
 import { PpcsForm } from "@/components/ppcs";
 import { PracticeBlock } from "@/components/practice-block";
+import { KeepLearning } from "@/components/keep-learning";
 import { useAppData } from "@/components/shell";
 import { awardLight, completeUnit, markHalfDone, openChest, saveScore, saveWeeklyAnswers, setMissionDone, skipMissionFollowUp } from "@/lib/actions";
 import { DAILY_LEVELS, unitTitle } from "@/lib/calendar";
@@ -56,7 +57,7 @@ function stepsFor(unit: Unit, half: boolean, split: boolean, faith: boolean, fol
         // The introduction: the lesson and one question, then straight on to Day 1.
         if (s === 0) return [{ t: "lesson", s }, { t: "check", s }, { t: "rating" }];
         // Extra practice blocks for the time the user chose (10 or 20 minutes), after the exercise.
-        const blocks = practiceFor(s, minutes);
+        const blocks = practiceFor(s, minutes, m);
         const practice: Step[] = blocks.map((k, j) => ({ t: "block", s, k, idx: j + 1, of: blocks.length }));
         const out: Step[] = [
           ...(followUp ? [{ t: "followup" } as Step] : []),
@@ -195,6 +196,7 @@ function SessionRun({ onAgain }: { onAgain: () => void }) {
               ? "Today's session is done. The next one opens tomorrow. Spacing it out is part of how it works."
               : `You've done ${DAILY_LEVELS} sessions today. The next one opens tomorrow.`}
         </p>
+        {!d.paused && <KeepLearning module={(unit.module ?? 1) as ModuleNumber} />}
       </Screen>
     );
   }
@@ -276,6 +278,7 @@ function SessionRun({ onAgain }: { onAgain: () => void }) {
             key={`${step.s}-${step.idx}`}
             kind={step.k}
             dayN={step.s}
+            module={mod}
             index={step.idx}
             of={step.of}
             raw={raw}
@@ -572,9 +575,7 @@ function FollowUp({ mission, onNext, onLight }: { mission: NonNullable<ReturnTyp
 
 /** Day number across the program, counting the units written as daily sessions before this one. */
 function dayNumber(day: ProgramDay): number {
-  let n = 0;
-  for (let m = 1; m < day.module; m++) n += sessionCount(m as ModuleNumber);
-  return n + day.n;
+  return programDayNumber(day.module, day.n);
 }
 
 /** One recall question: answering from memory is what makes a lesson stick. */

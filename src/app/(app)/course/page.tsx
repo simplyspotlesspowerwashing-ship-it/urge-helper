@@ -5,12 +5,13 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { getSession, PLACES } from "@content/course";
-import { hasProgram, sessionCount } from "@content/program";
+import { hasProgram, programDayNumber, sessionCount } from "@content/program";
 import type { ModuleNumber } from "@content/types";
 import { ButtonLink, Sheet } from "@/components/ui";
 import { PathNode, UNIT_COLORS, edgeOf, type NodeIconName, type NodeState } from "@/components/path";
 import { ThemeToggle, useAppData } from "@/components/shell";
 import { Home } from "@/components/home";
+import { KeepLearning } from "@/components/keep-learning";
 import { isIntro, moduleOrderOf, nextFinishLine, projectedDays, unitTitle } from "@/lib/calendar";
 import { formatDay } from "@/lib/appday";
 import type { Unit } from "@/lib/types";
@@ -154,7 +155,8 @@ export default function Course() {
                   const when = st === "locked" && projected[idx - course.position] ? formatDay(projected[idx - course.position]) : null;
                   const level = intro ? "Introduction · before Day 1" : prog ? `${weekEnd ? "Week review · chest" : "Day"} · ${dayN} of ${sessionCount(g.module!)}` : `${KIND_NAME[u.kind]} · ${k + 1} of ${g.units.length}`;
                   // Program units are split into weeks of seven days, with a header before each week.
-                  const weekHeader = prog && dayN % 7 === 1 ? Math.ceil(dayN / 7) : null;
+                  const globalN = prog ? programDayNumber(g.module!, dayN) : 0;
+                  const weekHeader = prog && dayN % 7 === 1 ? Math.ceil(globalN / 7) : null;
                   const isNext = st === "current";
                   const startable = isNext && canStartNow;
                   // Tester mode: every level is open, to try any of them in any order.
@@ -165,7 +167,7 @@ export default function Course() {
                       {weekHeader && (
                         <p className="mb-6 flex items-center gap-3 text-[0.8125rem] font-extrabold tracking-wider uppercase" style={{ color }}>
                           <span className="h-0.5 w-10 rounded-full" style={{ background: color }} aria-hidden />
-                          Week {weekHeader} · Days {dayN}–{Math.min(dayN + 6, sessionCount(g.module!))}
+                          Week {weekHeader} · Days {globalN}–{programDayNumber(g.module!, Math.min(dayN + 6, sessionCount(g.module!)))}
                           <span className="h-0.5 w-10 rounded-full" style={{ background: color }} aria-hidden />
                         </p>
                       )}
@@ -213,13 +215,19 @@ export default function Course() {
                 )}
               </>
             ) : picked.state === "current" ? (
-              <p className="mt-2">{d.paused ? "The course is paused. Resume it in Settings (the gear on the Me tab)." : "Today's session is done. This one opens tomorrow."}</p>
+              <>
+                <p className="mt-2">{d.paused ? "The course is paused. Resume it in Settings (the gear on the Me tab)." : "Today's session is done. This one opens tomorrow."}</p>
+                {!d.paused && <KeepLearning module={(picked.u.module ?? 1) as ModuleNumber} />}
+              </>
             ) : (
-              <p className="mt-2">
-                {picked.level.includes("chest")
-                  ? "Locked. This day closes the week: a short review, then a chest with light and a streak shield, which covers a missed day on its own."
-                  : "Locked. Each day opens after the one before it, one a day. Missed days never count against you: the program waits."}
-              </p>
+              <>
+                <p className="mt-2">
+                  {picked.level.includes("chest")
+                    ? "Locked. This day closes the week: a short review, then a chest with light and a streak shield, which covers a missed day on its own."
+                    : "Locked. Each day opens after the one before it, one a day. Missed days never count against you: the program waits."}
+                </p>
+                {!d.paused && <KeepLearning module={(picked.u.module ?? 1) as ModuleNumber} title="Want to learn ahead?" />}
+              </>
             )}
           </>
         )}

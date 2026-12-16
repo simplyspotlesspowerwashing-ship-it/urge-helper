@@ -21,13 +21,14 @@ export const UNIT_1: ProgramDay[] = [
       {
         t: "truefalse",
         items: [
-          { s: "Quitting is mostly about willpower.", true: false, why: "Willpower runs out. What works in the research is skills, plans, and changing the cues around you." },
+          { s: "Quitting is mostly about willpower.", true: false, why: "Studies of everyday self-control find that the people who seem to have the most of it mostly avoid temptations rather than out-resisting them. What works is skills, plans and changing the cues around you." },
           { s: "A slip means you have to start over.", true: false, why: "A slip is information. Your practice streak counts the days you show up, not the days you were perfect." },
-          { s: "You can still want it for a while even as you watch less.", true: true, why: "Behavior usually changes faster than cravings do. That's expected." },
+          { s: "You can still want it for a while even as you watch less.", true: true, why: "Behavior usually changes faster than cravings do. That's expected, and it isn't a sign the program isn't working." },
         ],
       },
       "This program is built on cognitive behavioral therapy (CBT) and motivational interviewing, the methods tested most in research on problematic porn use. Day one starts with the part you can use tonight.",
       { t: "stat", value: 20, label: "studies with over 2,000 people, pooled in a 2025 review. Therapy like this cut use and loss of control by a large amount.", source: "Psychotherapy for problematic pornography use" },
+      "Why it's hard to stop is no mystery. The habit gives fast relief: from stress, boredom, loneliness or a hard day, and brains learn fast relief quickest of all. The costs come later: lost sleep, a flat mood, regret. Regret is stress, and stress is one of the things the habit relieves. That loop is why it can feel like it runs itself.",
       "An urge feels like an order, but it's a signal. You don't have to make it go away, and you don't have to argue with it. Your job is to change what's around you, fast: where you are, what's in your hand, what you do next.",
       {
         t: "flip",
@@ -38,7 +39,15 @@ export const UNIT_1: ProgramDay[] = [
           { front: "Put distance in the way", back: "Phone charging in another room, a blocker on, the door open. Make the easy path a hard one before the urge builds." },
         ],
       },
-      "The hardest moments are rarely a surprise: late at night, home alone, after a bad day. A plan made now, while you're calm, beats a decision made at full strength. Researchers call this an if-then plan. Across 94 studies, plans like this helped people follow through on goals they already had.",
+      {
+        t: "predict",
+        q: "Guess: when do most people's hardest moments come?",
+        options: ["At random, with no pattern", "At the same few times and places, again and again", "Mostly first thing in the morning"],
+        answer: 1,
+        reveal: "For most people urges cluster: late at night, home alone, phone in hand, after a bad day. That's good news. A hard moment you can see coming is one you can plan for.",
+      },
+      "Because the hardest moments repeat, you can get ahead of them. A plan made now, while you're calm, beats a decision made at full strength. Researchers call this an if-then plan: 'If it's after 11 and I'm in bed, then the phone goes on the hall charger.' Across 94 studies, plans like this helped people follow through on goals they already had.",
+      "Here's what the next weeks look like. Each day takes about three minutes: a short lesson, one exercise, and a mission to try in real life. You'll map your own pattern, set up your space, build skills for the moment itself, learn to answer the thoughts that pull you back, and finish with a plan to keep going. Expect urges to stick around for a while, and expect hard days. Neither means it isn't working.",
     ],
     keyLine: "A plan made now, while you're calm, beats a decision made at full strength.",
     check: {
@@ -53,7 +62,7 @@ export const UNIT_1: ProgramDay[] = [
       detail: "Set up the first move now, while it's easy (for example, put the charger in the kitchen). Then add this app to your home screen so the Urge button is one tap away.",
     },
     reflection: "What made you start today, and not some other day?",
-    sources: ["Psychotherapy for problematic pornography use", "Exercise and cravings meta-analysis", "Implementation intentions meta-analysis"],
+    sources: ["Psychotherapy for problematic pornography use", "Everyday temptations", "Exercise and cravings meta-analysis", "Implementation intentions meta-analysis"],
   },
   {
     module: 1,

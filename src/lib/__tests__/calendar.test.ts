@@ -75,26 +75,19 @@ describe("calendar lengths", () => {
       expect(c[14].module).toBe(2);
     }
   });
-  it("Standard: Unit 1 then one module a week", () => {
-    const c = days("standard", [...order], none);
-    expect(c).toHaveLength(14 + 4 * 7 + 6 + 1);
-    expect(c.slice(14, 21).map((u) => u.kind)).toEqual(["session", "session", "session", "session", "session", "apply", "review"]);
-    expect(c.slice(-7).map((u) => u.kind)).toEqual(["session", "session", "session", "session", "session", "apply", "graduation"]);
-  });
-  it("Light: Unit 1 in full, later units merged with no apply days", () => {
-    const c = days("light", [...order], none);
-    expect(c).toHaveLength(14 + 5 + 5 + 5 + 4 + 4 + 1);
-    expect(c.filter((u) => u.kind === "apply" || u.kind === "review")).toHaveLength(0);
-    expect(c[0].sessions).toEqual([1]);
-    expect(c[14].module).toBe(2);
-    expect(c[14].foldedReview).toBe(true);
-    const m5 = c.findIndex((u) => u.module === 5);
-    expect(c[m5].sessions).toEqual([1, 2]);
-    expect(c.at(-1)!.kind).toBe("graduation");
+  it("Standard and Light: Unit 1, then one 7-day week per unit, each ending on its review day", () => {
+    for (const track of ["standard", "light"] as const) {
+      const c = days(track, [...order], none);
+      expect(c).toHaveLength(14 + 5 * 7 + 1);
+      expect(c.filter((u) => u.kind === "apply" || u.kind === "review")).toHaveLength(0);
+      expect(c.slice(14, 21).map((u) => u.sessions![0])).toEqual([1, 2, 3, 4, 5, 6, 7]);
+      expect(c.slice(14, 21).every((u) => u.module === 2 && u.kind === "session")).toBe(true);
+      expect(c.at(-1)!.kind).toBe("graduation");
+    }
   });
   it("Intensive adds practice weeks after modules 2-5", () => {
     const c = days("intensive", [...order], none);
-    expect(c).toHaveLength(14 + 4 * 14 + 6 + 1);
+    expect(c).toHaveLength(14 + 5 * 7 + 4 * 7 + 1);
     const after2 = c.slice(21, 28);
     expect(after2.every((u) => u.module === 2 && (u.kind === "practice" || u.kind === "apply" || u.kind === "review"))).toBe(true);
     expect(c.at(-1)!.kind).toBe("graduation");
@@ -104,10 +97,10 @@ describe("calendar lengths", () => {
     expect(c[14].module).toBe(3);
     expect(c[21].module).toBe(2);
   });
-  it("adds the value-conflict sixth session to Module 5", () => {
+  it("guilt and shame are a full day of Unit 5, so value conflict adds no extra session", () => {
     const c = days("standard", [...order], { ...none, valueConflict: true });
-    expect(c.find((u) => u.id === "m5-s6")).toBeTruthy();
-    expect(c).toHaveLength(14 + 4 * 7 + 6 + 1 + 1);
+    expect(c.find((u) => u.id === "m5-s6")?.sessions).toEqual([6]);
+    expect(c).toHaveLength(14 + 5 * 7 + 1);
   });
   it("adds coping sessions in week 4 for stress triggers", () => {
     const c = days("standard", [...order], { ...none, stressMood: true });
@@ -131,12 +124,6 @@ describe("course progress", () => {
     let s = newCourseState(units, "2026-01-01");
     s = completeUnit(s, "m1-s1", "2026-01-01");
     expect(canStartNext(s, "2026-01-01", true)).toBe(false);
-  });
-  it("early finish still allows another short unit in a legacy module", () => {
-    let s = newCourseState(units, "2026-01-01");
-    for (let i = 1; i <= 14; i++) s = completeUnit(s, `m1-s${i}`, `2026-01-${String(i).padStart(2, "0")}`);
-    s = completeUnit(s, "m2-s1", "2026-01-20");
-    expect(canStartNext(s, "2026-01-20", true)).toBe(true);
   });
   it("missing days marks nothing missed", () => {
     let s = newCourseState(units, "2026-01-01");

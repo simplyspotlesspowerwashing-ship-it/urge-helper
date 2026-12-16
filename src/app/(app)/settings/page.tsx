@@ -124,7 +124,7 @@ export default function SettingsPage() {
     <Screen className="pt-6 pb-40">
       <BackLink href="/me">Me</BackLink>
       <h1 id="account" className="font-display mt-4 text-[2rem]">Settings</h1>
-      <p className="text-muted">Everything stays on this device.</p>
+      <p className="text-muted">Your entries live on this device. A backup is kept only if you sign in, and it&apos;s stored encrypted.</p>
       <Link href="/" className="pressable mt-4 flex min-h-14 items-center justify-between rounded-2xl border-2 border-line bg-surface px-5 font-bold" data-home-link>
         Go to the home page
         <span aria-hidden className="text-muted">›</span>

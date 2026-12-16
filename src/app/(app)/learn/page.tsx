@@ -11,7 +11,6 @@ export default function Learn() {
   const [open, setOpen] = useState<string | null>(null);
   const unlocked = useMemo(() => {
     const all = [...ALL_SESSIONS];
-    if (d.doneSessions.has("5.6")) all.push(getSession(5, 6));
     return all.filter((s) => d.doneSessions.has(`${s.module}.${s.n}`));
   }, [d.doneSessions]);
   useEffect(() => {

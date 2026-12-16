@@ -476,6 +476,8 @@ The app shows a non-judgmental summary, never a scary "dependency score." If ans
 
 ## The course
 
+> **Current build (supersedes the tables below where they differ).** Every unit is written as full daily program days in `content/program/` (unit1.ts to unit6.ts). Unit 1 is 14 days (two weeks); Units 2 to 6 are one 7-day week each, 49 days in all, one a day. Each day: mixed lesson cards (reading, guess-first, true or false, flip cards, a number from the research), one recall question, an exercise (the course exercise kinds below), a real-world mission with a follow-up the next day, and a reflection. Day 7 of every week is a review and opens the weekly chest. Day 1 is the long one (8 to 10 cards) because many people only ever see the first days. Standard and Light tracks share this calendar; Intensive adds the practice weeks after Units 2 to 5. Apply and review units are replaced by the review days. Guilt, shame and values is a full day of Unit 5 for everyone, so the value-conflict extra session is no longer added. Practice blocks (10 and 20 minute plans) follow each unit's topic; recall draws on Unit 1 and earlier days of the current unit. When a day is done or locked, the user is offered reads from Explore that fit the unit ("Want to keep learning today?"). The text in the module sections below is the original 5-session design and is kept for reference and for extraction of module titles.
+
 Six modules, adapted to each user. The Standard track runs one module per week; Light compresses to four weeks; Intensive stretches to ten with practice weeks between modules. Each daily session is a 3–5 minute lesson plus a 2–5 minute exercise, and ends with one reflection question.
 
 | Module | Goal | Sessions (Standard track) | Exercise built in |
@@ -1429,5 +1431,13 @@ Why this design: the Hands-off modules took 45 to 60 minutes a week and users na
 - Spacing effect (distributed practice meta-analysis, Cepeda et al. 2006): https://pubmed.ncbi.nlm.nih.gov/16719566/
 - Pornography use motivations (Bőthe et al. 2021; 3 samples, about 2,600 people; pleasure, stress reduction, emotional distraction, boredom avoidance and fantasy each linked to problematic use): https://pubmed.ncbi.nlm.nih.gov/32730047/
 - Giving advice raises motivation (Eskreis-Winkler, Fishbach and Duckworth 2018; 2,274 people; givers more motivated than receivers, opposite of what people predicted): https://pubmed.ncbi.nlm.nih.gov/30281402/
+- Everyday temptations (Hofmann, Baumeister, Förster and Vohs 2012; 205 adults beeped through a week, 7,827 reports; people high in self-control had as many desires but resisted less often, because they met fewer temptations): https://pubmed.ncbi.nlm.nih.gov/22149456/
+- Habit formation in daily life (Lally et al. 2010; 96 people; automaticity took a median of 66 days, range 18 to 254; missing one day did not materially set it back): https://doi.org/10.1002/ejsp.674
+- Habits in everyday life (Wood, Quinn and Kashy 2002; diary study; roughly 40 percent of daily actions were repeated in the same setting while people thought about something else): https://doi.org/10.1037/0022-3514.83.6.1281
+- Changing circumstances disrupt habits (Wood, Tam and Guerrero Witt 2005; students moving to a new university; old habits held only where the setting stayed the same): https://doi.org/10.1037/0022-3514.88.6.918
+- Thought suppression (Wegner et al. 1987, the white bear studies; trying not to think of something made it come back more): https://doi.org/10.1037/0022-3514.53.1.5
+- Self-compassion and motivation (Breines and Chen 2012; four experiments; self-compassion after a failure led to more effort to improve than a self-esteem boost did): https://pubmed.ncbi.nlm.nih.gov/22645164/
+- Pornography abstinence trial (Fernandez et al. 2023; 176 regular users randomly assigned to 7 days without porn or carrying on; no more withdrawal-type symptoms than controls; exploratory craving signal only with very frequent, high-problem use): https://doi.org/10.1007/s10508-022-02519-w
+- Cyclic sighing trial (Balban et al. 2023; 5 minutes a day for a month; more gain in positive mood than mindfulness meditation; early and not yet replicated): https://doi.org/10.1016/j.xcrm.2022.100895
 
 All prices, funnel targets, and retention numbers in this plan are assumptions to test, not findings.

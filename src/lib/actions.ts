@@ -28,7 +28,7 @@ import { ACTIVE_DAYS, dropRange, outcomeChange, plausibleTransport, track as tra
 import { activeVariant, type Flags } from "./experiments";
 import { generatePlan } from "./plan";
 import { chestReward, shieldDaysToSpend, type ChestReward } from "./rewards";
-import { hasProgram, LIGHT, sessionCount } from "@content/program";
+import { hasProgram, LIGHT, sessionCount, sessionNumbers } from "@content/program";
 import { isSuccess } from "./skills";
 import type {
   EveningCheckin,
@@ -419,9 +419,15 @@ export async function maintainProgram(now = new Date()): Promise<void> {
   }
   const course = await getMeta("course");
   if (!course) return;
-  const stale = course.units.some(
-    (u, i) => i >= course.position && u.kind === "session" && u.module && hasProgram(u.module) && (u.sessions ?? []).some((s) => s > sessionCount(u.module!)),
-  );
+  // Rebuild when the calendar no longer matches the written program: a session past the end
+  // of a unit, or a unit whose written days aren't all on the calendar (Units 2 to 6 grew from
+  // 5 short sessions to 7 full days).
+  const onCalendar = new Set(course.units.flatMap((u) => (u.kind === "session" && u.module ? (u.sessions ?? []).map((s) => `${u.module}.${s}`) : [])));
+  const stale =
+    course.units.some(
+      (u, i) => i >= course.position && u.kind === "session" && u.module && hasProgram(u.module) && (u.sessions ?? []).some((s) => s > sessionCount(u.module!)),
+    ) ||
+    plan.moduleOrder.some((m) => hasProgram(m) && sessionNumbers(m).some((n) => !onCalendar.has(`${m}.${n}`)));
   if (stale) await setMeta("course", rebuildCalendar(course, plan.track, plan.moduleOrder, plan.weights));
 
   const shields = await getMeta("shields");

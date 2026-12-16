@@ -104,11 +104,24 @@ const SCHEDULE: Record<number, [PracticeKind, PracticeKind, PracticeKind]> = {
   14: ["review", "chain", "ifThen"],
 };
 
+/**
+ * Blocks for Units 2 to 6, days 1 to 7. Each unit's practice follows its topic: chains while
+ * mapping, if-then plans while building the setup, exits and movement for skills, thought records
+ * for thoughts, values and activity for the long-term plan. Recall is in every week.
+ */
+const LATER: Record<number, [PracticeKind, PracticeKind, PracticeKind][]> = {
+  2: [["chain", "review", "move"], ["chain", "review", "exit"], ["chain", "review", "ifThen"], ["move", "review", "chain"], ["thought", "review", "chain"], ["ifThen", "review", "chain"], ["review", "chain", "exit"]],
+  3: [["ifThen", "review", "exit"], ["exit", "review", "ifThen"], ["ifThen", "review", "move"], ["ifThen", "review", "exit"], ["exit", "review", "activity"], ["ifThen", "review", "values"], ["review", "ifThen", "exit"]],
+  4: [["exit", "review", "move"], ["move", "review", "exit"], ["move", "review", "activity"], ["values", "review", "exit"], ["exit", "review", "ifThen"], ["move", "review", "exit"], ["review", "exit", "move"]],
+  5: [["thought", "review", "values"], ["thought", "review", "move"], ["thought", "review", "chain"], ["values", "review", "thought"], ["values", "review", "thought"], ["thought", "review", "exit"], ["review", "thought", "values"]],
+  6: [["chain", "review", "values"], ["activity", "review", "values"], ["activity", "review", "move"], ["values", "review", "activity"], ["ifThen", "review", "exit"], ["review", "ifThen", "values"], ["review", "values", "activity"]],
+};
+
 /** How many extra blocks each daily-time choice adds after the core day (about 3 minutes). */
 export const BLOCKS_FOR: Record<DailyMinutes, number> = { 5: 0, 10: 1, 20: 3 };
 
-export function practiceFor(n: number, minutes: DailyMinutes): PracticeKind[] {
-  const row = SCHEDULE[n];
+export function practiceFor(n: number, minutes: DailyMinutes, m = 1): PracticeKind[] {
+  const row = m === 1 ? SCHEDULE[n] : LATER[m]?.[n - 1];
   if (!row) return [];
   return row.slice(0, BLOCKS_FOR[minutes] ?? 0);
 }

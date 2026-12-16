@@ -27,12 +27,14 @@ const SEE_SOMEONE = [
   "You have slipped often for several weeks despite using the tools.",
   "Shame, anxiety, or low mood are present most days.",
   "Your use involves anything illegal, or risks harm to you or others.",
+  "Unwanted sexual thoughts you find disturbing keep coming back, and you check, argue with or try to cancel them. That pattern can be OCD, which has its own effective treatment.",
+  "Nothing has improved after two or three months of using the tools steadily.",
 ];
 
 const CANT_DO = [
   "It isn't therapy, treatment, or a medical device.",
   "It can't diagnose anything or respond in a crisis.",
-  "No person reads what you write. Everything stays on this device.",
+  "No person reads what you write. Your entries live on this device; a backup, if you sign in, is stored encrypted, and a partner, if you add one, only gets the facts you choose.",
   "It can't replace a professional when things feel unsafe.",
 ];
 

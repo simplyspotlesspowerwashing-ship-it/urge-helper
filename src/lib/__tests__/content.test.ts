@@ -13,10 +13,12 @@ import { PPCS6_ITEMS, scorePPCS6 } from "@content/ppcs6";
 const spec = readFileSync("docs/SPEC.md", "utf8").replace(/\\([_*`\[\]()#>-])/g, "$1");
 
 describe("course content matches SPEC.md word for word", () => {
-  it("has 6 modules; written units have 14 daily sessions (two 7-day weeks), the rest 5", () => {
+  it("has 6 modules: Unit 1 is 14 daily sessions (two 7-day weeks), Units 2 to 6 are one 7-day week each", () => {
     expect(MODULES).toHaveLength(6);
     expect(sessionCount(1)).toBe(14);
-    expect(ALL_SESSIONS).toHaveLength(14 + 5 * 5);
+    for (const m of [2, 3, 4, 5, 6] as const) expect(sessionCount(m)).toBe(7);
+    expect(ALL_SESSIONS).toHaveLength(14 + 5 * 7);
+    expect(LEGACY).toHaveLength(0);
   });
   it("every lesson, exercise, and reflection appears in the spec", () => {
     for (const s of LEGACY) {
@@ -44,19 +46,33 @@ describe("course content matches SPEC.md word for word", () => {
 });
 
 describe("daily program days", () => {
+  it("Units 2 to 6 are days 1 to 7 in order, each ending on a review", () => {
+    for (const m of [2, 3, 4, 5, 6] as const) {
+      const days = ALL_SESSIONS.filter((s) => s.module === m).map((s) => s.day!);
+      expect(days.map((d) => d.n)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+      expect(days.every((d) => d.module === m)).toBe(true);
+      expect(days[6].title).toMatch(/review/i);
+    }
+  });
+  it("every exercise kind from the original course is used somewhere", () => {
+    const used = new Set(DAYS.map((d) => d.exercise.kind));
+    for (const k of ["loop", "triggers", "chain", "halt", "topChains", "deviceChecklist", "roomRules", "timeRules", "feedAudit", "ifThen", "exitPlan", "distraction", "move", "reachOut", "practiceDay", "permission", "blewIt", "compassion", "replacements", "thoughtRecord", "reframe", "warningSigns", "balance", "rpPlan", "futurePlans", "maintenanceSetup"])
+      expect(used.has(k as never), k).toBe(true);
+  });
   it("Unit 1 is days 1 to 14 in order: two full 7-day weeks", () => {
     expect(UNIT_1.map((d) => d.n)).toEqual(Array.from({ length: 14 }, (_, i) => i + 1));
     expect(UNIT_1.every((d) => d.module === 1)).toBe(true);
     expect(UNIT_1.filter(isWeekEnd).map((d) => d.n)).toEqual([7, 14]);
     for (const d of UNIT_1.filter(isWeekEnd)) expect(d.title, `day ${d.n}`).toMatch(/review/i);
   });
-  it("each day is a real session: 5 to 7 cards, about 190 to 650 words", () => {
+  it("each day is a real session: 5 to 7 cards, about 190 to 650 words; Day 1 is the long one", () => {
     for (const d of DAYS) {
-      expect(d.cards.length).toBeGreaterThanOrEqual(5);
-      expect(d.cards.length).toBeLessThanOrEqual(7);
+      const first = d.module === 1 && d.n === 1;
+      expect(d.cards.length).toBeGreaterThanOrEqual(first ? 8 : 5);
+      expect(d.cards.length).toBeLessThanOrEqual(first ? 10 : 7);
       const words = d.cards.map(cardText).join(" ").split(/\s+/).length;
-      expect(words, d.title).toBeGreaterThanOrEqual(190);
-      expect(words, d.title).toBeLessThanOrEqual(650);
+      expect(words, d.title).toBeGreaterThanOrEqual(first ? 500 : 190);
+      expect(words, d.title).toBeLessThanOrEqual(first ? 900 : 650);
     }
   });
   it("no day is a wall of text: at least one interactive card, and never two text cards in a row more than twice", () => {
@@ -127,7 +143,7 @@ describe("introduction and lesson wording", () => {
     for (const src of INTRO.sources) expect(SOURCES.some((x) => x.label.startsWith(src))).toBe(true);
   });
   it("lesson text names no trial or app, never says smoking, and quotes about three minutes", () => {
-    const texts = [...[INTRO, ...UNIT_1].flatMap((d) => d.cards.map(cardText)), ...LEGACY.map((l) => `${l.lesson} ${l.exercise}`)];
+    const texts = [...[INTRO, ...DAYS].flatMap((d) => [...d.cards.map(cardText), d.mission.detail, d.exercise.prompt]), ...LEGACY.map((l) => `${l.lesson} ${l.exercise}`)];
     for (const t of texts) {
       expect(t, t.slice(0, 60)).not.toMatch(/hands-off|smok|smoke free/i);
       expect(t, t.slice(0, 60)).not.toMatch(/(five|5|eight|8) (to (eight|8) )?minutes a day|about (five|5) (to (eight|8) )?minutes/i);

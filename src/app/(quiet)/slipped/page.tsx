@@ -100,6 +100,7 @@ export default function Slipped() {
               ))}
             </div>
             {raw.meta.reasons?.[0] && <p className="text-[1.125rem] leading-snug">Your reason is still true: &ldquo;{raw.meta.reasons[0]}&rdquo;</p>}
+            {raw.meta.blewIt && <p className="text-[1.125rem] leading-snug" data-blew-it>Your answer to &ldquo;I already blew it&rdquo;: &ldquo;{raw.meta.blewIt}&rdquo;</p>}
           </Frame>
         )}
         {step === "next" && (

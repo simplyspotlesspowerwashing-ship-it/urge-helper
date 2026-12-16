@@ -86,29 +86,71 @@ export async function playLessonCards(page: Page) {
 export async function doExercise(page: Page) {
   const ex = page.locator('[data-step="exercise"]');
   const mission = page.getByRole("button", { name: "Got it" });
-  for (let round = 0; round < 6; round++) {
+  for (let round = 0; round < 25; round++) {
     // Let the last save settle, then stop once the exercise has handed over.
     await page.waitForTimeout(250);
     if ((await mission.isVisible()) || !(await ex.count())) break;
-    for (const f of await ex.locator("textarea:visible, input[type=text]:visible, input:not([type]):visible").all()) {
-      if (!(await f.inputValue())) await f.fill("A test answer");
+    // A timer with a way out (the 2-minute movement) is ended early.
+    const early = ex.getByRole("button", { name: "Finished early" });
+    if (await early.isVisible()) {
+      await early.click();
+      continue;
     }
-    for (const r of await ex.locator("input[type=range]:visible").all()) await r.fill("6");
+    // Live practice timers (a minute of movement, then 30 s per plan pictured) run back to back in real time: wait them all out.
+    const timer = ex.getByText(/\d+ seconds left/);
+    if (await timer.isVisible()) {
+      await expect(timer).toBeHidden({ timeout: 150_000 });
+      continue;
+    }
+    const countdown = ex.getByRole("button", { name: /^Done in \d+s$/ });
+    if (await countdown.isVisible()) await expect(ex.getByRole("button", { name: "Done", exact: true })).toBeVisible({ timeout: 15_000 });
+    // Some exercises end on an optional live step (the 10-minute timer): leave it for later.
+    const later = ex.getByRole("button", { name: /^Try it later$/ });
+    if (await later.isVisible()) {
+      await later.click();
+      continue;
+    }
+    for (const f of await ex.locator("textarea:visible, input[type=text]:visible, input:not([type]):visible").all()) {
+      const v = (await f.inputValue()).trim();
+      // Empty, or only a starter like "Play it forward:" that still needs an answer.
+      if (!v || v.endsWith(":")) await f.fill(`${v ? `${v} ` : ""}A test answer`);
+      // A template with a blank still to fill ("I value ___").
+      else if (v.includes("___")) await f.fill(v.replace(/_{3,}/g, "honesty"));
+    }
+    // A tap on a slider commits its value (as a real touch does), then set it.
+    for (const r of await ex.locator("input[type=range]:visible").all()) {
+      await r.click();
+      await r.fill("6");
+    }
     const ruler = ex.getByRole("radiogroup", { name: "0 to 10" });
     if ((await ruler.isVisible()) && !(await ruler.locator('[aria-checked="true"]').count())) {
       await ruler.getByRole("radio", { name: "6", exact: true }).click();
       continue;
     }
     for (const add of await ex.getByRole("button", { name: "Add", exact: true }).all()) if (await add.isEnabled()) await add.click();
-    const tiles = ex.locator('[role="radiogroup"] [role="radio"][aria-checked="false"]');
-    if ((await tiles.count()) && !(await ex.locator('[role="radio"][aria-checked="true"]').count())) await tiles.first().click();
+    // Every choice group with nothing picked yet gets its first option.
+    for (const group of await ex.locator('[role="radiogroup"]:visible').all()) {
+      if (await group.locator('[role="radio"][aria-checked="true"]').count()) continue;
+      const first = group.locator('[role="radio"]:not([disabled])').first();
+      if (await first.count()) await first.click();
+    }
     for (let k = 0; k < 5; k++) {
-      const pressable = ex.locator('button[aria-pressed="false"]');
+      const pressable = ex.locator('button[aria-pressed="false"]:not([disabled])');
       if (!(await pressable.count())) break;
       await pressable.first().click();
     }
-    const save = ex.getByRole("button", { name: /^(Save and continue|Continue|Seal the letter|Save my plan)$/ });
-    await expect(save).toBeEnabled();
+    const save = ex.getByRole("button", { name: /^(Save and continue|Continue|Seal the letter|Save my plan|Save my exit plan|Next link|I walked it|Save list|Start 2 minutes|Finished early|Done, now make it sound like me|Save record|Done)$/ }).last();
+    if (!(await save.count())) continue;
+    // A timed "Done" (a skill run in practice mode) enables after a few seconds.
+    if ((await save.textContent())?.trim() === "Done") await expect(save).toBeEnabled({ timeout: 15_000 });
+    // Lists of choices as plain buttons (put your skills in order): pick the first two.
+    if (!(await save.isEnabled())) {
+      const items = ex.locator("li > button:not([disabled]):not([aria-label^=\"Remove \"])");
+      for (let k = 0; k < Math.min(2, await items.count()); k++) await items.nth(k).click();
+    }
+    // Choices can reveal new fields (an answer per thought, an action for the lowest area): fill
+    // them on the next round. If it never enables, the mission check after this fails.
+    if (!(await save.isEnabled())) continue;
     await save.click();
   }
 }

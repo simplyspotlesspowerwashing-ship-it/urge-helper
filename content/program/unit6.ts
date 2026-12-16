@@ -1,0 +1,327 @@
+/**
+ * Unit 6, Your long-term plan: relapse prevention planning and continuing care. Warning signs,
+ * lifestyle balance, replacing what the habit did, how long change takes, future high-risk
+ * times, the written plan, and maintenance. One week; day 7 is the review and set-up.
+ */
+import type { ProgramDay } from "./types";
+
+export const UNIT_6: ProgramDay[] = [
+  {
+    module: 6,
+    n: 1,
+    title: "Warning signs",
+    hook: "Relapse usually starts before the slip. Here's what it looks like.",
+    cards: [
+      "Relapse usually starts before the slip. It begins with drift: skipping check-ins, sleeping badly, pulling away from people, keeping small secrets, reinstalling an app 'just to check'. None of these is a slip. Together they make one much more likely.",
+      {
+        t: "predict",
+        q: "In relapse prevention, when is the best time to act?",
+        options: ["Right after a slip", "When warning signs start to stack up", "Once urges are at their strongest"],
+        answer: 1,
+        reveal: "Warning signs show up days or weeks before a slip. Acting then is far easier than acting once the urge is strong.",
+      },
+      "Marlatt's relapse prevention model treats relapse as a process, not an event. The early part of the process is quiet and easy to explain away: 'I'm just busy this week.' That's what makes it dangerous, and what makes it worth naming ahead of time.",
+      {
+        t: "flip",
+        prompt: "Common warning signs, and what they often mean. Tap each.",
+        items: [
+          { front: "Skipping check-ins", back: "Not wanting to look. Often the first sign, and the easiest to fix: one check-in tonight." },
+          { front: "Testing yourself", back: "'I'll just see if I can handle it.' It's a permission thought dressed up as a challenge." },
+          { front: "Pulling away from people", back: "Less contact means fewer interruptions to a chain. Send one message." },
+          { front: "Sleeping badly for days", back: "Tired is one of the strongest states for slips. Treat sleep as part of the plan." },
+        ],
+      },
+      "You'll pick five warning signs that fit you. The app can watch for some of them on its own, like missed check-ins, rising urges and short sleep, and flag them when they show up. Spot two or more, and it's time to go back to basics: setup, plan, a person to call.",
+    ],
+    keyLine: "Relapse usually starts before the slip.",
+    check: {
+      q: "You've skipped check-ins for three days and the phone is back in the bedroom. What's the move?",
+      options: ["Wait and see if anything happens", "Treat it as a warning sign and go back to basics tonight", "Decide you've relapsed"],
+      answer: 1,
+      why: "These are signs of drift, not a relapse. Acting now, while it's easy, is the whole point of naming them.",
+    },
+    exercise: { kind: "warningSigns", prompt: "Pick your 5 personal warning signs from a list built from common ones plus your own logs." },
+    mission: {
+      title: "Check yourself against the list",
+      detail: "Before bed, look at your five signs. If any are already showing, do one thing about it tonight.",
+    },
+    reflection: "What's the first sign that you're drifting?",
+    sources: ["Abstinence violation effect", "Continuing care review"],
+  },
+  {
+    module: 6,
+    n: 2,
+    title: "Lifestyle balance",
+    hook: "Why a life with too little reward pulls you back.",
+    cards: [
+      "A life that's all pressure and no reward pushes people back toward quick escapes. Marlatt's model calls this lifestyle balance: when 'shoulds' (work, chores, obligations) far outweigh 'wants' (things you enjoy for their own sake), the habit starts to feel deserved.",
+      {
+        t: "truefalse",
+        items: [
+          { s: "Removing the habit is enough; the rest of life can stay the same.", true: false, why: "The habit did jobs for you. If nothing else does them, the gap pulls you back." },
+          { s: "'I deserve it' gets louder when life has little reward in it.", true: true, why: "A week with no wants makes permission thoughts easy to believe." },
+          { s: "Balance means everything is perfect in every area.", true: false, why: "It means no area is so empty it drags the rest down. One small change often lifts the others." },
+        ],
+      },
+      "Five areas cover most of it. Sleep. Movement. Connection. Fun. Purpose. You don't need all five to be great. Look for the one that's lowest, because a very low area tends to pull the others down with it: bad sleep makes everything harder, isolation makes evenings longer.",
+      {
+        t: "flip",
+        prompt: "A small weekly action for each area. Tap each.",
+        items: [
+          { front: "Sleep", back: "A fixed time for devices to go away, most nights." },
+          { front: "Movement", back: "Two walks a week with a set day and time." },
+          { front: "Connection", back: "One plan with a person every week, even a short call." },
+          { front: "Fun", back: "One thing you enjoy for its own sake, on the calendar." },
+          { front: "Purpose", back: "An hour a week on something that matters to you: a skill, a project, helping someone." },
+        ],
+      },
+      "Small and regular beats big and rare. One walk every Wednesday changes a week more than a plan to 'get fit'. Today you'll rate the five areas and pick one weekly action for the lowest.",
+    ],
+    keyLine: "Small and regular beats big and rare.",
+    check: {
+      q: "Why does lifestyle balance matter for relapse?",
+      options: ["It doesn't; only skills matter", "A life with too little reward makes the habit feel deserved", "Busy people never slip"],
+      answer: 1,
+      why: "When 'shoulds' crowd out 'wants', permission thoughts get easier to believe.",
+    },
+    exercise: { kind: "balance", prompt: "Rate each area from 1 to 5: sleep, movement, connection, fun, purpose. Pick the lowest and set one small weekly action for it." },
+    mission: {
+      title: "Put the action on the calendar",
+      detail: "Give your weekly action a day and a time this week, and add it to your calendar or set a reminder.",
+    },
+    reflection: "Which area, if it improved, would help everything else?",
+    sources: ["Abstinence violation effect", "Pornography use motivations"],
+  },
+  {
+    module: 6,
+    n: 3,
+    title: "Filling the gap",
+    hook: "What takes over the jobs the habit used to do.",
+    cards: [
+      "On Day 2 of the course you named the jobs the habit does for you: stress relief, boredom, loneliness, sleep, reward. Those needs don't leave when the habit does. If nothing new takes the job, the old route stays open.",
+      {
+        t: "predict",
+        q: "In a study of about 2,600 people, which reasons for watching were linked to problem use?",
+        options: ["Only pleasure", "Stress relief, boredom and escaping feelings, as well as pleasure", "None; reasons didn't matter"],
+        answer: 1,
+        reveal: "Several jobs each linked to problem use. That's why one replacement rarely covers it: each job needs its own.",
+      },
+      "A good replacement does the same job, is available at the same time, and is something you'd actually choose. A walk replaces stress relief well in the afternoon and badly at midnight. A call replaces loneliness well, if there's someone to call. Match the replacement to the job and the hour.",
+      {
+        t: "flip",
+        prompt: "A job, and replacements that fit it. Tap each.",
+        items: [
+          { front: "Stress relief", back: "A walk, a hard workout, a shower, writing the worry down with one next step." },
+          { front: "Boredom", back: "A project with a next step ready, an instrument, a game with friends, a book on paper." },
+          { front: "Loneliness", back: "A call, a standing weekly plan, a club or a class, a group in your community." },
+          { front: "Help falling asleep", back: "A wind-down: phone away, dim light, an audiobook or reading, a set bedtime." },
+        ],
+      },
+      "Also give yourself a reward on purpose. One small, real thing you enjoy, built into each day. It makes the life you're building feel worth protecting, and it quiets 'I deserve it' because you've already given yourself something.",
+    ],
+    keyLine: "Match the replacement to the job and the hour.",
+    check: {
+      q: "Your top job is loneliness, mostly late at night. Which replacement fits best?",
+      options: ["A run", "A standing late call or message with a friend, plus a wind-down", "Scrolling social media"],
+      answer: 1,
+      why: "It does the same job at the same hour. A run at midnight isn't realistic, and scrolling often leads back.",
+    },
+    exercise: { kind: "replacements", prompt: "For each of your top jobs, choose a replacement. Then pick one daily reward to schedule." },
+    mission: {
+      title: "Use one replacement on purpose",
+      detail: "Today, when one of your jobs comes up, use the replacement you chose, even if there's no urge. You're building the new route.",
+    },
+    reflection: "What did you do for fun before this habit took up so much space?",
+    sources: ["Pornography use motivations"],
+  },
+  {
+    module: 6,
+    n: 4,
+    title: "How long change takes",
+    hook: "The real timeline for a new habit, and why a missed day doesn't reset it.",
+    cards: [
+      {
+        t: "predict",
+        q: "In a study of 96 people building a new daily habit, how long did it take on average for the habit to feel automatic?",
+        options: ["21 days", "About 66 days", "A full year"],
+        answer: 1,
+        reveal: "The middle of the range was 66 days, and it varied from 18 to 254 days from person to person. The '21 days' figure you may have heard doesn't come from this kind of study.",
+      },
+      "That study also found something just as important: missing one day didn't materially set people back. The habit kept building as long as they returned to it. Progress in habit change isn't a streak that breaks. It's a curve that keeps rising with repetition.",
+      {
+        t: "truefalse",
+        items: [
+          { s: "If it doesn't feel easier after three weeks, it isn't working.", true: false, why: "For most people new habits take longer than that to feel automatic. Two to three months is normal; some take longer." },
+          { s: "One missed day wipes out the progress.", true: false, why: "In that study a single missed day didn't materially affect the habit. Returning is what matters." },
+          { s: "Repeating the new routine in the same setting helps it stick.", true: true, why: "Consistency of setting is what turns an action into a habit: same cue, same response." },
+        ],
+      },
+      {
+        t: "flip",
+        prompt: "Popular claims about quitting, checked. Tap each.",
+        items: [
+          { front: "\"90 days resets your brain\"", back: "No study tests a 90-day figure. Change is gradual, and it varies a lot from person to person." },
+          { front: "\"Expect a withdrawal flatline\"", back: "In a 2023 trial, a week without porn caused no more withdrawal-type symptoms than carrying on. Expect urges, not a set period of feeling flat." },
+          { front: "\"Day 7 brings a testosterone surge\"", back: "It traces to one small 2003 study, since retracted, that found only a brief peak. No lasting 'superpowers' have been shown." },
+          { front: "\"Milestone days matter\"", back: "Day 7, 30 or 90 are good moments to notice progress. Nothing biological switches on at them." },
+        ],
+      },
+      "The same applies in reverse. The old habit doesn't vanish on a date. It fades as cues keep not being followed by it, and it can come back for a moment when an old cue shows up unexpectedly: a hotel room, an old app, a hard week. That's normal. It's why the next days are about planning for those times.",
+      "So measure progress the right way. Not 'have I been perfect?' but 'is this getting easier than it was a month ago?' Look at your check-ins: how often urges came, how strong they were, how often a skill helped. Those numbers move slowly, and they move.",
+    ],
+    keyLine: "Progress in habit change isn't a streak that breaks.",
+    check: {
+      q: "In the habit study, what happened when people missed a single day?",
+      options: ["They had to start from zero", "It didn't materially set them back", "Their habit got stronger"],
+      answer: 1,
+      why: "Habit strength kept building as long as people returned to the routine. A missed day is a missed day, not a reset.",
+    },
+    exercise: {
+      kind: "pick",
+      prompt: "How will you measure progress over the next few months? Pick all that fit.",
+      options: ["Urges coming less often", "Urges less strong when they come", "Skills helping more often", "Better sleep", "More time on things that matter", "Feeling better about myself", "Fewer slips over a month"],
+      multi: true,
+      followUp: "Your Progress tab tracks several of these from your check-ins. Look at it once a month, not once a day.",
+    },
+    mission: {
+      title: "Compare this month to last",
+      detail: "Open your Progress tab and compare your first week with your most recent one. Note one thing that's easier now.",
+    },
+    reflection: "What's easier now than it was when you started?",
+    sources: ["Habit formation in daily life", "Pornography abstinence trial"],
+  },
+  {
+    module: 6,
+    n: 5,
+    title: "Future high-risk times",
+    hook: "The predictable hard times ahead, planned for now.",
+    cards: [
+      "Some situations are predictably hard: holidays, travel, a breakup, exam or work stress, long stretches alone. One surprises people more than the others: a big win, when you feel you've earned a reward.",
+      {
+        t: "truefalse",
+        items: [
+          { s: "Hard times are only the stressful ones.", true: false, why: "Good news, celebrations and long stretches of feeling fine can all lead to 'I've earned it' or 'I'm fixed'." },
+          { s: "Hotel rooms and travel are risky for many people.", true: true, why: "New setting, a private screen, odd hours and no routine. Plan before you go, not on night two." },
+        ],
+      },
+      "The hardest of all is complacency: 'I'm fixed, I don't need any of this.' It usually arrives after a good stretch, which is exactly when your setup starts to drift. Feeling good is the goal. Dropping everything that got you there is the risk.",
+      {
+        t: "flip",
+        prompt: "A hard time, and a plan for it. Tap each.",
+        items: [
+          { front: "Travel", back: "If I'm in a hotel, then the phone charges by the door and I tell my person I've arrived." },
+          { front: "A breakup", back: "If I'm alone after a breakup, then I make a plan with a friend for each of the first three evenings." },
+          { front: "A big win", back: "If something great happens, then I celebrate it with someone, out of the house." },
+          { front: "Feeling fixed", back: "If I catch myself thinking I don't need this anymore, then I do one check-in and one setup check." },
+        ],
+      },
+      "You'll pick two hard times you can see coming and write an if-then plan for each. When one arrives, the plan is already there, made by the calm version of you.",
+    ],
+    keyLine: "Feeling good is the goal. Dropping everything that got you there is the risk.",
+    check: {
+      q: "Why can a long good stretch be a risky time?",
+      options: ["It can't; it means you're done", "Complacency sets in and the setup drifts", "Good stretches always end in a slip"],
+      answer: 1,
+      why: "Feeling fixed makes it easy to drop check-ins, blockers and plans. The habit hasn't forgotten its cues.",
+    },
+    exercise: { kind: "futurePlans", prompt: "Pick 2 upcoming high-risk situations and write an if-then plan for each." },
+    mission: {
+      title: "Put the next one on your calendar",
+      detail: "Find the next hard time on your calendar and add a note to that day with your plan.",
+    },
+    reflection: "What's the next high-risk time on your calendar?",
+    sources: ["Implementation intentions meta-analysis", "Abstinence violation effect"],
+  },
+  {
+    module: 6,
+    n: 6,
+    title: "Your relapse prevention plan",
+    hook: "Everything you've built, on one page.",
+    cards: [
+      "Everything you've built over this course goes into one page: your reasons, your top chains and their weakest links, your setup, your if-then plans, your best skills, your person, your warning signs, your answer to 'I already blew it', and your plans for hard times.",
+      {
+        t: "predict",
+        q: "When is a relapse prevention plan most useful?",
+        options: ["During a strong urge", "When you read it during a calm moment, before warning signs pile up", "Only after a relapse"],
+        answer: 1,
+        reveal: "A plan reread while calm keeps it fresh. In the middle of an urge you'll use the Urge button; the plan is what keeps the whole system running.",
+      },
+      "The plan is written in your own words, from your own answers. That matters. A plan someone hands you is a list of rules. A plan you built from your own patterns is a description of how you work. It holds what you've learned works for you.",
+      {
+        t: "flip",
+        prompt: "How to use the plan. Tap each.",
+        items: [
+          { front: "Once a month", back: "Reread it. Change anything that no longer fits." },
+          { front: "When warning signs show", back: "Go straight to the setup and skills sections. Back to basics." },
+          { front: "After a slip", back: "Read your answer to 'I already blew it', then trace the chain and update one plan." },
+          { front: "Before a hard time", back: "Reread the plan for that situation the day before." },
+        ],
+      },
+      {
+        t: "truefalse",
+        items: [
+          { s: "A good plan never needs changing.", true: false, why: "Your life changes. The plan should change with it. A monthly reread keeps it current." },
+          { s: "Sharing your plan with someone you trust can make it stronger.", true: true, why: "It puts another person in the loop, which helps against secrecy and drift." },
+        ],
+      },
+    ],
+    keyLine: "A plan you built from your own patterns is a description of how you work.",
+    check: {
+      q: "What's the best routine for your plan?",
+      options: ["Read it only after a relapse", "Reread it monthly and when warning signs show up", "Memorize it once and move on"],
+      answer: 1,
+      why: "Regular rereading keeps it current and makes it easy to reach when it's needed.",
+    },
+    exercise: { kind: "rpPlan", prompt: "Review your plan section by section, edit anything, and save. You can export it as a file or print it." },
+    mission: {
+      title: "Put the plan where you'll find it",
+      detail: "Export or print your plan and keep it somewhere you'll see it, or set a monthly reminder to reread it in the app.",
+    },
+    reflection: "Which part of your plan matters most?",
+    sources: ["Continuing care review", "Psychotherapy for problematic pornography use"],
+  },
+  {
+    module: 6,
+    n: 7,
+    title: "Unit 6 review and what comes next",
+    hook: "The last review, and how to keep going after the course.",
+    cards: [
+      "This is the last day of the course. You've built a full system: your reasons, your map, your setup, your skills, your answers to the thoughts that lead back, and a plan for the long run.",
+      {
+        t: "flip",
+        prompt: "The whole course in five cards. Answer before you tap.",
+        items: [
+          { front: "An urge is...", back: "A learned prediction, not an order." },
+          { front: "Fight the urge or change the cue?", back: "Change the cue. People with strong self-control face fewer temptations, not more." },
+          { front: "Where to break a chain", back: "At the earliest link you can reach." },
+          { front: "After a slip", back: "A slip is information, not a verdict. Trace the chain, update a plan." },
+          { front: "How long change takes", back: "Months, not weeks, and a missed day doesn't reset it." },
+        ],
+      },
+      "The course ends. Practice doesn't have to. Research on continuing care after treatment for addictive behaviors finds that ongoing, lighter contact helps people keep their gains. That's what maintenance is: shorter check-ins, a booster lesson now and then, and your partner if you want one.",
+      {
+        t: "truefalse",
+        items: [
+          { s: "Finishing the course means the work is done.", true: false, why: "The skills keep working as long as you use them. Light maintenance keeps them in reach." },
+          { s: "Lighter, ongoing check-ins can help keep gains after a program ends.", true: true, why: "That's the finding behind continuing care, and why maintenance mode exists." },
+          { s: "You can come back to any lesson at any time.", true: true, why: "Every lesson stays in Learn, and every skill stays in the Urge button." },
+        ],
+      },
+      "Today you'll set up maintenance: how often to check in, when a booster lesson comes, and whether to keep your partner. Then you graduate. Whatever your numbers look like, you've learned how your habit works and how to change it. That knowledge stays.",
+    ],
+    keyLine: "The course ends. Practice doesn't have to.",
+    check: {
+      q: "Why keep light check-ins after the course?",
+      options: ["Because you're not trusted to manage alone", "Ongoing, lighter contact helps people keep their gains", "To earn light"],
+      answer: 1,
+      why: "Continuing care research shows lighter, ongoing contact helps people hold onto what they built.",
+    },
+    exercise: { kind: "maintenanceSetup", prompt: "Choose your check-in frequency, booster lesson day, whether to keep your accountability partner, and milestone notifications." },
+    mission: {
+      title: "Tell someone you finished",
+      detail: "Tell one person you finished the course, and one thing you learned about yourself. You don't have to say what it was for.",
+    },
+    reflection: "What will keep you showing up once the course is done?",
+    sources: ["Continuing care review", "Habit formation in daily life"],
+  },
+];

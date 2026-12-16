@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BLOCKS_FOR, PRACTICE, TIME_CHOICES, pickReview, programDay, practiceFor, reviewPool, sessionCount, type PracticeKind } from "@content/program";
+import { BLOCKS_FOR, PRACTICE, TIME_CHOICES, pickReview, programDay, programDayNumber, practiceFor, reviewPool, sessionCount, type PracticeKind } from "@content/program";
 import { SOURCES } from "@content/science";
 
 const DAYS = Array.from({ length: sessionCount(1) }, (_, i) => i + 1);
@@ -86,5 +86,33 @@ describe("recall review", () => {
     const froms = new Set<number>();
     for (let seed = 0; seed < 50; seed++) for (const q of pickReview(10, seed)) froms.add(q.from);
     expect(froms.size).toBeGreaterThanOrEqual(6);
+  });
+});
+
+describe("practice and recall in Units 2 to 6", () => {
+  const LATER = [2, 3, 4, 5, 6] as const;
+  it("every day of every later unit has three blocks, each a known practice", () => {
+    for (const m of LATER)
+      for (let n = 1; n <= sessionCount(m); n++) {
+        const blocks = practiceFor(n, 20, m);
+        expect(blocks, `unit ${m} day ${n}`).toHaveLength(3);
+        for (const b of blocks) expect(PRACTICE[b]).toBeTruthy();
+        expect(practiceFor(n, 5, m)).toEqual([]);
+      }
+  });
+  it("recall in a later unit draws on Unit 1 and earlier days of the same unit, never later ones", () => {
+    for (const m of LATER)
+      for (let n = 1; n <= sessionCount(m); n++) {
+        const pool = reviewPool(n, m);
+        expect(pool.some((q) => q.unit === 1)).toBe(true);
+        for (const q of pool) if (q.unit === m) expect(q.from).toBeLessThan(n);
+        expect(pool.every((q) => q.unit === 1 || q.unit === m)).toBe(true);
+        expect(pickReview(n, 7, 3, m)).toHaveLength(3);
+      }
+  });
+  it("day numbers run on across units", () => {
+    expect(programDayNumber(1, 14)).toBe(14);
+    expect(programDayNumber(2, 1)).toBe(15);
+    expect(programDayNumber(6, 7)).toBe(49);
   });
 });

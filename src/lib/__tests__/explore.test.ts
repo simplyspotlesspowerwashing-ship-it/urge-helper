@@ -46,3 +46,11 @@ describe("Explore content", () => {
     expect(all).not.toMatch(/smok|cigarette|hands-off|no ads|nofap|reboot/i);
   });
 });
+
+describe("keep-learning reads", () => {
+  it("every read suggested for a unit exists", async () => {
+    const { READS_FOR_UNIT } = await import("@/components/keep-learning");
+    const { READS } = await import("@content/explore");
+    for (const ids of Object.values(READS_FOR_UNIT)) for (const id of ids) expect(READS.some((r) => r.id === id), id).toBe(true);
+  });
+});

@@ -5,7 +5,8 @@
  */
 import { useState } from "react";
 import { REPLACEMENTS, VALUE_CARDS } from "@content/lists";
-import { LIGHT, PRACTICE, pickReview, type PracticeKind, type RecallQ } from "@content/program";
+import { LIGHT, PRACTICE, pickReview, programDayNumber, type PracticeKind, type RecallQ } from "@content/program";
+import type { ModuleNumber } from "@content/types";
 import { Button, Card, Eyebrow, Segmented, TextArea, TextInput, Tiles } from "./ui";
 import { Exercise } from "./exercises";
 import { LightPop } from "./lesson-cards";
@@ -18,6 +19,7 @@ const now = () => new Date().toISOString();
 export function PracticeBlock({
   kind,
   dayN,
+  module = 1,
   index,
   of,
   raw,
@@ -28,6 +30,7 @@ export function PracticeBlock({
 }: {
   kind: PracticeKind;
   dayN: number;
+  module?: ModuleNumber;
   index: number;
   of: number;
   raw: Raw;
@@ -72,14 +75,14 @@ export function PracticeBlock({
         </>
       ) : (
         <div className="mt-5">
-          <Body kind={kind} dayN={dayN} raw={raw} onDone={done} />
+          <Body kind={kind} dayN={dayN} module={module} raw={raw} onDone={done} />
         </div>
       )}
     </div>
   );
 }
 
-function Body({ kind, dayN, raw, onDone }: { kind: PracticeKind; dayN: number; raw: Raw; onDone: () => void }) {
+function Body({ kind, dayN, module, raw, onDone }: { kind: PracticeKind; dayN: number; module: ModuleNumber; raw: Raw; onDone: () => void }) {
   switch (kind) {
     case "exit":
       return <Exercise kind="exitPlan" raw={raw} onDone={onDone} repeat />;
@@ -92,7 +95,7 @@ function Body({ kind, dayN, raw, onDone }: { kind: PracticeKind; dayN: number; r
     case "thought":
       return <Exercise kind="thoughtRecord" raw={raw} onDone={onDone} repeat />;
     case "review":
-      return <Review dayN={dayN} onDone={onDone} />;
+      return <Review dayN={dayN} module={module} onDone={onDone} />;
     case "values":
       return <ValuesInAction raw={raw} onDone={onDone} />;
     case "activity":
@@ -106,8 +109,8 @@ function seedFor(dayN: number): number {
   return dayN * 31 + d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate();
 }
 
-function Review({ dayN, onDone }: { dayN: number; onDone: () => void }) {
-  const [qs] = useState<RecallQ[]>(() => pickReview(dayN, seedFor(dayN)));
+function Review({ dayN, module, onDone }: { dayN: number; module: ModuleNumber; onDone: () => void }) {
+  const [qs] = useState<RecallQ[]>(() => pickReview(dayN, seedFor(programDayNumber(module, dayN)), 3, module));
   const [k, setK] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   if (!qs.length)
@@ -121,7 +124,7 @@ function Review({ dayN, onDone }: { dayN: number; onDone: () => void }) {
   return (
     <div>
       <p className="text-sm text-muted">
-        Question {k + 1} of {qs.length} · from Day {q.from}
+        Question {k + 1} of {qs.length} · from Day {programDayNumber(q.unit, q.from)}
       </p>
       <h3 className="font-display mt-1 text-[1.25rem] leading-snug">{q.q}</h3>
       <div className="mt-4 space-y-3" role="radiogroup" aria-label={q.q}>

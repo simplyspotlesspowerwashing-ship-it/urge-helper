@@ -2,6 +2,11 @@
 import type { ModuleNumber } from "../types";
 import type { LessonCard, ProgramDay } from "./types";
 import { UNIT_1 } from "./unit1";
+import { UNIT_2 } from "./unit2";
+import { UNIT_3 } from "./unit3";
+import { UNIT_4 } from "./unit4";
+import { UNIT_5 } from "./unit5";
+import { UNIT_6 } from "./unit6";
 import { INTRO, INTRO_ID } from "./intro";
 
 export type { ProgramDay, DayExercise, DayExerciseKind, LessonCard } from "./types";
@@ -10,7 +15,7 @@ export { PRACTICE, practiceFor, reviewDays, BLOCKS_FOR, TIME_CHOICES } from "./p
 export type { DailyMinutes, PracticeKind, PracticeDef } from "./practice";
 export { INTRO, INTRO_ID };
 
-const PROGRAM: Partial<Record<ModuleNumber, ProgramDay[]>> = { 1: UNIT_1 };
+const PROGRAM: Partial<Record<ModuleNumber, ProgramDay[]>> = { 1: UNIT_1, 2: UNIT_2, 3: UNIT_3, 4: UNIT_4, 5: UNIT_5, 6: UNIT_6 };
 
 /** Units still on the original five short sessions until their full days are written. */
 export function hasProgram(m: ModuleNumber): boolean {
@@ -23,9 +28,16 @@ export function programDay(m: ModuleNumber, n: number): ProgramDay | undefined {
   return PROGRAM[m]?.find((d) => d.n === n);
 }
 
-/** Session count of a unit: 14 days when written, otherwise the original 5. */
+/** Session count of a unit: 14 days for Unit 1, 7 for the others. */
 export function sessionCount(m: ModuleNumber): number {
   return PROGRAM[m]?.length ?? 5;
+}
+
+/** Day number across the whole program: Unit 1 is days 1 to 14, Unit 2 starts at day 15. */
+export function programDayNumber(m: ModuleNumber, n: number): number {
+  let total = 0;
+  for (let k = 1; k < m; k++) total += sessionCount(k as ModuleNumber);
+  return total + n;
 }
 
 export function sessionNumbers(m: ModuleNumber): number[] {
@@ -54,6 +66,8 @@ export function isWeekEnd(day: Pick<ProgramDay, "n">): boolean {
 
 /** A recall question drawn from an earlier day: its check, its predict cards, its true-or-false items. */
 export interface RecallQ {
+  /** The unit the question comes from. */
+  unit: ModuleNumber;
   from: number;
   q: string;
   options: string[];
@@ -67,36 +81,44 @@ function recallWording(q: string): string {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-/** Every recall question from Unit 1 days before day n, in day order. */
-export function reviewPool(n: number): RecallQ[] {
-  const out: RecallQ[] = [];
-  for (let k = 1; k < n; k++) {
-    const day = programDay(1, k);
-    if (!day) continue;
-    out.push({ from: k, q: day.check.q, options: day.check.options, answer: day.check.answer, why: day.check.why });
-    for (const c of day.cards) {
-      if (typeof c === "string") continue;
-      if (c.t === "predict") out.push({ from: k, q: recallWording(c.q), options: c.options, answer: c.answer, why: c.reveal });
-      if (c.t === "truefalse")
-        for (const it of c.items) out.push({ from: k, q: `True or false: ${it.s}`, options: ["True", "False"], answer: it.true ? 0 : 1, why: it.why });
-    }
+/** Recall questions from one program day. */
+function dayQuestions(m: ModuleNumber, k: number): RecallQ[] {
+  const day = programDay(m, k);
+  if (!day) return [];
+  const out: RecallQ[] = [{ unit: m, from: k, q: day.check.q, options: day.check.options, answer: day.check.answer, why: day.check.why }];
+  for (const c of day.cards) {
+    if (typeof c === "string") continue;
+    if (c.t === "predict") out.push({ unit: m, from: k, q: recallWording(c.q), options: c.options, answer: c.answer, why: c.reveal });
+    if (c.t === "truefalse")
+      for (const it of c.items) out.push({ unit: m, from: k, q: `True or false: ${it.s}`, options: ["True", "False"], answer: it.true ? 0 : 1, why: it.why });
   }
   return out;
 }
 
 /**
- * Three recall questions for day n: one from yesterday and the rest from older days, so older
+ * Every recall question from days before day n of unit m, in day order. Units after the first
+ * also draw on all of Unit 1, the foundation every later unit builds on.
+ */
+export function reviewPool(n: number, m: ModuleNumber = 1): RecallQ[] {
+  const out: RecallQ[] = [];
+  if (m !== 1) for (const d of UNIT_1) out.push(...dayQuestions(1, d.n));
+  for (let k = 1; k < n; k++) out.push(...dayQuestions(m, k));
+  return out;
+}
+
+/**
+ * Three recall questions for day n of unit m: one from yesterday and the rest from older days, so older
  * ideas keep coming back (spacing). `seed` varies the pick between days and users.
  */
-export function pickReview(n: number, seed: number, count = 3): RecallQ[] {
-  const pool = reviewPool(n);
+export function pickReview(n: number, seed: number, count = 3, m: ModuleNumber = 1): RecallQ[] {
+  const pool = reviewPool(n, m);
   if (pool.length <= count) return pool;
   const rnd = (i: number) => {
     const x = Math.sin(seed * 9301 + i * 49297) * 233280;
     return x - Math.floor(x);
   };
-  const recent = pool.filter((q) => q.from === n - 1);
-  const older = pool.filter((q) => q.from < n - 1);
+  const recent = pool.filter((q) => q.unit === m && q.from === n - 1);
+  const older = pool.filter((q) => !recent.includes(q));
   const picked: RecallQ[] = [];
   if (recent.length) picked.push(recent[Math.floor(rnd(0) * recent.length)]);
   const rest = older.length >= count - picked.length ? older : pool.filter((q) => !picked.includes(q));

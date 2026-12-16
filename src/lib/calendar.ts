@@ -19,6 +19,15 @@ function moduleUnits(m: ModuleNumber, track: Track, w: PlanWeights, isFirst: boo
     // The introduction comes first, done on the same day as Day 1.
     if (m === 1) units.push({ id: INTRO_ID, kind: "session", module: 1, sessions: [0] });
     for (const n of programSessions(m)) units.push({ id: `m${m}-s${n}`, kind: "session", module: m, sessions: [n] });
+    // Profile additions still apply. Guilt and shame are a full day of Unit 5 now, so the old
+    // extra session for value conflict isn't added; the weekly review day replaces apply/review.
+    if (m === 4 && w.stressMood) {
+      units.push({ id: "m4-x1", kind: "practice", module: 4, practiceDay: 1, practiceLabel: "Coping practice", reason: "profile" });
+      units.push({ id: "m4-x2", kind: "practice", module: 4, practiceDay: 2, practiceLabel: "Coping practice", reason: "profile" });
+    }
+    if ((m === 3 || m === 4) && w.lossOfControl) {
+      units.push({ id: `m${m}-x3`, kind: "practice", module: m, practiceDay: 3, practiceLabel: "Extra practice", reason: "profile" });
+    }
     return units;
   }
   const merged = track === "light" && LIGHT_MERGED.includes(m);
