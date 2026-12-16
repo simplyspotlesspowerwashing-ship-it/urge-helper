@@ -122,13 +122,17 @@ self.addEventListener("fetch", (event) => {
  * from data on this device. Nothing about the user is ever in the push itself. */
 
 function readReminders() {
+  return readMeta("reminders");
+}
+
+function readMeta(key) {
   return new Promise((resolve) => {
     const open = indexedDB.open("helper");
     open.onerror = () => resolve(null);
     open.onsuccess = () => {
       const db = open.result;
       if (!db.objectStoreNames.contains("meta")) return resolve(null);
-      const get = db.transaction("meta").objectStore("meta").get("reminders");
+      const get = db.transaction("meta").objectStore("meta").get(key);
       get.onsuccess = () => resolve(get.result ? get.result.value : null);
       get.onerror = () => resolve(null);
     };
@@ -147,6 +151,12 @@ self.addEventListener("push", (event) => {
         for (const r of data.list) {
           if (Math.abs(r.at - now) <= 20 * 60 * 1000 && (!pick || Math.abs(r.at - now) < Math.abs(pick.at - now))) pick = r;
         }
+      }
+      // A test the user just asked for from the setup page.
+      const testAt = await readMeta("pushTestAt");
+      if (typeof testAt === "number" && now - testAt < 3 * 60 * 1000) {
+        await self.registration.showNotification((data && data.appName) || "Helper", { body: "Test: reminders work on this device.", tag: "test", icon: BASE + "/icons/leaf-192.png", badge: BASE + "/icons/badge-72.png", data: { url: BASE + "/notifications?test=ok" } });
+        return;
       }
       const kind = pick ? pick.kind : "fallback";
       let body = kind === "milestone" ? `${pick.value} days. That's real progress.` : TEXT[kind] || TEXT.fallback;

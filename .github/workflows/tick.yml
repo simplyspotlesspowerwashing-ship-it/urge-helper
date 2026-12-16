@@ -1,0 +1,20 @@
+# Runs the reminder and partner-email tick every 5 minutes. Does nothing until the repository
+# variable TICK_URL and the secret CRON_SECRET are set (docs/DEPLOY.md, step 6).
+# GitHub may start scheduled runs late; QStash or cron-job.org are more punctual.
+name: Tick
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  tick:
+    if: ${{ vars.TICK_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Call the tick
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          TICK_URL: ${{ vars.TICK_URL }}
+        run: curl --fail --silent --show-error --max-time 60 -H "Authorization: Bearer $CRON_SECRET" "$TICK_URL"

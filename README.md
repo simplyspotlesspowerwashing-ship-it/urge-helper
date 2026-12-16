@@ -1,6 +1,6 @@
 # Urge Helper
 
-A free, private, installable web app (PWA) that helps adults quit or cut back on porn. It combines a six-module course, an urge tool that works in under two seconds and offline, daily check-ins, a slip protocol, and progress charts. The product spec is [`docs/SPEC.md`](docs/SPEC.md) and is the source of truth.
+A private, installable web app (PWA) that helps adults quit or cut back on porn. It combines a six-module course, an urge tool that works in under two seconds and offline, daily check-ins, a slip protocol, and progress charts. The product spec is [`docs/SPEC.md`](docs/SPEC.md) and is the source of truth.
 
 All personal data stays on the device (IndexedDB, via Dexie). The only server code is an optional reminder service, which stores a push subscription and reminder times, never content.
 
@@ -40,8 +40,12 @@ npm run typecheck && npm run lint && npm test
 npm run build && npm run test:e2e
 ```
 
-- `npm test`: 136 unit tests (scheduling, check-ins, slips, scores, partner summaries, backup, push service).
-- `npm run test:e2e`: 12 flows on a Pixel 7 profile against `next start` on port 3100. Covers onboarding, urge tool (win, escalation, leaving), slip, check-ins, first session, delete everything, PIN lock (wrong PIN, urge tool and help still open), and offline use. Needs a production build first.
+- `npm test`: unit tests (scheduling, check-ins, slips, scores, light, partner notes, backup, push service).
+- `npm run test:e2e`: browser flows on a Pixel 7 profile against `next start` on port 3100. Covers onboarding, urge tool (win, escalation, leaving), slip, check-ins, first session, delete everything, PIN lock (wrong PIN, urge tool and help still open), and offline use. Needs a production build first.
+
+## Going live
+
+Step-by-step setup for the server, reminders and partner emails: `docs/DEPLOY.md`.
 
 ## Environment variables
 
@@ -56,6 +60,8 @@ All optional. Copy into `.env.local` or your host's settings.
 | `GOOGLE_CLIENT_ID` | Google sign-in: the OAuth web client ID (public). Read at run time, so adding it needs a restart, not a rebuild. Without it the Account page says sign-in isn't switched on yet |
 | `ACCOUNT_DATA_KEY` | Encrypts backups at rest: 32 random bytes, base64 (`openssl rand -base64 32`). Required whenever the Upstash store is set; keep it safe, since losing it makes every stored backup unreadable |
 | `CRON_SECRET` | Bearer token the scheduler must send to `/api/push/tick` |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Accountability partner emails (Resend). Without them emails are kept in memory and not sent |
+| `APP_URL` | The site's address, for links in partner emails |
 | `PUSH_TICK_WINDOW_MS` | How far ahead each tick sends reminders (default 300000, 5 minutes). Match it to the cron interval |
 | `NEXT_PUBLIC_ANALYTICS_ENDPOINT`, `NEXT_PUBLIC_ANALYTICS_DOMAIN` | Cookieless page-level analytics (Plausible-compatible). Off when unset. Only the path and a fixed set of event names are sent |
 
@@ -71,7 +77,7 @@ node scripts/vapid.mjs
 2. A scheduler calls `GET /api/push/tick` with `Authorization: Bearer $CRON_SECRET` every 5 minutes.
 3. Each tick sends an empty push to every subscription with a reminder due in the window. The service worker then builds the notification text from local data, so no wording ever leaves the device. Expired subscriptions are removed.
 
-Vercel Hobby only runs crons once a day, so use an external scheduler (for example, Upstash QStash or GitHub Actions on a schedule) for the 5-minute tick.
+The same tick also sends accountability partner notes (`src/server/partner.ts`). Vercel Hobby only runs crons once a day, so use an external scheduler (Upstash QStash, cron-job.org, or `.github/workflows/tick.yml`) for the 5-minute tick. See `docs/DEPLOY.md`.
 
 ## Accounts
 
@@ -89,7 +95,7 @@ Optional, sign in with Google (see "Accounts" in `docs/SPEC.md`; setup steps in 
 - `src/app/(quiet)`: urge tool, slip protocol, help. No tab bar. The urge tool and help open without the PIN and without onboarding
 - `src/components`: shared UI, skill runners, course exercises, charts
 - `src/lib`: data model, scheduling, scoring, and other logic (unit tested)
-- `src/server`: push service
+- `src/server`: push service, accounts, accountability partner
 
 ## Preview on GitHub Pages
 

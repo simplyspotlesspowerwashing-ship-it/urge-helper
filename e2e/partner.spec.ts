@@ -53,3 +53,20 @@ test("risk-time check-in: one tap counts as checking in and earns light", async 
   await page.goto(u("/pulse?a=clear"));
   await expect(page.locator("[data-pulse='done']")).toBeVisible();
 });
+
+test("notifications: step-by-step setup, with a test on this device", async ({ page }) => {
+  await onboard(page);
+  await page.goto(u("/settings"));
+  await page.locator("summary", { hasText: "Check-ins and reminders" }).click();
+  await page.getByRole("link", { name: "Set up notifications, step by step" }).click();
+  await expect(page.getByRole("heading", { name: "Turn on notifications" })).toBeVisible();
+  // No VAPID keys in the test server: it says so, and the test runs on the device.
+  await expect(page.getByText("no reminder server")).toBeVisible();
+  await expect(page.locator("[data-notify-step]").first()).toContainText("Save");
+  // Headless Chromium always reports notifications as blocked, so this checks the instructions shown then.
+  const allowStep = page.locator("[data-notify-step]", { hasText: "Allow notifications" });
+  await expect(allowStep).toContainText("They’re blocked for this app");
+  await expect(allowStep.getByRole("button", { name: "I’ve done it" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Send a test" })).toBeDisabled();
+  await expect(page.getByText(/At most three a day/)).toBeVisible();
+});

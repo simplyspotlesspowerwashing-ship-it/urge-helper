@@ -81,6 +81,8 @@ export interface MetaShape {
   light: import("./light").LightState;
   /** Accountability partner link (partner-client.ts): the server id and this device's token. */
   partner: import("./partner-client").PartnerMeta;
+  /** When the user last asked for a test notification (the service worker shows test text).*/
+  pushTestAt: number;
   /** Risk-time check-ins answered, as app days (the last 60). They count as showing up. */
   pulses: DayKey[];
   /** A real reward the user chose, unlocked by light (light.ts). */

@@ -234,6 +234,9 @@ export default function SettingsPage() {
           value={s.wording}
           onChange={(v) => set({ wording: v })}
         />
+        <ButtonLink small tone="secondary" href="/notifications">
+          Set up notifications, step by step
+        </ButtonLink>
         {pushSupported() && pushConfigured() ? (
           <Toggle
             label="Notifications"
