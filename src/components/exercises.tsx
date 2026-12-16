@@ -3,6 +3,7 @@
  * One interactive component per course exercise (31 kinds). Each saves what the spec's "Saved"
  * line names, then calls onDone. The exercise instructions are shown above by the session runner.
  */
+import { BORED_CHOICES } from "@/lib/stay-personal";
 import { useMemo, useState, type ReactNode } from "react";
 import {
   BALANCE_AREAS,
@@ -117,7 +118,10 @@ export function RankPicker({ options, value, onChange, count, label }: { options
 function Jobs({ raw, onDone }: ExProps) {
   const [all, setAll] = useState<string[]>(raw.meta.jobs?.all ?? []);
   const [top, setTop] = useState<string[]>(raw.meta.jobs?.top ?? []);
-  const [stage, setStage] = useState<"pick" | "rank">("pick");
+  const saved = raw.meta.boredPicks ?? [];
+  const [bored, setBored] = useState<string[]>(saved.filter((x) => BORED_CHOICES.includes(x)));
+  const [own, setOwn] = useState<string[]>(saved.filter((x) => !BORED_CHOICES.includes(x)));
+  const [stage, setStage] = useState<"pick" | "rank" | "bored">("pick");
   if (stage === "pick")
     return (
       <div>
@@ -127,16 +131,30 @@ function Jobs({ raw, onDone }: ExProps) {
         </Save>
       </div>
     );
+  if (stage === "rank")
+    return (
+      <div>
+        <RankPicker label="Top 3 jobs" options={all} value={top.filter((t) => all.includes(t))} onChange={setTop} count={3} />
+        <Save disabled={top.length < Math.min(3, all.length)} onClick={() => setStage("bored")}>
+          Continue
+        </Save>
+      </div>
+    );
+  // Boredom is one of the jobs most tied to problem use; a ready list replaces it. Shown on "I'm bored" after a session.
   return (
     <div>
-      <RankPicker label="Top 3 jobs" options={all} value={top.filter((t) => all.includes(t))} onChange={setTop} count={3} />
+      <p className="mb-4 text-muted">When boredom is the job, what will you do instead? These come up first when you tap &ldquo;I&rsquo;m bored&rdquo; after an urge. You can change them on your Plan page.</p>
+      <TagPicker label="Pick a few" options={BORED_CHOICES} value={bored} onChange={setBored} />
+      <ListBuilder label="Your own (optional)" items={own} onChange={setOwn} placeholder="Something you'd actually do" />
       <Save
-        disabled={top.length < Math.min(3, all.length)}
+        disabled={bored.length + own.length < 2}
         onClick={async () => {
           await setMeta("jobs", { all, top });
+          await setMeta("boredPicks", [...bored, ...own]);
           onDone();
         }}
       />
+      {bored.length + own.length < 2 && <p className="mt-2 text-[0.9375rem] text-muted">Pick at least 2.</p>}
     </div>
   );
 }

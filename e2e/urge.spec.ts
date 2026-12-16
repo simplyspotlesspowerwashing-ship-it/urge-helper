@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { holdButton, lockPlan, onboard, rateUrge, skipTo, u } from "./helpers";
+import { holdButton, lockPlan, onboard, playLessonCards, rateUrge, runIntro, runProgramDay, skipTo, u } from "./helpers";
 
 const step = (page: Page) => page.locator("[data-urge-session]");
 
@@ -78,8 +78,15 @@ test("urge session: low urge runs the whole path, drops to a win, then the minut
   await skipTo(page, "after");
   // Bored: things to do away from the screen, and it stays open.
   await page.getByRole("button", { name: "I’m bored" }).click();
-  await page.locator("[data-bored]").getByRole("button", { name: "Take a hot shower" }).click();
-  await expect(page.locator("[data-stay-plan]")).toContainText("Now: take a hot shower. This stays open.");
+  await expect(page.locator("[data-bored-ideas] button").first()).toBeVisible();
+  await expect(page.locator("[data-bored]")).not.toContainText(/\b(eat|snack|food)\b/i);
+  await page.locator("[data-bored]").getByLabel("Something else").fill("Practice guitar");
+  await page.locator("[data-bored]").getByRole("button", { name: "Go" }).click();
+  await expect(page.locator("[data-stay-plan]")).toContainText("Now: practice guitar. This stays open.");
+  // Saved, so next time it's listed first under "Yours".
+  await page.getByRole("button", { name: "I’m bored" }).click();
+  await expect(page.locator("[data-bored-own]")).toContainText("Practice guitar");
+  await page.locator("[data-bored-own]").getByRole("button", { name: "Practice guitar" }).click();
   // Past the first goal it keeps counting, and "I'm done" ends it in one tap.
   await page.clock.fastForward(20 * 60_000);
   await expect(page.locator("[data-stay-goal]")).toContainText("Past your first 20 minutes");
@@ -341,4 +348,57 @@ test("resume: leaving to turn on a blocker and coming back picks up on the same 
   await page.getByRole("button", { name: "Continue" }).click();
   await page.goto(u("/urge?practice=1"));
   await expect(page.getByText("How bad is it right now?")).toBeVisible();
+});
+
+test("I'm bored: picks from Day 2 and the Plan page come first, ideas fit the time of day", async ({ page }) => {
+  test.setTimeout(90_000);
+  await onboard(page);
+  await page.goto(u("/settings?tester=1"));
+  await page.locator("summary", { hasText: "Program" }).click();
+  await expect(page.getByRole("switch", { name: /Tester mode/ })).toBeChecked();
+  await page.goto(u("/session"));
+  await runIntro(page);
+  await page.goto(u("/session"));
+  await runProgramDay(page);
+  await expect(page.getByText("Tomorrow · Day 2")).toBeVisible();
+  // Day 2: jobs, top 3, then what to do instead when boredom is the job.
+  await page.goto(u("/session"));
+  await expect(page.locator("article h1")).toHaveText("What it does for you");
+  await playLessonCards(page);
+  await page.getByRole("radiogroup").getByRole("radio").first().click();
+  await page.getByRole("button", { name: "To the exercise" }).click();
+  const ex = page.locator('[data-step="exercise"]');
+  for (let k = 0; k < 4; k++) await ex.locator('button[aria-pressed="false"]').first().click();
+  await ex.getByRole("button", { name: "Continue" }).click();
+  for (let k = 0; k < 3; k++) await ex.locator('button[aria-pressed="false"]').first().click();
+  await ex.getByRole("button", { name: "Continue" }).click();
+  await expect(ex.getByText("When boredom is the job, what will you do instead?")).toBeVisible();
+  await ex.getByRole("button", { name: "Go for a walk" }).click();
+  await expect(ex.getByRole("button", { name: "Save and continue" })).toBeDisabled();
+  await ex.getByLabel("Your own (optional)").fill("Practice guitar");
+  await ex.getByRole("button", { name: "Add", exact: true }).click();
+  await ex.getByRole("button", { name: "Save and continue" }).click();
+  await expect(ex).toHaveCount(0);
+  // The Plan page shows and edits them.
+  await page.goto(u("/plan"));
+  const bored = page.locator("#bored");
+  await expect(bored.getByRole("button", { name: "Go for a walk" })).toHaveAttribute("aria-pressed", "true");
+  await expect(bored).toContainText("Practice guitar");
+  await bored.getByRole("button", { name: "Call or text a friend" }).click();
+  // Midday: their picks first, then daytime ideas, nothing about bed.
+  await page.clock.install({ time: new Date("2026-06-01T13:00:00") });
+  await page.goto(u("/urge"));
+  await rateUrge(page, 3);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await skipTo(page, "plan");
+  await rateUrge(page, 2);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await lockPlan(page);
+  await page.getByRole("button", { name: "Stay with me" }).click();
+  await page.getByRole("button", { name: "I’m bored" }).click();
+  const own = page.locator("[data-bored-own] button");
+  await expect(own).toHaveText(["Go for a walk", "Call or text a friend", "Practice guitar"]);
+  await expect(page.locator("[data-bored-ideas]")).not.toContainText(/bed|lights out|Go for a walk/);
+  await own.filter({ hasText: "Practice guitar" }).click();
+  await expect(page.locator("[data-stay-plan]")).toContainText("Now: practice guitar. This stays open.");
 });

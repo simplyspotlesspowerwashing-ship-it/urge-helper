@@ -17,6 +17,7 @@ import { saveReview, tagReview } from "@/lib/actions";
 import { appDay } from "@/lib/appday";
 import { commitmentFinished, promiseLines } from "@/lib/commitment";
 import { EXTRA, buildSteps, canEndEarly, extend, stepOf, type Step } from "@/lib/session-path";
+import { personalLines } from "@/lib/stay-personal";
 import { checkTimes, restorable, store, type Aftershock, type SessionLog } from "@/lib/session-store";
 import type { Raw as AppRaw } from "@/lib/derive";
 import { Music, Voice, setSound } from "./audio";
@@ -255,9 +256,7 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
   const promise = !locked && c && !c.endedAt && !commitmentFinished(c, appDay(new Date())) ? { why: c.why, lines: promiseLines(c), signature: c.signature } : null;
   const reason = locked ? null : (raw.meta.reasons?.[0] ?? raw.meta.valueCard ?? null);
   const contact = raw.meta.contact?.name ? raw.meta.contact : null;
-  const own = locked
-    ? []
-    : [...(raw.meta.reasons ?? []).map((r) => `“${r}”`), ...(promise ? [`You promised: “${promise.why}”`] : []), ...(raw.meta.valueCard ? [`What matters to you: ${raw.meta.valueCard.toLowerCase()}.`] : [])];
+  const own = locked ? [] : personalLines(raw.meta, raw.plans, promise?.why ?? null);
 
   const api: SessionApi = {
     next,
@@ -385,6 +384,7 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
               after={data.after}
               plan={data.plan}
               own={own}
+              boredOwn={locked ? [] : (raw.meta.boredPicks ?? [])}
               onSaid={(m) => upd((x) => ({ ...x, after: x.after && { ...x.after, said: [...x.after.said, m] } }))}
               onBack={() => {
                 upd((x) => ({ ...x, after: x.after && { ...x.after, backs: x.after.backs + 1 } }));

@@ -172,24 +172,23 @@ export const QUICK: [StepId, string, string][] = [
  */
 export const STAY = {
   lines: [
-    "You chose this tonight. Keep choosing it.",
-    "Nothing to fix right now. Just stay out of reach of it.",
-    "Phone down, hands busy, eyes up.",
-    "Bored is fine. Bored is safe.",
-    "The plan is already made. Just follow it.",
-    "Tomorrow-you is counting on tonight-you.",
+    "You already did the hard part tonight. Now keep it easy.",
+    "Every evening you stay clear is proof you can.",
+    "You’re becoming someone who keeps their word to themselves.",
+    "Bored is safe. Let it be boring.",
+    "The plan is already made. All you do now is follow it.",
+    "Later, you’ll be glad you stayed.",
     "You don’t have to feel strong. You just have to stay here.",
-    "One quiet evening at a time.",
-    "If it pulls, tap below. Don’t wait to see where it goes.",
-    "This is what holding the line looks like.",
-    "Nobody sees this part. It still counts.",
+    "This quiet stretch is the work. You’re doing it.",
+    "Nobody sees this part. It counts the most.",
     "You’ve done harder things than sit through a boring hour.",
+    "Phone down, eyes up, hands busy.",
+    "If it pulls, tap below. Don’t wait to see where it goes.",
   ],
+
   /** Every five minutes, out loud. */
   voice: ["Still here. You’re doing it.", "Another five minutes. Still with you.", "Still going. Keep it easy.", "Five more minutes held. Nice and steady."],
   goalVoice: "That’s your first goal. Keep it open as long as you like.",
-  /** "I'm bored": boredom is where the evening tips. Things to do away from the screen. */
-  bored: ["Take a hot shower", "Make something to eat", "Tidy one surface", "Text a friend about anything else", "Put on a show, on the TV", "Read a few pages", "Do 20 squats", "Get ready for bed"],
   /** In-app, and back here after. */
   boredApp: [
     ["blocks", "Stack blocks", "Hands and head busy · 3 min"],

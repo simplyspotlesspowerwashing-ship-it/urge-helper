@@ -10,7 +10,9 @@
 import { useEffect, useState } from "react";
 import { STAY, type StepId } from "@content/session";
 import { PhotoBackdrop } from "@/components/photo-backdrop";
+import { setMeta } from "@/lib/db";
 import { STAY_PHOTOS } from "@/lib/photos";
+import { boredOptions } from "@/lib/stay-personal";
 import { Voice } from "./audio";
 import { DarkSheet, HoldButton, Pill, RowButton } from "./kit";
 
@@ -38,6 +40,7 @@ export function Stay({
   after: A,
   plan,
   own,
+  boredOwn,
   onSaid,
   onBack,
   onApp,
@@ -46,6 +49,7 @@ export function Stay({
   after: After;
   plan: { hour: string; phone?: string } | null;
   own: string[];
+  boredOwn: string[];
   onSaid: (m: number) => void;
   onBack: () => void;
   onApp: (k: StepId) => void;
@@ -56,6 +60,15 @@ export function Stay({
   const [doing, setDoing] = useState<string | null>(null);
   const [check, setCheck] = useState<0 | 1 | 2 | 3>(0);
   const [lines] = useState(() => stayLines(own));
+  const [hour] = useState(() => new Date().getHours());
+  const [mine, setMine] = useState(boredOwn);
+  const [other, setOther] = useState("");
+  const opts = boredOptions(hour, mine);
+  const pick = (b: string) => {
+    setDoing(b);
+    setBored(false);
+    setCheck(0);
+  };
   useEffect(() => {
     const i = setInterval(() => setNow(Date.now()), 500);
     let lock: { release: () => Promise<void> } | null = null;
@@ -128,22 +141,44 @@ export function Stay({
           <div className="flex flex-col gap-3" data-bored>
             <h2 className="text-[1.75rem] leading-tight font-medium tracking-[-0.03em]">Bored is when it sneaks back. Do one of these.</h2>
             <p className="text-white/60">Pick one and go. This stays open.</p>
-            <div className="flex flex-wrap gap-2">
-              {STAY.bored.map((b) => (
-                <button
-                  key={b}
-                  type="button"
-                  className="min-h-11 rounded-full bg-white/[0.1] px-4 text-[0.9375rem] hover:bg-white/[0.16]"
-                  onClick={() => {
-                    setDoing(b);
-                    setBored(false);
-                    setCheck(0);
-                  }}
-                >
+            {opts.own.length > 0 && (
+              <>
+                <p className="mt-1 text-[0.8125rem] tracking-wide text-white/50 uppercase">Yours</p>
+                <div className="flex flex-wrap gap-2" data-bored-own>
+                  {opts.own.map((b) => (
+                    <button key={b} type="button" className="min-h-11 rounded-full bg-white/[0.1] px-4 text-[0.9375rem] hover:bg-white/[0.16]" onClick={() => pick(b)}>
+                  {b}
+                </button>
+                  ))}
+                </div>
+              </>
+            )}
+            <p className="mt-1 text-[0.8125rem] tracking-wide text-white/50 uppercase">{opts.own.length ? "More ideas for now" : "Ideas for now"}</p>
+            <div className="flex flex-wrap gap-2" data-bored-ideas>
+              {opts.ideas.map((b) => (
+                <button key={b} type="button" className="min-h-11 rounded-full bg-white/[0.1] px-4 text-[0.9375rem] hover:bg-white/[0.16]" onClick={() => pick(b)}>
                   {b}
                 </button>
               ))}
             </div>
+            <form
+              className="flex gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const t = other.trim();
+                if (!t) return;
+                const next = [...mine.filter((x) => x.toLowerCase() !== t.toLowerCase()), t].slice(-12);
+                setMine(next);
+                void setMeta("boredPicks", next);
+                setOther("");
+                pick(t);
+              }}
+            >
+              <input className="min-w-0 flex-1 rounded-2xl bg-white/[0.08] px-4 py-3 text-base text-white outline-none placeholder:text-white/40" placeholder="Something else" aria-label="Something else" maxLength={60} value={other} onChange={(e) => setOther(e.target.value)} />
+              <button type="submit" disabled={!other.trim()} className="rounded-2xl bg-white px-4 font-semibold text-[#0b1118] disabled:opacity-40">
+                Go
+              </button>
+            </form>
             <p className="mt-1 text-[0.8125rem] tracking-wide text-white/50 uppercase">Or here</p>
             {STAY.boredApp.map(([k, t, sub]) => (
               <RowButton

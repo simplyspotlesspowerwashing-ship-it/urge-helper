@@ -89,7 +89,7 @@ export const UNIT_1: ProgramDay[] = [
       answer: 2,
       why: "The needs are real. If nothing else meets them, the old habit tends to come back to fill the gap.",
     },
-    exercise: { kind: "jobs", prompt: "Tap every job it does for you. Then pick the top 3." },
+    exercise: { kind: "jobs", prompt: "Tap every job it does for you. Then pick the top 3. Last, pick what you'll do instead when boredom is the job." },
     mission: {
       title: "Catch one job in the act",
       detail: "Next time you notice the pull today, ask: which job is it trying to do right now? Stress, boredom, loneliness, sleep, or something else. Just name it.",

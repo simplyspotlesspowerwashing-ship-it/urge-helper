@@ -42,6 +42,8 @@ export interface MetaShape {
   valuesHistory: { at: string; ranked: string[] }[];
   gap: string;
   letter: { text: string; at: string; openedAt?: string };
+  /** What the user does instead when they're bored (Day 2, the Plan page, or typed in "Stay with me"). */
+  boredPicks: string[];
   lettersPast: { text: string; at: string }[];
   confidence: { score: number; whyNotLower: string; upOne: string; at: string }[];
   loops: { cue: string; routine: string; reward: string; at: string }[];

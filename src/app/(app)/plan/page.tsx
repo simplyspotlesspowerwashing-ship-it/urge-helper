@@ -9,6 +9,7 @@ import { useAppData } from "@/components/shell";
 import { deletePlan, savePlan, updatePlan } from "@/lib/actions";
 import { patchSettings, setMeta, updateMeta } from "@/lib/db";
 import type { IfThenPlan } from "@/lib/types";
+import { BORED_CHOICES } from "@/lib/stay-personal";
 
 function Section({ title, children, id }: { title: string; children: React.ReactNode; id?: string }) {
   return (
@@ -24,6 +25,7 @@ export default function MyPlan() {
   const m = raw.meta;
   const [editing, setEditing] = useState<IfThenPlan | "new" | null>(null);
   const plans = raw.plans.filter((p) => !p.archived);
+  const boredPicks = m.boredPicks ?? [];
   const sections = rpSections(raw);
   const notes = m.rpNotes ?? {};
   const intake = m.intake;
@@ -105,6 +107,22 @@ export default function MyPlan() {
         <Button small tone="secondary" className="no-print mt-3" onClick={() => setEditing("new")}>
           Add a plan
         </Button>
+      </Section>
+
+      <Section title="When I’m bored" id="bored">
+        <p className="mb-3 text-muted">These come up first when you tap &ldquo;I&rsquo;m bored&rdquo; after an urge.</p>
+        <TagPicker
+          label="Pick from the list"
+          options={BORED_CHOICES}
+          value={boredPicks.filter((x) => BORED_CHOICES.includes(x))}
+          onChange={(v) => setMeta("boredPicks", [...v, ...boredPicks.filter((x) => !BORED_CHOICES.includes(x))])}
+        />
+        <ListBuilder
+          label="Your own"
+          items={boredPicks.filter((x) => !BORED_CHOICES.includes(x))}
+          onChange={(v) => setMeta("boredPicks", [...boredPicks.filter((x) => BORED_CHOICES.includes(x)), ...v])}
+          placeholder="Something you’d actually do"
+        />
       </Section>
 
       {intake && (
