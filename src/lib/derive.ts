@@ -105,6 +105,8 @@ export function matchPlan(plans: IfThenPlan[], when: Date, extraTags: string[] =
 
 export function derive(raw: Raw, now: Date = new Date()): Derived {
   const today = appDay(now);
+  // The static preview opens every day by default so the whole course can be skimmed; the switch in Settings still turns it off.
+  const tester = raw.meta.tester ?? process.env.NEXT_PUBLIC_PREVIEW_TESTER === "1";
   const intake = raw.meta.intake;
   const start = intake ? appDay(new Date(intake.completedAt)) : today;
   const course = raw.meta.course ?? null;
@@ -170,8 +172,8 @@ export function derive(raw: Raw, now: Date = new Date()): Derived {
     eveningToday: evenings.find((e) => e.day === today) ?? null,
     course,
     unit: course ? currentUnit(course) : null,
-    canStart: course ? canStartNext(course, today, earlyFinish) || (!!raw.meta.tester && !!currentUnit(course) && !paused && !course.graduatedDay) : false,
-    tester: !!raw.meta.tester,
+    canStart: course ? canStartNext(course, today, earlyFinish) || (tester && !!currentUnit(course) && !paused && !course.graduatedDay) : false,
+    tester,
     light: raw.meta.light?.total ?? 0,
     shields: raw.meta.shields?.count ?? 0,
     earlyFinish,
