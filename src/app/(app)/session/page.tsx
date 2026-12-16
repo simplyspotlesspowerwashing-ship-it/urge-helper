@@ -637,7 +637,7 @@ function Mission({ day, today, onNext, save }: { day: ProgramDay; today: string;
         <h2 className="font-display text-[1.5rem] leading-snug">{day.mission.title}</h2>
         <p className="mt-2 text-[1.0625rem]">{day.mission.detail}</p>
       </Card>
-      <p className="mt-3 text-[0.9375rem] text-muted">It stays at the top of Learn and Me today. Tick it off when it&rsquo;s done.</p>
+      <p className="mt-3 text-[0.9375rem] text-muted">It stays at the top of Learn and Me today. Tick it off when it&rsquo;s done for +{LIGHT.mission} light. Your next lesson starts by asking how it went.</p>
       <Button
         full
         className="mt-6"
