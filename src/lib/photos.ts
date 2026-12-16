@@ -3,6 +3,7 @@
  * calm exercises. Files: public/try/{key}-{1280,1920,2560}.webp; sources in public/try/CREDITS.md.
  */
 import { withBase } from "./base";
+import { CALM_PHOTOS } from "./photos-calm";
 
 export type Photo = { key: string; credit: string };
 
@@ -110,10 +111,20 @@ export const PHOTOS: readonly Photo[] = [
 
 export const ALL_PHOTOS: readonly Photo[] = [IDLE_PHOTO, ...PHOTOS];
 
+/**
+ * "Stay with me" runs for as long as it's open: a new photo every 15 seconds, so the full set is
+ * one shuffled pass (about 30 minutes at 120 photos), then the same order repeats.
+ */
+export const STAY_PHOTOS: readonly Photo[] = [...ALL_PHOTOS, ...CALM_PHOTOS];
+
+/** The calm set (keys "c-…", public/calm) comes in 1280 and 1920 only: it sits darkened behind text. */
+const isCalm = (key: string) => key.startsWith("c-");
 export const photoSrc = (key: string, w: 1280 | 1920 | 2560 = 1920) =>
-  withBase(`/try/${key}-${w}.webp`);
+  isCalm(key) ? withBase(`/calm/${key.slice(2)}-${Math.min(w, 1920)}.webp`) : withBase(`/try/${key}-${w}.webp`);
 export const photoSrcSet = (key: string) =>
-  `${photoSrc(key, 1280)} 1280w, ${photoSrc(key, 1920)} 1920w, ${photoSrc(key, 2560)} 2560w`;
+  isCalm(key)
+    ? `${photoSrc(key, 1280)} 1280w, ${photoSrc(key, 1920)} 1920w`
+    : `${photoSrc(key, 1280)} 1280w, ${photoSrc(key, 1920)} 1920w, ${photoSrc(key, 2560)} 2560w`;
 /** For a photo that covers the screen: on portrait screens it's cropped from a 3:2 frame. */
 export const PHOTO_SIZES = "(max-aspect-ratio: 3/2) 150vh, 100vw";
 

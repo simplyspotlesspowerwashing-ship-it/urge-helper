@@ -22,7 +22,8 @@ import type { Raw as AppRaw } from "@/lib/derive";
 import { Music, Voice, setSound } from "./audio";
 import { SessionCtx, type SessionApi } from "./context";
 import { Decide } from "./decide";
-import { DarkSheet, HoldButton, Pill, RowButton, fmt } from "./kit";
+import { DarkSheet, HoldButton, Pill, RowButton } from "./kit";
+import { Stay } from "./stay";
 import { Frame, STEP_VIEWS } from "./steps";
 
 type Mode = "flow" | "finish" | "after" | "afterDone" | "quick" | "quickStep" | "decide" | "reentry";
@@ -100,7 +101,6 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
   const [earlySheet, setEarlySheet] = useState(false);
   const [sound, setSoundState] = useState(true);
   const [mins, setMins] = useState(1);
-  const [afterBack, setAfterBack] = useState(false);
   // Session data: state for rendering, mirrored in a ref so handlers that run back to back see each other's writes.
   const [data, setData] = useState<Data>(() => boot?.data ?? fresh());
   const dr = useRef(data);
@@ -255,6 +255,9 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
   const promise = !locked && c && !c.endedAt && !commitmentFinished(c, appDay(new Date())) ? { why: c.why, lines: promiseLines(c), signature: c.signature } : null;
   const reason = locked ? null : (raw.meta.reasons?.[0] ?? raw.meta.valueCard ?? null);
   const contact = raw.meta.contact?.name ? raw.meta.contact : null;
+  const own = locked
+    ? []
+    : [...(raw.meta.reasons ?? []).map((r) => `“${r}”`), ...(promise ? [`You promised: “${promise.why}”`] : []), ...(raw.meta.valueCard ? [`What matters to you: ${raw.meta.valueCard.toLowerCase()}.`] : [])];
 
   const api: SessionApi = {
     next,
@@ -290,7 +293,7 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
   const cur = mode === "quickStep" && quickId ? stepOf(quickId) : steps[idx];
   const View = cur ? STEP_VIEWS[cur.id] : null;
   const label =
-    mode === "decide" ? "Decide in 10 minutes" : mode === "reentry" ? "Back in" : mode === "finish" ? "Tonight’s plan" : mode === "after" || mode === "quick" ? `The next ${data.after?.mins ?? 20} minutes` : mode === "afterDone" ? "Done" : cur ? `${cur.label} · ${cur.est}` : "";
+    mode === "decide" ? "Decide in 10 minutes" : mode === "reentry" ? "Back in" : mode === "finish" ? "Tonight’s plan" : mode === "after" || mode === "quick" ? "Stay with me" : mode === "afterDone" ? "Done" : cur ? `${cur.label} · ${cur.est}` : "";
   const flowish = mode === "flow" || (mode === "decide" && data.decide?.from === "flow");
   const filled = flowish ? idx : steps.length;
   const inAfter = mode === "after" || mode === "quick" || mode === "quickStep" || mode === "reentry" || (mode === "decide" && (data.decide?.from === "after" || data.decide?.from === "reentry"));
@@ -321,25 +324,27 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
               {sound ? <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /> : <path d="M17 9l5 6M22 9l-5 6" />}
             </svg>
           </button>
-          <button
-            type="button"
-            aria-label="Close"
-            className="grid h-10 w-10 place-items-center rounded-full text-white/70 hover:text-white"
-            onClick={() => {
-              if (mode === "finish" || mode === "afterDone") return void exit();
-              if (dr.current.ratingStart == null && !dr.current.after) {
-                closed.current = true;
-                store.clearLive();
-                return router.push(home);
-              }
-              setMins(minsNow());
-              setLeave("ask");
-            }}
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
-          </button>
+          {mode !== "after" && (
+            <button
+              type="button"
+              aria-label="Close"
+              className="grid h-10 w-10 place-items-center rounded-full text-white/70 hover:text-white"
+              onClick={() => {
+                if (mode === "finish" || mode === "afterDone") return void exit();
+                if (dr.current.ratingStart == null && !dr.current.after) {
+                  closed.current = true;
+                  store.clearLive();
+                  return router.push(home);
+                }
+                setMins(minsNow());
+                setLeave("ask");
+              }}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          )}
         </div>
         <div className="flex min-h-10 items-center justify-between gap-3 px-5">
           <p className="text-[0.8125rem] tracking-wide text-white/50 uppercase" data-step-label>
@@ -376,22 +381,25 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
             />
           )}
           {mode === "after" && data.after && (
-            <After
+            <Stay
               after={data.after}
-              plan={data.plan?.hour ?? ""}
-              phone={data.plan?.phone ?? ""}
-              back={afterBack}
+              plan={data.plan}
+              own={own}
               onSaid={(m) => upd((x) => ({ ...x, after: x.after && { ...x.after, said: [...x.after.said, m] } }))}
               onBack={() => {
-                setAfterBack(true);
                 upd((x) => ({ ...x, after: x.after && { ...x.after, backs: x.after.backs + 1 } }));
                 setMode("reentry");
               }}
-              onEnd={() => {
-                upd((x) => ({ ...x, after: x.after && { ...x.after, endedEarly: true } }));
-                void exit();
+              onApp={(k) => {
+                setQuickFrom("after");
+                setQuickId(k);
+                setMode("quickStep");
               }}
-              onDone={() => {
+              onEnd={(early) => {
+                if (early) {
+                  upd((x) => ({ ...x, after: x.after && { ...x.after, endedEarly: true } }));
+                  return void exit();
+                }
                 upd((x) => ({ ...x, after: x.after && { ...x.after, done: true } }));
                 store.save(log());
                 setMode("afterDone");
@@ -399,7 +407,7 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
             />
           )}
           {mode === "quick" && (
-            <Frame title="Quick round. Pick one." sub="Then you’re back to the countdown. It keeps running." skip={false} early={false} actions={<Pill glass onClick={() => setMode("after")}>Back to the countdown</Pill>}>
+            <Frame title="Quick round. Pick one." sub="Then you’re back. The clock keeps counting." skip={false} early={false} actions={<Pill glass onClick={() => setMode("after")}>Back</Pill>}>
               <div className="flex flex-col gap-2">
                 {QUICK.map(([k, n, sub]) => (
                   <RowButton
@@ -416,7 +424,7 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
               </div>
             </Frame>
           )}
-          {mode === "afterDone" && <AfterDone mins={data.after?.mins ?? 20} onDone={() => exit()} />}
+          {mode === "afterDone" && <AfterDone onDone={() => exit()} />}
           {mode === "decide" && data.decide && (
             <Decide
               key={data.decide.start}
@@ -524,7 +532,7 @@ function Finish({ d, practice, onAfter, onDone }: { d: Data; practice: boolean; 
   return (
     <Frame title="Session done. Now the next few hours." sub="This is where it’s won or lost: alone, later, with the phone. Here’s tonight’s plan." skip={false} early={false} photo actions={
       <>
-        <Pill onClick={onAfter}>Stay with it: the next {store.afterMins()} minutes</Pill>
+        <Pill onClick={onAfter}>Stay with me</Pill>
         <Pill glass onClick={onDone}>
           I&rsquo;m done for now
         </Pill>
@@ -584,7 +592,7 @@ function Reentry({ plan, onMove, onOther }: { plan: Data["plan"]; onMove: () => 
   return (
     <Frame
       title="It’s back. Same plan."
-      sub="No need to start over. Move first, then back to the countdown."
+      sub="No need to start over. Move first, then back here."
       skip={false}
       early={false}
       actions={
@@ -605,101 +613,16 @@ function Reentry({ plan, onMove, onOther }: { plan: Data["plan"]; onMove: () => 
   );
 }
 
-/**
- * The minutes after. Slips cluster right after a session ends: the urge has eased but isn't
- * gone, and they're alone with the phone. Self-control mostly works by avoiding temptation,
- * not resisting it (Milyavskaya & Inzlicht 2017; Duckworth et al. 2016), so the session stays
- * open, checks in every 5 minutes, and one tap starts a quick round.
- */
-function After({ after: A, plan, phone, back, onSaid, onBack, onEnd, onDone }: { after: NonNullable<Data["after"]>; plan: string; phone: string; back: boolean; onSaid: (m: number) => void; onBack: () => void; onEnd: () => void; onDone: () => void }) {
-  const total = A.mins * 60;
-  const [now, setNow] = useState(() => Date.now());
-  const [noteUntil, setNoteUntil] = useState(0);
+function AfterDone({ onDone }: { onDone: () => void }) {
   useEffect(() => {
-    // check-ins that passed during a quick round aren't read out late
-    if (back) {
-      for (let m = 5; m < A.mins; m += 5) if (Date.now() - A.start >= m * 60000 && !A.said.includes(m)) onSaid(m);
-    } else Voice.say("This is the risky part. Stay with me a little longer.");
-    const i = setInterval(() => setNow(Date.now()), 500);
-    let lock: { release: () => Promise<void> } | null = null;
-    (navigator as Navigator & { wakeLock?: { request: (t: "screen") => Promise<{ release: () => Promise<void> }> } }).wakeLock
-      ?.request("screen")
-      .then((x) => (lock = x))
-      .catch(() => {});
-    return () => {
-      clearInterval(i);
-      void lock?.release().catch(() => {});
-    };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const el = (now - A.start) / 1000;
-  const rem = Math.max(0, total - el);
-  const m = Math.floor(el / 300) * 5;
-  const over = rem <= 0;
-  useEffect(() => {
-    if (over) return onDone();
-    if (m >= 5 && !A.said.includes(m)) {
-      onSaid(m);
-      const r = requestAnimationFrame(() => setNoteUntil(Date.now() + 60000));
-      Voice.say(m === 5 ? "Five minutes down. Still with me?" : "Another five minutes down. Still with me?");
-      navigator.vibrate?.([10, 60, 10]);
-      return () => cancelAnimationFrame(r);
-    }
-  }, [m, over]); // eslint-disable-line react-hooks/exhaustive-deps
-  const C = 2 * Math.PI * 46;
-  return (
-    <Frame
-      title={back ? "Back to the countdown." : "Stay with it a little longer."}
-      sub={
-        <>
-          Right after an urge eases is when it most often sneaks back. Keep this open.{" "}
-          {plan ? (
-            <>
-              Your plan: <b className="text-white">{plan.toLowerCase()}</b>
-              {phone && (
-                <>
-                  , phone <b className="text-white">{phone.toLowerCase()}</b>
-                </>
-              )}
-              .
-            </>
-          ) : (
-            "Do something with your hands, away from where you were."
-          )}
-        </>
-      }
-      skip={false}
-      early={false}
-      photo
-      actions={
-        <>
-          <Pill onClick={onBack}>It&rsquo;s coming back</Pill>
-          <HoldButton glass text="Hold to end early" doneText="Okay" onDone={onEnd} />
-        </>
-      }
-    >
-      <div className="grid flex-1 place-items-center" data-after>
-        <div className="relative grid aspect-square w-[min(56vw,220px)] place-items-center">
-          <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90">
-            <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="1.5" />
-            <circle cx="50" cy="50" r="46" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - el / total)} style={{ transition: "stroke-dashoffset .5s linear" }} />
-          </svg>
-          <b className="text-[56px] font-light tracking-[-0.05em] tabular-nums" data-after-time>
-            {fmt(rem)}
-          </b>
-        </div>
-      </div>
-      <p className="text-center leading-relaxed" aria-live="polite">
-        {now < noteUntil ? `${m} minutes down. Still okay? If it’s coming back, tap below.` : `Next check-in in ${fmt(300 - (el % 300))}`}
-      </p>
-    </Frame>
-  );
-}
-
-function AfterDone({ mins, onDone }: { mins: number; onDone: () => void }) {
-  useEffect(() => {
-    Voice.say("That’s it. The hardest part is behind you.");
+    Voice.say("Good. The check-ins pick up from here.");
   }, []);
-  return <Frame title="You made it through." sub={`${mins} minutes past the session, and you held on. The check-ins pick up from here.`} skip={false} early={false} photo actions={<Pill onClick={onDone}>Done</Pill>} />;
+  const [next] = useState(() => {
+    const a = store.aftershock();
+    const t = a ? checkTimes(a) : null;
+    return t ? (["c30", "c90", "bed"] as const).map((k) => t[k]).find((x) => x > Date.now()) : undefined;
+  });
+  return <Frame title="Good. You stayed with it." sub={next ? `The next check-in is at ${clock(next)}. If it pulls before then, tap Help now.` : "If it pulls later, tap Help now. Don’t wait to see where it goes."} skip={false} early={false} photo actions={<Pill onClick={onDone}>Done</Pill>} />;
 }
 
 

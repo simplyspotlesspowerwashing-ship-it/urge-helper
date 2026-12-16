@@ -57,12 +57,18 @@ test("urge session: low urge runs the whole path, drops to a win, then the minut
   await expect(page.locator("[data-checkins]")).toContainText("bedtime");
   const a = await page.evaluate(() => JSON.parse(localStorage.getItem("uh.session.aftershock")!));
   expect(a).toMatchObject({ phone: "Charging outside the bedroom", next: "Fold the laundry", back: "Text my person", bed: "23:00", answers: {} });
-  await page.getByRole("button", { name: "Stay with it: the next 20 minutes" }).click();
+  await page.getByRole("button", { name: "Stay with me" }).click();
   await expect(step(page)).toHaveAttribute("data-step", "after");
-  await expect(page.locator("[data-after-time]")).toHaveText("20:00");
+  // A stopwatch, not a countdown: nothing ends on its own.
+  await expect(page.locator("[data-stay-time]")).toHaveText("0:00");
+  await expect(page.locator("[data-stay-goal]")).toHaveText("First goal: 20 minutes");
+  await expect(page.locator("[data-photo-backdrop]")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Close" })).toHaveCount(0);
   await page.clock.fastForward(60_000);
-  await expect(page.locator("[data-after-time]")).toHaveText("19:00");
-  // It's coming back: same plan, one action, and the countdown keeps running.
+  await expect(page.locator("[data-stay-time]")).toHaveText("1:00");
+  // Their own reason is one of the rotating lines.
+  await expect(page.locator("[data-stay-line]")).toHaveText("“I want to sleep before midnight”");
+  // It's coming back: same plan, one action, and the clock keeps counting.
   await page.getByRole("button", { name: "It’s coming back" }).click();
   await expect(step(page)).toHaveAttribute("data-step", "reentry");
   await expect(page.locator("[data-reentry]")).toContainText("charging outside the bedroom");
@@ -70,8 +76,17 @@ test("urge session: low urge runs the whole path, drops to a win, then the minut
   await page.getByRole("button", { name: "Stand up and move" }).click();
   await expect(step(page)).toHaveAttribute("data-step", "quickStep");
   await skipTo(page, "after");
+  // Bored: things to do away from the screen, and it stays open.
+  await page.getByRole("button", { name: "I’m bored" }).click();
+  await page.locator("[data-bored]").getByRole("button", { name: "Take a hot shower" }).click();
+  await expect(page.locator("[data-stay-plan]")).toContainText("Now: take a hot shower. This stays open.");
+  // Past the first goal it keeps counting, and "I'm done" ends it in one tap.
   await page.clock.fastForward(20 * 60_000);
-  await expect(page.getByText("You made it through.")).toBeVisible();
+  await expect(page.locator("[data-stay-goal]")).toContainText("Past your first 20 minutes");
+  await expect(step(page)).toHaveAttribute("data-step", "after");
+  await expect(page.locator("[data-stay-time]")).toHaveText(/^2[01]:/);
+  await page.getByRole("button", { name: "I’m done" }).click();
+  await expect(page.getByText("Good. You stayed with it.")).toBeVisible();
   await page.getByRole("button", { name: "Done" }).click();
   await expect(page).toHaveURL(/\/course/);
   // Logged as a win.
@@ -246,23 +261,38 @@ test("give in: the button is on every screen, and pushes the decision back 10 mi
   await rateUrge(page, 2);
   await page.getByRole("button", { name: "It eased. Back to it" }).click();
   await expect(step(page)).toHaveAttribute("data-step", "lock");
-  // Also from the minutes after: back to the countdown, which kept running.
+  // Also from Stay with me: back to the same clock, which kept counting.
   await skipTo(page, "plan");
   await rateUrge(page, 1);
   await page.getByRole("button", { name: "Continue" }).click();
   await lockPlan(page);
   await expect(giveIn).toBeVisible();
-  await page.getByRole("button", { name: /^Stay with it: the next/ }).click();
+  await page.getByRole("button", { name: "Stay with me" }).click();
   await giveIn.click();
   await page.clock.fastForward(10 * 60_000);
   await rateUrge(page, 1);
   await page.getByRole("button", { name: /Back to it/ }).click();
   await expect(step(page)).toHaveAttribute("data-step", "after");
-  await expect(page.locator("[data-after-time]")).toHaveText(/^(9|10):/);
-  // Leaving the minutes after takes the same hold, and is logged as ended early.
-  await page.getByRole("button", { name: "Close" }).click();
-  await page.getByRole("button", { name: "I don’t have time" }).click();
-  await holdButton(page, "Hold 3 seconds to quit", 3000);
+  await expect(page.locator("[data-stay-time]")).toHaveText(/^1[01]:/);
+  // Done before the first goal: three checks, and "bored" or "stay" are always there.
+  await page.getByRole("button", { name: "I’m done" }).click();
+  await expect(page.locator("[data-stay-check='1']")).toContainText("more minutes to your first goal");
+  await page.getByRole("button", { name: "Yeah, I’m bored" }).click();
+  await expect(page.locator("[data-bored]")).toBeVisible();
+  await page.locator("[data-bored]").getByRole("button", { name: /^Stack blocks/ }).click();
+  await expect(step(page)).toHaveAttribute("data-step", "quickStep");
+  await skipTo(page, "after");
+  await page.getByRole("button", { name: "I’m done" }).click();
+  await page.getByRole("button", { name: "No, I’m done" }).click();
+  await expect(page.locator("[data-stay-check='2']")).toContainText("Where’s the phone going");
+  await page.getByRole("button", { name: "Yes, it’s there" }).click();
+  await expect(page.locator("[data-stay-check='3']")).toContainText("I want to sleep before midnight");
+  await page.getByRole("button", { name: "I’ll stay" }).click();
+  await expect(page.locator("[data-stay-check]")).toHaveCount(0);
+  await page.getByRole("button", { name: "I’m done" }).click();
+  await page.getByRole("button", { name: "No, I’m done" }).click();
+  await page.getByRole("button", { name: "Yes, it’s there" }).click();
+  await holdButton(page, "Hold 3 seconds to close", 3000);
   await expect(page).toHaveURL(/\/course/);
   const log = await page.evaluate(() => JSON.parse(localStorage.getItem("uh.session.log") ?? "[]"));
   expect(log.at(-1)).toMatchObject({ decides: 3, after: { endedEarly: true } });

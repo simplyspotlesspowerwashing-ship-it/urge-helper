@@ -164,6 +164,40 @@ export const QUICK: [StepId, string, string][] = [
   ["walk", "Walk it off", "Out the door · 10 min"],
 ];
 
+/**
+ * "Stay with me": the screen to leave open after a session. No countdown and no finish line: the
+ * risk runs for hours (urges recur; lapses follow context, not the peak of one urge), so it counts
+ * up and the user turns it off. Lines rotate over the photos; the user's own reasons come up
+ * every other line. No line promises the urge ends by a set time.
+ */
+export const STAY = {
+  lines: [
+    "You chose this tonight. Keep choosing it.",
+    "Nothing to fix right now. Just stay out of reach of it.",
+    "Phone down, hands busy, eyes up.",
+    "Bored is fine. Bored is safe.",
+    "The plan is already made. Just follow it.",
+    "Tomorrow-you is counting on tonight-you.",
+    "You don’t have to feel strong. You just have to stay here.",
+    "One quiet evening at a time.",
+    "If it pulls, tap below. Don’t wait to see where it goes.",
+    "This is what holding the line looks like.",
+    "Nobody sees this part. It still counts.",
+    "You’ve done harder things than sit through a boring hour.",
+  ],
+  /** Every five minutes, out loud. */
+  voice: ["Still here. You’re doing it.", "Another five minutes. Still with you.", "Still going. Keep it easy.", "Five more minutes held. Nice and steady."],
+  goalVoice: "That’s your first goal. Keep it open as long as you like.",
+  /** "I'm bored": boredom is where the evening tips. Things to do away from the screen. */
+  bored: ["Take a hot shower", "Make something to eat", "Tidy one surface", "Text a friend about anything else", "Put on a show, on the TV", "Read a few pages", "Do 20 squats", "Get ready for bed"],
+  /** In-app, and back here after. */
+  boredApp: [
+    ["blocks", "Stack blocks", "Hands and head busy · 3 min"],
+    ["walk", "Walk it off", "Out the door · 10 min"],
+    ["breathe", "Breathe", "Slow it down · 45 sec"],
+  ] as [StepId, string, string][],
+} as const;
+
 export const HOUR_PICKS = ["Go for a walk", "Call someone", "Read", "Cook something", "Go to sleep"];
 
 /**
