@@ -81,7 +81,7 @@ test("urge session: low urge runs the whole path, drops to a win, then the minut
   await expect(page.locator("[data-bored-ideas] button").first()).toBeVisible();
   await expect(page.locator("[data-bored]")).not.toContainText(/\b(eat|snack|food)\b/i);
   await page.locator("[data-bored]").getByLabel("Something else").fill("Practice guitar");
-  await page.locator("[data-bored]").getByRole("button", { name: "Go" }).click();
+  await page.locator("[data-bored]").getByRole("button", { name: "Go", exact: true }).click();
   await expect(page.locator("[data-stay-plan]")).toContainText("Now: practice guitar. This stays open.");
   // Saved, so next time it's listed first under "Yours".
   await page.getByRole("button", { name: "I’m bored" }).click();

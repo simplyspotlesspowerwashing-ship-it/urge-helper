@@ -317,7 +317,7 @@ export const UNIT_5: ProgramDay[] = [
       title: "Write your answer where you'll see it",
       detail: "Put your answer to your most common thought somewhere you'll see at your risky time: a note by the bed, your lock screen, or the Urge button.",
     },
-    reflection: "What went better this week than you expected?",
+    reflection: "Which thought has lost the most power over you this week?",
     sources: ["Testing and pretesting effects", "Self-compassion and motivation"],
   },
 ];

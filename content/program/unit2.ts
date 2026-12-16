@@ -317,7 +317,7 @@ export const UNIT_2: ProgramDay[] = [
       title: "Share one thing you learned",
       detail: "Tell one person, or write in your journal, one thing you noticed about your pattern this week. Saying it out loud makes it easier to act on.",
     },
-    reflection: "What went better this week than you expected?",
+    reflection: "Which of your chains did you catch early this week, even once?",
     sources: ["Testing and pretesting effects", "Psychotherapy for problematic pornography use"],
   },
 ];

@@ -134,6 +134,22 @@ describe("daily program days", () => {
   });
 });
 
+describe("questions can't be answered by position", () => {
+  const all = [1, 2, 3, 4, 5, 6].flatMap((m) => Array.from({ length: sessionCount(m as 1) }, (_, i) => programDay(m as 1, i + 1)!));
+  it("no answer position holds more than half the right answers", () => {
+    const qs = all.flatMap((d) => [d.check, ...d.cards.flatMap((c) => (typeof c !== "string" && c.t === "predict" ? [c] : []))]);
+    const counts = [0, 0, 0];
+    for (const q of qs) counts[q.answer]++;
+    for (const n of counts) expect(n / qs.length).toBeLessThanOrEqual(0.5);
+  });
+  it("every review day ends on its own reflection, and no mission repeats", () => {
+    const reflections = all.filter(isWeekEnd).map((d) => d.reflection);
+    expect(new Set(reflections).size).toBe(reflections.length);
+    const missions = all.map((d) => d.mission.title);
+    expect(new Set(missions).size).toBe(missions.length);
+  });
+});
+
 describe("introduction and lesson wording", () => {
   it("the introduction is day 0, has a valid key line and a check, and isn't a week end", () => {
     expect(programDay(1, 0)).toBe(INTRO);

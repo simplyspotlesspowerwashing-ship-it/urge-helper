@@ -158,7 +158,14 @@ export const UNIT_1: ProgramDay[] = [
     title: "How a craving works",
     hook: "What an urge actually is, and what to do with it.",
     cards: [
-      "Your brain learns fast what predicts a reward. After enough repeats, the things that came before the habit, like a time of night, being alone with your phone, or a certain feeling, start to trigger the urge on their own. This is called cue reactivity.",
+      "Your brain learns fast what predicts a reward. After enough repeats, the things that came before the habit, like a time of night, being alone with your phone, or a certain feeling, start to trigger the urge on their own. Researchers call this cue reactivity.",
+      {
+        t: "predict",
+        q: "Guess: as a habit repeats, which tends to grow stronger?",
+        options: ["How much you enjoy it", "How much you want it when a cue shows up", "Both grow together"],
+        answer: 1,
+        reveal: "Research on wanting and liking finds the pull a cue sets off can keep strengthening with repetition, even when the enjoyment doesn't. That's why an urge can feel huge for something that doesn't feel that good anymore.",
+      },
       "That's why urges can show up out of nowhere. An urge is a learned prediction, not an order. Your brain is saying 'this usually happens now,' not 'you have to.'",
       {
         t: "truefalse",
@@ -168,8 +175,17 @@ export const UNIT_1: ProgramDay[] = [
           { s: "Strong urges mean you secretly want it more than anything.", true: false, why: "They mean the cue is well learned. That's about practice, not about who you are." },
         ],
       },
-      "When urges go unanswered, the learned link tends to weaken over time. When they're followed by the habit, it gets stronger. That's the whole game in two sentences.",
-      "You don't have to win against an urge at full strength. Much of this program is about catching it early, changing the cues, and having something to do instead. Tomorrow: changing the cues.",
+      {
+        t: "flip",
+        prompt: "Four kinds of cue. Tap each, and notice which ones are yours.",
+        items: [
+          { front: "Time", back: "Late at night, Sunday evening, the first hour home after work." },
+          { front: "Place", back: "Your bed, the bathroom, the desk where the laptop lives." },
+          { front: "Device", back: "Phone in hand, one particular app, a private browser window." },
+          { front: "Feeling", back: "Bored, stressed, lonely, or wound up after a rough day." },
+        ],
+      },
+      "When urges go unanswered, the learned link weakens over time. When they're followed by the habit, it gets stronger. That's the whole game in two sentences. You don't have to beat an urge at full strength: catch it early, change the cue, and have something to do instead. Tomorrow: changing the cues.",
     ],
     keyLine: "An urge is a learned prediction, not an order.",
     check: {
@@ -190,7 +206,7 @@ export const UNIT_1: ProgramDay[] = [
       detail: "Next time an urge shows up, don't wait to see where it goes. Stand up, change rooms, then tap the Urge button. Afterward, note what you did and how the next hour went.",
     },
     reflection: "Does thinking of an urge as a learned prediction change how it feels?",
-    sources: ["Psychotherapy for problematic pornography use"],
+    sources: ["Wanting and liking", "Psychotherapy for problematic pornography use"],
   },
   {
     module: 1,
@@ -449,10 +465,10 @@ export const UNIT_1: ProgramDay[] = [
     ],
     keyLine: "The useful question isn't 'why not 10?' It's 'why not 3?'",
     check: {
-      q: "You rate importance a 6. What's the most useful next question?",
-      options: ["Why isn't it a 10?", "Why isn't it a 3?", "Will it ever be a 10?"],
+      q: "You rate your confidence a 5. What's the most useful next step?",
+      options: ["Wait until it feels like a 9 before starting", "Ask what would move it up one point, and do that", "Commit to a 10 and push through"],
       answer: 1,
-      why: "Asking why it isn't lower brings up the reasons you already hold, in your own words.",
+      why: "One point up is usually something small and doable. Small, real steps raise confidence more than waiting or forcing it.",
     },
     exercise: {
       kind: "ruler",
@@ -537,12 +553,12 @@ export const UNIT_1: ProgramDay[] = [
         reveal: "Specific words in your own voice are easier to reach and harder to argue with. That's why the letter is yours, not ours.",
       },
       "Many people find a reason in this letter they didn't know they had. That reason is a strength you already have.",
-      "Your letter stays private on this device. The Urge tool can bring it back when it might help, and you'll reread it at the end of the program.",
+      "Your letter is private: no person reads it. The Urge tool can bring it back when it might help, and you'll reread it at the end of the program.",
     ],
     keyLine: "That reason is a strength you already have.",
     check: {
       q: "Why write the letter now instead of during an urge?",
-      options: ["Letters only work in the morning", "Calm thinking is hard to reach in the moment, so you prepare it in advance", "So you can show someone else"],
+      options: ["So it reads better than something rushed", "Calm thinking is hard to reach in the moment, so you prepare it in advance", "Writing it uses up the urge before it starts"],
       answer: 1,
       why: "In a hard moment your best reasons are hard to reach. Writing them now puts them where you'll need them.",
     },
@@ -551,7 +567,7 @@ export const UNIT_1: ProgramDay[] = [
       title: "Commit to one thing this week",
       detail: "Choose one specific thing you'll do this week, and when. For example: phone out of the bedroom by 11 PM on weeknights.",
     },
-    reflection: "What's one thing you're committing to this week?",
+    reflection: "What reason showed up in your letter that you didn't expect?",
     sources: ["Psychotherapy for problematic pornography use"],
   },
   {
@@ -610,17 +626,17 @@ export const UNIT_1: ProgramDay[] = [
       {
         t: "predict",
         q: "Guess: why one session a day, instead of the whole unit in a weekend?",
-        options: ["So you keep coming back", "Practice spread over days is remembered far better than cramming", "It takes time to write the lessons"],
+        options: ["So the lessons feel lighter", "Practice spread over days is remembered far better than cramming", "Each lesson needs a day to sink in on its own"],
         answer: 1,
-        reveal: "Honestly, the first is true too: coming back daily is the habit we want. But the main reason is the spacing effect, one of the most reliable findings in learning research. Spread-out practice sticks.",
+        reveal: "It's the spacing effect, one of the most reliable findings in learning research: practice spread over days sticks far better than the same practice crammed together. Coming back daily also builds the habit of showing up.",
       },
     ],
     keyLine: "People who know their reasons hold on longer when it gets hard.",
     check: {
-      q: "What's Unit 2 about?",
-      options: ["Blocking every website", "Mapping your triggers and the chain of steps that leads to the habit", "Starting over"],
+      q: "From these two weeks: what is an urge?",
+      options: ["A need that keeps growing until it's met", "A prediction learned from cues, which weakens each time it isn't followed", "A sign that your willpower is low"],
       answer: 1,
-      why: "Unit 2 uses your check-ins to find where your chains start, so you can break them early.",
+      why: "An urge is a learned prediction. Each time a cue isn't followed by the habit, the link gets a little weaker. Unit 2 maps where your cues and chains start.",
     },
     exercise: {
       kind: "reflect",

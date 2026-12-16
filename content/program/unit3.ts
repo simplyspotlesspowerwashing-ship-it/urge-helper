@@ -44,7 +44,7 @@ export const UNIT_3: ProgramDay[] = [
     keyLine: "People with strong self-control mostly arrange their lives so they need it less.",
     check: {
       q: "Why turn on a filter you know you could get around?",
-      options: ["It makes slipping impossible", "It adds delay and effort, which gives an urge time to pass", "It proves you're serious to other people"],
+      options: ["It makes slipping impossible", "It adds delay and effort, which gives an urge time to pass", "Each time you see the block, your willpower gets stronger"],
       answer: 1,
       why: "No filter is perfect. Extra steps are the point: they turn an automatic act into a choice, and a choice can go the other way.",
     },
@@ -129,7 +129,7 @@ export const UNIT_3: ProgramDay[] = [
     keyLine: "A feed is the opposite of a decision made once: it asks you again every few seconds.",
     check: {
       q: "Why does a few minutes on suggestive content late at night tend to make later nights harder?",
-      options: ["The feed learns from it and shows more of the same", "It uses up a week's willpower", "It doesn't; feeds show everyone the same things"],
+      options: ["The feed learns from it and shows more of the same", "It's harmless as long as you don't click anything explicit", "It doesn't; feeds show everyone the same things"],
       answer: 0,
       why: "Recommendation feeds learn from what holds your attention. Change what you linger on, mute what starts chains, and the feed changes too.",
     },
@@ -176,7 +176,7 @@ export const UNIT_3: ProgramDay[] = [
     keyLine: "An if-then plan works because it hands the decision to the situation.",
     check: {
       q: "What's wrong with the plan 'If I'm tempted, then I'll be strong'?",
-      options: ["Nothing; it's a good plan", "The 'if' is vague and the 'then' isn't an action", "It's too short"],
+      options: ["Nothing; it's a good plan", "The 'if' is vague and the 'then' isn't an action", "The 'then' should describe how you'll feel instead"],
       answer: 1,
       why: "A plan needs a cue you'll recognize and an action you can do in seconds. 'Tempted' and 'strong' are neither.",
     },
@@ -185,7 +185,7 @@ export const UNIT_3: ProgramDay[] = [
       title: "Say your first plan out loud",
       detail: "Read your first plan aloud once now and once before bed. If any part of it sounds unlikely, change it until it doesn't.",
     },
-    reflection: "Read your first plan out loud. Does it sound like something you'd actually do?",
+    reflection: "Which of your plans will be hardest to follow, and what would make it easier?",
     sources: ["Implementation intentions meta-analysis"],
   },
   {
@@ -260,7 +260,7 @@ export const UNIT_3: ProgramDay[] = [
     keyLine: "It's a promise the calm self makes on behalf of the 1 AM self.",
     check: {
       q: "Why do some commitments wait 24 hours before they can be loosened?",
-      options: ["To punish you", "Because urges rarely last that long, so the calm self gets the final say", "It's a technical limit"],
+      options: ["So changing your mind feels like a penalty", "Because urges rarely last that long, so the calm self gets the final say", "Because a day without access resets the habit"],
       answer: 1,
       why: "A delay moves the decision from the urge to a calmer time. If you still want the change tomorrow, it happens.",
     },
@@ -318,7 +318,7 @@ export const UNIT_3: ProgramDay[] = [
       title: "Do a two-minute setup check",
       detail: "Check your filter is on, your phone's night spot, and your top app's settings. Fix anything that drifted.",
     },
-    reflection: "What went better this week than you expected?",
+    reflection: "Which change from this week would you be most sorry to undo?",
     sources: ["Testing and pretesting effects", "Everyday temptations"],
   },
 ];

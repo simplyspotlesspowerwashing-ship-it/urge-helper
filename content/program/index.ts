@@ -15,7 +15,42 @@ export { PRACTICE, practiceFor, reviewDays, BLOCKS_FOR, TIME_CHOICES } from "./p
 export type { DailyMinutes, PracticeKind, PracticeDef } from "./practice";
 export { INTRO, INTRO_ID };
 
-const PROGRAM: Partial<Record<ModuleNumber, ProgramDay[]>> = { 1: UNIT_1, 2: UNIT_2, 3: UNIT_3, 4: UNIT_4, 5: UNIT_5, 6: UNIT_6 };
+/** A small stable hash, so a question's answer position is the same for everyone, every time. */
+function hash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+/**
+ * Moves the right answer to a position picked from the question text, keeping the other options
+ * in their written order. Lessons are written with the answer wherever reads best (often the
+ * middle), which would teach people to tap the middle instead of recalling. Options that read as
+ * a scale (two or more contain numbers) and closing options like "Both the same" stay where they are.
+ */
+export function spreadAnswer<T extends { q: string; options: string[]; answer: number }>(x: T): T {
+  if (x.options.filter((o) => /\d/.test(o)).length >= 2) return x;
+  const last = x.options.length - 1;
+  const pinned = /^(Both|None|Neither|Not sure|All of)/.test(x.options[last]) && x.answer !== last;
+  const movable = pinned ? x.options.slice(0, last) : x.options.slice();
+  const right = movable[x.answer];
+  const others = movable.filter((_, i) => i !== x.answer);
+  const at = hash(x.q) % movable.length;
+  const options = [...others.slice(0, at), right, ...others.slice(at), ...(pinned ? [x.options[last]] : [])];
+  return { ...x, options, answer: at };
+}
+
+function spreadDay(d: ProgramDay): ProgramDay {
+  return {
+    ...d,
+    check: spreadAnswer(d.check),
+    cards: d.cards.map((c) => (typeof c !== "string" && c.t === "predict" ? spreadAnswer(c) : c)),
+  };
+}
+
+const PROGRAM: Partial<Record<ModuleNumber, ProgramDay[]>> = Object.fromEntries(
+  ([[1, UNIT_1], [2, UNIT_2], [3, UNIT_3], [4, UNIT_4], [5, UNIT_5], [6, UNIT_6]] as const).map(([m, days]) => [m, days.map(spreadDay)]),
+);
 
 /** Units still on the original five short sessions until their full days are written. */
 export function hasProgram(m: ModuleNumber): boolean {

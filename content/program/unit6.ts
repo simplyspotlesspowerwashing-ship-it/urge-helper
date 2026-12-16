@@ -80,7 +80,7 @@ export const UNIT_6: ProgramDay[] = [
     keyLine: "Small and regular beats big and rare.",
     check: {
       q: "Why does lifestyle balance matter for relapse?",
-      options: ["It doesn't; only skills matter", "A life with too little reward makes the habit feel deserved", "Busy people never slip"],
+      options: ["It doesn't; only skills matter", "A life with too little reward makes the habit feel deserved", "Staying busy every minute is the real fix"],
       answer: 1,
       why: "When 'shoulds' crowd out 'wants', permission thoughts get easier to believe.",
     },
@@ -242,7 +242,7 @@ export const UNIT_6: ProgramDay[] = [
     keyLine: "Feeling good is the goal. Dropping everything that got you there is the risk.",
     check: {
       q: "Why can a long good stretch be a risky time?",
-      options: ["It can't; it means you're done", "Complacency sets in and the setup drifts", "Good stretches always end in a slip"],
+      options: ["It can't; it means you're done", "Complacency sets in and the setup drifts", "The habit grows stronger the longer you go without it"],
       answer: 1,
       why: "Feeling fixed makes it easy to drop check-ins, blockers and plans. The habit hasn't forgotten its cues.",
     },
@@ -251,7 +251,7 @@ export const UNIT_6: ProgramDay[] = [
       title: "Put the next one on your calendar",
       detail: "Find the next hard time on your calendar and add a note to that day with your plan.",
     },
-    reflection: "What's the next high-risk time on your calendar?",
+    reflection: "Which hard time worries you most, and what part of your plan for it feels shakiest?",
     sources: ["Implementation intentions meta-analysis", "Abstinence violation effect", "Changing circumstances disrupt habits"],
   },
   {
@@ -289,10 +289,10 @@ export const UNIT_6: ProgramDay[] = [
     ],
     keyLine: "A plan you built from your own patterns is a description of how you work.",
     check: {
-      q: "What's the best routine for your plan?",
-      options: ["Read it only after a relapse", "Reread it monthly and when warning signs show up", "Memorize it once and move on"],
+      q: "Why does a plan built from your own answers tend to hold up better than a list of rules?",
+      options: ["It's longer and more detailed", "It describes how you actually work, so it fits your real situations", "It doesn't; a good expert list works just as well"],
       answer: 1,
-      why: "Regular rereading keeps it current and makes it easy to reach when it's needed.",
+      why: "Rules someone hands you don't know your cues, hours or chains. Your plan does, because you built it from them.",
     },
     exercise: { kind: "rpPlan", prompt: "Review your plan section by section, edit anything, and save. You can export it as a file or print it." },
     mission: {
@@ -344,7 +344,7 @@ export const UNIT_6: ProgramDay[] = [
     keyLine: "The course ends. Practice doesn't have to.",
     check: {
       q: "Why keep light check-ins after the course?",
-      options: ["Because you're not trusted to manage alone", "Ongoing, lighter contact helps people keep their gains", "To earn light"],
+      options: ["Because the habit returns once the course ends unless you keep going daily", "Ongoing, lighter contact helps people keep their gains", "To keep your streak going"],
       answer: 1,
       why: "Continuing care research shows lighter, ongoing contact helps people hold onto what they built.",
     },

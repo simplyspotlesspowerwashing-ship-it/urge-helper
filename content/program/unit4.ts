@@ -35,7 +35,7 @@ export const UNIT_4: ProgramDay[] = [
     keyLine: "An exit you've walked once is far easier to find at 11 PM.",
     check: {
       q: "Why plan what you'll do for the next hour, not just the first move?",
-      options: ["The first move is enough on its own", "Without a next hour, you often drift back to the same setting", "Longer plans are more impressive"],
+      options: ["The first move is enough on its own", "Without a next hour, you often drift back to the same setting", "So the hour feels productive"],
       answer: 1,
       why: "A first move breaks the moment. A next hour keeps you out of the setting until the urge is gone.",
     },
@@ -323,7 +323,7 @@ export const UNIT_4: ProgramDay[] = [
       title: "Teach one skill to someone",
       detail: "Explain one skill to a friend, in a sentence or two, for any habit they're working on. Explaining something is a strong way to remember it.",
     },
-    reflection: "What went better this week than you expected?",
+    reflection: "Which urge this week did you handle better than you would have a month ago?",
     sources: ["Testing and pretesting effects", "Giving advice raises motivation"],
   },
 ];
