@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import type { LessonCard, YoursSource } from "@content/program";
 import { LIGHT, yoursFor } from "@content/program";
 import { feedback } from "@/lib/feel";
+import { updateMeta } from "@/lib/db";
 import { Sparkle } from "@phosphor-icons/react/dist/ssr";
 
 export function LightIcon({ size = 18, className = "" }: { size?: number; className?: string }) {
@@ -25,7 +26,15 @@ export function LightPop({ n }: { n: number }) {
 
 type CardProps = { onReady: () => void; onLight: (n: number) => void };
 
-export function LessonCardView({ card, keyLine, active = true, mine, ...p }: { card: LessonCard; keyLine: string; active?: boolean; mine?: YoursSource } & CardProps) {
+export function LessonCardView({
+  card,
+  keyLine,
+  active = true,
+  mine,
+  noteKey,
+  note,
+  ...p
+}: { card: LessonCard; keyLine: string; active?: boolean; mine?: YoursSource; noteKey?: string; note?: string } & CardProps) {
   if (typeof card === "string") return <TextCard text={card} keyLine={keyLine} onReady={p.onReady} />;
   switch (card.t) {
     case "predict":
@@ -44,6 +53,8 @@ export function LessonCardView({ card, keyLine, active = true, mine, ...p }: { c
       return <TryCard card={card} onReady={p.onReady} active={active} />;
     case "yours":
       return <YoursCard card={card} mine={mine} onReady={p.onReady} />;
+    case "think":
+      return <ThinkCard card={card} noteKey={noteKey} saved={note} onReady={p.onReady} />;
   }
 }
 
@@ -428,6 +439,67 @@ function YoursCard({ card, mine, onReady }: { card: Extract<LessonCard, { t: "yo
         ))}
       </ul>
       <p className="mt-3 text-[1.0625rem] leading-relaxed">{card.then}</p>
+    </div>
+  );
+}
+
+/** Fewest words that count as thinking it through. */
+export const THINK_MIN_WORDS = 4;
+
+/**
+ * Think it through: write an answer about your own life, then compare it with another way to see
+ * it. Not scored. The answer is saved at once, so leaving and coming back keeps it.
+ */
+function ThinkCard({ card, noteKey, saved, onReady }: { card: Extract<LessonCard, { t: "think" }>; noteKey?: string; saved?: string; onReady: () => void }) {
+  const [text, setText] = useState(saved ?? "");
+  const [done, setDone] = useState(!!saved);
+  useEffect(() => {
+    if (saved) onReady();
+  }, [saved, onReady]);
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const id = `think-${noteKey ?? card.q.slice(0, 12)}`;
+  return (
+    <div>
+      <Eyebrow>Think it through</Eyebrow>
+      <label htmlFor={id} className="font-display block text-[1.3125rem] leading-snug">
+        {card.q}
+      </label>
+      {card.hint && <p className="mt-2 text-[0.9375rem] text-muted">{card.hint}</p>}
+      <textarea
+        id={id}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        readOnly={done}
+        rows={4}
+        className="mt-3 w-full rounded-[var(--radius-card)] border-2 border-line bg-surface p-3 text-[1.0625rem] leading-relaxed focus:border-tide focus:outline-none"
+        placeholder="Write it in your own words."
+      />
+      {!done ? (
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <p className="text-[0.875rem] text-muted">{words < THINK_MIN_WORDS ? "A sentence or two is enough." : "Ready when you are."}</p>
+          <button
+            type="button"
+            disabled={words < THINK_MIN_WORDS}
+            className="pressable min-h-12 rounded-full bg-tide px-5 font-extrabold text-white disabled:opacity-40"
+            onClick={async () => {
+              setDone(true);
+              feedback("done");
+              onReady();
+              if (noteKey) await updateMeta("thinkNotes", (prev) => ({ ...(prev ?? {}), [noteKey]: { text: text.trim(), at: new Date().toISOString() } }));
+            }}
+          >
+            Save my answer
+          </button>
+        </div>
+      ) : (
+        <div className="anim-rise mt-4 rounded-[var(--radius-card)] bg-tide-soft p-4" role="status">
+          <p className="text-[0.8125rem] font-extrabold text-tide-ink">Another way to look at it</p>
+          <p className="mt-1 text-[1.0625rem] leading-relaxed">{card.compare}</p>
+          <button type="button" className="mt-2 text-[0.875rem] font-semibold text-muted underline underline-offset-2" onClick={() => setDone(false)}>
+            Edit my answer
+          </button>
+        </div>
+      )}
     </div>
   );
 }

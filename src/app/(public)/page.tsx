@@ -57,7 +57,7 @@ export default function Landing() {
                 What you write is stored in your browser on this device. If you choose to sign in with Google, a backup is kept on our server, stored encrypted, used only to restore your progress, and never shared or sold. You can add a PIN, export a copy, or delete it all, account included, from the Me tab.
               </Faq>
               <Faq q="How much time does it take?">
-                About 8 minutes to set up. Then a level of a few minutes a day, up to three if you want to move faster, and two 30-second check-ins.
+                About 8 minutes to set up. Then one lesson a day of about 10 to 15 minutes, which saves as you go, and two 30-second check-ins.
               </Faq>
               <Faq q="I want to cut back, not quit. Is it still for me?">Yes. You pick quitting or cutting back during setup, and you can change it later.</Faq>
               <Faq q="Is this therapy?">{LANDING.notTherapy}</Faq>

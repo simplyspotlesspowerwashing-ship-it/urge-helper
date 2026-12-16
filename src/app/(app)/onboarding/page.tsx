@@ -9,7 +9,7 @@ import { applyDisplay, getInstallPrompt, isStandalone, onInstallPromptChange, on
 import { finishOnboarding } from "@/lib/actions";
 import { accountsAvailable, getAccount } from "@/lib/account";
 import { generatePlan, TRACK_INFO } from "@/lib/plan";
-import { TIME_CHOICES } from "@content/program";
+import { TIME_CHOICES, timeWords } from "@content/program";
 import { patchSettings } from "@/lib/db";
 import type { Goal, Intake, RiskMap, Track } from "@/lib/types";
 import { useAppData } from "@/components/shell";
@@ -443,7 +443,7 @@ function PlanScreen({
       </div>
       <Card tint="tide">
         <p className="font-display text-2xl">
-          {info.weeks} weeks, {d.dailyMinutes === 5 ? "about 5" : `up to ${d.dailyMinutes}`} minutes a day
+          {info.weeks} weeks, {timeWords(d.dailyMinutes)} a day
         </p>
         <p className="mt-2">
           {track === "light" && "Your answers point to a lighter pattern, so the course is compact and still covers every skill."}
@@ -460,7 +460,7 @@ function PlanScreen({
         <div>
           <dt className="font-semibold">Each day</dt>
           <dd className="text-muted">
-            A morning check-in (30 seconds), one session of {d.dailyMinutes === 5 ? "three to five minutes" : `up to ${d.dailyMinutes} minutes, with practice you can skip`}, and an evening check-in (30 seconds).
+            A morning check-in (30 seconds), one lesson of {timeWords(d.dailyMinutes)}{d.dailyMinutes === 5 ? "" : " with practice you can skip"}, and an evening check-in (30 seconds).
           </dd>
         </div>
         <div>

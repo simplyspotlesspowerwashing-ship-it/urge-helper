@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { ALL_SESSIONS, BOOSTERS, getSession, lessonParagraphs, MODULES } from "@content/course";
-import { cardText, INTRO, isWeekEnd, programDay, sessionCount } from "@content/program";
+import { cardText, dayMinutes, INTRO, isWeekEnd, programDay, sessionCount } from "@content/program";
 import { UNIT_1 } from "@content/program/unit1";
 import { SOURCES } from "@content/science";
 
@@ -65,14 +65,26 @@ describe("daily program days", () => {
     expect(UNIT_1.filter(isWeekEnd).map((d) => d.n)).toEqual([7, 14]);
     for (const d of UNIT_1.filter(isWeekEnd)) expect(d.title, `day ${d.n}`).toMatch(/review/i);
   });
-  it("each day is a real session: 5 to 7 cards, about 190 to 650 words; Day 1 is the long one", () => {
+  it("each day is a real session: 5 to 14 cards, about 190 to 1,100 words; Day 1 is the long one", () => {
     for (const d of DAYS) {
       const first = d.module === 1 && d.n === 1;
       expect(d.cards.length).toBeGreaterThanOrEqual(first ? 8 : 5);
-      expect(d.cards.length).toBeLessThanOrEqual(first ? 10 : 7);
+      expect(d.cards.length).toBeLessThanOrEqual(first ? 16 : 14);
       const words = d.cards.map(cardText).join(" ").split(/\s+/).length;
       expect(words, d.title).toBeGreaterThanOrEqual(first ? 500 : 190);
-      expect(words, d.title).toBeLessThanOrEqual(first ? 900 : 650);
+      expect(words, d.title).toBeLessThanOrEqual(first ? 1200 : 1100);
+    }
+  });
+  it("rewritten days make you think, and take 10 to 15 minutes: at least two written questions about your own life", () => {
+    // Days rewritten to the 10-to-15-minute standard so far. Grows to every day.
+    const deep = DAYS.filter((d) => d.module === 1 && d.n <= 7);
+    expect(deep.length).toBe(7);
+    for (const d of deep) {
+      const thinks = d.cards.filter((c) => typeof c !== "string" && c.t === "think");
+      expect(thinks.length, d.title).toBeGreaterThanOrEqual(2);
+      for (const t of thinks) if (typeof t !== "string" && t.t === "think") expect(t.compare.split(/\s+/).length, `${d.title}: ${t.q}`).toBeGreaterThanOrEqual(35);
+      expect(dayMinutes(d), d.title).toBeGreaterThanOrEqual(10);
+      expect(dayMinutes(d), d.title).toBeLessThanOrEqual(16);
     }
   });
   it("no day is a wall of text: at least one interactive card, and never two text cards in a row more than twice", () => {
@@ -197,11 +209,11 @@ describe("introduction and lesson wording", () => {
     expect(INTRO.check.answer).toBeLessThan(INTRO.check.options.length);
     for (const src of INTRO.sources) expect(SOURCES.some((x) => x.label.startsWith(src))).toBe(true);
   });
-  it("lesson text names no trial or app, never says smoking, and quotes about three minutes", () => {
+  it("lesson text names no trial or app, never says smoking, and never promises a few minutes a day", () => {
     const texts = [...[INTRO, ...DAYS].flatMap((d) => [...d.cards.map(cardText), d.mission.detail, d.exercise.prompt]), ...LEGACY.map((l) => `${l.lesson} ${l.exercise}`)];
     for (const t of texts) {
       expect(t, t.slice(0, 60)).not.toMatch(/hands-off|smok|smoke free/i);
-      expect(t, t.slice(0, 60)).not.toMatch(/(five|5|eight|8) (to (eight|8) )?minutes a day|about (five|5) (to (eight|8) )?minutes/i);
+      expect(t, t.slice(0, 60)).not.toMatch(/(five|5|eight|8) (to (eight|8) )?minutes a day|about (five|5) (to (eight|8) )?minutes|(three|3) minutes/i);
     }
   });
 });

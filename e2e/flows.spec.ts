@@ -129,9 +129,11 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   await page.goto(u("/session"));
   // The introduction comes first, on the same day, and leads straight into Day 1.
   await expect(page.getByRole("heading", { name: "Start here" })).toBeVisible();
-  await expect(page.getByText(/about three minutes/)).toBeVisible();
+  await expect(page.getByText(/about 10 to 15 minutes/).first()).toBeVisible();
   await runIntro(page, { startDay1: true });
   await expect(page.getByRole("heading", { name: "Your first urge plan" })).toBeVisible();
+  // An honest length, and the promise that leaving keeps your place.
+  await expect(page.locator("[data-day-minutes]")).toHaveText(/About 1[0-6] minutes · your place saves as you go/);
   const next = page.getByRole("button", { name: "Next", exact: true });
   // True or false: Next waits until every statement is answered; a wrong answer shows why.
   await expect(next).toBeDisabled();
@@ -148,6 +150,17 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   await next.click();
   // Why it's hard to stop: the relief-and-regret loop.
   await expect(page.getByText(/Why it's hard to stop is no mystery/)).toBeVisible();
+  await next.click();
+  // Think it through: a real written answer about their own life, then something to compare it with.
+  await expect(page.locator("[data-card]:not([hidden])").getByText("Think it through")).toBeVisible();
+  await expect(next).toBeDisabled();
+  const save = page.getByRole("button", { name: "Save my answer" });
+  await page.getByRole("textbox", { name: /What was happening in the hour before/ }).fill("in bed");
+  await expect(save).toBeDisabled();
+  await page.getByRole("textbox", { name: /What was happening in the hour before/ }).fill("Late, in bed, phone in hand, stressed about work.");
+  await save.click();
+  await expect(page.locator("[data-card]:not([hidden])").getByText("Another way to look at it")).toBeVisible();
+  await expect(page.getByText(/your pattern's fingerprint/)).toBeVisible();
   await next.click();
   await next.click();
   // Three moves that work from day one: flip each.
@@ -170,6 +183,10 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   await next.click();
   // The key line is set apart.
   await expect(page.locator("[data-card]:not([hidden]) [data-key-line]")).toHaveText("A plan made now, while you're calm, beats a decision made at full strength.");
+  await next.click();
+  await page.getByRole("textbox", { name: /What's the first thing you physically do/ }).fill("Phone to the kitchen charger, then I get up for water.");
+  await page.getByRole("button", { name: "Save my answer" }).click();
+  await expect(page.getByText(/something a camera could film/)).toBeVisible();
   await next.click();
   // Day 1 closes with what the next weeks look like.
   await expect(page.getByText(/Here's what the next weeks look like/)).toBeVisible();

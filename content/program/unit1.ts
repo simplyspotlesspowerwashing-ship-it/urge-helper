@@ -29,6 +29,12 @@ export const UNIT_1: ProgramDay[] = [
       "This program is built on cognitive behavioral therapy (CBT) and motivational interviewing, the methods tested most in research on problematic porn use. Day one starts with the part you can use tonight.",
       { t: "stat", value: 20, label: "studies with over 2,000 people, pooled in a 2025 review. Therapy like this cut use and loss of control by a large amount.", source: "Psychotherapy for problematic pornography use" },
       "Why it's hard to stop is no mystery. The habit gives fast relief: from stress, boredom, loneliness or a hard day, and brains learn fast relief quickest of all. The costs come later: lost sleep, a flat mood, regret. Regret is stress, and stress is one of the things the habit relieves. That loop is why it can feel like it runs itself.",
+      {
+        t: "think",
+        q: "Think about the last few times. What was happening in the hour before? Where were you, what time was it, and how were you feeling?",
+        hint: "No need to be precise. A rough picture is enough.",
+        compare: "Most people's answer has four parts: a time (late, after work), a place (bed, couch, bathroom), a device, and a feeling (tired, stressed, bored, lonely). Together they're your pattern's fingerprint. Tonight's plan is aimed at that exact picture, which is why it works better than a general promise to do better.",
+      },
       "An urge feels like an order, but it's a signal. You don't have to make it go away, and you don't have to argue with it. Your job is to change what's around you, fast: where you are, what's in your hand, what you do next.",
       {
         t: "flip",
@@ -66,7 +72,12 @@ export const UNIT_1: ProgramDay[] = [
         ],
       },
       "Because the hardest moments repeat, you can get ahead of them. A plan made now, while you're calm, beats a decision made at full strength. Researchers call this an if-then plan: 'If it's after 11 and I'm in bed, then the phone goes on the hall charger.' Across 94 studies, plans like this helped people follow through on goals they already had.",
-      "Here's what the next weeks look like. Each day takes about three minutes: a short lesson, one exercise, and a mission to try in real life. You'll map your own pattern, set up your space, build skills for the moment itself, learn to answer the thoughts that pull you back, and finish with a plan to keep going. Expect urges to stick around for a while, and expect hard days. Neither means it isn't working.",
+      {
+        t: "think",
+        q: "Picture tonight. The urge shows up anyway. What's the first thing you physically do?",
+        compare: "Look at whether you wrote an action ('phone to the kitchen charger, then I get up and get water') or an intention ('I'll be strong'). Actions hold up when you're tired; intentions don't give you much to grip. If yours was an intention, turn it into something a camera could film. That's the plan you're about to build.",
+      },
+      "Here's what the next weeks look like. Each day takes about 10 to 15 minutes: a lesson with a few questions to think through about your own life, one exercise, and a mission to try in real life. Your place saves as you go, so you can stop and come back. You'll map your own pattern, set up your space, build skills for the moment itself, learn to answer the thoughts that pull you back, and finish with a plan to keep going. Expect urges to stick around for a while, and expect hard days. Neither means it isn't working.",
     ],
     keyLine: "A plan made now, while you're calm, beats a decision made at full strength.",
     check: {
@@ -126,8 +137,18 @@ export const UNIT_1: ProgramDay[] = [
           },
         ],
       },
-      "Sam noticed most of his urges came after work, when he got home tired and wired. The job wasn't really sex. It was switching off. Once he knew that, the fix wasn't only 'try harder.' It was a different way to switch off at 6 PM.",
+      "A useful way to tell jobs apart: ask what the habit takes away and what it adds. Some jobs take something away: stress, boredom, loneliness, a racing mind at bedtime. Others add something: excitement, a sense of reward, novelty when life feels flat. Take-away jobs hide in the feeling that came before the urge. Add jobs show up when the day has had nothing in it. Most people have both, in different amounts at different times of day.",
+      {
+        t: "think",
+        q: "Pick one recent time. What were you feeling in the twenty minutes before, and how did you feel twenty minutes after?",
+        compare: "The before tells you the job: stressed means relief, restless means stimulation, lonely means some kind of connection, even a hollow one. The after tells you how well it did the job. Many people notice the relief was short and the first feeling came back, sometimes with guilt added. That gap between what it promised and what it delivered is worth remembering.",
+      },
       "Later in the program you'll find other ways to do each job. For now you're only naming them. You can't replace something until you know what it's doing.",
+      {
+        t: "think",
+        q: "If the habit vanished tomorrow, which job would you miss it for most? What could you do at that hour instead?",
+        compare: "If nothing came to mind for the second half, that's normal at this stage. It's exactly what Unit 3 works on. If something did, check that it does the same job at the same hour. A walk is good for stress at 6 PM, but it won't help you fall asleep at 1 AM. Matching the job and the hour is most of the trick.",
+      },
     ],
     keyLine: "You can't replace something until you know what it's doing.",
     check: {
@@ -158,8 +179,19 @@ export const UNIT_1: ProgramDay[] = [
         reveal: "Researchers call it reactivity. Logging turns each moment into a choice you notice, and that alone often reduces a habit.",
       },
       "Nearly every CBT program for habits starts with tracking. Writing down when, where, and how strong an urge was turns a blur into a pattern you can see. Without a log, most people remember the dramatic nights and forget the ordinary ones, which is where the pattern usually lives.",
+      "Why would writing it down change anything? Two reasons. First, it pulls an automatic act into awareness. You can't log something without noticing it, and noticing creates a moment where you could choose. Second, it gives you a record instead of an impression. Memory is a poor record of habits: people remember the worst nights and the best weeks, and forget the ordinary Tuesday that actually shows the pattern.",
+      {
+        t: "think",
+        q: "Without checking anything, guess: how many times did it happen in the last seven days, and on which days?",
+        compare: "Hold on to that guess. In two weeks your check-ins will give you real numbers. Many people find their guess was off in one direction or the other, and the risky days were different from what they assumed. That's the point of logging: it swaps a story for a record.",
+      },
       "Your morning and evening check-ins are your log. Each takes about 30 seconds. Morning: sleep, mood, and how risky today looks. Evening: urges, the strongest one, and whether you used.",
       "Honest logs are worth more than good-looking ones. A day marked as a slip still counts as a practice day. Nothing here is graded, and only you can see it. The evening you're tempted to skip is exactly the one most worth logging.",
+      {
+        t: "think",
+        q: "What could make you skip or fudge a check-in? Be honest.",
+        compare: "Common answers: shame after a bad night, being too tired, a good week that 'doesn't need' logging. Each has a fix. Shame: a slip logged is a practice day, and it's the day with the most to teach. Tired: the evening check-in takes about 30 seconds and works fine from bed. A good week: those are the days that show what's working. Pick the fix for the reason you wrote, and decide it now.",
+      },
       {
         t: "truefalse",
         items: [
@@ -225,6 +257,11 @@ export const UNIT_1: ProgramDay[] = [
       },
       "That's why urges can show up out of nowhere. An urge is a learned prediction, not an order. Your brain is saying 'this usually happens now,' not 'you have to.'",
       {
+        t: "think",
+        q: "Think of a time an urge seemed to come out of nowhere. Looking back, what was around you, or going on inside you, just before?",
+        compare: "'Out of nowhere' usually means 'from a cue I didn't notice.' Common hidden ones: a particular room, the quiet of being alone in the house, a certain app, finishing something hard, lying down. If you found one, you just did the core skill of this course: tracing an urge back to what set it off.",
+      },
+      {
         t: "truefalse",
         items: [
           { s: "If you don't give in, an urge keeps getting stronger until you do.", true: false, why: "The feeling that it only gets worse until you act is part of the urge, not a fact about it." },
@@ -270,6 +307,11 @@ export const UNIT_1: ProgramDay[] = [
         ],
       },
       "When urges go unanswered, the learned link weakens over time. When they're followed by the habit, it gets stronger. That's the whole game in two sentences. You don't have to beat an urge at full strength: catch it early, change the cue, and have something to do instead. Tomorrow: changing the cues.",
+      {
+        t: "think",
+        q: "Write one sentence you could say to yourself when an urge shows up. Make it accurate, not a pep talk.",
+        compare: "Something like: 'This is my brain predicting a reward because it's late and I'm in bed with my phone. It's a prediction, not an order.' A sentence that's true works better than one you don't believe, like 'I don't even want this.' Keep yours. You can add it to your plan.",
+      },
     ],
     keyLine: "An urge is a learned prediction, not an order.",
     check: {
@@ -306,6 +348,12 @@ export const UNIT_1: ProgramDay[] = [
         reveal: "Bed plus phone plus tired had become the cue. When Alex moved the phone out, he broke the cue instead of fighting the urge, and bedtime urges got weaker within a couple of weeks.",
       },
       "Changing the cue is easier than beating the urge. CBT calls this stimulus control: you change the setting so the habit is harder to start and urges get fewer chances to show up.",
+      "Stimulus control has four standard moves, and they work best together. Remove the cue: no phone in the bedroom. Separate it in time: devices off after a set hour. Change the setting: the laptop only at the kitchen table, door open. Add a cue for something else: a book on the pillow, a lamp on a timer. Most people try only the first, then feel like it's all willpower again. The other three make the new routine as easy to fall into as the old one.",
+      {
+        t: "think",
+        q: "Walk through your riskiest place in your mind. List every object in it that's part of the chain.",
+        compare: "People usually list the phone and stop. Look again: the charger by the bed, headphones, the laptop on the nightstand, the lock on the door, the dim light, the pillow you prop the phone on. Each is a small piece of the setup that makes the habit easy. You don't have to change them all. Pick the one that would make the most difference at the hardest moment if it were gone.",
+      },
       {
         t: "flip",
         prompt: "Common cues, and a change for each. Tap to see.",
@@ -335,6 +383,11 @@ export const UNIT_1: ProgramDay[] = [
             then: "Better than nothing: friction helps even when you could get around it. Pairing it with distance, phone out of the room, makes it stronger still.",
           },
         ],
+      },
+      {
+        t: "think",
+        q: "What's one thing you could add to that space that makes something else the easy choice?",
+        compare: "Strong answers are specific and visible: a book already open on the pillow, the charger moved to where you have to walk past the kettle, a lamp that switches on at 10:30, a notepad by the bed for the thoughts that keep you up. If your answer needs a decision in the moment ('I'll read instead'), make it physical so the room makes the decision for you.",
       },
       {
         t: "truefalse",
@@ -367,6 +420,12 @@ export const UNIT_1: ProgramDay[] = [
     cards: [
       "Most people feel two ways about changing a habit at once. Part of you wants to stop. Part of you doesn't. Pretending the second part isn't there usually backfires, because it shows up anyway, usually late at night.",
       "That's today's job. You're making a fair list, the way you'd weigh any big decision. The good things about the habit go on the list too. If it helps you relax or fall asleep, write that down.",
+      "Motivational interviewing starts from a simple observation: when someone else argues that you should change, part of you argues back. When you hear yourself make the case, it lands differently. That's why this program asks for your words instead of handing you a list of harms. In research on this approach, what people say about their own reasons for change tends to predict what they go on to do.",
+      {
+        t: "think",
+        q: "What's one good thing the habit gives you that you'd honestly miss?",
+        compare: "Writing that isn't a crack in your commitment. It's the honest half of the picture. People who pretend the habit had nothing going for it tend to get blindsided when they miss it. Knowing what you'd miss tells you what a replacement has to provide.",
+      },
       {
         t: "predict",
         q: "Guess: whose reasons are people most persuaded by?",
@@ -393,6 +452,11 @@ export const UNIT_1: ProgramDay[] = [
         after: "You named {n}. Whatever the number, those are yours, and the exercise today puts them on paper next to the good parts, so you can weigh them fairly.",
       },
       "Also look at what's hard about changing: losing your main way to unwind for a while, or worrying you'll fail. Each one is a problem you can plan for later.",
+      {
+        t: "think",
+        q: "What has it cost you that you don't usually let yourself think about?",
+        compare: "Often it isn't the obvious one. It might be how you feel about yourself the next morning, time with someone you care about, sleep before something that mattered, or the energy it takes to keep it hidden. The costs that are hardest to look at tend to carry the most weight over time. You don't have to do anything with this yet. Having it in words is the step.",
+      },
     ],
     keyLine: "You're making a fair list, the way you'd weigh any big decision.",
     check: {
@@ -417,6 +481,11 @@ export const UNIT_1: ProgramDay[] = [
     cards: [
       "One week in. Whatever this week looked like, you kept showing up, and that's the habit this program builds first.",
       {
+        t: "think",
+        q: "What's one thing you understand about your habit now that you didn't a week ago?",
+        compare: "Some common ones: that it has a time and place; that it does a job like switching off; that urges follow cues instead of coming from nowhere; that logging honestly is harder, and more useful, than expected. Whatever yours is, it's the start of your map. Week 2 builds the reasons you'll lean on when the map isn't enough.",
+      },
+      {
         t: "flip",
         prompt: "Quick recall. Try to answer before you tap.",
         items: [
@@ -436,6 +505,11 @@ export const UNIT_1: ProgramDay[] = [
       "Look back without grading yourself. Which days were easier? Which were harder? What was different: sleep, stress, being alone, a particular time of day?",
       "Many people notice in week one that urges cluster: the same few times, places, and feelings. That's good news. A pattern you can see is a pattern you can plan for.",
       "If you slipped, ask what led up to it, the way a coach reviews a game. There's a well-known trap after a slip, named by the psychologist Alan Marlatt: 'I've already blown it, so I might as well keep going.' Knowing the trap has a name makes it easier to spot.",
+      {
+        t: "think",
+        q: "Which day this week was hardest, and what was different about it?",
+        compare: "Look for the ordinary things: sleep, an argument, an empty evening, a deadline, being alone. Those are the conditions to plan for, and they matter more than how strong the urge felt. If you slipped, the same questions apply. A slip with an honest look at what led to it is worth more than a clean week you don't understand.",
+      },
       {
         t: "truefalse",
         items: [

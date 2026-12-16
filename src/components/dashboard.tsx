@@ -395,7 +395,7 @@ export function Dashboard() {
           ? startable && name
             ? `Done · next up: ${name}`
             : "Done · the next one opens tomorrow"
-          : "Today's lesson · about 3 minutes",
+          : "Today's lesson · about 10 to 15 minutes",
         href: startable ? "/session" : undefined,
         cta: doneToday ? undefined : "Start",
       });

@@ -76,7 +76,7 @@ export function Home() {
       {welcome && (
         <Card tint="tide" className="anim-rise mb-4">
           <p className="font-display text-xl">Your plan is ready.</p>
-          <p className="mt-1">Tap START for a short introduction, then Day 1. Each takes about three minutes. Your morning and evening check-ins are in the Me tab.</p>
+          <p className="mt-1">Tap START for a short introduction, then Day 1. Each day takes about 10 to 15 minutes, and your place saves as you go. Your morning and evening check-ins are in the Me tab.</p>
         </Card>
       )}
 

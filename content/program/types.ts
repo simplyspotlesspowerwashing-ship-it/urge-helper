@@ -1,7 +1,7 @@
 import type { ExerciseKind, ModuleNumber } from "../types";
 
 /**
- * One day of the daily program: about 3 minutes. Weeks are 7 days; day 7 of each week is a
+ * One day of the daily program: about 10 to 15 minutes, with your place saved on every card. Weeks are 7 days; day 7 of each week is a
  * review. A day is a lesson made of mixed cards (reading, predicting, true-or-false, flip cards,
  * a number from the research), one recall question, an exercise, one real-world mission, and a
  * reflection. Predicting before learning (the pretesting effect) and answering from memory (the
@@ -53,7 +53,13 @@ export type LessonCard =
    * The person's own earlier answers brought back into a later lesson. `from` names which answers;
    * `fallback` stands in when they skipped that exercise.
    */
-  | { t: "yours"; from: YoursKey; lead: string; then: string; fallback: string };
+  | { t: "yours"; from: YoursKey; lead: string; then: string; fallback: string }
+  /**
+   * Think it through: a written answer about the person's own life, then another way to look at
+   * it to compare with. Not scored. Writing it out is the point: applying an idea to your own
+   * situation is what makes it stick and change the next decision.
+   */
+  | { t: "think"; q: string; hint?: string; compare: string };
 
 /** Answers saved by earlier exercises that a later lesson can bring back. */
 export type YoursKey = "reason" | "value" | "gap" | "jobs" | "roomRules" | "triggers" | "chain" | "curfew" | "replacements" | "distractions" | "warningSigns";

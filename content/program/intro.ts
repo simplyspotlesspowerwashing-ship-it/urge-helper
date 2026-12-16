@@ -11,7 +11,7 @@ export const INTRO: ProgramDay = {
   title: "Start here",
   hook: "How the program works, in under a minute. Then Day 1.",
   cards: [
-    "Welcome. This is the introduction, and Day 1 comes right after it, today. The core of each day takes about three minutes: a short lesson, a quick question, an exercise, and one small mission to try before tomorrow. If you chose 10 or 20 minutes, short practice blocks come after the exercise.",
+    "Welcome. This is the introduction, and Day 1 comes right after it, today. Each day takes about 10 to 15 minutes: a lesson with a few questions to think through about your own life, an exercise, and one small mission to try before tomorrow. Your place saves as you go. If you chose extra practice, short practice blocks come after the exercise.",
     {
       t: "flip",
       prompt: "Tap each one to see how it works.",
@@ -30,9 +30,9 @@ export const INTRO: ProgramDay = {
         { s: "Spreading practice over days helps it stick better than cramming.", true: true, why: "The spacing effect is one of the most reliable findings in learning research. It's why days open one at a time." },
       ],
     },
-    "Most people who try self-help programs stop early, and practice you don't do can't help. So there's one rule. Come back tomorrow, even for three minutes.",
+    "Most people who try self-help programs stop early, and practice you don't do can't help. So there's one rule. Come back tomorrow, even if you only finish part of the day.",
   ],
-  keyLine: "Come back tomorrow, even for three minutes.",
+  keyLine: "Come back tomorrow, even if you only finish part of the day.",
   check: {
     q: "What earns light?",
     options: ["Only days without watching", "Finishing days and answering questions", "Nothing; it's random"],

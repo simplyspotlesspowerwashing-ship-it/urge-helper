@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CORE_EXERCISE, getModule, getSession, lessonParagraphs, PLACES, PRACTICE_WEEKS_TEXT, PRACTICE_WEEK_NAMES } from "@content/course";
-import { hasProgram, isWeekEnd, LIGHT, practiceFor, programDay, programDayNumber, sessionCount, type DailyMinutes, type PracticeKind, type ProgramDay, type YoursSource } from "@content/program";
+import { dayMinutes, hasProgram, isWeekEnd, LIGHT, practiceFor, programDay, programDayNumber, sessionCount, type DailyMinutes, type PracticeKind, type ProgramDay, type YoursSource } from "@content/program";
 import type { ModuleNumber } from "@content/types";
 import { PPCS6_CUTOFF } from "@content/ppcs6";
 import { BackLink, Button, ButtonLink, Card, Eyebrow, Progress, Screen, Segmented, TextArea, TextInput } from "@/components/ui";
@@ -96,13 +96,14 @@ function stepsFor(unit: Unit, half: boolean, split: boolean, faith: boolean, fol
 }
 
 const PROGRESS_KEY = "uh-session-progress";
-type SavedProgress = { unitId: string; day: string; i: number; earned: number; alreadySaved: number; minutes?: DailyMinutes };
+type SavedProgress = { unitId: string; day: string; i: number; earned: number; alreadySaved: number; minutes?: DailyMinutes; card?: number };
 
-function readProgress(unitId: string | undefined, day: string): SavedProgress | null {
+/** Your place in an unfinished day, kept until you finish it, whichever day you come back. */
+function readProgress(unitId: string | undefined): SavedProgress | null {
   if (!unitId || typeof window === "undefined") return null;
   try {
     const p = JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? "null") as SavedProgress | null;
-    return p && p.unitId === unitId && p.day === day ? p : null;
+    return p && p.unitId === unitId ? p : null;
   } catch {
     return null;
   }
@@ -139,8 +140,8 @@ function SessionRun({ onAgain }: { onAgain: () => void }) {
   // Fixed at open: once the unit is saved, the next unit becomes current.
   const [preview] = useState(() => !!unit && unit.id !== d.unit?.id);
   const course = d.course;
-  // Leaving mid-session keeps your place for the rest of the day.
-  const [saved] = useState(() => (preview ? null : readProgress(unit?.id, d.today)));
+  // Leaving mid-session keeps your place, down to the card, until the day is finished.
+  const [saved] = useState(() => (preview ? null : readProgress(unit?.id)));
   const [partTwo, setPartTwo] = useState(false);
   const half = !!unit && (partTwo || course?.halfDone === unit.id);
   // The split 5-minute mode is retired: program days take about three minutes.
@@ -165,10 +166,11 @@ function SessionRun({ onAgain }: { onAgain: () => void }) {
     if (saved) setAlreadySaved((x) => x + n);
   }, []);
   const [i, setI] = useState(() => Math.min(saved?.i ?? 0, Math.max(steps.length - 1, 0)));
+  const [card, setCard] = useState(() => saved?.card ?? 0);
   useEffect(() => {
-    if (!unit || preview || i === 0) return;
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify({ unitId: unit.id, day: d.today, i, earned, alreadySaved, minutes } satisfies SavedProgress));
-  }, [unit, preview, i, earned, alreadySaved, d.today, minutes]);
+    if (!unit || preview || (i === 0 && card === 0)) return;
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify({ unitId: unit.id, day: d.today, i, earned, alreadySaved, minutes, card } satisfies SavedProgress));
+  }, [unit, preview, i, earned, alreadySaved, d.today, minutes, card]);
   const [reflection, setReflection] = useState("");
   const [faithText, setFaithText] = useState("");
   const [end, setEnd] = useState<null | { moduleDone: ModuleNumber | null; gained: number }>(null);
@@ -258,7 +260,7 @@ function SessionRun({ onAgain }: { onAgain: () => void }) {
       <div ref={topRef} tabIndex={-1} className="outline-none">
         {step.t === "lesson" &&
           (programDay(mod, step.s) ? (
-            <DayLesson day={programDay(mod, step.s)!} mine={raw.meta} onNext={next} onLight={addLight} />
+            <DayLesson day={programDay(mod, step.s)!} mine={raw.meta} notes={raw.meta.thinkNotes} save={!preview} startAt={card} onCard={setCard} onNext={next} onLight={addLight} />
           ) : (
             <Lesson module={mod} s={step.s} onNext={next} />
           ))}
@@ -421,9 +423,34 @@ function Lesson({ module, s, onNext }: { module: ModuleNumber; s: number; onNext
  * cards (guess first, true or false, flip, a number from the research) unlock Next once done.
  * All cards stay mounted, so going Back shows what was already answered.
  */
-function DayLesson({ day, mine, onNext, onLight }: { day: ProgramDay; mine?: YoursSource; onNext: () => void; onLight: (n: number) => void }) {
-  const [c, setC] = useState(0);
-  const [ready, setReady] = useState<Set<number>>(() => new Set());
+function DayLesson({
+  day,
+  mine,
+  notes,
+  save = true,
+  startAt = 0,
+  onCard,
+  onNext,
+  onLight,
+}: {
+  day: ProgramDay;
+  mine?: YoursSource;
+  notes?: Record<string, { text: string }>;
+  /** Off in a tester preview: written answers aren't kept. */
+  save?: boolean;
+  startAt?: number;
+  onCard?: (c: number) => void;
+  onNext: () => void;
+  onLight: (n: number) => void;
+}) {
+  // Coming back to a saved place: open on that card, with the cards before it already passed.
+  const [c, setCRaw] = useState(() => Math.min(startAt, day.cards.length - 1));
+  const setC = (k: number) => {
+    setCRaw(k);
+    onCard?.(k);
+  };
+  const [ready, setReady] = useState<Set<number>>(() => new Set(Array.from({ length: Math.min(startAt, day.cards.length - 1) }, (_, k) => k)));
+  const id = `m${day.module}s${day.n}`;
   const total = day.cards.length;
   const last = c === total - 1;
   const readyFns = useMemo(
@@ -436,10 +463,15 @@ function DayLesson({ day, mine, onNext, onLight }: { day: ProgramDay; mine?: You
         {day.n === 0 ? "Introduction" : <>Day {dayNumber(day)} · Week {weekOf(day)} · {isWeekEnd(day) ? "Review" : `Unit ${day.module}`}</>}
       </Eyebrow>
       <h1 className="font-display text-[1.75rem] leading-tight">{day.title}</h1>
+      {day.n > 0 && (
+        <p className="mt-1 text-[0.875rem] text-muted" data-day-minutes>
+          About {Math.round(dayMinutes(day))} minutes · your place saves as you go
+        </p>
+      )}
       <div className="mt-5 min-h-[12rem]" aria-live="polite">
         {day.cards.map((card, k) => (
           <div key={k} hidden={k !== c} className="anim-rise" data-card={k}>
-            <LessonCardView card={card} keyLine={day.keyLine} active={k === c} mine={mine} onReady={readyFns[k]} onLight={onLight} />
+            <LessonCardView card={card} keyLine={day.keyLine} active={k === c} mine={mine} noteKey={save ? `${id}c${k}` : undefined} note={save ? notes?.[`${id}c${k}`]?.text : undefined} onReady={readyFns[k]} onLight={onLight} />
           </div>
         ))}
       </div>

@@ -117,7 +117,7 @@ const LATER: Record<number, [PracticeKind, PracticeKind, PracticeKind][]> = {
   6: [["chain", "review", "values"], ["activity", "review", "values"], ["values", "review", "activity"], ["values", "review", "activity"], ["ifThen", "review", "exit"], ["review", "ifThen", "values"], ["review", "values", "activity"]],
 };
 
-/** How many extra blocks each daily-time choice adds after the core day (about 3 minutes). */
+/** How many extra blocks each daily-time choice adds after the core day (about 10 to 15 minutes). */
 export const BLOCKS_FOR: Record<DailyMinutes, number> = { 5: 0, 10: 1, 20: 3 };
 
 export function practiceFor(n: number, minutes: DailyMinutes, m = 1): PracticeKind[] {
@@ -133,7 +133,12 @@ export function reviewDays(n: number): number[] {
 
 /** Choice labels, used in onboarding and Settings. */
 export const TIME_CHOICES: { value: DailyMinutes; label: string; detail: string }[] = [
-  { value: 5, label: "5 min", detail: "The day's lesson, exercise and mission. About 3 to 5 minutes." },
-  { value: 10, label: "10 min", detail: "The day, plus one practice block: a skill to do, not more reading." },
-  { value: 20, label: "20 min", detail: "The day, plus three practice blocks." },
+  { value: 5, label: "About 12 min", detail: "The day's lesson, exercise and mission: about 10 to 15 minutes." },
+  { value: 10, label: "About 15 min", detail: "The day, plus one practice block: a skill to do, not more reading." },
+  { value: 20, label: "About 25 min", detail: "The day, plus three practice blocks." },
 ];
+
+/** "about 15 minutes", for the plan summary. */
+export function timeWords(m: DailyMinutes): string {
+  return { 5: "about 12 minutes", 10: "about 15 minutes", 20: "about 25 minutes" }[m] ?? "about 15 minutes";
+}

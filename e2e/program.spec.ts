@@ -70,6 +70,28 @@ test("tester mode opens every level; a level other than the next one is a previe
   await expect(page.getByRole("heading", { name: "Start here" })).toBeVisible();
 });
 
+test("Save and leave keeps your place down to the card, with what you wrote", async ({ page }) => {
+  await onboard(page);
+  await page.goto(u("/session"));
+  await runIntro(page, { startDay1: true });
+  const next = page.getByRole("button", { name: "Next", exact: true });
+  while (await page.getByRole("button", { name: "True", exact: true }).count()) await page.getByRole("button", { name: "True", exact: true }).first().click();
+  const area = page.locator("[data-card]:not([hidden]) textarea");
+  for (let k = 0; k < 5 && !(await area.count()); k++) await next.click();
+  await area.fill("Late, in bed, after a long week.");
+  await page.getByRole("button", { name: "Save my answer" }).click();
+  await next.click();
+  await expect(page.getByText(/An urge feels like an order/)).toBeVisible();
+  await page.getByRole("link", { name: "Save and leave" }).click();
+  await page.goto(u("/session"));
+  // Back on the same card; going back shows the saved answer, and Next still works.
+  await expect(page.getByText(/An urge feels like an order/)).toBeVisible();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.locator("[data-card]:not([hidden]) textarea")).toHaveValue("Late, in bed, after a long week.");
+  await expect(page.locator("[data-card]:not([hidden])").getByText("Another way to look at it")).toBeVisible();
+  await expect(next).toBeEnabled();
+});
+
 test("Save and leave keeps your place for the rest of the day", async ({ page }) => {
   await onboard(page);
   await page.goto(u("/session"));
@@ -127,9 +149,9 @@ test("20 minutes a day: Day 1 adds three practice blocks that earn light; skippi
   await page.goto(u("/settings#program"));
   await expect(page.getByText(/· 20 min a day/)).toBeVisible();
   const time = page.getByRole("radiogroup", { name: "Time most days" });
-  await expect(time.getByRole("radio", { name: "20 min" })).toHaveAttribute("aria-checked", "true");
-  await time.getByRole("radio", { name: "10 min" }).click();
-  await expect(time.getByRole("radio", { name: "10 min" })).toHaveAttribute("aria-checked", "true");
+  await expect(time.getByRole("radio", { name: "About 25 min" })).toHaveAttribute("aria-checked", "true");
+  await time.getByRole("radio", { name: "About 15 min" }).click();
+  await expect(time.getByRole("radio", { name: "About 15 min" })).toHaveAttribute("aria-checked", "true");
   await expect(page.getByText(/· 10 min a day/)).toBeVisible();
 });
 

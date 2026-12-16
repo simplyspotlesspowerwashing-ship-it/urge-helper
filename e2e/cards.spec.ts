@@ -27,6 +27,11 @@ async function openCard(page: Page, unit: string, eyebrow: string) {
     if (await scene.count()) await scene.first().click();
     const sort = c.locator("[data-sort-group]").first();
     while (await sort.count()) await sort.click();
+    const think = c.getByRole("button", { name: "Save my answer" });
+    if (await think.count()) {
+      await c.locator("textarea").fill("Late at night in bed with my phone after a long day.");
+      await think.click();
+    }
     const skip = c.getByRole("button", { name: "Skip", exact: true });
     if (await skip.count()) await skip.click();
     await next(page).click();
@@ -93,4 +98,17 @@ test("a scene: every path opens, none is marked wrong", async ({ page }) => {
   await expect(card(page).getByText("Tap the others to see where they lead.")).toHaveCount(0);
   await expect(next(page)).toBeEnabled();
   if (shots) await page.screenshot({ path: `${shots}/scene.png`, fullPage: true });
+});
+
+test("think it through: a written answer, then another way to look at it; a preview keeps nothing", async ({ page }) => {
+  await openCard(page, "m1-s4", "Think it through");
+  const save = card(page).getByRole("button", { name: "Save my answer" });
+  await expect(save).toBeDisabled();
+  await expect(next(page)).toBeDisabled();
+  await card(page).locator("textarea").fill("Lying down after a long call, the house quiet, phone on the pillow.");
+  if (shots) await page.screenshot({ path: `${shots}/think-writing.png` });
+  await save.click();
+  await expect(card(page).getByText("Another way to look at it")).toBeVisible();
+  await expect(next(page)).toBeEnabled();
+  if (shots) await page.screenshot({ path: `${shots}/think-done.png`, fullPage: true });
 });

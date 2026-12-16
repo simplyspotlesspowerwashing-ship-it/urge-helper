@@ -12,7 +12,7 @@ import { INTRO, INTRO_ID } from "./intro";
 export type { ProgramDay, DayExercise, DayExerciseKind, LessonCard, YoursKey } from "./types";
 export { yoursFor, type YoursSource } from "./yours";
 export { LIGHT } from "./types";
-export { PRACTICE, practiceFor, reviewDays, BLOCKS_FOR, TIME_CHOICES } from "./practice";
+export { PRACTICE, practiceFor, reviewDays, BLOCKS_FOR, TIME_CHOICES, timeWords } from "./practice";
 export type { DailyMinutes, PracticeKind, PracticeDef } from "./practice";
 export { INTRO, INTRO_ID };
 
@@ -100,7 +100,29 @@ export function cardText(c: LessonCard): string {
       return `${c.title} ${c.steps} ${c.after}`;
     case "yours":
       return `${c.lead} ${c.then}`;
+    case "think":
+      return `${c.q} ${c.compare}`;
   }
+}
+
+/** Minutes of writing a "think it through" card is planned for. */
+export const THINK_MINUTES = 1.5;
+
+/**
+ * An honest estimate of a day's length in minutes: reading at about 200 words a minute, writing
+ * time for each "think it through" card, the live tries, about half a minute for each card that
+ * asks for a choice, and about five minutes for the question, exercise, mission and reflection.
+ */
+export function dayMinutes(day: ProgramDay): number {
+  let m = 5;
+  for (const c of day.cards) {
+    m += cardText(c).split(/\s+/).length / 200;
+    if (typeof c === "string") continue;
+    if (c.t === "think") m += THINK_MINUTES;
+    if (c.t === "try") m += c.seconds / 60;
+    if (c.t === "scene" || c.t === "sort" || c.t === "predict" || c.t === "truefalse" || c.t === "flip") m += 0.5;
+  }
+  return m;
 }
 
 /** Days 7 and 14 close a week: a review, and the weekly chest. */

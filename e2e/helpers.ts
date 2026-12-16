@@ -20,7 +20,7 @@ export async function onboard(page: Page, opts: { reasons?: string; minutes?: 5 
   await page.getByLabel("Reason 1").fill(opts.reasons ?? "I want to sleep before midnight");
   await page.getByRole("radio", { name: "Health" }).click();
   await page.getByRole("button", { name: "See my plan" }).click();
-  if (opts.minutes) await page.getByRole("radiogroup", { name: "Time most days" }).getByRole("radio", { name: `${opts.minutes} min` }).click();
+  if (opts.minutes) await page.getByRole("radiogroup", { name: "Time most days" }).getByRole("radio", { name: { 5: "About 12 min", 10: "About 15 min", 20: "About 25 min" }[opts.minutes] }).click();
   await page.getByRole("button", { name: "This looks right" }).click();
   await page.getByRole("button", { name: "Continue" }).click(); // discreet
   await page.getByRole("button", { name: /I'll do it later|Continue/ }).click(); // install
@@ -65,7 +65,7 @@ export async function runIntro(page: Page, opts: { startDay1?: boolean } = {}) {
 }
 
 export async function playLessonCards(page: Page) {
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 20; i++) {
     const card = page.locator("[data-card]:not([hidden])");
     const guess = card.getByRole("radio");
     if ((await guess.count()) && !(await guess.first().isDisabled())) await guess.first().click();
@@ -77,6 +77,11 @@ export async function playLessonCards(page: Page) {
     if (await scene.count()) await scene.first().click();
     const sort = card.locator("[data-sort-group]").first();
     while (await sort.count()) await sort.click();
+    const think = card.getByRole("button", { name: "Save my answer" });
+    if (await think.count()) {
+      await card.locator("textarea").fill("Late at night in bed with my phone after a long day.");
+      await think.click();
+    }
     const skipTry = card.getByRole("button", { name: "Skip", exact: true });
     if (await skipTry.count()) await skipTry.click();
     const quick = page.getByRole("button", { name: "Quick question" });
