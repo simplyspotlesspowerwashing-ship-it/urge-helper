@@ -26,7 +26,7 @@ import type { Settings, Track } from "@/lib/types";
 const EVENT_LIST: { name: EventName; what: string }[] = [
   { name: "landing_view", what: "The landing page was opened" },
   { name: "intake_start", what: "Onboarding started" },
-  { name: "intake_done", what: "Onboarding finished, with pace and goal" },
+  { name: "intake_done", what: "Onboarding finished, with pace, goal, and the link you first came from (like \"tiktok\")" },
   { name: "installed", what: "The app was added to the home screen" },
   { name: "active_day", what: "Still using it on day 1, 2, 3, 7, 14, 30, 60, or 90" },
   { name: "session_done", what: "A session finished, with its number and your rating" },

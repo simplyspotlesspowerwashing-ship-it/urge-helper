@@ -24,7 +24,8 @@ import {
 import { confirmationMap } from "./counters";
 import { relevantModule, shouldSlowDown, urgeCluster } from "./adaptive";
 import { db, getMeta, getSettings, patchSettings, setMeta, updateMeta, requestPersistence } from "./db";
-import { ACTIVE_DAYS, dropRange, outcomeChange, plausibleTransport, track as trackEvent, type EventName, type EventProps } from "./events";
+import { readSource, umamiTransport } from "./analytics";
+import { ACTIVE_DAYS, dropRange, outcomeChange, track as trackEvent, type EventName, type EventProps } from "./events";
 import { activeVariant, type Flags } from "./experiments";
 import { generatePlan } from "./plan";
 import { chestReward, shieldDaysToSpend, type ChestReward } from "./rewards";
@@ -60,7 +61,7 @@ export async function track<N extends EventName>(name: N, props: EventProps[N]):
   const settings = await getSettings();
   if (settings.analytics !== true) return;
   const stored = (await getMeta("experiments")) ?? {};
-  await trackEvent(name, props, { optedIn: true, variant: activeVariant(await loadFlags(), stored), transport: plausibleTransport });
+  await trackEvent(name, props, { optedIn: true, variant: activeVariant(await loadFlags(), stored), transport: umamiTransport });
 }
 
 /* ---------------- Onboarding ---------------- */
@@ -92,7 +93,7 @@ export async function finishOnboarding(intake: Intake, opts: { dailyMinutes: 5 |
     });
   });
   await requestPersistence();
-  await track("intake_done", { track: plan.track, goal: intake.goal });
+  await track("intake_done", { track: plan.track, goal: intake.goal, source: readSource() });
 }
 
 /* ---------------- Check-ins ---------------- */

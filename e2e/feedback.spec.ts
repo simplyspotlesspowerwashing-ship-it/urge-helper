@@ -60,6 +60,29 @@ test("feedback (static build): the note goes to the inbox form, and only the not
   expect(Object.keys(body!).sort()).toEqual(["_captcha", "_subject", "_template", "email", "kind", "message", "page"]);
 });
 
+test("Day 7 question on Me: one tap and a note go to the inbox, then it's gone", async ({ page, request }) => {
+  test.skip(STATIC, "reads the note back from the server");
+  await page.clock.setFixedTime(new Date(2026, 11, 1, 10, 0));
+  await onboard(page);
+  await page.goto(u("/app/me"));
+  await expect(page.locator("[data-checkpoint]")).toHaveCount(0);
+  await page.clock.setFixedTime(new Date(2026, 11, 9, 10, 0));
+  await page.goto(u("/app/me"));
+  const card = page.locator('[data-checkpoint="7"]');
+  await expect(card).toBeVisible();
+  await card.getByRole("radio", { name: "Somewhat" }).click();
+  const note = `More short lessons ${Date.now()}`;
+  await card.getByLabel(/What would make it more helpful/).fill(note);
+  await expect(card.getByLabel(/Open to a 10-minute call/)).toHaveCount(0);
+  await card.getByRole("button", { name: "Send" }).click();
+  await expect(page.locator("[data-checkpoint-sent]")).toBeVisible();
+  const list = await request.get(u("/api/feedback?n=50"), { headers: { Authorization: "Bearer test-secret" } });
+  const items = ((await list.json()) as { feedback: { text: string; from?: string }[] }).feedback;
+  expect(items.find((f) => f.text.includes(note))).toMatchObject({ text: `Day 7 check: Somewhat\n\n${note}`, from: "/app/me" });
+  await page.reload();
+  await expect(page.locator("[data-checkpoint]")).toHaveCount(0);
+});
+
 test("feedback: linked from Settings and Help", async ({ page }) => {
   await onboard(page);
   await page.goto(u("/app/settings"));

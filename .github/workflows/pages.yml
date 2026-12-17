@@ -39,6 +39,8 @@ jobs:
         env:
           STATIC_EXPORT: "1"
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          # Page visit counts (src/lib/analytics.ts). Set under Settings › Secrets and variables › Actions › Variables.
+          NEXT_PUBLIC_UMAMI_ID: ${{ vars.UMAMI_WEBSITE_ID }}
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

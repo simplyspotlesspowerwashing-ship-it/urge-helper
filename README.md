@@ -64,7 +64,7 @@ All optional. Copy into `.env.local` or your host's settings.
 | `FEEDBACK_TO` | Optional. Beta feedback notes are also emailed here (needs Resend). Notes are always stored and can be read with `GET /api/feedback` and `Authorization: Bearer $CRON_SECRET` |
 | `APP_URL` | The site's address, for links in partner emails |
 | `PUSH_TICK_WINDOW_MS` | How far ahead each tick sends reminders (default 300000, 5 minutes). Match it to the cron interval |
-| `NEXT_PUBLIC_ANALYTICS_ENDPOINT`, `NEXT_PUBLIC_ANALYTICS_DOMAIN` | Cookieless page-level analytics (Plausible-compatible). Off when unset. Only the path and a fixed set of event names are sent |
+| `NEXT_PUBLIC_UMAMI_ID` | Umami website ID: cookieless visit counts, plus the opt-in usage counts (src/lib/analytics.ts). Off when unset. On GitHub Pages, set the repository variable `UMAMI_WEBSITE_ID` |
 
 Generate VAPID keys:
 

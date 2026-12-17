@@ -1,3 +1,4 @@
+import { Counting } from "@/components/counting";
 import { withBase } from "@/lib/base";
 import type { Metadata, Viewport } from "next";
 import { Inter, Nunito } from "next/font/google";
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to content
         </a>
         {children}
+        <Counting />
       </body>
     </html>
   );

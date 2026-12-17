@@ -1,6 +1,6 @@
 /**
  * Privacy policy and terms, for the GitHub Pages build (no server, no sign-in). Written from what
- * the code does (src/app/(app)/feedback, src/lib/events.ts, the partner ByHand view):
+ * the code does (src/app/app/(app)/feedback, src/lib/events.ts, src/lib/analytics.ts, the partner ByHand view):
  * change this file whenever a feature starts sending or keeping something new.
  */
 export const CONTACT = "urgehelper@gmail.com";
@@ -32,11 +32,12 @@ export const PRIVACY: { title: string; intro: string; sections: LegalSection[] }
     },
     {
       h: "When something leaves your device",
-      p: ["There are no accounts and no sign-in. Something leaves your device only when you choose one of these:"],
+      p: ["There are no accounts and no sign-in. Apart from visit counts, something leaves your device only when you choose it:"],
       list: [
         "Feedback: when you send a note from Send feedback, the note, the kind you picked, the page you sent it from and, only if you add it, your email address are sent to our inbox. Nothing else from the app goes with it.",
         "Accountability partner: the weekly update is a message you send yourself, through your own messaging or email app. It contains counts only (days you showed up, urges you got through, rough nights only if you turn that on). We don't send it and don't see it.",
-        "Usage counts (off until you turn it on in Settings): a fixed list of event names with grouped values, such as \"finished a session\". No ID, no text you wrote, no exact times.",
+        "Visit counts (automatic): which pages of the site are opened, with the browser, device type, country and linking site that come with any visit, and the label of the link you came from (such as ?utm_source=tiktok). Counted without cookies and without an ID that follows you. Nothing you write and nothing after the # in a link is sent. If your browser sends Do Not Track, nothing is counted.",
+        "Usage counts (only if you say yes, during setup or in Settings): a fixed list of event names with grouped values, such as \"finished a session\", and the label of the link you first came from. No ID, no text you wrote, no exact times. Settings › Data › See exactly what is counted lists them all.",
       ],
     },
     {
@@ -52,6 +53,7 @@ export const PRIVACY: { title: string; intro: string; sections: LegalSection[] }
       list: [
         "GitHub Pages: hosts the app. Like any web host, it handles your IP address and may keep short-lived server logs.",
         "FormSubmit: delivers feedback notes to our email inbox (Gmail). Their own privacy terms cover what they keep.",
+        "Umami (cloud.umami.is): counts visits and, if you said yes, usage counts. It doesn't use cookies; Umami states that it doesn't store IP addresses.",
       ],
     },
     {

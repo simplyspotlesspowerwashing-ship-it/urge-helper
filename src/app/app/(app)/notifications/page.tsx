@@ -7,6 +7,7 @@
  */
 import { useEffect, useState } from "react";
 import { BackLink, Button, ButtonLink, Card, PageTitle, Screen } from "@/components/ui";
+import { CalendarReminder } from "@/components/calendar-reminder";
 import { getInstallPrompt, isStandalone, onInstallPromptChange, useAppData } from "@/components/shell";
 import { useClientValue } from "@/lib/hooks";
 import { withBase } from "@/lib/base";
@@ -110,8 +111,13 @@ export default function NotificationsSetup() {
 
       {!server && (
         <Card className="mt-4" tint="dawn">
-          <p className="text-[0.9375rem]">Scheduled reminders aren&rsquo;t switched on yet. You can still allow notifications and run a test on this device.</p>
+          <p className="text-[0.9375rem]">Scheduled reminders aren&rsquo;t switched on yet. Until they are, a calendar reminder does the job. You can still allow notifications and run a test on this device.</p>
         </Card>
+      )}
+      {!server && (
+        <div className="mt-4">
+          <CalendarReminder defaultTime={raw.settings.eveningTime} />
+        </div>
       )}
 
       {homeNeeded || !homeDone ? (

@@ -15,6 +15,12 @@ test("every in-app link opens a real page", async ({ page }) => {
     const key = u.split("#")[0];
     if (seen.has(key)) continue;
     seen.add(key);
+    // Files (calendar reminders) download instead of opening: check that they're served.
+    if (/\.ics$/.test(key)) {
+      const f = await page.request.get(key);
+      if (!f.ok()) bad.push(`${f.status()} ${key}`);
+      continue;
+    }
     const r = await page.goto(key, { waitUntil: "networkidle" }).catch(() => null);
     if (!r || r.status() >= 400) { bad.push(`${r?.status()} ${key}`); continue; }
     const body = (await page.locator("body").innerText()).slice(0, 4000);

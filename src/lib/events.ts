@@ -19,7 +19,7 @@ export type EventName =
 export interface EventProps {
   landing_view: Record<string, never>;
   intake_start: Record<string, never>;
-  intake_done: { track: "light" | "standard" | "intensive"; goal: "quit" | "cutback" };
+  intake_done: { track: "light" | "standard" | "intensive"; goal: "quit" | "cutback"; source: string };
   installed: Record<string, never>;
   active_day: { day: 1 | 2 | 3 | 7 | 14 | 30 | 60 | 90 };
   session_done: { module: number; session: number; rating: "useful" | "somewhat" | "not" | "none" };
@@ -95,21 +95,3 @@ export async function track<N extends EventName>(
   }
 }
 
-/**
- * Default transport: a cookie-free analytics endpoint with custom events (Plausible-compatible).
- * Set NEXT_PUBLIC_ANALYTICS_ENDPOINT and NEXT_PUBLIC_ANALYTICS_DOMAIN to turn it on. The URL sent
- * is always the site root, so no page path or query ever leaves the device.
- */
-export const plausibleTransport: Transport = async ({ name, props }) => {
-  const endpoint = process.env.NEXT_PUBLIC_ANALYTICS_ENDPOINT;
-  const domain = process.env.NEXT_PUBLIC_ANALYTICS_DOMAIN;
-  if (!endpoint || !domain) return;
-  await fetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain" },
-    body: JSON.stringify({ name, url: `https://${domain}/`, domain, props }),
-    keepalive: true,
-    credentials: "omit",
-    referrerPolicy: "no-referrer",
-  });
-};

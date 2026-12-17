@@ -1,4 +1,5 @@
 "use client";
+import { Checkpoint } from "@/components/checkpoint";
 import { applyTesterParam } from "@/lib/tester-url";
 /** Me: the dashboard (clean days, today, this week, your reason), then everything else. */
 import Link from "next/link";
@@ -34,6 +35,7 @@ export default function Me() {
 
   return (
     <Screen className="pt-4 pb-40">
+      <Checkpoint />
       <Dashboard />
       <h2 className="mt-8 text-[0.8125rem] font-bold text-muted">More</h2>
       <Card className="mt-2 overflow-hidden border-2 border-line p-0!">

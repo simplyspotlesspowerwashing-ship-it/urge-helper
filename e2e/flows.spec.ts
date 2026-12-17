@@ -221,6 +221,16 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   // No accounts: Day 1 says progress is kept on this phone, and offers no sign-up.
   await expect(page.locator("[data-end-saved]")).toContainText("Your progress is saved on this phone");
   await expect(page.locator("[data-end-account]")).toHaveCount(0);
+  // A daily calendar reminder that opens the check-in, at the evening time (9:30 PM by default).
+  const reminder = page.locator("[data-calendar-reminder]");
+  await expect(reminder.getByLabel("Every day at")).toHaveValue("21:30");
+  await expect(reminder.locator("[data-calendar-ics]")).toHaveAttribute("href", /\/reminders\/checkin-2130\.ics$/);
+  await reminder.getByLabel("Every day at").selectOption("07:00");
+  await expect(reminder.locator("[data-calendar-ics]")).toHaveAttribute("href", /\/reminders\/checkin-0700\.ics$/);
+  await expect(reminder.locator("[data-calendar-google]")).toHaveAttribute("href", /calendar\.google\.com.*recur=RRULE%3AFREQ%3DDAILY/);
+  const ics = await page.request.get(u("/reminders/checkin-0700.ics"));
+  expect(ics.ok()).toBe(true);
+  expect(await ics.text()).toContain("DTSTART:20261201T070000");
   await expect(page.getByRole("link", { name: "Continue", exact: true })).toBeVisible();
   // One session a day: the next one waits for tomorrow.
   await page.goto(u("/app/session"));

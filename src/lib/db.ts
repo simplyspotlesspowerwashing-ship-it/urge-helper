@@ -119,6 +119,8 @@ export interface MetaShape {
   /** The signed commitment (SPEC.md "Commitment"), and past ones. */
   commitment: import("./commitment").Commitment | null;
   pastCommitments: import("./commitment").Commitment[];
+  /** The Day 7 and Day 30 "Is this helping?" question on Me: answered (sent) or dismissed. */
+  checkpoints: Partial<Record<"7" | "30", { at: string; answer: "yes" | "somewhat" | "notyet" | null }>>;
   /** Journal entries, newest last. */
   journal: { id: string; at: string; day: DayKey; text: string; mood?: number }[];
 }

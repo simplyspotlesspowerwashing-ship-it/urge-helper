@@ -19,6 +19,7 @@ import { LessonCardView, LightIcon, LightPop } from "@/components/lesson-cards";
 import { PpcsForm } from "@/components/ppcs";
 import { PracticeBlock } from "@/components/practice-block";
 import { KeepLearning } from "@/components/keep-learning";
+import { CalendarReminder } from "@/components/calendar-reminder";
 import { useAppData } from "@/components/shell";
 import { awardLight, completeUnit, markHalfDone, openChest, saveScore, saveWeeklyAnswers, setMissionDone, skipMissionFollowUp } from "@/lib/actions";
 import { DAILY_LEVELS, unitTitle } from "@/lib/calendar";
@@ -833,7 +834,7 @@ function ApplyScreen({ unit }: { unit: Unit }) {
 }
 
 function EndScreen({ moduleDone, unit, gained, preview, onAgain }: { moduleDone: ModuleNumber | null; unit: Unit; gained: number; preview: boolean; onAgain: () => void }) {
-  const { d } = useAppData();
+  const { d, raw } = useAppData();
   const day = unit.kind === "session" && unit.module && hasProgram(unit.module) ? programDay(unit.module, unit.sessions?.[0] ?? 1) : undefined;
   if (preview) {
     return (
@@ -1059,6 +1060,11 @@ function ProgramEnd({ day, unit, gained, moduleDone, onAgain }: { day: ProgramDa
       {dayNumber(day) === 1 && day.n > 0 && !accountsAvailable() && (
         <p data-end-saved className="mt-6 text-[0.9375rem] text-muted">Your progress is saved on this phone as you go. Close the app any time and pick up where you left off.</p>
       )}
+      {dayNumber(day) === 1 && day.n > 0 && (
+        <div className="mt-4">
+          <CalendarReminder defaultTime={raw.settings.eveningTime} />
+        </div>
+      )}
       {dayNumber(day) === 1 && day.n > 0 && accountsAvailable() && !account && (
         <div data-end-account className="mt-6">
         <Card tint="mist" className="text-left">
@@ -1126,7 +1132,7 @@ function ProgramEnd({ day, unit, gained, moduleDone, onAgain }: { day: ProgramDa
 
 /** The weekly chest: tap, it shakes, it opens. Light (a variable amount), a streak shield if there's room, and a pattern from your check-ins when there is one. */
 function Chest({ unitId, week }: { unitId: string; week: number }) {
-  const { d } = useAppData();
+  const { d, raw } = useAppData();
   const [stage, setStage] = useState<"closed" | "opening" | "open">("closed");
   const [reward, setReward] = useState<ChestReward | null>(null);
   const insight = useMemo(() => findInsight(d.mornings, d.evenings), [d.mornings, d.evenings]);

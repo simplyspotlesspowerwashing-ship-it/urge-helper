@@ -114,4 +114,4 @@ To also get each note by email, set `FEEDBACK_TO` to your address (needs Resend 
 | `FEEDBACK_TO` | Optional: email each feedback note to this address |
 | `GOOGLE_CLIENT_ID` | Google sign-in |
 | `PUSH_TICK_WINDOW_MS` | Optional: match it to the scheduler interval if it isn't 5 minutes |
-| `NEXT_PUBLIC_ANALYTICS_ENDPOINT`, `NEXT_PUBLIC_ANALYTICS_DOMAIN` | Optional cookieless analytics |
+| `NEXT_PUBLIC_UMAMI_ID` | Optional cookieless visit and usage counts (Umami) |
