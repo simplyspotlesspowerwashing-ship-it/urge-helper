@@ -213,16 +213,19 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   await expect(page.getByText("Day 1 done.")).toBeVisible();
   await expect(page.getByLabel("16 light")).toBeVisible();
   await expect(page.getByText("Tomorrow · Day 2")).toBeVisible();
+  // The next day waits, so the end screen offers Explore for anyone who wants more today.
+  await expect(page.locator("[data-end-explore]")).toContainText("Keep going in Explore");
   // Today's mission is repeated on the end screen.
   await expect(page.locator("[data-end-mission]")).toContainText("Get tonight's plan ready");
   await expect(page.getByRole("button", { name: "Open your weekly chest" })).toHaveCount(0);
   // One session a day: the next one waits for tomorrow.
   await page.goto(u("/session"));
   await expect(page.getByText("Done for today.")).toBeVisible();
-  // Someone ready to learn more gets somewhere to go: reads for the unit, practice, Explore.
+  // Someone ready to learn more is sent on to Explore: the next step on its path, and reads for the unit.
   await expect(page.locator("[data-keep-learning]")).toBeVisible();
-  await expect(page.locator("[data-keep-learning] a[href^='/explore/read?id=']")).toHaveCount(2);
-  await expect(page.getByRole("link", { name: /Open Explore/ })).toBeVisible();
+  await expect(page.locator("[data-keep-next]")).toHaveAttribute("data-keep-next", "read:wanting-vs-liking");
+  await expect(page.locator("[data-keep-learning] [data-unit-read]")).toHaveCount(2);
+  await expect(page.getByRole("link", { name: "Keep going in Explore" })).toBeVisible();
   // The mission sits on the Me tab until ticked off; doing it earns light once.
   await page.goto(u("/me"));
   await expect(page.getByText("Get tonight's plan ready")).toBeVisible();

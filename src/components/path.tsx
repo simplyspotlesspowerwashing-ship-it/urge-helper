@@ -10,11 +10,11 @@ import type { CSSProperties, ReactNode } from "react";
 export type NodeState = "done" | "current" | "open" | "locked";
 
 import { UNIT_COLORS, edgeOf } from "@/lib/unit-colors";
-import { ArrowsClockwise, Barbell, BookOpen, Check, Compass, LockSimple, Moon, Sun, Target, TreasureChest, Trophy } from "@phosphor-icons/react/dist/ssr";
+import { Article, ArrowsClockwise, Barbell, BookOpen, Check, Compass, FileText, Headphones, Lightning, LockSimple, Moon, Play, Sun, Target, TreasureChest, Trophy } from "@phosphor-icons/react/dist/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 export { UNIT_COLORS, edgeOf };
 
-export type NodeIconName = "lesson" | "practice" | "review" | "apply" | "trophy" | "plan" | "sun" | "moon" | "check" | "lock" | "chest";
+export type NodeIconName = "lesson" | "practice" | "review" | "apply" | "trophy" | "plan" | "sun" | "moon" | "check" | "lock" | "chest" | "read" | "video" | "podcast" | "study" | "skill";
 
 const NODE_ICONS: Record<NodeIconName, PhosphorIcon> = {
   lesson: BookOpen,
@@ -28,6 +28,11 @@ const NODE_ICONS: Record<NodeIconName, PhosphorIcon> = {
   check: Check,
   lock: LockSimple,
   chest: TreasureChest,
+  read: Article,
+  video: Play,
+  podcast: Headphones,
+  study: FileText,
+  skill: Lightning,
 };
 
 export function NodeGlyph({ name, size = 34, color = "currentColor" }: { name: NodeIconName; size?: number; color?: string }) {

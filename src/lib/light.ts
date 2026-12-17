@@ -19,6 +19,8 @@ export const EARN = {
   stay: { light: 15, cap: 1, label: "Stayed with it" },
   /** The "I just slipped" reset finished: honesty earns the same as a clean night. */
   slipReset: { light: 10, cap: 1, label: "Came back after a slip" },
+  /** An Explore lesson finished. Capped so going further is never about the points. */
+  explore: { light: 5, cap: 3, label: "Finished an Explore lesson" },
 } as const;
 
 export type EarnKind = keyof typeof EARN;

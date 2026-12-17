@@ -6,6 +6,7 @@ import { READS, readById, TOPICS } from "@content/explore";
 import { BackLink, ButtonLink, Card, Empty, Screen } from "@/components/ui";
 import { useQueryParam } from "@/lib/hooks";
 import { markRead } from "@/lib/explore";
+import { UpNext } from "@/components/explore-item";
 
 export default function ExploreRead() {
   const id = useQueryParam("id") ?? "";
@@ -73,9 +74,10 @@ export default function ExploreRead() {
           </ul>
         </section>
       </article>
+      <UpNext after={`read:${r.id}`} />
       <section aria-labelledby="more" className="mt-10">
         <h2 id="more" className="text-[1.25rem]">
-          Read next
+          More reads
         </h2>
         <ul className="mt-3 space-y-3">
           {more.map((m) => (

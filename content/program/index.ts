@@ -114,8 +114,13 @@ export const THINK_MINUTES = 1.5;
  * asks for a choice, and about five minutes for the question, exercise, mission and reflection.
  */
 export function dayMinutes(day: ProgramDay): number {
-  let m = 5;
-  for (const c of day.cards) {
+  return 5 + cardsMinutes(day.cards);
+}
+
+/** Reading at about 200 words a minute, plus time to think, try and choose. */
+export function cardsMinutes(cards: ProgramDay["cards"]): number {
+  let m = 0;
+  for (const c of cards) {
     m += cardText(c).split(/\s+/).length / 200;
     if (typeof c === "string") continue;
     if (c.t === "think") m += THINK_MINUTES;

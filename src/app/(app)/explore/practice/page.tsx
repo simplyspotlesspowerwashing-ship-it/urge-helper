@@ -12,6 +12,8 @@ import { logPractice } from "@/lib/actions";
 import { matchPlan } from "@/lib/derive";
 import { feedback } from "@/lib/feel";
 import { useQueryParam } from "@/lib/hooks";
+import { markDone } from "@/lib/explore";
+import { UpNext } from "@/components/explore-item";
 import { skill } from "@/lib/skills";
 
 export default function ExplorePractice() {
@@ -52,6 +54,7 @@ export default function ExplorePractice() {
             plan={matchPlan(raw.plans, now)}
             onDone={async () => {
               await logPractice(c.id);
+              markDone(`practice:${c.id}`);
               feedback("done");
               setStage("done");
             }}
@@ -96,6 +99,8 @@ export default function ExplorePractice() {
       <Button full className="mt-6" onClick={() => setStage("running")}>
         {stage === "done" ? "Practice again" : "Start practice"}
       </Button>
+
+      {stage === "done" && <UpNext after={`practice:${c.id}`} />}
 
       {related.length > 0 && (
         <section aria-labelledby="related" className="mt-10">

@@ -3,75 +3,136 @@ import { onboard } from "./helpers";
 
 const SHOTS = process.env.SHOTS;
 
-test("Explore: a tab of its own with practice, reads in any order, and outside links", async ({ page }) => {
+test("Explore: one winding path of everything, with chips to show one kind at a time", async ({ page }) => {
   await onboard(page);
   const nav = page.getByRole("navigation", { name: "Main" });
   await expect(nav.getByRole("link")).toHaveText(["Learn", "Explore", "Me"]);
   await nav.getByRole("link", { name: "Explore" }).click();
   await expect(page).toHaveURL(/\/explore$/);
   await expect(page.getByRole("heading", { name: "Explore", level: 1 })).toBeVisible();
-  // Categories only, closed: nothing listed until one is opened.
-  await expect(page.locator("[data-explore-cat]")).toHaveCount(8);
-  await expect(page.locator("[data-explore-practice], [data-explore-reads], [data-explore-media]")).toHaveCount(0);
+
+  // The path: six stretches, every item open, the first one marked as the place to start.
+  await expect(page.locator("[data-stretch]")).toHaveCount(6);
+  const items = page.locator("[data-path-item]");
+  const total = await items.count();
+  expect(total).toBeGreaterThan(50);
+  await expect(page.locator("[data-explore-progress]")).toContainText(`0 of ${total} done`);
+  await expect(page.locator('[data-path-item][data-state="current"]')).toHaveCount(1);
+  await expect(items.first()).toHaveAttribute("data-state", "current");
+  await expect(page.locator('[data-path-item][data-state="done"]')).toHaveCount(0);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/explore.png`, fullPage: true });
 
-  // Coping skills: open shows all 9; one category open at a time.
-  const skills = page.getByRole("button", { name: /Coping skills/ });
-  await skills.click();
-  await expect(skills).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator("[data-explore-practice] li")).toHaveCount(8);
-  await expect(page.locator("[data-explore-practice]")).not.toContainText(/surf/i);
+  // Chips: one kind at a time, each with its own icon and count.
+  await expect(page.locator("[data-explore-chip]")).toHaveCount(7);
+  await page.locator('[data-explore-chip="practice"]').click();
+  await expect(page.locator('[data-explore-chip="practice"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-explore-path]")).toHaveCount(0);
+  await expect(page.locator('[data-explore-list="practice"] li')).toHaveCount(8);
+  await expect(page.locator('[data-explore-list="practice"]')).not.toContainText(/surf/i);
+  await page.locator('[data-explore-chip="lesson"]').click();
+  expect(await page.locator('[data-explore-list="lesson"] li').count()).toBeGreaterThanOrEqual(4);
+  await page.locator('[data-explore-chip="study"]').click();
+  expect(await page.locator('[data-explore-list="study"] li').count()).toBeGreaterThanOrEqual(10);
 
-  // A reads topic: opening it closes the skills and lists only that topic.
-  await page.getByRole("button", { name: /Myths, checked/ }).click();
-  await expect(skills).toHaveAttribute("aria-expanded", "false");
-  await expect(page.locator("[data-explore-practice]")).toHaveCount(0);
-  const myths = await page.locator("[data-explore-reads] li").count();
-  expect(myths).toBeGreaterThan(4);
-  // Closing it again.
-  await page.getByRole("button", { name: /Myths, checked/ }).click();
-  await expect(page.locator("[data-explore-reads]")).toHaveCount(0);
+  // Talks, podcasts and studies: the details sheet links out in a new tab.
+  await page.locator('[data-explore-list="study"] [data-item]').first().click();
+  const out = page.locator("[data-item-sheet] [data-item-action]");
+  await expect(out).toHaveAttribute("target", "_blank");
+  await expect(out).toHaveAttribute("rel", /noopener/);
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.locator('[data-explore-chip="video"]').click();
+  await page.locator('[data-explore-list="video"] [data-item]').first().click();
+  await expect(page.locator("[data-item-sheet]")).toContainText("Video");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/explore-sheet.png` });
+  await page.getByRole("button", { name: "Close" }).click();
 
-  // Media: each kind is its own category; all open in a new tab.
-  const media = page.locator("[data-explore-media] a");
-  await page.getByRole("button", { name: /Talks and videos/ }).click();
-  expect(await media.count()).toBeGreaterThan(8);
-  await page.getByRole("button", { name: /Podcasts/ }).click();
-  expect(await media.count()).toBeGreaterThan(3);
-  await page.getByRole("button", { name: /The studies/ }).click();
-  expect(await media.count()).toBeGreaterThanOrEqual(10);
-  await expect(page.getByText("Worth knowing:").first()).toBeVisible();
-  for (const a of await media.all()) {
-    await expect(a).toHaveAttribute("target", "_blank");
-    await expect(a).toHaveAttribute("rel", /noopener/);
-  }
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/explore-studies.png`, fullPage: true });
-
-  await page.getByRole("button", { name: /Your brain/ }).click();
-  // A read: article, short version, sources; marked as read when you come back.
-  await page.getByRole("link", { name: /Dopamine is about wanting, not liking/ }).click();
+  // Back to the path; the first node opens its read.
+  await page.locator('[data-explore-chip="path"]').click();
+  await items.first().getByRole("button").click();
+  await page.locator("[data-item-sheet] [data-item-action]").click();
   await expect(page.getByRole("heading", { name: "Dopamine is about wanting, not liking", level: 1 })).toBeVisible();
   await expect(page.locator("[data-read-takeaway]")).toBeVisible();
   await expect(page.getByRole("link", { name: /Berridge & Robinson \(2016\)/ })).toHaveAttribute("href", "https://doi.org/10.1037/amp0000059");
+  // The read points on to the next step of the path.
+  await expect(page.locator("[data-up-next]")).toHaveAttribute("data-up-next", /^video:/);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/read.png`, fullPage: true });
 
-  // Its skill: explainer first, then the exercise; logging works and the tab stays Explore.
+  // Its skill: explainer first, then the exercise; the tab stays Explore.
   await page.getByRole("link", { name: "Practice the 10-minute delay" }).click();
   await expect(page).toHaveURL(/\/explore\/practice\?id=delay/);
   await expect(page.getByRole("heading", { name: "Why it works" })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Explore" })).toHaveAttribute("aria-current", "page");
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/practice.png`, fullPage: true });
   await page.getByRole("button", { name: "Start practice" }).click();
   await expect(page.getByText("Practice · Delay")).toBeVisible();
   await page.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("button", { name: "Start practice" })).toBeVisible();
 
+  // Back on the path: the read is done and the next item is now the place to start.
   await page.getByRole("link", { name: "Explore", exact: true }).first().click();
-  // The tab keeps its state, so the category may still be open.
-  const brain = page.getByRole("button", { name: /Your brain/ });
-  if ((await brain.getAttribute("aria-expanded")) !== "true") await brain.click();
-  await expect(page.locator("[data-explore-reads] li").filter({ hasText: "Dopamine is about wanting" })).toContainText("Read");
+  await expect(items.first()).toHaveAttribute("data-state", "done");
+  await expect(items.nth(1)).toHaveAttribute("data-state", "current");
+  await expect(page.locator("[data-explore-progress]")).toContainText(`1 of ${total} done`);
 });
+
+test("Explore: a lesson saves your place and your answers, then points to what's next", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/explore/lesson?id=sleep");
+  await expect(page.getByRole("heading", { name: /Sleep/, level: 1 })).toBeVisible();
+  await expect(page.getByText(/About \d+ minutes · your place saves as you go/)).toBeVisible();
+  // Two cards in, then leave and come back: it opens where you were.
+  const card = page.locator("[data-card]:not([hidden])");
+  for (let k = 0; k < 2; k++) {
+    await playOne(page);
+    await page.getByRole("button", { name: "Next" }).click();
+  }
+  const at = await card.getAttribute("data-card");
+  await page.goto("/explore");
+  await page.goto("/explore/lesson?id=sleep");
+  await expect(card).toHaveAttribute("data-card", at!);
+  // Finish it.
+  for (let k = 0; k < 20; k++) {
+    await playOne(page);
+    const finish = page.getByRole("button", { name: "Finish" });
+    if (await finish.isVisible()) {
+      await finish.click();
+      break;
+    }
+    await page.getByRole("button", { name: "Next" }).click();
+  }
+  await expect(page.locator("[data-explore-lesson-done]")).toBeVisible();
+  await expect(page.locator("[data-gained]")).toContainText("+5 light");
+  await expect(page.locator("[data-up-next]")).toHaveAttribute("data-up-next", "lesson:boredom");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/explore-lesson-done.png`, fullPage: true });
+  // The written answer is kept, by the card's id.
+  await page.goto("/explore/lesson?id=sleep");
+  await expect(page.getByText("You've done this one before.")).toBeVisible();
+  await page.goto("/explore");
+  await page.locator('[data-explore-chip="lesson"]').click();
+  await expect(page.locator('[data-item="lesson:sleep"]').getByLabel("Done")).toBeVisible();
+});
+
+/** Answers whatever the visible card needs before Next opens. */
+async function playOne(page: import("@playwright/test").Page) {
+  const card = page.locator("[data-card]:not([hidden])");
+  const next = page.getByRole("button", { name: /^(Next|Finish)$/ });
+  if (await next.isEnabled()) return;
+  const box = card.locator("textarea");
+  if (await box.count()) {
+    await box.fill("Late at night in bed with my phone after a long day.");
+    await card.getByRole("button", { name: "Save my answer" }).click();
+    return;
+  }
+  const skip = card.getByRole("button", { name: "Skip" });
+  if (await skip.count()) return skip.click();
+  const groups = card.locator("[data-sort-group]");
+  if (await groups.count()) {
+    while (!(await next.isEnabled())) await groups.first().click();
+    return;
+  }
+  const choices = card.locator("button, [role=radio]");
+  await choices.first().click();
+  if (!(await next.isEnabled())) await choices.nth(1).click();
+}
 
 test("Explore: practice from a skill page logs it; Me no longer lists practice tools", async ({ page }) => {
   await onboard(page);
@@ -94,4 +155,6 @@ test("Explore: unknown read and skill ids show a way back", async ({ page }) => 
   await expect(page.getByText("That read isn't here")).toBeVisible();
   await page.goto("/explore/practice?id=nope");
   await expect(page.getByText("That skill isn't here")).toBeVisible();
+  await page.goto("/explore/lesson?id=nope");
+  await expect(page.getByText("That lesson isn't here")).toBeVisible();
 });

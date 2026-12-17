@@ -1,190 +1,157 @@
 "use client";
 /**
- * Explore: an open library beside the plan. Practice coping skills, short reads on the brain and
- * common myths, and talks and podcasts. Nothing here is required or counted toward the plan.
+ * Explore: an open path beside the plan. Lessons, reads, talks, podcasts, studies and practice,
+ * in an order that builds, with nothing locked. The chips at the top switch between the whole
+ * path and one kind at a time. Nothing here is required or counted toward the plan.
  */
 import Link from "next/link";
-import { useState } from "react";
-import { Headphones, FileText, YoutubeLogo, ArrowUpRight, CheckCircle, CaretDown, Brain, MagnifyingGlass, ArrowsClockwise, Leaf, Lightning } from "@phosphor-icons/react/dist/ssr";
-import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
-import { COPING, MEDIA, READS, TOPICS, type Media, type TopicId } from "@content/explore";
+import { useEffect, useRef, useState } from "react";
+import { PATH, STRETCHES, pathItem, type ItemKind, type PathItem } from "@content/explore-path";
 import { Card, PageTitle, Screen } from "@/components/ui";
-import { skill } from "@/lib/skills";
-import { useReadIds } from "@/lib/explore";
+import { PathNode, UNIT_COLORS, NodeGlyph } from "@/components/path";
+import { ItemRow, ItemSheet, KIND } from "@/components/explore-item";
+import { useDoneIds, itemTitle } from "@/lib/explore";
+import { useQueryParam } from "@/lib/hooks";
 
+type View = "path" | ItemKind;
+const VIEWS: View[] = ["path", "lesson", "read", "video", "podcast", "study", "practice"];
 
-const MEDIA_ICON: Record<Media["kind"], PhosphorIcon> = { video: YoutubeLogo, podcast: Headphones, study: FileText };
-const MEDIA_LABEL: Record<Media["kind"], string> = { video: "Video", podcast: "Podcast", study: "Free full text" };
-
-const minutesOf = (kind: Media["kind"]) => MEDIA.filter((m) => m.kind === kind).reduce((n, m) => n + (m.minutes ?? 0), 0);
-const hours = (min: number) => (min >= 90 ? `${Math.floor(min / 60)}+ hours` : `${min} min`);
-
-type CatId = "skills" | TopicId | Media["kind"];
-interface Cat {
-  id: CatId;
-  title: string;
-  sub: string;
-  count: string;
-  icon: PhosphorIcon;
-  tint: string;
-}
-
-const READ_ICON: Record<TopicId, PhosphorIcon> = { brain: Brain, myths: MagnifyingGlass, habits: ArrowsClockwise, mind: Leaf };
-
-const GROUPS: { title: string; cats: Cat[] }[] = [
-  {
-    title: "Practice",
-    cats: [{ id: "skills", title: "Coping skills", sub: "The skills the Urge button uses. Practice while calm.", count: `${COPING.length} skills`, icon: Lightning, tint: "#1F8A7A" }],
-  },
-  {
-    title: "Learn how it works",
-    cats: TOPICS.map((t) => {
-      const n = READS.filter((r) => r.topic === t.id).length;
-      return { id: t.id, title: t.label, sub: t.blurb, count: `${n} ${n === 1 ? "read" : "reads"}`, icon: READ_ICON[t.id], tint: "#5B5FA8" };
-    }),
-  },
-  {
-    title: "Watch, listen, go deeper",
-    cats: [
-      { id: "video", title: "Talks and videos", sub: "From the researchers themselves.", count: `${MEDIA.filter((m) => m.kind === "video").length} · ${hours(minutesOf("video"))}`, icon: YoutubeLogo, tint: "#C8513F" },
-      { id: "podcast", title: "Podcasts", sub: "Longer conversations to listen to.", count: `${MEDIA.filter((m) => m.kind === "podcast").length} · ${hours(minutesOf("podcast"))}`, icon: Headphones, tint: "#C98A1E" },
-      { id: "study", title: "The studies", sub: "Free full text of the research.", count: `${MEDIA.filter((m) => m.kind === "study").length} free`, icon: FileText, tint: "#4A6E8F" },
-    ],
-  },
-];
+/** Sideways offsets for the winding path, in px. */
+const WIND = [0, 56, 84, 56, 0, -56, -84, -56];
 
 export default function Explore() {
-  const [open, setOpen] = useState<CatId | null>(null);
-  const read = useReadIds();
+  const done = useDoneIds();
+  const [view, setView] = useState<View>("path");
+  const asked = useQueryParam("item");
+  const [open, setOpen] = useState<string | null>(null);
+  const [openedAsked, setOpenedAsked] = useState<string | null>(null);
+  // A link from elsewhere (the end of a lesson) can open one item's details straight away.
+  if (asked && asked !== openedAsked && pathItem(asked)) {
+    setOpenedAsked(asked);
+    setOpen(asked);
+  }
+  const next = PATH.find((x) => !done.has(x.id)) ?? null;
+  const count = PATH.filter((x) => done.has(x.id)).length;
+  const sheetItem = open ? (pathItem(open) ?? null) : null;
 
   return (
     <Screen className="pt-6 pb-40">
-      <PageTitle sub="Go further whenever you like. None of this is part of your plan, and none of it is required.">Explore</PageTitle>
+      <PageTitle sub="Go at your own pace. Follow the path in order, or pick one kind of thing. Nothing here is required.">Explore</PageTitle>
 
-      {GROUPS.map((g) => (
-        <section key={g.title} aria-label={g.title} className="mt-8">
-          <h2 className="mb-3 text-[0.8125rem] font-bold text-muted">{g.title}</h2>
-          <ul className="space-y-3">
-            {g.cats.map((c) => {
-              const isOpen = open === c.id;
-              const I = c.icon;
-              return (
-                <li key={c.id} className="overflow-hidden rounded-[var(--radius-card)] border-2 border-line bg-surface" data-explore-cat={c.id}>
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-controls={`cat-${c.id}`}
-                    onClick={() => setOpen(isOpen ? null : c.id)}
-                    className="flex min-h-20 w-full items-center gap-3 px-4 py-3 text-left"
-                  >
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl" style={{ background: c.tint }}>
-                      <I size={26} weight="fill" color="#fff" aria-hidden />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="font-display block text-[1.125rem] leading-tight">{c.title}</span>
-                      <span className="block text-[0.875rem] leading-snug text-muted">{c.sub}</span>
-                    </span>
-                    <span className="shrink-0 text-right text-[0.8125rem] font-semibold text-muted">{c.count}</span>
-                    <CaretDown size={20} weight="bold" className={`shrink-0 text-muted transition-transform ${isOpen ? "rotate-180" : ""}`} aria-hidden />
-                  </button>
-                  {isOpen && (
-                    <div id={`cat-${c.id}`} className="border-t-2 border-line bg-surface-2/40 p-3">
-                      <CatItems id={c.id} read={read} />
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
+      <div className="mt-4 flex items-center gap-3" data-explore-progress>
+        <div className="h-3 flex-1 overflow-hidden rounded-full bg-line" aria-hidden>
+          <div className="h-full rounded-full bg-tide transition-all" style={{ width: `${(count / PATH.length) * 100}%` }} />
+        </div>
+        <span className="text-[0.875rem] font-semibold text-muted">
+          {count} of {PATH.length} done
+        </span>
+      </div>
+
+      <div className="-mx-5 mt-5 overflow-x-auto px-5 pb-2 [scrollbar-width:none]" data-explore-chips>
+        <div className="flex w-max gap-2" role="group" aria-label="Show">
+          {VIEWS.map((v) => {
+            const on = view === v;
+            const color = v === "path" ? "var(--c-tide)" : KIND[v].color;
+            const n = v === "path" ? PATH.length : PATH.filter((x) => x.kind === v).length;
+            return (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setView(v)}
+                className="flex min-h-11 items-center gap-1.5 rounded-full border-2 px-4 font-semibold whitespace-nowrap"
+                style={on ? { background: color, borderColor: color, color: "#fff" } : { borderColor: "var(--c-line)", background: "var(--c-surface)" }}
+                data-explore-chip={v}
+              >
+                <NodeGlyph name={v === "path" ? "plan" : KIND[v].icon} size={18} color={on ? "#fff" : color} />
+                {v === "path" ? "Path" : KIND[v].plural}
+                <span className={on ? "opacity-80" : "text-muted"}>{n}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {view === "path" ? (
+        <WindingPath done={done} next={next} onOpen={setOpen} />
+      ) : (
+        <ul className="mt-5 space-y-2" data-explore-list={view}>
+          {PATH.filter((x) => x.kind === view).map((x) => (
+            <li key={x.id}>
+              <ItemRow item={x} done={done.has(x.id)} onOpen={() => setOpen(x.id)} />
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {view === "practice" && (
+        <Link href="/tools" className="mt-3 inline-flex min-h-12 items-center px-1 font-semibold text-tide-ink">
+          Your skills: stats, favorites, hidden
+        </Link>
+      )}
 
       <Card tint="mist" className="mt-10" as="div">
         <p className="text-[0.9375rem]">
-          Every read is based on published research and lists its sources, with links, at the end. Talks, podcasts and studies open on other sites; each was checked, with a note where it says more than the evidence does. This is general information, not medical advice.
+          Every lesson and read is based on published research and lists its sources. Talks, podcasts and studies open on other sites; each was checked, with a note where it says more than the evidence does. This is general information, not medical advice.
         </p>
       </Card>
+
+      <ItemSheet item={sheetItem} done={!!sheetItem && done.has(sheetItem.id)} onClose={() => setOpen(null)} />
     </Screen>
   );
 }
 
-function CatItems({ id, read }: { id: CatId; read: string[] }) {
-  if (id === "skills")
-    return (
-      <>
-        <ul className="grid grid-cols-2 gap-2" data-explore-practice>
-          {COPING.map((c) => {
-            const s = skill(c.id);
-            return (
-              <li key={c.id}>
-                <Link href={`/explore/practice?id=${c.id}`} className="pressable flex h-full min-h-20 flex-col justify-between rounded-2xl bg-surface p-3 [--edge:var(--c-line)]">
-                  <span className="font-display text-[1rem] leading-tight">{s.name}</span>
-                  <span className="mt-1 text-[0.8125rem] text-muted">{s.length}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-        <Link href="/tools" className="mt-2 inline-flex min-h-12 items-center px-1 font-semibold text-tide-ink">
-          Your skills: stats, favorites, hidden
-        </Link>
-      </>
-    );
-  if (id === "video" || id === "podcast" || id === "study")
-    return (
-      <ul className="space-y-2" data-explore-media>
-        {MEDIA.filter((m) => m.kind === id).map((m) => {
-          const I = MEDIA_ICON[m.kind];
-          return (
-            <li key={m.href}>
-              <a href={m.href} target="_blank" rel="noopener noreferrer" className="flex gap-3 rounded-2xl bg-surface p-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-2">
-                  <I size={24} weight="fill" color="var(--c-muted)" aria-hidden />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="text-[0.8125rem] font-semibold text-muted">
-                    {MEDIA_LABEL[m.kind]}
-                    {m.minutes ? ` · ${m.minutes} min` : ""}
-                  </span>
-                  <span className="font-display block text-[1.0625rem] leading-snug">{m.title}</span>
-                  <span className="block text-[0.875rem] text-muted">{m.who}</span>
-                  <span className="mt-1 block text-[0.9375rem]">{m.why}</span>
-                  {m.note && (
-                    <span className="mt-2 block border-l-4 border-line pl-2 text-[0.8125rem] text-muted">
-                      <span className="font-semibold">Worth knowing: </span>
-                      {m.note}
-                    </span>
-                  )}
-                </span>
-                <ArrowUpRight size={20} className="mt-1 shrink-0 text-muted" aria-hidden />
-                <span className="sr-only">(opens in a new tab)</span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    );
+function WindingPath({ done, next, onOpen }: { done: Set<string>; next: PathItem | null; onOpen: (id: string) => void }) {
+  const nextRef = useRef<HTMLLIElement>(null);
+  const nextId = next?.id;
+  // Land on the next step, not the top of a long path.
+  useEffect(() => {
+    if (nextId && done.size > 0) nextRef.current?.scrollIntoView({ block: "center" });
+    // Only when the path first shows, not every time something is marked done.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  let k = 0;
   return (
-    <ul className="space-y-2" data-explore-reads>
-      {READS.filter((r) => r.topic === id).map((r) => {
-        const done = read.includes(r.id);
+    <div className="mt-6 space-y-10" data-explore-path>
+      {STRETCHES.map((s, si) => {
+        const color = UNIT_COLORS[si % UNIT_COLORS.length];
+        const n = s.items.filter((x) => done.has(x.id)).length;
         return (
-          <li key={r.id}>
-            <Link href={`/explore/read?id=${r.id}`} className="block rounded-2xl bg-surface p-4">
-              <span className="flex items-center justify-between gap-2 text-[0.8125rem] font-semibold text-muted">
-                <span>{r.minutes} min read</span>
-                {done && (
-                  <span className="flex items-center gap-1 normal-case tracking-normal text-tide-ink">
-                    <CheckCircle size={18} weight="fill" aria-hidden /> Read
-                  </span>
-                )}
-              </span>
-              <span className="font-display mt-1 block text-lg leading-snug">{r.title}</span>
-              <span className="mt-1 block text-[0.9375rem] text-muted">{r.teaser}</span>
-            </Link>
-          </li>
+          <section key={s.id} aria-label={s.title} data-stretch={s.id}>
+            <div className="rounded-[var(--radius-card)] px-5 py-4 text-white" style={{ background: color }}>
+              <p className="text-[0.8125rem] font-bold opacity-85">
+                Part {si + 1} · {n} of {s.items.length} done
+              </p>
+              <h2 className="font-display text-[1.375rem] leading-tight">{s.title}</h2>
+              <p className="mt-0.5 text-[0.9375rem] opacity-90">{s.blurb}</p>
+            </div>
+            <ol className="mt-16 flex flex-col items-center gap-7">
+              {s.items.map((x) => {
+                const off = WIND[k++ % WIND.length];
+                const isNext = x.id === nextId;
+                const isDone = done.has(x.id);
+                return (
+                  <li key={x.id} ref={isNext ? nextRef : undefined} className="flex flex-col items-center" style={{ transform: `translateX(${off}px)` }} data-path-item={x.id} data-state={isDone ? "done" : isNext ? "current" : "open"}>
+                    <PathNode
+                      state={isDone ? "done" : isNext ? "current" : "open"}
+                      color={KIND[x.kind].color}
+                      icon={KIND[x.kind].icon}
+                      size={isNext ? 76 : 66}
+                      bubble={isNext ? (done.size ? "NEXT" : "START") : undefined}
+                      label={`${itemTitle(x)}. ${isDone ? "Done" : "Open"}`}
+                      onClick={() => onOpen(x.id)}
+                    />
+                    <span className={`mt-3 max-w-[11rem] text-center text-[0.8125rem] leading-tight ${isNext ? "font-bold" : "text-muted"}`}>{itemTitle(x)}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
         );
       })}
-    </ul>
+      <p className="text-center text-muted" data-path-end>
+        That&apos;s the whole path. Anything on it can be opened again.
+      </p>
+    </div>
   );
 }

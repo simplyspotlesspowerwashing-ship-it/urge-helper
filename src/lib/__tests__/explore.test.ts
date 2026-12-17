@@ -54,3 +54,48 @@ describe("keep-learning reads", () => {
     for (const ids of Object.values(READS_FOR_UNIT)) for (const id of ids) expect(READS.some((r) => r.id === id), id).toBe(true);
   });
 });
+
+describe("Explore path", () => {
+  it("holds every read, talk, podcast, study, practice and lesson exactly once", async () => {
+    const { PATH, mediaId } = await import("@content/explore-path");
+    const { EXPLORE_LESSONS } = await import("@content/explore-lessons");
+    const ids = PATH.map((x) => x.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    const want = [
+      ...READS.map((r) => `read:${r.id}`),
+      ...MEDIA.map(mediaId),
+      ...COPING.map((c) => `practice:${c.id}`),
+      ...EXPLORE_LESSONS.map((l) => `lesson:${l.id}`),
+    ];
+    expect(new Set(want).size).toBe(want.length);
+    expect([...ids].sort()).toEqual([...want].sort());
+  });
+
+  it("every stretch mixes kinds, and nothing sits behind a lock", async () => {
+    const { STRETCHES } = await import("@content/explore-path");
+    for (const s of STRETCHES) {
+      expect(s.items.length, s.title).toBeGreaterThanOrEqual(5);
+      expect(new Set(s.items.map((x) => x.kind)).size, s.title).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("next item: the first not done, wrapping after a given item, null when all are done", async () => {
+    const { PATH, nextItem } = await import("@content/explore-path");
+    expect(nextItem(new Set())?.id).toBe(PATH[0].id);
+    expect(nextItem(new Set([PATH[0].id]))?.id).toBe(PATH[1].id);
+    expect(nextItem(new Set(), PATH[3].id)?.id).toBe(PATH[4].id);
+    expect(nextItem(new Set(PATH.slice(1).map((x) => x.id)), PATH.at(-1)!.id)?.id).toBe(PATH[0].id);
+    expect(nextItem(new Set(PATH.map((x) => x.id)))).toBeNull();
+  });
+
+  it("Explore lessons: key line in one text card, sources, think cards that make you write", async () => {
+    const { EXPLORE_LESSONS } = await import("@content/explore-lessons");
+    expect(new Set(EXPLORE_LESSONS.map((l) => l.id)).size).toBe(EXPLORE_LESSONS.length);
+    for (const l of EXPLORE_LESSONS) {
+      expect(l.cards.filter((c) => typeof c === "string" && c.includes(l.keyLine)), l.title).toHaveLength(1);
+      expect(l.sources.length, l.title).toBeGreaterThan(0);
+      expect(l.cards.filter((c) => typeof c !== "string" && c.t === "think").length, l.title).toBeGreaterThanOrEqual(1);
+      expect(JSON.stringify(l)).not.toMatch(/smok|hands-off|no ads|nofap|reboot|urge surf/i);
+    }
+  });
+});

@@ -1090,6 +1090,13 @@ function ProgramEnd({ day, unit, gained, moduleDone, onAgain }: { day: ProgramDa
           <ButtonLink href="/course" full className="mt-8">
             Continue
           </ButtonLink>
+          {!d.canStart && (
+            <div className="mt-3" data-end-explore>
+              <ButtonLink href="/explore" full tone="secondary">
+                Want more today? Keep going in Explore
+              </ButtonLink>
+            </div>
+          )}
         </>
       )}
     </Screen>
