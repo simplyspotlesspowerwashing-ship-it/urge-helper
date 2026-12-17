@@ -21,6 +21,19 @@ export const UNIT_3: ProgramDay[] = [
         reveal: "They had about as many desires, but resisted less often, because they ran into fewer temptations. They had set up their lives so they didn't need to win so many fights.",
       },
       "That finding changes the goal. You aren't trying to become someone who can say no a hundred times a night. You're trying to set things up so you face the question less often. People with strong self-control mostly arrange their lives so they need it less.",
+      {
+        t: "yours",
+        from: "think:one-change",
+        lead: "At the end of last unit, you named one change to your setting that would break your top chain:",
+        then: "This unit is where that change happens. Keep it in mind through the device steps today, and check whether one of them is it.",
+        fallback: "Think of the one change to your setting that would do the most to break your top chain. This unit is where that change happens.",
+      },
+      {
+        t: "think",
+        id: "device-door",
+        q: "Which device, at which time, is usually where your chain ends? What makes it so easy to reach at that moment?",
+        compare: "For most people it's the phone, late, within arm's reach of the bed, already unlocked for something else. Easy reach is the whole problem. Every step you add between the urge and the screen, like a filter, a passcode, or a different room, buys time for the urge to pass.",
+      },
       "Your phone and computer are the most important part of that setup, because for most people they're where the chain ends. Every device has free, built-in tools: content filters, screen time limits, app limits and downtime. A few minutes of setup now does work for you every night after.",
       {
         t: "try",
@@ -28,6 +41,12 @@ export const UNIT_3: ProgramDay[] = [
         steps: "Open your phone's settings and find where screen time or content limits live (Screen Time on iPhone, Digital Wellbeing on Android). Don't change anything yet. Just find it.",
         seconds: 60,
         after: "Found it? That's half the battle: most people never look. The exercise next walks you through each setting, one at a time.",
+      },
+      {
+        t: "think",
+        id: "filter-excuse",
+        q: "Be honest: what reason would you most likely give yourself for skipping a filter, or switching one off later?",
+        compare: "Common ones: 'I'll just be careful', 'it blocks things I need', 'it feels embarrassing', 'I can get around it anyway'. All of them sound reasonable in the moment. A filter's job isn't to be unbeatable; it's to add delay. Knowing your likely reason now means you'll recognize it when it shows up.",
       },
       {
         t: "flip",
@@ -79,6 +98,12 @@ export const UNIT_3: ProgramDay[] = [
       },
       "A time rule is a decision made once instead of every night. 'The phone goes on the charger in the kitchen at 10:30' is a rule. 'I'll try not to stay up too late' is a hope. Rules work because they don't need a debate at the exact hour your judgment is worst.",
       {
+        t: "think",
+        id: "risky-window",
+        q: "When is your riskiest window, and what are you usually doing in the half hour before it starts?",
+        compare: "The half hour before is where the rule does its work. That's often when the phone comes to bed, the show runs long, or the evening drifts without a plan. A curfew placed just before the window starts is far easier to keep than one that asks you to stop in the middle of it.",
+      },
+      {
         t: "flip",
         prompt: "A risky window, and something to put in it. Tap each.",
         items: [
@@ -108,6 +133,12 @@ export const UNIT_3: ProgramDay[] = [
         ],
       },
       "An empty window fills itself, usually with the habit. A rule says what stops; a plan for the window says what starts. You need both. Today the app also sets a reminder just before your risky window, so the rule doesn't depend on remembering it.",
+      {
+        t: "think",
+        id: "window-fill",
+        q: "What would make that window feel worth having: something you'd look forward to, not just put up with?",
+        compare: "Good answers are small and specific: a book you're actually enjoying, a shower and a podcast, a call, stretching, prepping tomorrow so the morning is easier. A window with something good in it doesn't need as much defending. The rule says what stops; this is what starts.",
+      },
     ],
     keyLine: "A time rule is a decision made once instead of every night.",
     check: {
@@ -131,6 +162,12 @@ export const UNIT_3: ProgramDay[] = [
     hook: "The harmless-looking apps where most chains begin.",
     cards: [
       "For many people the chain doesn't start on an adult site. It starts somewhere that seems harmless: a social feed, a short-video app, an image search, an explore page. A suggestive post leads to a profile, a profile to a search, a search to the habit.",
+      {
+        t: "think",
+        id: "door-app",
+        q: "Which app is the door for you, and what's the first thing you do when you open it at night?",
+        compare: "Often the first move is automatic: straight to a feed, a search bar or an explore page. That first move is the earliest link in the chain, and it happens before any urge. Changing what's there when the app opens, or whether it opens at all, changes the chain at its very start.",
+      },
       {
         t: "truefalse",
         items: [
@@ -162,6 +199,12 @@ export const UNIT_3: ProgramDay[] = [
         ],
       },
       "Look at your top chains from last unit. Which app was open near the start? That's the one to change first. You don't need a perfect phone. You need the door your chains walk through most often to be a little harder to open.",
+      {
+        t: "think",
+        id: "feed-cost",
+        q: "What would you honestly lose if you made that app harder to open? How could you keep that part another way?",
+        compare: "Usually there's something real: friends' updates, news, a way to pass time, a creative community. You don't have to give it up. Often you can keep the part you value, like messages or one account, while closing the part that opens the door, like the feed or explore page.",
+      },
     ],
     keyLine: "A feed is the opposite of a decision made once: it asks you again every few seconds.",
     check: {
@@ -200,6 +243,12 @@ export const UNIT_3: ProgramDay[] = [
       },
       "An if-then plan works because it hands the decision to the situation. You decide now what you'll do when the cue shows up, so in the moment you don't have to decide anything. The cue itself starts the new action, the same way it used to start the old one.",
       {
+        t: "think",
+        id: "plan-failed",
+        q: "Think of a plan you made in the past that didn't hold. What got in the way at the moment it was needed?",
+        compare: "The usual answers: the plan was vague, it needed energy you didn't have at that hour, you didn't recognize the moment until it had passed, or a reason to skip it showed up. Each of those has a fix: a sharper 'if', an easier 'then', or a plan for the excuse itself.",
+      },
+      {
         t: "predict",
         q: "Which plan is most likely to work?",
         options: ["'I'll try harder at night'", "'If I'm in bed and reach for my phone, then I put it on the charger in the hall'", "'I won't watch anything this week'"],
@@ -215,6 +264,12 @@ export const UNIT_3: ProgramDay[] = [
           { front: "Small enough to do tired", back: "If it needs energy you won't have at midnight, it won't happen at midnight." },
           { front: "Said or read out loud", back: "Rehearsing it once makes the link stronger. It should sound like something you'd actually do." },
         ],
+      },
+      {
+        t: "think",
+        id: "plan-obstacle",
+        q: "What's the most likely obstacle to your first plan? Write an extra 'if' for that obstacle.",
+        compare: "For example: 'If I think \"just tonight it doesn't matter\", then I put the phone on the charger anyway and decide tomorrow.' Plans that expect their obstacle are much harder to talk yourself out of. The obstacle stops being a surprise and becomes one more cue for the plan.",
       },
     ],
     keyLine: "An if-then plan works because it hands the decision to the situation.",
@@ -261,6 +316,12 @@ export const UNIT_3: ProgramDay[] = [
       },
       "A good replacement does the same job, is available at the same time, and is something you'd actually choose. A walk replaces stress relief well in the afternoon and badly at midnight. A call replaces loneliness well, if there's someone to call. Match the replacement to the job and the hour.",
       {
+        t: "think",
+        id: "hard-job",
+        q: "Which job of the habit is hardest for you to replace, and why?",
+        compare: "For many people it's sleep or loneliness, because the hour is late and the options are few. Naming the hardest one is useful: it's where to put the most thought, and where a small, imperfect replacement still beats an empty slot. Nothing has to match the habit perfectly to take some of its job.",
+      },
+      {
         t: "flip",
         prompt: "A job, and replacements that fit it. Tap each.",
         items: [
@@ -271,6 +332,12 @@ export const UNIT_3: ProgramDay[] = [
         ],
       },
       "Also give yourself a reward on purpose. One small, real thing you enjoy, built into each day. It makes the life you're building feel worth protecting, and it quiets 'I deserve it' because you've already given yourself something.",
+      {
+        t: "think",
+        id: "daily-reward",
+        q: "What's one small, real thing you enjoy that you could build into every day this week?",
+        compare: "Small is fine: a good coffee, twenty minutes of a game, a walk somewhere you like, a show with someone. The point is that it's chosen and regular. A day that already has something good in it makes 'I deserve it' a lot quieter at night.",
+      },
     ],
     keyLine: "Match the replacement to the job and the hour.",
     check: {
@@ -303,6 +370,12 @@ export const UNIT_3: ProgramDay[] = [
       },
       "Deciding ahead can be small. Someone else holds the passcode for the content filter. The laptop gets returned to a shared room by a set time. A rule that 'if I unblock anything, I tell my partner the next day'. Each one moves the decision away from the moment and toward a time you're thinking clearly.",
       {
+        t: "think",
+        id: "decide-once",
+        q: "What's one decision you keep remaking late at night that your calm self could make once, now?",
+        compare: "Common ones: whether the phone comes to bed, whether to open a certain app, how late is too late. Each time you remake it at night, you're deciding at your worst. Deciding it now, and putting it somewhere you can't easily undo, means the night version of you doesn't have to.",
+      },
+      {
         t: "flip",
         prompt: "Ways to decide ahead, lightest to strongest. Tap each.",
         items: [
@@ -332,6 +405,12 @@ export const UNIT_3: ProgramDay[] = [
         ],
       },
       "This app already works this way. Your accountability partner settings can be tightened at once but loosening them waits 24 hours. That's on purpose: the version of you who set them up gets the last word over the version who wants them gone.",
+      {
+        t: "think",
+        id: "tie-hands",
+        q: "How do you feel about tying your own hands like this? If part of you resists it, what is that part protecting?",
+        compare: "Resistance usually protects something reasonable: freedom, privacy, not wanting to feel controlled. It helps to remember who's doing the tying. It's you, choosing calmly, for a version of you who chooses badly. Start with the lightest step that still adds real delay, and see how it feels.",
+      },
     ],
     keyLine: "It's a promise the calm self makes on behalf of the 1 AM self.",
     check: {
@@ -362,6 +441,12 @@ export const UNIT_3: ProgramDay[] = [
     cards: [
       "A week of building. Your devices, your hours, your feeds, your plans and your replacements are set up differently than they were seven days ago. That work keeps paying off on nights you don't think about it at all.",
       {
+        t: "think",
+        id: "setup-glad",
+        q: "Which change from this week are you most glad you made, and what's different because of it?",
+        compare: "Many people point to something small: the phone out of the bedroom, one app gone, a curfew they've kept twice. Small changes in the setting tend to do quiet work every night. Noticing what's already different is worth doing, because it's evidence the setup is working, not just a rule you're following.",
+      },
+      {
         t: "flip",
         prompt: "Quick recall. Answer before you tap.",
         items: [
@@ -379,6 +464,12 @@ export const UNIT_3: ProgramDay[] = [
         fallback: "Think back to the changes you made to your rooms and devices. Are they all still in place? Rules drift quietly. Today is a good day to check.",
       },
       "Check what's actually working. Settings drift: a filter gets switched off 'for a minute', the phone creeps back to the bedroom, a muted app gets reinstalled. Drift is normal. Catching it early is the skill.",
+      {
+        t: "think",
+        id: "drift-sign",
+        q: "Which change is most likely to drift for you, and what's the earliest sign it's starting?",
+        compare: "Drift rarely starts with a big decision. It starts with 'just tonight': the phone left by the bed once, a filter paused for something legitimate, an app reinstalled 'only for messages'. Picking the early sign now makes it something you'll notice, instead of something you find out about two weeks later.",
+      },
       {
         t: "truefalse",
         items: [
