@@ -14,6 +14,13 @@ export const UNIT_5: ProgramDay[] = [
     cards: [
       "Before most slips there's a thought that gives permission. 'Just once.' 'I deserve it.' 'I'll only look for a minute.' 'No one will know.' They sound reasonable in the moment, because the urge is choosing the words.",
       {
+        t: "yours",
+        from: "think:talk-out",
+        lead: "At the end of last unit, you wrote the thought that most often talks you out of using a skill:",
+        then: "That's a permission thought too. It gives permission to skip the plan. Keep it in mind today: the same answer works on it.",
+        fallback: "Think of the thought that most often talks you out of using a skill, like 'it won't work tonight'. That's a permission thought too, and today's answer works on it.",
+      },
+      {
         t: "truefalse",
         items: [
           { s: "Permission thoughts usually sound like the habit talking.", true: false, why: "They usually sound like you being reasonable: tired, fair, deserving a break. That's why they work." },
@@ -21,6 +28,12 @@ export const UNIT_5: ProgramDay[] = [
         ],
       },
       "These thoughts have one thing in common: they stop the story at the good part. 'Just once' never mentions the hour that follows, the late night, or how the next morning feels. The answer is to finish the story. Play it forward: what happens after the first ten minutes, and how do you feel at 1 AM?",
+      {
+        t: "think",
+        id: "story-forward",
+        q: "Play your most common permission thought forward, in writing: what happens one minute after, an hour after, and the next morning?",
+        compare: "Most people's version is honest and a little flat: the first minutes feel good, then the hour disappears, then sleep comes late and the morning feels heavy. Written down in your own words, that ending is much harder for the pitch to hide. It's the part 'just once' always leaves out.",
+      },
       {
         t: "flip",
         prompt: "Permission thought, then the story played forward. Tap each.",
@@ -39,6 +52,12 @@ export const UNIT_5: ProgramDay[] = [
         after: "That's the whole skill. The thought stopped the story at the good part, and you finished it. Next time, you only need the first few seconds of this.",
       },
       "You don't have to win the debate. You only have to recognize the voice. Many people find it helps to give their permission thoughts a name, like an old sales pitch you've heard before. A pitch you recognize is easy to turn down.",
+      {
+        t: "think",
+        id: "pitch-when",
+        q: "When does the permission voice tend to show up for you: what time, what mood, what had just happened?",
+        compare: "It usually turns up at a predictable moment: tired, after a hard day, at a loose end, after a small disappointment. That's useful. A voice you can predict is one you can meet with your answer ready, instead of one that catches you mid-evening with a fresh argument.",
+      },
     ],
     keyLine: "The answer is to finish the story.",
     check: {
@@ -78,6 +97,19 @@ export const UNIT_5: ProgramDay[] = [
       },
       "That's the problem with 'just don't think about it'. Pushing a thought away keeps you checking whether it's gone, and the checking brings it back. Urges work the same way. Fighting every thought about the habit can keep the habit at the center of your attention.",
       {
+        t: "yours",
+        from: "think:urge-lines",
+        lead: "Last unit, you wrote the lines your urge usually shouts:",
+        then: "Those are the thoughts to practice on today. You don't need them gone. You need them to sound like what they are: thoughts, not instructions.",
+        fallback: "Think of the lines your urge usually repeats, like 'just once' or 'you deserve it'. Those are the thoughts to practice on today: not to remove them, but to hear them as thoughts.",
+      },
+      {
+        t: "think",
+        id: "push-away",
+        q: "What thought about the habit do you most often try to push away? What happens when you do?",
+        compare: "Most people find it comes straight back, often louder, and the effort of keeping it out wears them down by the end of the night. That isn't a personal failing. It's how attention works, as the white bear shows. The thought isn't the problem. Treating it as an order is.",
+      },
+      {
         t: "stat",
         value: 93,
         suffix: "%",
@@ -85,6 +117,12 @@ export const UNIT_5: ProgramDay[] = [
         source: "ACT for problematic pornography viewing",
       },
       "Acceptance and commitment therapy (ACT), the method in that trial, takes another route: notice the thought, name it as a thought, and go on doing what matters. You don't have to argue with it or make it disappear. You only have to stop treating it as an order.",
+      {
+        t: "think",
+        id: "having-thought",
+        q: "Pick a thought that often feels like an order. Write it again with 'I'm having the thought that' in front. What changes when you read it back?",
+        compare: "For many people the words stay the same but the weight shifts. 'I need this now' is a command. 'I'm having the thought that I need this now' is something happening in your head that you can watch. That small distance is enough room to do your first move.",
+      },
       {
         t: "flip",
         prompt: "Three ways to step back from a thought. Tap each.",
@@ -131,6 +169,12 @@ export const UNIT_5: ProgramDay[] = [
     cards: [
       "After a slip, a second thought often arrives: 'I already blew it, so it doesn't matter now.' The psychologist Alan Marlatt named this the abstinence violation effect. A slip feels like proof that you've failed completely, so the rest of the night, or the week, seems not to matter.",
       {
+        t: "think",
+        id: "hour-after",
+        q: "If you slipped tonight, what would you most want to be doing in the hour after?",
+        compare: "Good answers are kind and practical: going to bed, drinking some water, putting the phone in another room, writing two lines about what happened, texting your person. Deciding now means that hour has a plan, instead of being handed to 'might as well'.",
+      },
+      {
         t: "predict",
         q: "In Marlatt's model, what usually does more damage?",
         options: ["The first slip itself", "What you tell yourself about the slip", "The number of days since your last slip"],
@@ -174,6 +218,12 @@ export const UNIT_5: ProgramDay[] = [
         ],
       },
       "This program never resets your practice to zero, on purpose. Your skills, your plans and your good days don't disappear when you slip. A slip is information, not a verdict. Today you'll write the answer you want to hear on that night, in your own words. The app shows it to you after a slip, and in Thought check.",
+      {
+        t: "think",
+        id: "what-happened",
+        q: "Think of a past slip. Describe it as what happened, like the time, place, how you felt and what was set up, instead of what it says about you.",
+        compare: "Written this way, a slip usually turns into a chain: tired, alone, phone in bed, a rough day. Every one of those is something you can change. 'I'm weak' gives you nothing to work with. 'I was exhausted and the phone was in bed' gives you a plan.",
+      },
     ],
     keyLine: "A slip is information, not a verdict.",
     check: {
@@ -197,7 +247,20 @@ export const UNIT_5: ProgramDay[] = [
     hook: "Two feelings that look alike and push in opposite directions.",
     cards: [
       "Guilt and shame feel similar, but they push in opposite directions. Guilt says 'I did something that doesn't fit who I want to be.' Shame says 'I am bad.'",
+      {
+        t: "think",
+        id: "shame-pull",
+        q: "What does shame make you want to do: hide, go quiet, avoid someone, skip the course? Be specific.",
+        compare: "Shame usually pulls toward hiding and avoiding, including avoiding the very things that help, like checking in, logging honestly or coming back to a lesson. Knowing your version of that pull means you can catch it and do the opposite on purpose: show up anyway.",
+      },
       "Guilt tends to lead to repair: you make a plan, you apologize, you try again. Shame tends to lead to hiding, and hiding is where this habit grows. Shame also feels terrible, and for many people the habit is how they escape bad feelings, so shame can feed the next round.",
+      {
+        t: "yours",
+        from: "think:feeling-escape",
+        lead: "In Unit 2, you wrote a feeling you often use the habit to get away from:",
+        then: "If shame is part of it, the habit can become a way to escape the feeling it causes. That loop is why harshness backfires.",
+        fallback: "Think of a feeling you often use the habit to get away from. If shame is part of it, the habit can become a way to escape the feeling it causes, which is why harshness backfires.",
+      },
       {
         t: "predict",
         q: "Research led by Joshua Grubbs looked at why people feel distressed about their porn use. What often mattered as much as, or more than, how much they watched?",
@@ -217,6 +280,12 @@ export const UNIT_5: ProgramDay[] = [
         ],
       },
       "None of this makes the habit fine if it isn't fine for you. It means harshness isn't the tool. Here's the difference in practice. Shame after a slip: 'I'm disgusting, I'll never change.' Guilt after a slip: 'That's not who I want to be. It started when I took my phone to bed. Tonight it charges in the kitchen.' Same event, very different next day.",
+      {
+        t: "think",
+        id: "guilt-way",
+        q: "Which of your values does the habit clash with most? Say it the guilt way: what you did, what you care about, and what you'll do next.",
+        compare: "For example: 'I stayed up watching instead of resting. I care about being present for my family. Tonight the phone charges in the hall.' Notice that this sentence has an action in it. Shame sentences usually don't. That's the practical difference between the two.",
+      },
       {
         t: "truefalse",
         items: [
@@ -256,6 +325,12 @@ export const UNIT_5: ProgramDay[] = [
       },
       "Self-compassion isn't letting yourself off the hook. It's treating yourself the way you'd treat a friend in the same spot: honest about what happened, and on your side about what comes next. It has three parts. This is hard right now. Other people struggle with this too. What do I need right now?",
       {
+        t: "think",
+        id: "harsh-job",
+        q: "What do you believe being harsh with yourself does for you? Does it actually do that?",
+        compare: "Many people believe harshness keeps them in line. Looking back honestly, it more often leads to feeling worse, hiding, and the habit as an escape from feeling bad. The research on self-compassion points the same way. Being honest and on your own side tends to get more done.",
+      },
+      {
         t: "flip",
         prompt: "The three parts, in practice. Tap each.",
         items: [
@@ -272,6 +347,12 @@ export const UNIT_5: ProgramDay[] = [
         after: "How did that feel? It can feel strange at first, and that's normal. With practice it becomes something you reach for on a hard night.",
       },
       "The third question is the one that changes the night. Self-criticism asks 'what's wrong with me?' and has no answer. Self-compassion asks 'what do I need?' and usually has a simple one. Today you'll practice the script once and change the words until they sound like you.",
+      {
+        t: "think",
+        id: "what-need",
+        q: "Think of your last hard night. What did you actually need right then?",
+        compare: "Common answers: sleep, someone to talk to, to stop thinking about work, to feel like the day wasn't wasted, food. None of them is the habit. The habit offered a fast, poor version of one of them. Knowing the real need gives you something better to reach for next time.",
+      },
     ],
     keyLine: "Self-criticism asks 'what's wrong with me?' and has no answer.",
     check: {
@@ -296,6 +377,12 @@ export const UNIT_5: ProgramDay[] = [
     cards: [
       "Thought skills need practice like any other skill. A thought record is the core CBT tool for it: you take one real thought from a real moment, write it down, and look at it in daylight instead of at midnight.",
       {
+        t: "think",
+        id: "midnight-noon",
+        q: "How do your thoughts at midnight differ from your thoughts about the same things at noon?",
+        compare: "For most people, midnight thoughts are bigger, darker and more certain: 'nothing's working', 'I'll never change', 'it doesn't matter'. Noon thoughts about the same things are usually more balanced. That's the reason to look at thoughts in daylight. The night version isn't more true, just louder.",
+      },
+      {
         t: "flip",
         prompt: "The five parts of a thought record. Tap each.",
         items: [
@@ -318,6 +405,12 @@ export const UNIT_5: ProgramDay[] = [
         ],
       },
       "The point isn't to prove the thought wrong. Sometimes the thought is partly right: you did have a terrible week. The point is to see what it leaves out, and what else is also true. A thought you've looked at in daylight has less pull the next time it shows up at night.",
+      {
+        t: "think",
+        id: "leaves-out",
+        q: "Which thought shows up most in your hard moments, and what does it usually leave out?",
+        compare: "'I've had such a hard day' leaves out that the habit won't make tomorrow easier. 'It doesn't matter' leaves out the reasons you started. 'I'll never change' leaves out the progress you've already made. Finding what's missing is usually enough to loosen the thought's grip.",
+      },
       {
         t: "truefalse",
         items: [
@@ -355,6 +448,12 @@ export const UNIT_5: ProgramDay[] = [
     cards: [
       "A week on thoughts. Not to control them, which doesn't work, but to recognize the ones that lead back and answer them before they decide for you.",
       {
+        t: "think",
+        id: "self-talk-now",
+        q: "How has the way you talk to yourself after a hard day changed since the start of the course, if at all?",
+        compare: "For some people it's a big change; for many it's small, like a harsh line that now gets caught halfway, or a slip described as what happened instead of who they are. Small changes in self-talk add up. They decide what happens in the hour after a hard moment.",
+      },
+      {
         t: "flip",
         prompt: "Quick recall. Answer before you tap.",
         items: [
@@ -372,6 +471,12 @@ export const UNIT_5: ProgramDay[] = [
         fallback: "Think of what matters to you most: the values you ranked in week two. When a familiar thought comes back, those are what it's competing with.",
       },
       "Thoughts come back. That's normal, and it doesn't mean the skills failed. Each time you recognize a familiar thought a bit earlier, or answer it a bit more calmly, the pattern weakens.",
+      {
+        t: "think",
+        id: "ready-line",
+        q: "Which thought still catches you off guard? Write one line you'd like ready for it.",
+        compare: "A ready line works best when it's short and sounds like you: 'That's the just-once pitch.' 'One night is one night.' 'What do I need right now?' Having it written down means you don't need to come up with it in the moment, which is when finding words is hardest.",
+      },
       {
         t: "truefalse",
         items: [
