@@ -4,6 +4,7 @@
  * backup. Optional everywhere. Offered on the Day 1 done screen (?from=day1), and from
  * Settings, Me, and the first onboarding screen ("I already have an account").
  */
+import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -182,7 +183,10 @@ function SignedOut({
       )}
       <p className="mt-4 text-center text-[0.875rem] text-muted">
         We keep your Google email to show which account you&rsquo;re using.
-        Nothing is posted to your Google account.
+        Nothing is posted to your Google account.{" "}
+        <Link href="/privacy" className="underline underline-offset-2">
+          Privacy policy
+        </Link>
       </p>
       {fromOffer && (
         <Button tone="quiet" full className="mt-4" onClick={onSkip}>

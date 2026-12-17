@@ -8,7 +8,7 @@ About 10 minutes. You need the site's final domain (for example `https://example
 2. Go to **APIs & Services › OAuth consent screen** (shown as **Google Auth Platform › Branding** in newer consoles):
    - User type: **External**.
    - App name, support email, and your domain as an authorized domain.
-   - Links to the privacy policy and terms pages.
+   - Privacy policy: `https://yourapp.com/privacy`. Terms: `https://yourapp.com/terms`. Home page: `https://yourapp.com`.
    - Scopes: only the defaults (`openid`, `email`, `profile`). Nothing sensitive, so Google's verification review isn't needed for these.
    - Publish the app ("In production"), or only test users can sign in.
 3. Go to **Credentials › Create credentials › OAuth client ID**:

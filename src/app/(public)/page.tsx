@@ -85,6 +85,12 @@ export default function Landing() {
           <Link href="/help" className="underline underline-offset-4">
             Help and support
           </Link>
+          <Link href="/privacy" className="underline underline-offset-4">
+            Privacy
+          </Link>
+          <Link href="/terms" className="underline underline-offset-4">
+            Terms
+          </Link>
         </div>
       </footer>
     </div>

@@ -4,6 +4,7 @@
  * on its own; nothing from their progress or journal goes with it. The static preview has no
  * server, so there it says so instead of showing a form that can't send.
  */
+import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { BackLink, Button, ButtonLink, Card, Screen, Segmented, TextArea, TextInput } from "@/components/ui";
@@ -108,7 +109,7 @@ function Feedback() {
             </label>
           </div>
           <p className="mb-4 text-[0.875rem] text-muted">
-            Only what you type here is sent, with the page you came from. Nothing from your progress or journal goes with it.
+            Only what you type here is sent, with the page you came from. Nothing from your progress or journal goes with it. <Link href="/privacy" className="underline">Privacy policy</Link>
           </p>
           {err && (
             <p role="alert" data-feedback-error className="mb-4 font-semibold text-ember">

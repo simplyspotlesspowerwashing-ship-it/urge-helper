@@ -360,7 +360,7 @@ export default function SettingsPage() {
       </Card>
 
       <p className="mt-8 text-center text-sm text-muted">
-        Beta: still being built and improved. <Link href="/feedback?from=/settings" className="underline">Send feedback</Link>. A self-help program, not therapy or a medical device. <Link href="/science" className="underline">Sources</Link>
+        Beta: still being built and improved. <Link href="/feedback?from=/settings" className="underline">Send feedback</Link>. A self-help program, not therapy or a medical device. <Link href="/science" className="underline">Sources</Link> · <Link href="/privacy" className="underline">Privacy</Link> · <Link href="/terms" className="underline">Terms</Link>
       </p>
 
       <Sheet open={sheet === "pace"} onClose={() => setSheet(null)} title="Change pace?">

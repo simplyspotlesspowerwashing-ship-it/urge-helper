@@ -6,7 +6,7 @@ test("every in-app link opens a real page", async ({ page }) => {
   test.setTimeout(600_000);
   await onboard(page);
   const seen = new Set<string>();
-  const queue = ["/", "/course", "/learn", "/explore", "/me", "/settings", "/help", "/science", "/tools", "/plan", "/progress", "/journal", "/account", "/notifications", "/urge", "/breathe", "/partner", "/commit", "/checkin/morning", "/checkin/evening"];
+  const queue = ["/", "/course", "/learn", "/explore", "/me", "/settings", "/help", "/science", "/tools", "/plan", "/progress", "/journal", "/account", "/notifications", "/urge", "/breathe", "/partner", "/commit", "/privacy", "/terms", "/feedback", "/checkin/morning", "/checkin/evening"];
   const bad: string[] = [];
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(`${page.url()} :: ${e.message}`));
@@ -47,7 +47,7 @@ test("no page spills sideways on a small phone", async ({ page }) => {
   test.setTimeout(240_000);
   await page.setViewportSize({ width: 360, height: 780 });
   await onboard(page);
-  const routes = ["/", "/science", "/me", "/course", "/learn", "/explore", "/settings", "/help", "/tools", "/plan", "/progress", "/journal", "/account", "/notifications", "/urge", "/breathe", "/partner", "/commit", "/checkin/morning", "/checkin/evening", "/explore/read?id=testosterone", "/session?day=1"];
+  const routes = ["/", "/science", "/me", "/course", "/learn", "/explore", "/settings", "/help", "/tools", "/plan", "/progress", "/journal", "/account", "/notifications", "/urge", "/breathe", "/partner", "/commit", "/privacy", "/terms", "/feedback", "/checkin/morning", "/checkin/evening", "/explore/read?id=testosterone", "/session?day=1"];
   const problems: string[] = [];
   for (const r of routes) {
     await page.goto(r);

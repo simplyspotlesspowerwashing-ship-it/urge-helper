@@ -151,7 +151,7 @@ export default function SciencePage() {
         </ul>
 
         <p className="mt-12 max-w-[40rem] text-muted">
-          This is a self-help program, not therapy or a medical device. Lessons are to be reviewed by a licensed therapist before public launch.
+          This is a self-help program, not therapy or a medical device. Lessons are based on the research cited on this page and have not been reviewed by a clinician.
         </p>
       </main>
     </div>

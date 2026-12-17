@@ -45,3 +45,20 @@ test("feedback: linked from Settings and Help", async ({ page }) => {
   await page.getByRole("link", { name: "Send feedback" }).click();
   await expect(page.getByRole("heading", { name: "Send feedback" })).toBeVisible();
 });
+
+test("privacy and terms: linked from the landing footer, Settings and the account page; no therapist-review promise", async ({ page }) => {
+  await page.goto(u("/"));
+  await page.locator("footer").getByRole("link", { name: "Privacy" }).click();
+  await expect(page.getByRole("heading", { name: "Privacy policy", level: 1 })).toBeVisible();
+  await expect(page.getByText("urgehelper@gmail.com").first()).toBeVisible();
+  await page.getByRole("link", { name: "Terms of use" }).click();
+  await expect(page.getByRole("heading", { name: "Terms of use", level: 1 })).toBeVisible();
+  await expect(page.getByText("You must be 18 or older.")).toBeVisible();
+  await page.goto(u("/science"));
+  await expect(page.getByText(/reviewed by a licensed therapist before/)).toHaveCount(0);
+  await onboard(page);
+  await page.goto(u("/settings"));
+  await expect(page.getByRole("link", { name: "Terms" })).toHaveAttribute("href", /\/terms/);
+  await page.goto(u("/account"));
+  await expect(page.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", /\/privacy/);
+});
