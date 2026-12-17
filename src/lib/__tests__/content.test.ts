@@ -77,9 +77,9 @@ describe("daily program days", () => {
     }
   });
   it("rewritten days make you think, and take 10 to 15 minutes: at least two written questions about your own life", () => {
-    // Days rewritten to the 10-to-15-minute standard so far. Grows to every day.
-    const deep = DAYS.filter((d) => d.module <= 5);
-    expect(deep.length).toBe(42);
+    // Every day of the course, Day 1 to graduation.
+    const deep = DAYS.filter((d) => d.n > 0);
+    expect(deep.length).toBe(49);
     for (const d of deep) {
       const thinks = d.cards.filter((c) => typeof c !== "string" && c.t === "think");
       expect(thinks.length, d.title).toBeGreaterThanOrEqual(2);

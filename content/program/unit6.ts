@@ -14,6 +14,13 @@ export const UNIT_6: ProgramDay[] = [
     cards: [
       "Relapse usually starts before the slip. It begins with drift: skipping check-ins, sleeping badly, pulling away from people, keeping small secrets, reinstalling an app 'just to check'. None of these is a slip. Together they make one much more likely.",
       {
+        t: "yours",
+        from: "think:drift-sign",
+        lead: "At the end of Unit 3, you named the earliest sign that your setup is starting to drift:",
+        then: "That's a warning sign already. Put it on today's list, in your own words.",
+        fallback: "Think of the earliest sign that your setup is starting to drift, like the phone back by the bed once. That's a warning sign already, and it belongs on today's list.",
+      },
+      {
         t: "predict",
         q: "In relapse prevention, when is the best time to act?",
         options: ["Right after a slip", "When warning signs start to stack up", "Once urges are at their strongest"],
@@ -21,6 +28,12 @@ export const UNIT_6: ProgramDay[] = [
         reveal: "Warning signs show up days or weeks before a slip. Acting then is far easier than acting once the urge is strong.",
       },
       "Marlatt's relapse prevention model treats relapse as a process, not an event. The early part of the process is quiet and easy to explain away: 'I'm just busy this week.' That's what makes it dangerous, and what makes it worth naming ahead of time.",
+      {
+        t: "think",
+        id: "drift-story",
+        q: "When you start to drift, what do you usually tell yourself? Write the line that makes it sound fine.",
+        compare: "Common ones: 'I'm just busy this week', 'I've got this now', 'one late night won't hurt', 'I'll get back to check-ins next week'. Each is reasonable on its own, which is why drift is quiet. Knowing your line turns it into a signal: when you hear it, check your list.",
+      },
       {
         t: "flip",
         prompt: "Common warning signs, and what they often mean. Tap each.",
@@ -45,6 +58,12 @@ export const UNIT_6: ProgramDay[] = [
         ],
       },
       "You'll pick five warning signs that fit you. The app can watch for some of them on its own, like missed check-ins, rising urges and short sleep, and flag them when they show up. Spot two or more, and it's time to go back to basics: setup, plan, a person to call.",
+      {
+        t: "think",
+        id: "back-to-basics",
+        q: "If two of your warning signs showed up this week, what's the first thing you'd go back to?",
+        compare: "The best answer is usually the change that did the most early on: the phone out of the bedroom, the evening check-in, the curfew, a message to your person. Going back to basics isn't starting over. It's using what already worked, earlier than you would have before.",
+      },
     ],
     keyLine: "Relapse usually starts before the slip.",
     check: {
@@ -69,6 +88,12 @@ export const UNIT_6: ProgramDay[] = [
     cards: [
       "A life that's all pressure and no reward pushes people back toward quick escapes. Marlatt's model calls this lifestyle balance: when 'shoulds' (work, chores, obligations) far outweigh 'wants' (things you enjoy for their own sake), the habit starts to feel deserved.",
       {
+        t: "think",
+        id: "shoulds-wants",
+        q: "Look at a typical weekday. Roughly how much of it is 'shoulds' and how much is 'wants'? Which 'want' has quietly disappeared?",
+        compare: "Many people find the balance tipped further than they thought, and that something they used to enjoy, like a sport, a hobby, time with friends or time outside, faded without a decision. That missing 'want' is worth bringing back on purpose. A week with enough in it needs fewer escapes.",
+      },
+      {
         t: "truefalse",
         items: [
           { s: "Removing the habit is enough; the rest of life can stay the same.", true: false, why: "The habit did jobs for you. If nothing else does them, the gap pulls you back." },
@@ -77,6 +102,12 @@ export const UNIT_6: ProgramDay[] = [
         ],
       },
       "Five areas cover most of it. Sleep. Movement. Connection. Fun. Purpose. You don't need all five to be great. Look for the one that's lowest, because a very low area tends to pull the others down with it: bad sleep makes everything harder, isolation makes evenings longer.",
+      {
+        t: "think",
+        id: "lowest-area",
+        q: "Which of the five areas is lowest for you right now, and how does it pull the others down?",
+        compare: "Sleep is the most common answer, because it touches everything: mood, energy, focus and late-night urges. Connection is close behind. Seeing the chain from one low area to the rest shows why a small fix there can help more than an effort spread across everything.",
+      },
       {
         t: "flip",
         prompt: "A small weekly action for each area. Tap each.",
@@ -129,6 +160,12 @@ export const UNIT_6: ProgramDay[] = [
       },
       "That last point matters. When the habit clashes with what you believe, each slip can feel like proof that something is deeply wrong with you, and that shame feeds the next round. Your values are a good reason to change. Shame is a poor engine for it.",
       {
+        t: "think",
+        id: "goal-why",
+        q: "Whatever goal you're leaning toward, what's your own reason for it? Write it in a sentence that doesn't mention anyone else's rules.",
+        compare: "A goal in your own words sounds like: 'I want my evenings back', 'I want sex to be about a real person', 'I want to stop hiding something'. Reasons like these hold up after a slip, because they point at what you want, not at a rule you broke.",
+      },
+      {
         t: "flip",
         prompt: "Goals people choose. Tap each.",
         items: [
@@ -148,6 +185,12 @@ export const UNIT_6: ProgramDay[] = [
         ],
       },
       "If you have a partner, you don't owe them every detail of your history. But a shared plan ('I'm working on a habit, and late evenings are hard for me') usually goes better than a secret. Decide what you want to share and when, the same way you chose your goal.",
+      {
+        t: "think",
+        id: "share-what",
+        q: "If you shared one thing about this with a partner or someone close, what would you want them to know, and what would you want them to do?",
+        compare: "Most people want something simple: to know that evenings are hard, to not be judged, and maybe to help with one thing, like a check-in or a plan for weekends. Being clear about what you want them to do makes a conversation like this far easier for both of you.",
+      },
       "One more thing. Some people have sexual thoughts they find repugnant, that feel stuck, and that they check or argue with over and over. That pattern can be OCD rather than desire, and it needs different help: a clinician who treats OCD. The skills in this course aren't built for it. The Help page says where to turn.",
     ],
     keyLine: "A goal you chose is easier to keep than one a forum handed you.",
@@ -219,7 +262,19 @@ export const UNIT_6: ProgramDay[] = [
         ],
       },
       "The same applies in reverse. The old habit doesn't vanish on a date. It fades as cues keep not being followed by it, and it can come back for a moment when an old cue shows up unexpectedly: a hotel room, an old app, a hard week. That's normal. It's why the next days are about planning for those times.",
+      {
+        t: "think",
+        id: "old-cue",
+        q: "What's one old cue that could catch you off guard months from now: a place, a trip, an app, a kind of night?",
+        compare: "Common ones: a hotel room alone, an old device, a breakup, a long weekend with no plans, a song or a show tied to old nights. Naming one now means that when it fires, it's a cue you expected, not a sign that nothing has changed.",
+      },
       "So measure progress the right way. Not 'have I been perfect?' but 'is this getting easier than it was a month ago?' Look at your check-ins: how often urges came, how strong they were, how often a skill helped. Those numbers move slowly, and they move.",
+      {
+        t: "think",
+        id: "streak-view",
+        q: "Have you been measuring yourself by a streak? How has that helped, and how has it hurt?",
+        compare: "Streaks can motivate, and that's real. They can also turn one slip into 'I've lost everything', which is the abstinence violation effect in another form. Measures like how often urges come, how strong they are and how often a skill helps can't be wiped out in one night.",
+      },
     ],
     keyLine: "Progress in habit change isn't a streak that breaks.",
     check: {
@@ -240,7 +295,7 @@ export const UNIT_6: ProgramDay[] = [
       detail: "Open your Progress tab and compare your first week with your most recent one. Note one thing that's easier now.",
     },
     reflection: "What's easier now than it was when you started?",
-    sources: ["Habit formation in daily life", "Pornography abstinence trial"],
+    sources: ["Habit formation in daily life", "Pornography abstinence trial", "Abstinence violation effect"],
   },
   {
     module: 6,
@@ -250,6 +305,12 @@ export const UNIT_6: ProgramDay[] = [
     cards: [
       "Some situations are predictably hard: holidays, travel, a breakup, exam or work stress, long stretches alone. One surprises people more than the others: a big win, when you feel you've earned a reward.",
       {
+        t: "think",
+        id: "earned-it",
+        q: "Think of a time you felt you'd earned a reward. How did that feeling connect to the habit in the past?",
+        compare: "For many people, good news and hard work finishing are risky moments: 'I deserve it' arrives with a real sense of having earned something. Planning a better reward for those moments, like a meal out, a day off or time with someone, gives the feeling somewhere good to go.",
+      },
+      {
         t: "truefalse",
         items: [
           { s: "Hard times are only the stressful ones.", true: false, why: "Good news, celebrations and long stretches of feeling fine can all lead to 'I've earned it' or 'I'm fixed'." },
@@ -257,6 +318,12 @@ export const UNIT_6: ProgramDay[] = [
         ],
       },
       "The hardest of all is complacency: 'I'm fixed, I don't need any of this.' It usually arrives after a good stretch, which is exactly when your setup starts to drift. Feeling good is the goal. Dropping everything that got you there is the risk.",
+      {
+        t: "think",
+        id: "drop-first",
+        q: "What would 'I'm fixed, I don't need this' look like for you? Which part of your setup would you drop first?",
+        compare: "Usually it's the part that feels most like effort: the check-in, the filter, the curfew. That's the one to watch. You can lighten things after a good stretch, and maintenance does exactly that. The difference is choosing it on purpose instead of letting it drift away.",
+      },
       {
         t: "flip",
         prompt: "A hard time, and a plan for it. Tap each.",
@@ -306,6 +373,12 @@ export const UNIT_6: ProgramDay[] = [
     cards: [
       "Everything you've built over this course goes into one page: your reasons, your top chains and their weakest links, your setup, your if-then plans, your best skills, your person, your warning signs, your answer to 'I already blew it', and your plans for hard times.",
       {
+        t: "think",
+        id: "plan-trust",
+        q: "Reading over everything you've built, which piece of your plan do you trust most, and why?",
+        compare: "Most people trust the piece that has already worked for them in a real moment: an exit they've walked, a line that's caught a thought, a person who answered. That's the piece to put first, and the one to reach for when the rest feels like too much.",
+      },
+      {
         t: "predict",
         q: "When is a relapse prevention plan most useful?",
         options: ["During a strong urge", "When you read it during a calm moment, before warning signs pile up", "Only after a relapse"],
@@ -320,6 +393,19 @@ export const UNIT_6: ProgramDay[] = [
         fallback: "Your plan starts with your reasons: why you began this. Everything else in the plan serves those reasons.",
       },
       "The plan is written in your own words, from your own answers. That matters. A plan someone hands you is a list of rules. A plan you built from your own patterns is a description of how you work. It holds what you've learned works for you.",
+      {
+        t: "yours",
+        from: "think:useful-line",
+        lead: "At the end of Unit 1, you picked the one line you'd most want to see on a hard night:",
+        then: "Does it still fit? If it does, it belongs at the top of your plan. If something truer has come along since, use that.",
+        fallback: "Think of the one line you'd most want to see on a hard night: a value, a reason, a sentence from your letter. It belongs at the top of your plan.",
+      },
+      {
+        t: "think",
+        id: "plan-gap",
+        q: "What's one situation your plan doesn't cover yet?",
+        compare: "Almost every plan has one: a holiday, a breakup, a stretch of illness, a move. You don't need to solve it today. Naming it means you'll notice when it's coming, and you can add an if-then plan for it then, while you're still calm.",
+      },
       {
         t: "flip",
         prompt: "How to use the plan. Tap each.",
@@ -361,6 +447,12 @@ export const UNIT_6: ProgramDay[] = [
     cards: [
       "This is the last day of the course. You've built a full system: your reasons, your map, your setup, your skills, your answers to the thoughts that lead back, and a plan for the long run.",
       {
+        t: "think",
+        id: "learned-self",
+        q: "What's the most important thing you've learned about yourself in this course?",
+        compare: "People name all kinds of things: that the habit had a job, that nights were the real problem, that they could have an urge and still choose, that being kind to themselves helped more than being hard. Whatever yours is, it's the part of the course that stays when the app is closed.",
+      },
+      {
         t: "flip",
         prompt: "The whole course in five cards. Answer before you tap.",
         items: [
@@ -372,6 +464,12 @@ export const UNIT_6: ProgramDay[] = [
         ],
       },
       "The course ends. Practice doesn't have to. Research on continuing care after treatment for addictive behaviors finds that ongoing, lighter contact helps people keep their gains. That's what maintenance is: shorter check-ins, a booster lesson now and then, and your partner if you want one.",
+      {
+        t: "think",
+        id: "year-ahead",
+        q: "What would you like your relationship with this habit to look like a year from now?",
+        compare: "Answers vary, and that's fine: gone, rare, no longer secret, no longer in charge. The useful part is having it in words. Your check-ins, boosters and plan are how you keep moving toward it, and a hard week along the way is part of the road, not the end of it.",
+      },
       {
         t: "truefalse",
         items: [
