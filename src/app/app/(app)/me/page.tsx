@@ -1,4 +1,5 @@
 "use client";
+import { applyTesterParam } from "@/lib/tester-url";
 /** Me: the dashboard (clean days, today, this week, your reason), then everything else. */
 import Link from "next/link";
 import { useEffect } from "react";
@@ -28,11 +29,8 @@ function LinkRow({ href, icon: I, title, sub }: { href: string; icon: PhosphorIc
 }
 
 export default function Me() {
-  // /me?tester=1 turns tester mode on (every level opens); ?tester=0 turns it off.
-  useEffect(() => {
-    const v = new URLSearchParams(location.search).get("tester");
-    if (v === "1" || v === "0") void setTester(v === "1");
-  }, []);
+  // ?tester=1 works on a local build only (src/lib/tester-url.ts).
+  useEffect(applyTesterParam, []);
 
   return (
     <Screen className="pt-4 pb-40">

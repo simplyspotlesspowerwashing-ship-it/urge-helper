@@ -1,4 +1,5 @@
 "use client";
+import { applyTesterParam } from "@/lib/tester-url";
 import { withBase } from "@/lib/base";
 /** Settings: every setting (SPEC.md "Settings and toggles"), partner link, notifications, and data controls. Opened from the gear on Me. */
 import Link from "next/link";
@@ -82,11 +83,8 @@ export default function SettingsPage() {
   const [pendingTrack, setPendingTrack] = useState<Track | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // /settings?tester=1 (or /me?tester=1) turns tester mode on (the one-a-day lock is lifted); ?tester=0 turns it off.
-  useEffect(() => {
-    const v = new URLSearchParams(location.search).get("tester");
-    if (v === "1" || v === "0") void setTester(v === "1");
-  }, []);
+  // ?tester=1 works on a local build only (src/lib/tester-url.ts).
+  useEffect(applyTesterParam, []);
 
   // Links like /settings#data open that section and scroll to it.
   useEffect(() => {
