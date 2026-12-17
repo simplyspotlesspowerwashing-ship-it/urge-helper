@@ -82,9 +82,9 @@ test("your own answers come back in later lessons, and a skipped exercise gets a
   await openCard(page, "m1-s7", "From your own answers");
   await expect(card(page).getByText("I want my mornings back")).toBeVisible();
   if (shots) await page.screenshot({ path: `${shots}/yours.png` });
-  // Values were never picked (Day 8 skipped in tester mode): the card still reads well.
+  // A written answer that was never given (Day 6 skipped in tester mode): the card still reads well.
   await openCard(page, "m1-s9", "Make it yours");
-  await expect(card(page).getByText(/Think back to the values/)).toBeVisible();
+  await expect(card(page).getByText(/Think back to the cost of the habit/)).toBeVisible();
 });
 
 test("a scene: every path opens, none is marked wrong", async ({ page }) => {
