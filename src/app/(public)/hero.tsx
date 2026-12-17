@@ -67,9 +67,12 @@ export function Hero() {
           <span className="font-display flex items-center gap-2 whitespace-nowrap text-base min-[380px]:text-lg sm:text-xl">
             <LeafIcon size={26} />
             Urge Helper
+            <span data-beta className="rounded-full border border-current px-1.5 py-px font-sans text-[0.625rem] font-bold uppercase tracking-wide opacity-80">
+              Beta
+            </span>
           </span>
           <nav className="flex items-center gap-1 sm:gap-2">
-            <Link href="/science" className="flex min-h-12 items-center px-1.5 font-semibold opacity-90 sm:px-3">
+            <Link href="/science" className="hidden min-h-12 items-center px-1.5 font-semibold opacity-90 min-[400px]:flex sm:px-3">
               Science
             </Link>
             <Link

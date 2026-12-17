@@ -44,7 +44,7 @@ export default function Me() {
         <LinkRow href="/settings" icon={GearSix} title="Settings" sub="Program, reminders, privacy, display, data" />
       </Card>
       <p className="mt-8 text-center text-sm text-muted">
-        A self-help program, not therapy or a medical device. <Link href="/science" className="underline">Sources</Link>
+        Beta: still being built and improved. A self-help program, not therapy or a medical device. <Link href="/science" className="underline">Sources</Link>
       </p>
     </Screen>
   );

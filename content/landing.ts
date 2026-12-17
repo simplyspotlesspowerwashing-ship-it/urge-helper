@@ -2,7 +2,7 @@
 export const LANDING = {
   promise: "Take back control from porn.",
   sub: "A plan built on methods studied for cravings, to quit or cut back. A few minutes a day, and a 60-second tool for when an urge hits.",
-  web: "Runs in your browser. Add it to your home screen like an app.",
+  web: "In beta: still being built and improved. Runs in your browser; add it to your home screen like an app.",
   start: "Get started",
   science: "Built on CBT, motivational interviewing, and mindfulness.",
   scienceLink: "See the evidence",
