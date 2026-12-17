@@ -164,7 +164,10 @@ export default function SettingsPage() {
           }}
         />
         <Toggle label="Pause the course" hint="For travel or illness. Nothing counts as missed; you come back to a 2-minute catch-up." checked={d.paused} onChange={(v) => setPaused(v)} />
-        <Toggle label="Tester mode" hint="Opens every level at once so you can try any of them. Levels other than your next one are previews and aren't saved. Turn it off for real use." checked={d.tester} onChange={(v) => setTester(v)} />
+        {/* Only shown once turned on with ?tester=1, so it can be switched off again. */}
+        {d.tester && (
+          <Toggle label="Tester mode" hint="Opens every level at once so you can try any of them. Levels other than your next one are previews and aren't saved. Turn it off for real use." checked={d.tester} onChange={(v) => setTester(v)} />
+        )}
         <Button tone="secondary" full onClick={() => setSheet("restart")}>
           Start the program over from Day 1
         </Button>
@@ -357,7 +360,7 @@ export default function SettingsPage() {
       </Card>
 
       <p className="mt-8 text-center text-sm text-muted">
-        Beta: still being built and improved. A self-help program, not therapy or a medical device. <Link href="/science" className="underline">Sources</Link>
+        Beta: still being built and improved. <Link href="/feedback?from=/settings" className="underline">Send feedback</Link>. A self-help program, not therapy or a medical device. <Link href="/science" className="underline">Sources</Link>
       </p>
 
       <Sheet open={sheet === "pace"} onClose={() => setSheet(null)} title="Change pace?">

@@ -1,0 +1,47 @@
+import { expect, test } from "@playwright/test";
+import { onboard, u } from "./helpers";
+
+test("feedback: from Me, a note sends and the owner can read it; nothing else from the device goes with it", async ({ page, request }) => {
+  await onboard(page);
+  await page.goto(u("/me"));
+  await page.getByRole("link", { name: /Send feedback/ }).click();
+  await expect(page.getByRole("heading", { name: "Send feedback" })).toBeVisible();
+  const send = page.getByRole("button", { name: "Send", exact: true });
+  await expect(send).toBeDisabled();
+  await page.getByRole("radio", { name: "An idea" }).click();
+  const note = `More breathing patterns please ${Date.now()}`;
+  await page.getByLabel("Your note").fill(note);
+  await page.getByLabel("Email (optional)").fill("not-an-email");
+  await send.click();
+  await expect(page.locator("[data-feedback-error]")).toHaveText("That email address doesn't look right.");
+  await page.getByLabel("Email (optional)").fill("");
+  let body = "";
+  page.on("request", (r) => {
+    if (r.url().includes("/api/feedback")) body = r.postData() ?? "";
+  });
+  await send.click();
+  await expect(page.locator("[data-feedback-sent]")).toContainText("Your note is sent.");
+  expect(JSON.parse(body)).toEqual({ kind: "idea", text: note, email: "", from: "/me", website: "" });
+  await page.getByRole("link", { name: "Done" }).click();
+  await expect(page).toHaveURL(/\/me/);
+
+  // Owner-only read: refused without the secret, listed with it.
+  expect((await request.get(u("/api/feedback"))).status()).toBe(404);
+  const list = await request.get(u("/api/feedback?n=20"), { headers: { Authorization: "Bearer test-secret" } });
+  const items = ((await list.json()) as { feedback: { text: string; from?: string; kind: string }[] }).feedback;
+  expect(items.find((f) => f.text === note)).toMatchObject({ kind: "idea", from: "/me" });
+});
+
+test("feedback: linked from Settings and Help", async ({ page }) => {
+  await onboard(page);
+  await page.goto(u("/settings"));
+  // Tester mode is off and its switch hidden unless turned on with ?tester=1.
+  await expect(page.getByRole("switch", { name: /Tester mode/ })).toHaveCount(0);
+  await page.getByRole("link", { name: "Send feedback" }).click();
+  await expect(page).toHaveURL(/\/feedback\/?\?from=%2Fsettings|\/feedback\/?\?from=\/settings/);
+  await page.getByRole("link", { name: "Back" }).click();
+  await expect(page).toHaveURL(/\/settings/);
+  await page.goto(u("/help"));
+  await page.getByRole("link", { name: "Send feedback" }).click();
+  await expect(page.getByRole("heading", { name: "Send feedback" })).toBeVisible();
+});

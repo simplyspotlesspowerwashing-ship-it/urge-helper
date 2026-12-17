@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 /** Help and support: finding a therapist, crisis lines (one compact card), what the app can't do. */
 import {
   CRISIS_US,
@@ -163,6 +164,13 @@ export default function Help() {
             ))}
           </ul>
         </section>
+        <p className="mt-10 text-[0.9375rem] opacity-80">
+          Something in the app not working, or confusing?{" "}
+          <Link href="/feedback?from=/help" className="underline underline-offset-4">
+            Send feedback
+          </Link>
+          .
+        </p>
       </div>
     </Screen>
   );

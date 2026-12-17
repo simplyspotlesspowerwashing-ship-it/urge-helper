@@ -341,7 +341,7 @@ export function useAppData(): AppData {
   return v;
 }
 
-const NO_INTAKE_OK = ["/onboarding", "/help", "/account"];
+const NO_INTAKE_OK = ["/onboarding", "/help", "/account", "/feedback"];
 
 /**
  * Set by onboarding while it saves and navigates away, so the "already onboarded" redirect

@@ -59,8 +59,9 @@ All optional. Copy into `.env.local` or your host's settings.
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Stores push subscriptions and accounts (backups). Without them an in-memory store is used, which is only fit for local testing: accounts vanish on restart |
 | `GOOGLE_CLIENT_ID` | Google sign-in: the OAuth web client ID (public). Read at run time, so adding it needs a restart, not a rebuild. Without it the Account page says sign-in isn't switched on yet |
 | `ACCOUNT_DATA_KEY` | Encrypts backups at rest: 32 random bytes, base64 (`openssl rand -base64 32`). Required whenever the Upstash store is set; keep it safe, since losing it makes every stored backup unreadable |
-| `CRON_SECRET` | Bearer token the scheduler must send to `/api/push/tick` |
+| `CRON_SECRET` | Bearer token the scheduler must send to `/api/push/tick`; also unlocks reading feedback at `/api/feedback` |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Accountability partner emails (Resend). Without them emails are kept in memory and not sent |
+| `FEEDBACK_TO` | Optional. Beta feedback notes are also emailed here (needs Resend). Notes are always stored and can be read with `GET /api/feedback` and `Authorization: Bearer $CRON_SECRET` |
 | `APP_URL` | The site's address, for links in partner emails |
 | `PUSH_TICK_WINDOW_MS` | How far ahead each tick sends reminders (default 300000, 5 minutes). Match it to the cron interval |
 | `NEXT_PUBLIC_ANALYTICS_ENDPOINT`, `NEXT_PUBLIC_ANALYTICS_DOMAIN` | Cookieless page-level analytics (Plausible-compatible). Off when unset. Only the path and a fixed set of event names are sent |

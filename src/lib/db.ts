@@ -95,7 +95,7 @@ export interface MetaShape {
   shields: { count: number; used: DayKey[] };
   /** Weekly chests already opened, by unit id. */
   chests: string[];
-  /** Tester mode: lifts the one-session-a-day lock. Turned on with /me?tester=1 or the switch in Settings; unset, it follows the build (on in the static preview, off in production). */
+  /** Tester mode: lifts the one-session-a-day lock. Turned on with /me?tester=1 or the switch in Settings; off unless turned on. The switch only shows in Settings while it's on. */
   tester: boolean;
   /** The last one-time program reset applied on this device (see PROGRAM_RESET in actions). */
   programReset: number;

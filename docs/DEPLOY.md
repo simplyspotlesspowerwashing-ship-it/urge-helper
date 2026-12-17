@@ -83,13 +83,24 @@ A JSON reply with `due`, `sent` and `partners` means it works. `401` means the s
 
 See `docs/GOOGLE_SIGNIN.md`. Needs `GOOGLE_CLIENT_ID`.
 
-## 8. Check everything on a real phone
+## 8. Beta feedback
+
+Notes from **Me › Send feedback** are stored in Upstash (step 2). To read them:
+
+```bash
+curl -H "Authorization: Bearer $CRON_SECRET" "https://yourapp.com/api/feedback?n=100"
+```
+
+To also get each note by email, set `FEEDBACK_TO` to your address (needs Resend from step 4).
+
+## 9. Check everything on a real phone
 
 1. **iPhone** (iOS 16.4 or later): open the site in Safari → Share → Add to Home Screen → open it from the icon. Then Me → gear → **Set up notifications, step by step** → Allow → **Send a test**. It should arrive within seconds, also with the phone locked.
 2. **Android**: the same page in Chrome. Installing is optional, but reminders are more reliable from the installed app.
 3. **Partner**: My plan → Accountability partner. Invite yourself at a second email address. Check that the invite arrives (and not in spam), that the link opens a confirm page, and that the app shows "Active" after you confirm.
 4. **Silence note**: with yourself as the partner, skip checking in for a whole day. The note should arrive around noon the next day.
-5. The Vercel logs (**Deployments › Functions**) show any errors from the routes.
+5. **Feedback**: send a note from Me › Send feedback and read it back with the command in step 8.
+6. The Vercel logs (**Deployments › Functions**) show any errors from the routes.
 
 ## All variables
 
@@ -100,7 +111,8 @@ See `docs/GOOGLE_SIGNIN.md`. Needs `GOOGLE_CLIENT_ID`.
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Reminders and the notification test |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Partner emails |
 | `APP_URL` | Links in partner emails |
-| `CRON_SECRET` | The tick |
+| `CRON_SECRET` | The tick, and reading feedback |
+| `FEEDBACK_TO` | Optional: email each feedback note to this address |
 | `GOOGLE_CLIENT_ID` | Google sign-in |
 | `PUSH_TICK_WINDOW_MS` | Optional: match it to the scheduler interval if it isn't 5 minutes |
 | `NEXT_PUBLIC_ANALYTICS_ENDPOINT`, `NEXT_PUBLIC_ANALYTICS_DOMAIN` | Optional cookieless analytics |

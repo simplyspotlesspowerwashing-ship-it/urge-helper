@@ -2,7 +2,7 @@
 /** Me: the dashboard (clean days, today, this week, your reason), then everything else. */
 import Link from "next/link";
 import { useEffect } from "react";
-import { Flask, GearSix, Lifebuoy, UserCircle } from "@phosphor-icons/react/dist/ssr";
+import { ChatCircleText, Flask, GearSix, Lifebuoy, UserCircle } from "@phosphor-icons/react/dist/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { Card, Screen } from "@/components/ui";
 import { Dashboard } from "@/components/dashboard";
@@ -42,6 +42,7 @@ export default function Me() {
         <LinkRow href="/help" icon={Lifebuoy} title="Help and support" sub="Therapists and people to talk to" />
         <LinkRow href="/science" icon={Flask} title="The science" sub="Every method and its source" />
         <LinkRow href="/settings" icon={GearSix} title="Settings" sub="Program, reminders, privacy, display, data" />
+        <LinkRow href="/feedback?from=/me" icon={ChatCircleText} title="Send feedback" sub="We're in beta. Tell us what to fix" />
       </Card>
       <p className="mt-8 text-center text-sm text-muted">
         Beta: still being built and improved. A self-help program, not therapy or a medical device. <Link href="/science" className="underline">Sources</Link>
