@@ -214,7 +214,7 @@ export default function Onboarding() {
             A short daily course that helps you quit or cut back, using methods studied for cravings, a few minutes at a time.
           </p>
           <Card tint="tide" className="mt-6">
-            <p className="font-semibold">Everything you enter is stored on this device and stays private.</p>
+            <p className="font-semibold">Everything you enter is saved on this device. No person reads it.</p>
           </Card>
           <p className="mt-4 text-muted">The next screens take about 8 minutes. You can go back any time.</p>
           <Next onClick={next}>Start</Next>

@@ -325,8 +325,8 @@ export function Dashboard() {
         <Card className="mt-4">
           <p className="font-semibold">Monthly backup</p>
           <p className="text-[0.9375rem] text-muted">
-            Your data is only on this device. A backup file keeps it safe if the
-            browser is cleared.
+            Your entries are saved in this browser. A backup file keeps them
+            safe if the browser is ever cleared.
           </p>
           <div className="mt-3 flex gap-2">
             <ButtonLink href="/settings#data" small tone="secondary">

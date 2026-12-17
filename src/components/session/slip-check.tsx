@@ -30,7 +30,7 @@ export function SlipCheck() {
       {page === "ask" && (
         <>
           <h2 className="text-[1.75rem] leading-tight font-medium tracking-[-0.03em]">Quick check on last time.</h2>
-          <p className="text-white/60">After your last session, did you stay clear? Be honest. It only helps this get better for you, and it stays on this device.</p>
+          <p className="text-white/60">After your last session, did you stay clear? Be honest. It only helps this get better for you, and no person reads it.</p>
           <Pill
             onClick={() => {
               store.save({ ...last, checked: true, clear90: true });
