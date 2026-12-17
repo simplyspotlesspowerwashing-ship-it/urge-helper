@@ -14,6 +14,19 @@ export const UNIT_4: ProgramDay[] = [
     cards: [
       "Most slips don't come from one overwhelming urge. They come from a situation: alone, late, phone in hand, nothing planned for the next hour. Change the situation and the urge has much less to work with.",
       {
+        t: "yours",
+        from: "think:halt-plan",
+        lead: "In Unit 2, you wrote how you could answer your hardest HALT state:",
+        then: "An exit is a good place for that answer to live. If tired is the hard state, the exit might end in bed without the phone. If lonely is, it might end with a message.",
+        fallback: "Think of the HALT state that's hardest for you to answer well: hungry, angry, lonely or tired. An exit is a good place for the answer to live.",
+      },
+      {
+        t: "think",
+        id: "exit-last",
+        q: "Think of the last time an urge came at your riskiest hour. Where were you, what was in your hand, and where would have been the easiest place to go instead?",
+        compare: "The easiest place is usually close and ordinary: the kitchen, the living room, the front step, a room with someone else in it. It doesn't need to be far. It needs to be somewhere the old setting isn't, and somewhere you'd actually go at that hour.",
+      },
+      {
         t: "predict",
         q: "An urge shows up at 11 PM in bed. Which response gives it the least to work with?",
         options: ["Lie still and try not to think about it", "Phone to the hall, get up, go to the kitchen, make tea and read", "Scroll something harmless until it passes"],
@@ -31,6 +44,12 @@ export const UNIT_4: ProgramDay[] = [
         ],
       },
       "Then rehearse it once with your body, not only in your head: put the phone where it goes and walk to where you'd go. It takes a minute. Rehearsed actions come back more easily under pressure, which is why fire drills are walked, not read. An exit you've walked once is far easier to find at 11 PM.",
+      {
+        t: "think",
+        id: "exit-hour",
+        q: "What will you actually do for the hour after your exit? Would you still do it when you're tired and a bit low?",
+        compare: "If the answer is 'probably not', make it easier. 'Read a chapter on the couch' beats 'do something productive'. 'Shower, then bed with a book' beats 'go for a run'. The next hour has to be something tired-you would choose, or the exit leads back to the same spot.",
+      },
       {
         t: "try",
         title: "Walk it once, now",
@@ -61,6 +80,12 @@ export const UNIT_4: ProgramDay[] = [
     hook: "How to answer 'now' without saying yes or no.",
     cards: [
       "An urge comes with a feeling of now. The delay skill answers that one feeling. You don't decide yes or no. You decide 'not for ten minutes', and you spend those minutes doing something that takes your hands and attention.",
+      {
+        t: "think",
+        id: "now-feeling",
+        q: "What does 'now' feel like for you when an urge shows up? Describe it in your body, and in the thoughts that come with it.",
+        compare: "People describe restlessness, a tight chest, heat, a buzzing feeling, and thoughts like 'just quickly' or 'it's fine, no one will know'. Describing it now, while calm, makes it easier to recognize later: 'This is the now feeling.' Recognizing it is the moment the delay can start.",
+      },
       {
         t: "truefalse",
         items: [
@@ -96,6 +121,12 @@ export const UNIT_4: ProgramDay[] = [
         after: "You felt the pull {n} times, and none of them needed an answer. That's the delay skill in miniature: noticing the pull and letting it go by.",
       },
       "The ten minutes isn't a promise that the urge will be gone. It's a promise to yourself that you'll decide later, not now. Very often, later, the decision is easy.",
+      {
+        t: "think",
+        id: "waited-want",
+        q: "Think of a time you waited before acting on something you wanted: a purchase, a reply, a snack. What happened to the want while you waited?",
+        compare: "Usually it shrank, changed or got easier to think about, and sometimes it was gone. Occasionally it stayed, and acting on it later was a calmer choice. Either way, waiting moved the decision out of the moment when you were least able to make it well. Urges behave the same way.",
+      },
     ],
     keyLine: "You don't decide yes or no.",
     check: {
@@ -128,11 +159,23 @@ export const UNIT_4: ProgramDay[] = [
       "Movement does three things at once. It changes your body state: heart rate up, attention pulled outward. It changes your setting: you stand up and usually leave the spot where the urge started. And it fills the minutes the urge wants for itself.",
       "You don't need a workout. Squats, push-ups, stairs, a fast walk around the block. Two minutes is enough to notice whether it helps you. Rate your energy before and after; the number makes the effect harder to dismiss.",
       {
+        t: "think",
+        id: "move-where",
+        q: "What's one way you could move at your riskiest hour, in the place you usually are, without waking anyone or going far?",
+        compare: "Realistic options: wall push-ups in the hallway, squats in the kitchen, stairs, a lap around the block if it's safe, stretching on the floor of another room. It only has to raise your heart rate and get you out of the spot. Choosing it now means you don't have to invent it later.",
+      },
+      {
         t: "try",
         title: "Twenty seconds of movement",
         steps: "Stand up and do anything that gets your heart going for the length of the timer: squats, marching on the spot, push-ups against a wall. Then notice your breathing and where your attention is.",
         seconds: 20,
         after: "Notice the difference? Heart rate up, attention pulled outward, and you're no longer where you were. That's what movement does to an urge, in a form small enough to use anywhere.",
+      },
+      {
+        t: "think",
+        id: "move-block",
+        q: "What's the thought most likely to stop you from moving when an urge is there?",
+        compare: "Common ones: 'this is silly', 'I'm too tired', 'it won't help anyway'. They sound true at that hour. Treat them like the urge: notice them and move anyway, for two minutes. You don't need to believe movement will help. You only need to do it and see.",
       },
       {
         t: "flip",
@@ -193,6 +236,12 @@ export const UNIT_4: ProgramDay[] = [
       },
       "Picture driving a bus. The urge is a loud passenger shouting directions from the back. You can't throw it off, and arguing takes your eyes off the road. You can let it shout and keep driving where you planned. The goal isn't to feel nothing. It's to have the urge and still choose.",
       {
+        t: "think",
+        id: "urge-lines",
+        q: "What does your urge usually shout from the back of the bus? Write its usual lines, word for word.",
+        compare: "Most urges repeat a small set of lines: 'just once', 'you deserve it', 'you've had a hard day', 'it doesn't matter'. Writing them down takes away some of their surprise. Next time you'll hear a familiar passenger with a familiar script, and you can keep driving.",
+      },
+      {
         t: "truefalse",
         items: [
           { s: "Making room for an urge means giving in to it.", true: false, why: "Willingness is about the feeling, not the action. You let the urge be there and do your plan anyway." },
@@ -209,6 +258,12 @@ export const UNIT_4: ProgramDay[] = [
         after: "You noticed the want {n} times and stayed. That's willingness: the urge was there, and you still chose what to do. The same skill works with bigger urges.",
       },
       "Willingness works with your other skills, not instead of them. Changing the scene, delaying, moving and messaging your person all get easier once you stop waiting to feel ready. Today you'll pick the line you'll say to yourself when an urge shows up, so it's ready before you need it.",
+      {
+        t: "think",
+        id: "willing-already",
+        q: "Where else in your life do you already act with a feeling still there, like going to work tired, or speaking up while nervous?",
+        compare: "You do this all the time: getting up when the alarm goes, finishing a hard conversation, going to the gym while unmotivated. The feeling was there, and you chose anyway. Willingness with an urge is the same skill, used on a new passenger. You're not learning it from scratch.",
+      },
     ],
     keyLine: "The goal isn't to feel nothing. It's to have the urge and still choose.",
     check: {
@@ -246,6 +301,12 @@ export const UNIT_4: ProgramDay[] = [
       },
       "Skills you've only read about are hard to reach under pressure. Skills you've rehearsed come back faster. That's why this program asks you to do things, not just learn them, and why today is a run-through instead of a lesson.",
       {
+        t: "think",
+        id: "drill-weak",
+        q: "Which part of your routine are you least sure you'd actually do on a hard night? Why?",
+        compare: "Most people pick the first move, because it's the one that has to happen while the urge is strongest. If that's yours, make it smaller: stand up, or put the phone face down on the other side of the room. A first move you'll actually do beats a better one you won't.",
+      },
+      {
         t: "flip",
         prompt: "The routine the Urge button walks you through. Tap each.",
         items: [
@@ -263,6 +324,12 @@ export const UNIT_4: ProgramDay[] = [
         fallback: "Think of two or three absorbing, screen-free things you can do at your risky time. Today you rehearse with one, for real, so it's ready when an urge shows up.",
       },
       "Today's run-through: a minute of your first move, for real, with your body. Then you picture each of your top if-then plans for thirty seconds: the situation, then exactly what you do, in as much detail as you can. Mental rehearsal makes a plan easier to recall at the moment it's needed. Last, you choose the order the Urge button offers your skills.",
+      {
+        t: "think",
+        id: "picture-plan",
+        q: "Picture your top plan's moment now, in detail: where you are, the time, what you can see. What's the very first thing your hands will do?",
+        compare: "The hands are the point. 'Pick up the phone and walk it to the hall charger' is something you can rehearse and repeat. 'Resist' isn't. When your picture has a clear first physical action, the plan has something to start with when the moment comes.",
+      },
     ],
     keyLine: "A fire drill isn't for the fire.",
     check: {
@@ -286,6 +353,12 @@ export const UNIT_4: ProgramDay[] = [
     hook: "Your own data on which skills actually help.",
     cards: [
       "Every person's toolkit ends up different. For one person, a cold shower ends the urge almost every time. For another, only leaving the house works. Research tells you which skills are worth trying. Your own data tells you which ones to keep.",
+      {
+        t: "think",
+        id: "best-skill",
+        q: "So far, which skill has helped you most? What was different about the times it worked?",
+        compare: "Often the difference isn't the skill but the timing: it worked when you used it early, before the urge peaked, or in a certain place. That's useful. It tells you to lead with that skill, and to reach for it sooner. If nothing has helped yet, that's information too: try a different first move this week.",
+      },
       {
         t: "truefalse",
         items: [
@@ -321,6 +394,12 @@ export const UNIT_4: ProgramDay[] = [
         ],
       },
       "If your record is still thin, that's fine. Pick the skills you'd try first. The point today is to start choosing on evidence, your own included, instead of on what sounds good.",
+      {
+        t: "think",
+        id: "skip-skill",
+        q: "Which skill do you tend to skip, even though you think it might help? What gets in the way?",
+        compare: "Usually it's effort at the wrong moment, a bit of embarrassment, or doubt that it'll work. All three can be planned for: make it smaller, do it where no one sees, or treat it as a test and rate the urge before and after. One honest test answers the doubt better than thinking about it does.",
+      },
     ],
     keyLine: "Your own data tells you which ones to keep.",
     check: {
@@ -351,6 +430,12 @@ export const UNIT_4: ProgramDay[] = [
     cards: [
       "A week of skills. You have an exit for your riskiest hour, a delay list, a movement routine, a way to make room for an urge, a rehearsed routine and a record of what works for you. That's a full kit.",
       {
+        t: "think",
+        id: "still-hard",
+        q: "Which situation still feels hardest, where none of your skills seem to fit yet?",
+        compare: "Most people have one: a certain mood, a certain night, a time when the skills feel too small. Naming it is the first step to fitting a skill to it. Often the gap isn't a missing skill but a thought that talks you out of using one, which is exactly what next unit is about.",
+      },
+      {
         t: "flip",
         prompt: "Quick recall. Answer before you tap.",
         items: [
@@ -378,6 +463,12 @@ export const UNIT_4: ProgramDay[] = [
         ],
       },
       "Next unit goes after the thoughts that lead back: the voice that says 'just once', the one that says 'I already blew it', and the shame that keeps the habit hidden.",
+      {
+        t: "think",
+        id: "talk-out",
+        q: "What's the thought that most often talks you out of using a skill?",
+        compare: "Common ones: 'it won't work tonight', 'I'm too tired', 'just this once won't matter', 'I've already blown it'. Write it down exactly as it sounds in your head. Next unit takes these thoughts one by one, and having yours in words makes it far easier to catch.",
+      },
     ],
     keyLine: "How many urges come isn't fully in your control. Using a skill is.",
     check: {
