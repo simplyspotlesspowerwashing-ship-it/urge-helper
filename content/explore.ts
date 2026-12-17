@@ -56,6 +56,12 @@ export const S = {
   fernandez2023: { label: "Fernandez et al. (2023). Effects of a 7-day pornography abstinence period on withdrawal-related symptoms in regular pornography users: A randomized controlled study. Archives of Sexual Behavior.", href: doi("10.1007/s10508-022-02519-w") },
   jiang2003: { label: "Jiang et al. (2003). A research on the relationship between ejaculation and serum testosterone level in men. Journal of Zhejiang University Science (retracted).", href: doi("10.1631/jzus.2003.0236") },
   balban2023: { label: "Balban et al. (2023). Brief structured respiration practices enhance mood and reduce physiological arousal. Cell Reports Medicine.", href: doi("10.1016/j.xcrm.2022.100895") },
+  krause2017: { label: "Krause et al. (2017). The sleep-deprived human brain. Nature Reviews Neuroscience.", href: doi("10.1038/nrn.2017.55") },
+  wilson2014: { label: "Wilson et al. (2014). Just think: The challenges of the disengaged mind. Science.", href: doi("10.1126/science.1250830") },
+  westgate2018: { label: "Westgate & Wilson (2018). Boring thoughts and bored minds: The MAC model of boredom and cognitive engagement. Psychological Review.", href: doi("10.1037/rev0000097") },
+  holtlunstad2010: { label: "Holt-Lunstad, Smith & Layton (2010). Social relationships and mortality risk: A meta-analytic review. PLoS Medicine.", href: doi("10.1371/journal.pmed.1000316") },
+  butler2017: { label: "Butler et al. (2018). Pornography use and loneliness: A bidirectional recursive model and pilot investigation. Journal of Sex & Marital Therapy.", href: doi("10.1080/0092623X.2017.1321601") },
+  kross2014: { label: "Kross et al. (2014). Self-talk as a regulatory mechanism: How you do it matters. Journal of Personality and Social Psychology.", href: doi("10.1037/a0035173") },
   zaccaro2018: { label: "Zaccaro et al. (2018). How breath-control can change your life: A systematic review on psycho-physiological correlates of slow breathing. Frontiers in Human Neuroscience.", href: doi("10.3389/fnhum.2018.00353") },
 } satisfies Record<string, Source>;
 

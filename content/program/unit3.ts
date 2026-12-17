@@ -252,6 +252,13 @@ export const UNIT_3: ProgramDay[] = [
         answer: 1,
         reveal: "Several jobs each linked to problem use. That's why one replacement rarely covers it: each job needs its own.",
       },
+      {
+        t: "yours",
+        from: "think:would-miss",
+        lead: "In week one, you wrote what you'd honestly miss about the habit:",
+        then: "That's the job description for a replacement. Whatever you choose today has to give you some of that, at the same hour, or the gap will pull you back.",
+        fallback: "Think about what you'd honestly miss if the habit were gone. That's the job description for a replacement: whatever you choose has to give you some of that, at the same hour.",
+      },
       "A good replacement does the same job, is available at the same time, and is something you'd actually choose. A walk replaces stress relief well in the afternoon and badly at midnight. A call replaces loneliness well, if there's someone to call. Match the replacement to the job and the hour.",
       {
         t: "flip",

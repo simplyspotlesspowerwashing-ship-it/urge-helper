@@ -4,6 +4,7 @@ import { ALL_SESSIONS, BOOSTERS, getSession, lessonParagraphs, MODULES } from "@
 import { cardText, dayMinutes, INTRO, isWeekEnd, programDay, sessionCount } from "@content/program";
 import { UNIT_1 } from "@content/program/unit1";
 import { SOURCES } from "@content/science";
+import { EXPLORE_LESSONS } from "@content/explore-lessons";
 
 // Units not yet rewritten as daily sessions still come from SPEC.md word for word.
 const LEGACY = ALL_SESSIONS.filter((s) => !s.day);
@@ -150,12 +151,22 @@ describe("daily program days", () => {
       curfew: [3, 2], replacements: [3, 5], distractions: [4, 2], warningSigns: [6, 1],
     };
     for (const d of DAYS)
+      for (const c of d.cards)
+        if (typeof c !== "string" && c.t === "think" && c.id) first[`think:${c.id}`] = [d.module, d.n];
+    for (const d of DAYS)
       for (const c of d.cards) {
         if (typeof c === "string" || c.t !== "yours") continue;
+        expect(first[c.from], `${d.title}: ${c.from} is collected somewhere`).toBeDefined();
         const [u, n] = first[c.from];
         expect(d.module > u || (d.module === u && d.n > n), `${d.module}:${d.n} brings back ${c.from}`).toBe(true);
         expect(c.fallback.length, `${d.title}: the fallback stands in for skipped answers`).toBeGreaterThan(40);
       }
+  });
+  it("every written answer has its own id, across the course and Explore", () => {
+    const ids: string[] = [];
+    for (const d of DAYS) for (const c of d.cards) if (typeof c !== "string" && c.t === "think") { expect(c.id, `${d.title}: think card needs an id`).toBeTruthy(); ids.push(c.id!); }
+    for (const l of EXPLORE_LESSONS) for (const c of l.cards) if (typeof c !== "string" && c.t === "think") { expect(c.id, `${l.title}: think card needs an id`).toBeTruthy(); ids.push(c.id!); }
+    expect(new Set(ids).size).toBe(ids.length);
   });
   it("the key line appears word for word in one text card", () => {
     for (const d of DAYS) expect(d.cards.filter((c) => typeof c === "string" && c.includes(d.keyLine)), d.title).toHaveLength(1);

@@ -69,6 +69,13 @@ export const UNIT_4: ProgramDay[] = [
           { s: "If the urge is still there after ten minutes, you've failed.", true: false, why: "You can delay again, or switch to another skill. Each round is practice." },
         ],
       },
+      {
+        t: "yours",
+        from: "think:accurate-line",
+        lead: "On Day 4, you wrote a line for when an urge shows up:",
+        then: "Pair it with the delay: say the line, then start the ten minutes. Naming what's happening makes it easier to choose what comes next.",
+        fallback: "Think of one accurate sentence for when an urge shows up, like 'This is a prediction, not an order.' Pair it with the delay: say the line, then start the ten minutes.",
+      },
       "Not every distraction works. The best ones are absorbing, screen-free, and available at your risky times. A shower at 11 PM works. A run at 11 PM probably won't. Scrolling 'something else' on the same phone usually leads straight back.",
       {
         t: "flip",

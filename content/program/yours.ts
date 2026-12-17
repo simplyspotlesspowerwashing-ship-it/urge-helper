@@ -17,6 +17,8 @@ export interface YoursSource {
   replacements?: Record<string, string>;
   distractions?: string[];
   warningSigns?: string[];
+  /** Written answers to "think it through" cards, by card id. */
+  thinkNotes?: Record<string, { text: string }>;
 }
 
 const clean = (xs: (string | undefined | null)[], n: number) =>
@@ -38,6 +40,7 @@ export function yoursFor(
   key: YoursKey,
 ): string[] {
   const s = src ?? {};
+  if (key.startsWith("think:")) return clean([s.thinkNotes?.[key.slice(6)]?.text], 1);
   switch (key) {
     case "reason":
       return clean(s.reasons ?? [], 3);
@@ -75,5 +78,7 @@ export function yoursFor(
       return clean(s.distractions ?? [], 3);
     case "warningSigns":
       return clean(s.warningSigns ?? [], 3);
+    default:
+      return [];
   }
 }

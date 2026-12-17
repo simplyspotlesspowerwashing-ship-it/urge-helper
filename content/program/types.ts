@@ -51,18 +51,20 @@ export type LessonCard =
   | { t: "try"; title: string; steps: string; seconds: number; counter?: string; after: string }
   /**
    * The person's own earlier answers brought back into a later lesson. `from` names which answers;
-   * `fallback` stands in when they skipped that exercise.
+   * `fallback` stands in when they skipped that exercise. "think:<id>" brings back a written answer
+   * from a "think it through" card with that id.
    */
   | { t: "yours"; from: YoursKey; lead: string; then: string; fallback: string }
   /**
    * Think it through: a written answer about the person's own life, then another way to look at
-   * it to compare with. Not scored. Writing it out is the point: applying an idea to your own
+   * it to compare with. Not scored. `id` names the answer for good: answers are kept by id, so later
+   * lessons can bring them back and the plan can grow more specific to the person. Writing it out is the point: applying an idea to your own
    * situation is what makes it stick and change the next decision.
    */
-  | { t: "think"; q: string; hint?: string; compare: string };
+  | { t: "think"; id?: string; q: string; hint?: string; compare: string };
 
 /** Answers saved by earlier exercises that a later lesson can bring back. */
-export type YoursKey = "reason" | "value" | "gap" | "jobs" | "roomRules" | "triggers" | "chain" | "curfew" | "replacements" | "distractions" | "warningSigns";
+export type YoursKey = "reason" | "value" | "gap" | "jobs" | "roomRules" | "triggers" | "chain" | "curfew" | "replacements" | "distractions" | "warningSigns" | `think:${string}`;
 
 /** Generic exercise formats for program days, alongside the existing course exercise kinds. */
 export type DayExerciseKind = "reflect" | "pick" | "ruler";

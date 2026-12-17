@@ -80,6 +80,13 @@ export const UNIT_2: ProgramDay[] = [
         answer: 1,
         reveal: "Outside triggers are easy to see: the bed, the phone, the closed door. Feelings are quieter. Many people only spot them when they look back over a few weeks of check-ins.",
       },
+      {
+        t: "yours",
+        from: "think:hour-before",
+        lead: "On your first day, you described the hour before a hard moment:",
+        then: "Read it again with today's lens. Which parts are outside triggers, like a time, place or device, and which are inside ones, like a feeling? Most first answers hold both.",
+        fallback: "Think back to the hour before your last hard moment: where you were, the time, the device, how you felt. Which parts were outside triggers, and which were inside ones? Most moments hold both.",
+      },
       "Triggers stack. One on its own is often easy to handle. Tired plus alone plus phone plus a bad day is a different situation. That's useful to know, because you don't have to remove every trigger. Taking one out of the stack is often enough to change how the night goes.",
       {
         t: "flip",

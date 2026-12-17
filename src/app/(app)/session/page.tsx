@@ -471,7 +471,7 @@ function DayLesson({
       <div className="mt-5 min-h-[12rem]" aria-live="polite">
         {day.cards.map((card, k) => (
           <div key={k} hidden={k !== c} className="anim-rise" data-card={k}>
-            <LessonCardView card={card} keyLine={day.keyLine} active={k === c} mine={mine} noteKey={save ? `${id}c${k}` : undefined} note={save ? notes?.[`${id}c${k}`]?.text : undefined} onReady={readyFns[k]} onLight={onLight} />
+            <LessonCardView card={card} keyLine={day.keyLine} active={k === c} mine={mine} noteKey={save ? noteKey(card, `${id}c${k}`) : undefined} note={save ? notes?.[noteKey(card, `${id}c${k}`)]?.text : undefined} onReady={readyFns[k]} onLight={onLight} />
           </div>
         ))}
       </div>
@@ -509,6 +509,11 @@ function DayLesson({
       </div>
     </article>
   );
+}
+
+/** Written answers are kept by the card's id, so later lessons can bring them back. */
+function noteKey(card: ProgramDay["cards"][number], fallback: string): string {
+  return typeof card !== "string" && card.t === "think" && card.id ? card.id : fallback;
 }
 
 function weekOf(day: ProgramDay): number {
