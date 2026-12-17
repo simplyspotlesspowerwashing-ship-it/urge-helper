@@ -5,7 +5,7 @@ import { syncPartner } from "@/lib/partner-client";
  * The check-ins after a session (or after a slip): +30 minutes, +90 minutes and bedtime. One tap
  * each, worded so nothing on screen says what the app is for. "It's pulling again" opens the
  * re-entry; "I slipped" opens the guided reset. The day after a slip, the same place offers the
- * look back at what happened (/slip). Shown in the app and on the site, never inside the Urge
+ * look back at what happened (/app/slip). Shown in the app and on the site, never inside the Urge
  * session. While the app is open in the background, a plain "Quick check-in" notification is
  * shown at the time, if notifications are allowed.
  */
@@ -59,7 +59,7 @@ export function AftershockCheck() {
     if (wait > 12 * 3_600_000) return;
     const h = setTimeout(() => {
       if (document.visibilityState === "visible") return setTick((x) => x + 1);
-      void navigator.serviceWorker?.ready.then((reg) => reg.showNotification("Helper", { body: "Quick check-in.", tag: "uh-check", data: { url: withBase("/course") } })).catch(() => {});
+      void navigator.serviceWorker?.ready.then((reg) => reg.showNotification("Helper", { body: "Quick check-in.", tag: "uh-check", data: { url: withBase("/app/course") } })).catch(() => {});
     }, wait);
     return () => clearTimeout(h);
   }, [tick]);
@@ -87,8 +87,8 @@ export function AftershockCheck() {
       void syncPartner(v === "slip" ? { kind: "slip" } : undefined);
       setDue(null);
       if (v === "clear") setOk(due.key);
-      if (v === "back") router.push("/urge?back=1");
-      if (v === "slip") router.push("/slipped");
+      if (v === "back") router.push("/app/urge?back=1");
+      if (v === "slip") router.push("/app/slipped");
     };
     return (
       <DarkSheet>
@@ -124,7 +124,7 @@ export function AftershockCheck() {
           <h2 className="text-[1.75rem] leading-tight font-medium tracking-[-0.03em]">Yesterday was a hard one.</h2>
           <p className="text-white/60">Now that it&rsquo;s quiet, a short look at what happened makes the same evening go differently next time.</p>
           <Link
-            href="/slip?from=slipped"
+            href="/app/slip?from=slipped"
             onClick={() => {
               store.setSlipAt(null);
               setReview(false);

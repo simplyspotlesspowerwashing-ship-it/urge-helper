@@ -12,7 +12,7 @@ test("landing page explains and links to start, with no fake numbers", async ({ 
 });
 
 test("no age question: the app opens straight into onboarding", async ({ page }) => {
-  await page.goto(u("/today"));
+  await page.goto(u("/app/today"));
   await expect(page).toHaveURL(/\/onboarding/);
   await page.goto(u("/start"));
   await expect(page).toHaveURL(/\/onboarding/);
@@ -26,14 +26,14 @@ test("onboarding builds a plan and Learn shows the first level", async ({ page }
   await page.reload();
   await expect(page).toHaveURL(/\/course/);
   // The old Today address still works.
-  await page.goto(u("/today"));
+  await page.goto(u("/app/today"));
   await expect(page).toHaveURL(/\/course/);
 });
 
 test("slip protocol keeps clean days, saves a plan, and marks the evening", async ({ page }) => {
   await onboard(page);
   // The look back. Opened cold, it offers the reset first.
-  await page.goto(u("/slip"));
+  await page.goto(u("/app/slip"));
   await expect(page.getByText("You came back. That’s the part that matters.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Reset the next hour first" })).toHaveAttribute("href", /\/slipped/);
   await expect(page.getByText(/doesn.t erase your progress/)).toBeVisible();
@@ -56,9 +56,9 @@ test("slip protocol keeps clean days, saves a plan, and marks the evening", asyn
   await expect(page.getByText("Back on track.")).toBeVisible();
   const body = await page.locator("body").innerText();
   expect(body).not.toMatch(/start over|reset to 0|0 days/i);
-  await page.goto(u("/plan"));
+  await page.goto(u("/app/plan"));
   await expect(page.getByText(/I'm in the bedroom/).first()).toBeVisible();
-  await page.goto(u("/checkin/evening"));
+  await page.goto(u("/app/checkin/evening"));
   await expect(page.getByRole("radio", { name: "Yes, I slipped" })).toHaveAttribute("aria-checked", "true");
   const slips = await page.evaluate(
     () =>
@@ -75,7 +75,7 @@ test("slip protocol keeps clean days, saves a plan, and marks the evening", asyn
 
 test("slip protocol: 'I chose to do it' asks what tipped it and plans for the moment of deciding", async ({ page }) => {
   await onboard(page);
-  await page.goto(u("/slip"));
+  await page.goto(u("/app/slip"));
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel("Tell it start to finish, in your own words").fill("Bored after work. Nothing was wrong, I just went for it.");
   await page.getByRole("button", { name: "Continue" }).click();
@@ -111,7 +111,7 @@ test("morning and evening check-ins complete", async ({ page }) => {
   // Next up is today's lesson, or the evening check-in once the lesson is done.
   await expect(page.locator('[data-state="current"]')).toHaveAttribute("data-step", /^(lesson|evening)$/);
   // Evening.
-  await page.goto(u("/checkin/evening"));
+  await page.goto(u("/app/checkin/evening"));
   await page.getByRole("radio", { name: "No", exact: true }).click();
   await page.getByRole("radio", { name: "None" }).click();
   await page.getByLabel("One win").fill("Went to bed on time");
@@ -120,13 +120,13 @@ test("morning and evening check-ins complete", async ({ page }) => {
   await expect(page.locator('[data-step="evening"]')).toHaveAttribute("data-state", "done");
   await expect(page.getByText("today's win: Went to bed on time")).toBeVisible();
   // Progress shows the clean day on the calendar.
-  await page.goto(u("/progress"));
+  await page.goto(u("/app/progress"));
   await expect(page.getByRole("img", { name: /: clean$/ })).toHaveCount(1);
 });
 
 test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; one a day", async ({ page }) => {
   await onboard(page);
-  await page.goto(u("/session"));
+  await page.goto(u("/app/session"));
   // The introduction comes first, on the same day, and leads straight into Day 1.
   await expect(page.getByRole("heading", { name: "Start here" })).toBeVisible();
   await expect(page.getByText(/about 10 to 15 minutes/).first()).toBeVisible();
@@ -223,7 +223,7 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   await expect(page.locator("[data-end-account]")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Continue", exact: true })).toBeVisible();
   // One session a day: the next one waits for tomorrow.
-  await page.goto(u("/session"));
+  await page.goto(u("/app/session"));
   await expect(page.getByText("Done for today.")).toBeVisible();
   // Someone ready to learn more is sent on to Explore: the next step on its path, and reads for the unit.
   await expect(page.locator("[data-keep-learning]")).toBeVisible();
@@ -231,7 +231,7 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   await expect(page.locator("[data-keep-learning] [data-unit-read]")).toHaveCount(2);
   await expect(page.getByRole("link", { name: "Keep going in Explore" })).toBeVisible();
   // The mission sits on the Me tab until ticked off; doing it earns light once.
-  await page.goto(u("/me"));
+  await page.goto(u("/app/me"));
   await expect(page.getByText("Get tonight's plan ready")).toBeVisible();
   await page.getByRole("button", { name: "Mark done" }).click();
   await expect(page.getByRole("button", { name: "Done · undo" })).toBeVisible();
@@ -239,29 +239,29 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   await page.getByRole("button", { name: "Mark done" }).click();
   // Introduction 13 (10 + one right answer), Day 1 16, mission 15.
   await expect(page.locator("dd", { hasText: /^44$/ })).toBeVisible();
-  await page.goto(u("/learn"));
+  await page.goto(u("/app/learn"));
   await expect(page.getByText("Your first urge plan")).toBeVisible();
   // The plan from Day 1 is in My plan, ready for the Urge button.
-  await page.goto(u("/plan"));
+  await page.goto(u("/app/plan"));
   await expect(page.getByText(/it's late and I'm in bed with my phone/).first()).toBeVisible();
 });
 
 test("settings: delete everything returns to a fresh start", async ({ page }) => {
   await onboard(page);
-  await page.goto(u("/settings"));
+  await page.goto(u("/app/settings"));
   await page.getByText("Backup, import, delete").click();
   await page.getByRole("button", { name: "Delete everything" }).click();
   await page.getByLabel('Type "delete" to confirm').fill("delete");
   await page.getByRole("dialog").getByRole("button", { name: "Delete everything" }).click();
-  // Exactly the landing page (with trailing slashes, "/me/" would also end in "/").
+  // Exactly the landing page (with trailing slashes, "/app/me/" would also end in "/").
   await expect(page).toHaveURL((url) => url.pathname === u("/"));
-  await page.goto(u("/today"));
+  await page.goto(u("/app/today"));
   await expect(page).toHaveURL(/\/onboarding/);
 });
 
 test("PIN lock: app asks for it, urge tool and help do not", async ({ page }) => {
   await onboard(page);
-  await page.goto(u("/settings"));
+  await page.goto(u("/app/settings"));
   await page.locator("summary", { hasText: "Privacy" }).click();
   await page.getByRole("switch", { name: /App lock/ }).click();
   const dialog = page.getByRole("dialog");
@@ -271,17 +271,17 @@ test("PIN lock: app asks for it, urge tool and help do not", async ({ page }) =>
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("switch", { name: /App lock/ })).toBeChecked();
   await page.evaluate(() => sessionStorage.clear());
-  await page.goto(u("/today"));
+  await page.goto(u("/app/today"));
   await expect(page.getByText("Enter your PIN")).toBeVisible();
   for (const k of ["9", "9", "9", "9"]) await page.getByRole("button", { name: k, exact: true }).click();
   await expect(page.getByText("That PIN didn't match. Try again.")).toBeVisible();
   for (const k of ["1", "2", "3", "4"]) await page.getByRole("button", { name: k, exact: true }).click();
   await expect(page.getByRole("link", { name: "Learn", exact: true }).first()).toBeVisible();
   await page.evaluate(() => sessionStorage.clear());
-  await page.goto(u("/urge"));
+  await page.goto(u("/app/urge"));
   await expect(page.getByText("How bad is it right now?")).toBeVisible();
   // Crisis lines are never behind the PIN.
-  await page.goto(u("/help"));
+  await page.goto(u("/app/help"));
   await expect(page.getByText("988 Suicide & Crisis Lifeline").first()).toBeVisible();
   await expect(page.getByText("Enter your PIN")).toHaveCount(0);
 });
@@ -295,37 +295,37 @@ test("works offline once loaded: urge tool and learn", async ({ page, context })
   });
   await page.waitForTimeout(1500);
   await context.setOffline(true);
-  await page.goto(u("/urge"));
+  await page.goto(u("/app/urge"));
   await expect(page.getByText("How bad is it right now?")).toBeVisible();
   // Crisis lines are never behind the PIN.
-  await page.goto(u("/help"));
+  await page.goto(u("/app/help"));
   await expect(page.getByText("988 Suicide & Crisis Lifeline").first()).toBeVisible();
   await expect(page.getByText("Enter your PIN")).toHaveCount(0);
-  await page.goto(u("/course"));
+  await page.goto(u("/app/course"));
   await expect(page.getByRole("link", { name: /\. Start$/ })).toBeVisible();
   await context.setOffline(false);
 });
 
 test("Me: settings sections start closed and open from a #link", async ({ page }) => {
   await onboard(page);
-  await page.goto(u("/me"));
+  await page.goto(u("/app/me"));
   // Settings live behind the gear, not on Me itself.
   await expect(page.locator("summary", { hasText: "Program" })).toHaveCount(0);
   await page.getByRole("link", { name: "Settings", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Settings", level: 1 })).toBeVisible();
   await expect(page.getByRole("button", { name: "Delete everything" })).toBeHidden();
-  await page.goto(u("/settings#data"));
+  await page.goto(u("/app/settings#data"));
   await expect(page.getByRole("button", { name: "Delete everything" })).toBeVisible();
   await page.locator("summary", { hasText: "Program" }).click();
   await expect(page.getByRole("switch", { name: /Pause the course/ })).toBeVisible();
 });
 
 test("Help: therapy leads normally; crisis lines lead after a distress signal", async ({ page }) => {
-  await page.goto(u("/help"));
+  await page.goto(u("/app/help"));
   const headings = page.getByRole("heading", { level: 2 });
   await expect(headings.first()).toHaveText("When to see a professional");
   await expect(page.getByRole("link", { name: "Call 988" })).toHaveAttribute("href", "tel:988");
   await expect(page.getByRole("link", { name: "Text 988" })).toHaveAttribute("href", "sms:988");
-  await page.goto(u("/help?from=checkin"));
+  await page.goto(u("/app/help?from=checkin"));
   await expect(headings.first()).toHaveText(/in crisis/);
 });

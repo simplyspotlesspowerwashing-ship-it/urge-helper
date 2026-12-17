@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { holdButton, onboard, rateUrge, u } from "./helpers";
 
 test("coin tap with no setup opens the urge tool and stores nothing", async ({ page }) => {
-  await page.goto(u("/t?c=AB12CD"));
+  await page.goto(u("/app/t?c=AB12CD"));
   await expect(page).toHaveURL(/\/urge\/?\?src=coin/);
   await expect(page.getByText("How bad is it right now?")).toBeVisible();
   await expect(page.getByRole("link", { name: "Check in instead" })).toHaveCount(0);
@@ -11,7 +11,7 @@ test("coin tap with no setup opens the urge tool and stores nothing", async ({ p
 test("coin tap: morning opens the check-in, later taps open the urge tool and pair the coin", async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 10, 8, 30));
   await onboard(page);
-  await page.goto(u("/t?c=AB12CD"));
+  await page.goto(u("/app/t?c=AB12CD"));
   await expect(page).toHaveURL(/\/checkin\/morning\/?\?src=coin/);
   await page.getByRole("radio", { name: "Good", exact: true }).click();
   await page.getByRole("radio", { name: "6 to 8 hours" }).click();
@@ -19,7 +19,7 @@ test("coin tap: morning opens the check-in, later taps open the urge tool and pa
   await page.getByRole("button", { name: "Check in" }).click();
   await expect(page).toHaveURL(/\/me/, { timeout: 10_000 });
   // Morning done: the next tap opens the urge tool.
-  await page.goto(u("/t?c=AB12CD"));
+  await page.goto(u("/app/t?c=AB12CD"));
   await expect(page).toHaveURL(/\/urge\/?\?src=coin/);
   const token = await page.evaluate(
     () =>
@@ -33,21 +33,21 @@ test("coin tap: morning opens the check-in, later taps open the urge tool and pa
   );
   expect(token).toMatchObject({ code: "AB12CD", taps: 2 });
   // A malformed code is ignored but still opens the tool.
-  await page.goto(u("/t?c=<bad>"));
+  await page.goto(u("/app/t?c=<bad>"));
   await expect(page).toHaveURL(/\/urge\/?\?src=coin/);
 });
 
 test("coin tap in the evening shows 'Check in instead' while the morning check-in is open", async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 10, 21, 0));
   await onboard(page);
-  await page.goto(u("/t?c=AB12CD"));
+  await page.goto(u("/app/t?c=AB12CD"));
   await expect(page).toHaveURL(/\/urge\/?\?src=coin/);
   await expect(page.getByRole("link", { name: "Check in instead" })).toBeVisible();
 });
 
 test("Settings links back to the home page, and the home page doesn't promise no ads or no sign-up", async ({ page }) => {
   await onboard(page);
-  await page.goto(u("/settings"));
+  await page.goto(u("/app/settings"));
   await page.getByRole("link", { name: "Go to the home page" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const body = await page.locator("body").innerText();
@@ -62,7 +62,7 @@ test("landing: the hero's button starts onboarding", async ({ page }) => {
 });
 
 test("onboarding asks about an urge first: yes goes to the Urge tool, then back to setup without asking again", async ({ page }) => {
-  await page.goto(u("/onboarding"));
+  await page.goto(u("/app/onboarding"));
   await page.getByRole("button", { name: "Yes, right now" }).click();
   await expect(page).toHaveURL(/\/urge\/?$/);
   await page.clock.install();

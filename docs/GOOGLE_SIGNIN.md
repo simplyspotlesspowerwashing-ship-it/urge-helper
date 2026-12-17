@@ -31,6 +31,6 @@ Redeploy or restart. No rebuild is needed for the client ID: the browser asks th
 
 ## 3. Check it
 
-1. Open `/account` on the live site: the "Continue with Google" button should show.
-2. Sign in, then open `/account` in a private window on another device and sign in again: your plan should come over.
+1. Open `/app/account` on the live site: the "Continue with Google" button should show.
+2. Sign in, then open `/app/account` in a private window on another device and sign in again: your plan should come over.
 3. If the button says sign-in isn't switched on, `GOOGLE_CLIENT_ID` isn't reaching the server. If Google shows "origin not allowed", the domain in step 1.3 doesn't match the address in the browser exactly (`www` vs no `www`, `http` vs `https`).

@@ -3,7 +3,7 @@ import { onboard, u } from "./helpers";
 
 test("Me: five quick actions in one row, no buddy", async ({ page }) => {
   await onboard(page);
-  await page.goto(u("/me"));
+  await page.goto(u("/app/me"));
   const grid = page.getByRole("navigation", { name: "Quick actions" });
   await expect(grid.getByRole("link")).toHaveText(["Breathe", "Journal", "My plan", "Progress", "Lessons"]);
   const tops = await grid.getByRole("link").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
@@ -14,7 +14,7 @@ test("Me: five quick actions in one row, no buddy", async ({ page }) => {
 test("Breathe goes straight into box breathing, then logs it", async ({ page }) => {
   await onboard(page);
   await page.clock.install();
-  await page.goto(u("/me"));
+  await page.goto(u("/app/me"));
   await page.getByRole("navigation", { name: "Quick actions" }).getByRole("link", { name: "Breathe" }).click();
   await expect(page).toHaveURL(/\/breathe/);
   await expect(page.getByText("Get comfortable")).toBeVisible();
@@ -27,13 +27,13 @@ test("Breathe goes straight into box breathing, then logs it", async ({ page }) 
   await expect(page.getByText("Breathe out")).toBeVisible();
   await page.clock.runFor(55_000);
   await expect(page.getByText("Nicely done.")).toBeVisible();
-  await page.goto(u("/tools"));
+  await page.goto(u("/app/tools"));
   await expect(page.getByText("1 practice").first()).toBeVisible();
 });
 
 test("Journal: write with a prompt and mood, see it listed, delete it", async ({ page }) => {
   await onboard(page);
-  await page.goto(u("/me"));
+  await page.goto(u("/app/me"));
   await page.getByRole("navigation", { name: "Quick actions" }).getByRole("link", { name: "Journal" }).click();
   await expect(page.getByRole("heading", { name: "Journal" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Save entry" })).toBeDisabled();

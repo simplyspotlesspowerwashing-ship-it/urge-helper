@@ -3,7 +3,7 @@ import { onboard, u } from "./helpers";
 
 test("partner: invite, the partner confirms, then changes wait 24 hours", async ({ page, request }) => {
   await onboard(page);
-  await page.goto(u("/plan"));
+  await page.goto(u("/app/plan"));
   await page.locator("#partner").getByRole("link", { name: "Set one up" }).click();
   await expect(page.getByRole("heading", { name: "Accountability partner" })).toBeVisible();
   const email = `p${Date.now()}${Math.floor(Math.random() * 1e6)}@example.com`;
@@ -31,7 +31,7 @@ test("partner: invite, the partner confirms, then changes wait 24 hours", async 
   await expect(page.getByRole("heading", { name: "Thanks for saying yes" })).toBeVisible();
 
   // Back on the device: the app picks up the answer.
-  await page.goto(u("/partner"));
+  await page.goto(u("/app/partner"));
   await expect(page.locator("[data-partner-status='active']")).toBeVisible();
   // Turning the silence note off waits 24 hours, and can be cancelled.
   await page.getByRole("switch", { name: /A heads-up if you go quiet/ }).click();
@@ -44,19 +44,19 @@ test("partner: invite, the partner confirms, then changes wait 24 hours", async 
 
 test("risk-time check-in: one tap counts as checking in and earns light", async ({ page }) => {
   await onboard(page);
-  await page.goto(u("/pulse"));
+  await page.goto(u("/app/pulse"));
   await expect(page.getByRole("heading", { name: "Your usual time. How’s it going?" })).toBeVisible();
   await page.getByRole("button", { name: "All good" }).click();
   await expect(page.locator("[data-pulse='done']")).toContainText("Good. Checked in.");
   await expect(page.locator("[data-light-toast]")).toContainText("+5 light");
   // The notification's "All good" button lands here and records it straight away; once a day is enough for light.
-  await page.goto(u("/pulse?a=clear"));
+  await page.goto(u("/app/pulse?a=clear"));
   await expect(page.locator("[data-pulse='done']")).toBeVisible();
 });
 
 test("notifications: step-by-step setup, with a test on this device", async ({ page }) => {
   await onboard(page);
-  await page.goto(u("/settings"));
+  await page.goto(u("/app/settings"));
   await page.locator("summary", { hasText: "Check-ins and reminders" }).click();
   await page.getByRole("link", { name: "Set up notifications, step by step" }).click();
   await expect(page.getByRole("heading", { name: "Turn on notifications" })).toBeVisible();

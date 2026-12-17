@@ -93,9 +93,9 @@ self.addEventListener("fetch", (event) => {
             (await cache.match(url.pathname)) ||
             (await cache.match(url.pathname.replace(/\/$/, ""))) ||
             (await cache.match(url.pathname + "/")) ||
-            (url.pathname.startsWith(BASE + "/urge") ? (await cache.match(BASE + "/urge")) || (await cache.match(BASE + "/urge/")) : null) ||
-            (await cache.match(BASE + "/today")) ||
-            (await cache.match(BASE + "/today/")) ||
+            (url.pathname.startsWith(BASE + "/app/urge") ? (await cache.match(BASE + "/app/urge")) || (await cache.match(BASE + "/app/urge/")) : null) ||
+            (await cache.match(BASE + "/app/today")) ||
+            (await cache.match(BASE + "/app/today/")) ||
             new Response("<h1>Offline</h1><p>Open the app again when you have a connection.</p>", { headers: { "Content-Type": "text/html" } })
           );
         }
@@ -155,14 +155,14 @@ self.addEventListener("push", (event) => {
       // A test the user just asked for from the setup page.
       const testAt = await readMeta("pushTestAt");
       if (typeof testAt === "number" && now - testAt < 3 * 60 * 1000) {
-        await self.registration.showNotification((data && data.appName) || "Helper", { body: "Test: reminders work on this device.", tag: "test", icon: BASE + "/icons/leaf-192.png", badge: BASE + "/icons/badge-72.png", data: { url: BASE + "/notifications?test=ok" } });
+        await self.registration.showNotification((data && data.appName) || "Helper", { body: "Test: reminders work on this device.", tag: "test", icon: BASE + "/icons/leaf-192.png", badge: BASE + "/icons/badge-72.png", data: { url: BASE + "/app/notifications?test=ok" } });
         return;
       }
       const kind = pick ? pick.kind : "fallback";
       let body = kind === "milestone" ? `${pick.value} days. That's real progress.` : TEXT[kind] || TEXT.fallback;
       if (kind === "session" && data && data.sessionMinutes) body = `Today's ${data.sessionMinutes}-minute session is ready.`;
       if (data && data.wording === "personal" && data.valueWord && kind !== "milestone") body = `${body} For ${data.valueWord.toLowerCase()}.`;
-      const url = BASE + ((data && data.urls && data.urls[kind]) || "/today");
+      const url = BASE + ((data && data.urls && data.urls[kind]) || "/app/today");
       const title = data && data.appName ? data.appName : "Helper";
       await self.registration.showNotification(title, {
         body,
@@ -179,9 +179,9 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  let url = (event.notification.data && event.notification.data.url) || BASE + "/today";
-  if (event.action === "clear") url = BASE + "/pulse?a=clear";
-  if (event.action === "pull") url = BASE + "/urge";
+  let url = (event.notification.data && event.notification.data.url) || BASE + "/app/today";
+  if (event.action === "clear") url = BASE + "/app/pulse?a=clear";
+  if (event.action === "pull") url = BASE + "/app/urge";
   event.waitUntil(
     (async () => {
       const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });

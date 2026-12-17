@@ -7,7 +7,7 @@ const shots = process.env.CARD_SHOTS;
 
 /** Opens a program day in tester mode and moves forward until the card with this eyebrow shows. */
 async function openCard(page: Page, unit: string, eyebrow: string) {
-  await page.goto(u(`/session?unit=${unit}`));
+  await page.goto(u(`/app/session?unit=${unit}`));
   const today = page.getByRole("button", { name: "Today’s lesson" });
   await expect(today.or(page.locator("article h1"))).toBeVisible();
   if (await today.isVisible()) {
@@ -41,7 +41,7 @@ async function openCard(page: Page, unit: string, eyebrow: string) {
 
 test.beforeEach(async ({ page }) => {
   await onboard(page, { reasons: "I want my mornings back" });
-  await page.goto(u("/settings?tester=1"));
+  await page.goto(u("/app/settings?tester=1"));
   await page.locator("summary", { hasText: "Program" }).click();
   await expect(page.getByRole("switch", { name: /Tester mode/ })).toBeChecked();
 });

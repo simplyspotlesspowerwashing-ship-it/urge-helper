@@ -8,27 +8,27 @@ const ROUTES = [
   "/",
   "/science",
   "/start",
-  "/onboarding",
-  "/today",
-  "/course",
-  "/tools",
-  "/progress",
-  "/me",
-  "/plan",
-  "/learn",
-  "/session",
-  "/booster",
-  "/catchup",
-  "/checkin/morning",
-  "/checkin/evening",
-  "/checkin/weekly",
-  "/rescore",
-  "/urge",
-  "/breathe",
-  "/journal",
-  "/commit",
-  "/slip",
-  "/help",
+  "/app/onboarding",
+  "/app/today",
+  "/app/course",
+  "/app/tools",
+  "/app/progress",
+  "/app/me",
+  "/app/plan",
+  "/app/learn",
+  "/app/session",
+  "/app/booster",
+  "/app/catchup",
+  "/app/checkin/morning",
+  "/app/checkin/evening",
+  "/app/checkin/weekly",
+  "/app/rescore",
+  "/app/urge",
+  "/app/breathe",
+  "/app/journal",
+  "/app/commit",
+  "/app/slip",
+  "/app/help",
   "/p",
   "/n",
 ];
@@ -40,7 +40,7 @@ const version = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) || Date.now().to
 const out = readFileSync(join(root, "scripts/sw.template.js"), "utf8")
   .replace("__VERSION__", version)
   .replace("__BASE__", process.env.STATIC_EXPORT === "1" ? process.env.PAGES_BASE_PATH ?? "" : "")
-  // The static export uses trailing slashes; caching "/today" there would store a redirect.
+  // The static export uses trailing slashes; caching "/app/today" there would store a redirect.
   .replace("__ROUTES__", JSON.stringify(process.env.STATIC_EXPORT === "1" ? ROUTES.map((r) => (r === "/" ? r : r + "/")) : ROUTES))
   .replace("__TEXT__", JSON.stringify(TEXT, null, 2));
 writeFileSync(join(root, "public/sw.js"), out);

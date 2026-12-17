@@ -56,7 +56,7 @@ for (const p of all) {
     if (s.includes(PH)) throw new Error(`placeholder left in ${rel}`);
     writeFileSync(p, s);
   } else if (p.endsWith(".html")) {
-    // Route of this page, e.g. "/today/" for today/index.html, "/" for index.html.
+    // Route of this page, e.g. "/app/today/" for today/index.html, "/" for index.html.
     const route = rel === "index.html" ? "/" : rel.endsWith("/index.html") ? "/" + rel.slice(0, -"index.html".length) : "/";
     const depth = route.split("/").filter(Boolean).length;
     const up = depth ? "../".repeat(depth) : "./";

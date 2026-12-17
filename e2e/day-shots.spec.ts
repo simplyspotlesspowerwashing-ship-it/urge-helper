@@ -12,18 +12,18 @@ test("day shots", async ({ page }) => {
     await page.screenshot({ path: `${dir}/${n}.png` });
   };
   await onboard(page);
-  await page.goto(u("/settings?tester=1"));
+  await page.goto(u("/app/settings?tester=1"));
   await page.locator("summary", { hasText: "Program" }).click();
   await expect(page.getByRole("switch", { name: /Tester mode/ })).toBeChecked();
-  await page.goto(u("/course"));
+  await page.goto(u("/app/course"));
   await shot("00-path");
-  await page.goto(u("/session"));
+  await page.goto(u("/app/session"));
   await shot("01-intro");
   await page.locator('button[aria-pressed="false"]').first().click().catch(() => {});
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.locator('button[aria-pressed="false"]').first().click();
   await shot("01b-intro-flip");
-  await page.goto(u("/session"));
+  await page.goto(u("/app/session"));
   await runIntro(page);
   await shot("01c-intro-end");
   await page.getByRole("button", { name: "Start Day 1" }).click();
@@ -53,7 +53,7 @@ test("day shots", async ({ page }) => {
   await shot("08-end");
 
   // Day 2: the mission follow-up, a guess-first card, and flip cards.
-  await page.goto(u("/session"));
+  await page.goto(u("/app/session"));
   // The follow-up only asks about an earlier day's mission, so it doesn't appear in a same-day tester run.
   if (await page.getByText("Did you do it?").isVisible()) {
     await shot("09-followup");
@@ -69,19 +69,19 @@ test("day shots", async ({ page }) => {
   await next.click();
   await page.locator('button[aria-pressed="false"]').first().click();
   await shot("13-flip");
-  await page.goto(u("/course"));
+  await page.goto(u("/app/course"));
   for (let d = 2; d <= 6; d++) {
-    await page.goto(u("/session"));
+    await page.goto(u("/app/session"));
     await runProgramDay(page);
   }
-  await page.goto(u("/course"));
+  await page.goto(u("/app/course"));
   await shot("14-path-week1");
-  await page.goto(u("/session"));
+  await page.goto(u("/app/session"));
   await runProgramDay(page);
   await shot("15-day7-end");
   await page.getByRole("button", { name: "Open your weekly chest" }).click();
   await page.waitForTimeout(1500);
   await shot("16-chest-open");
-  await page.goto(u("/me"));
+  await page.goto(u("/app/me"));
   await shot("17-me");
 });

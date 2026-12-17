@@ -2,7 +2,7 @@
   "name": "Urge Helper",
   "short_name": "Urge Helper",
   "description": "A private program built on what therapy does.",
-  "start_url": "./course/",
+  "start_url": "./app/course/",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -13,5 +13,5 @@
     { "src": "./icons/wave-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "./icons/wave-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
-  "shortcuts": [{ "name": "Ride it out", "short_name": "Urge", "url": "./urge/", "icons": [{ "src": "./icons/wave-96.png", "sizes": "96x96" }] }]
+  "shortcuts": [{ "name": "Ride it out", "short_name": "Urge", "url": "./app/urge/", "icons": [{ "src": "./icons/wave-96.png", "sizes": "96x96" }] }]
 }

@@ -6,7 +6,7 @@ import { useEffect } from "react";
 export default function Start() {
   const router = useRouter();
   useEffect(() => {
-    router.replace("/onboarding");
+    router.replace("/app/onboarding");
   }, [router]);
   return null;
 }

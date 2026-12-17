@@ -66,7 +66,7 @@ notifications (web push after home-screen install), data export and delete.
 Out: accounts, any server-side user data (two narrow exceptions in SPEC.md: the
 reminder push service and opt-in anonymous event counts), the NFC token and store, the native app,
 community features, payments, AI chat. Leave clean extension points for the token
-route (/t/[code]) but don't build it.
+route (/app/t/[code]) but don't build it.
 
 STACK
 Next.js (App Router) + TypeScript (strict), Tailwind CSS with design tokens from the
@@ -989,7 +989,7 @@ Ported from the earlier urgehelper.com session (December 2026), without the Milo
 
 ## Slip protocol
 
-The steps below are the next-day look back (/slip). The in-the-moment reset is "I just slipped" (see the hours-after section). A slip is treated as information about the pattern, the way a therapist would treat it, and is built to prevent the "I already blew it" spiral that turns one lapse into a full relapse. No time estimates or "mostly taps" lines: they read as dismissive.
+The steps below are the next-day look back (/app/slip). The in-the-moment reset is "I just slipped" (see the hours-after section). A slip is treated as information about the pattern, the way a therapist would treat it, and is built to prevent the "I already blew it" spiral that turns one lapse into a full relapse. No time estimates or "mostly taps" lines: they read as dismissive.
 
 1. **Steady.** "You came back. That's the part that matters." A slip is part of most recoveries and doesn't erase progress. Total clean days shown, unchanged.
 2. **What happened.** Typed first: "Tell it start to finish, in your own words" (required). Then optional quick tags for the plan: time, place, mood, HALT, device, what happened right before. A short chain analysis.
@@ -1096,7 +1096,7 @@ An automated check-in buddy ("Tide") and a real-person peer partner were both tr
 
 ## Commitment
 
-A written promise to practice, signed with your name or initials, for 2, 4 or 8 weeks (`/commit`, offered from the reason card on Me). Writing a plan down and committing to it makes follow-through more likely than an intention kept in your head (implementation intentions; commitment devices).
+A written promise to practice, signed with your name or initials, for 2, 4 or 8 weeks (`/app/commit`, offered from the reason card on Me). Writing a plan down and committing to it makes follow-through more likely than an intention kept in your head (implementation intentions; commitment devices).
 
 - **What you can promise:** check in every evening; a lesson on 3, 5 or 7 days a week; open the Urge tool before acting on an urge. Only things the app can see on this device. Never clean days, so keeping a commitment never depends on hiding a slip.
 - **Also written:** why (prefilled from your first reason) and what you'll do if you slip, decided ahead (lowers the "I've blown it" spiral).
@@ -1137,7 +1137,7 @@ The crisis session is cut to what works when someone is weakest: distance from t
 
 **Re-entry.** "It's pulling again" (or "It's coming back" from the after screen) opens the Urge tool on a short screen: "It's back. Same plan.", the phone and next-hour lines, and one action (stand up and move). No re-rating, no starting over.
 
-**"I just slipped" (/slipped) is separate from the look back (/slip).** Right after a slip, the risk is the abstinence violation effect: "I already blew it" turns one lapse into a binge (Marlatt & Gordon 1985; Curry et al. 1987). Self-compassion after a failure increases the motivation to do better (Breines & Chen 2012). The guided reset, one step per screen:
+**"I just slipped" (/app/slipped) is separate from the look back (/app/slip).** Right after a slip, the risk is the abstinence violation effect: "I already blew it" turns one lapse into a binge (Marlatt & Gordon 1985; Curry et al. 1987). Self-compassion after a failure increases the motivation to do better (Breines & Chen 2012). The guided reset, one step per screen:
 
 1. Stop here: close it.
 2. Get up and change rooms (60-second count).
@@ -1363,7 +1363,7 @@ Every event also carries the user's experiment variant, if any.
 
 The course is being rebuilt as a 90-day daily program: six units of two weeks (14 days) plus a closing week, 91 days, one session a day in 7-day weeks (about 3 minutes: mixed lesson cards, one recall question, an exercise, one real-world mission, a reflection; day 7 of each week is a review), followed by maintenance for the rest of the year. Users who choose 10 or 20 minutes a day get one or three practice blocks after the exercise (see "Practice blocks"). Units written at full depth live in `content/program/` (Unit 1 so far) and replace that unit's five short sessions below; the rest still use the sessions in this spec until they're written.
 
-Engagement and its limits. Each day mixes reading with interactive cards (guess first, true or false, flip cards, a number from the research), because guessing before learning and answering from memory help lessons stick. Practice earns light (10 per session, 5 per right answer, 5 for a mission done); days 7 and 14 of each unit end with a weekly chest (20 to 40 light, varying by week, and a streak shield if you hold fewer than 2); the end screen shows tomorrow's topic; the next session starts by asking about the last mission ("Not yet" costs nothing). Rules: rewards follow practice only, never clean days; nothing is ever taken away; a shield covers a missed day automatically; one session a day; no buying, countdowns, or leaderboards. Settings can start the program over from Day 1; a Tester mode switch (also `/me?tester=1`) lifts the one-a-day lock.
+Engagement and its limits. Each day mixes reading with interactive cards (guess first, true or false, flip cards, a number from the research), because guessing before learning and answering from memory help lessons stick. Practice earns light (10 per session, 5 per right answer, 5 for a mission done); days 7 and 14 of each unit end with a weekly chest (20 to 40 light, varying by week, and a streak shield if you hold fewer than 2); the end screen shows tomorrow's topic; the next session starts by asking about the last mission ("Not yet" costs nothing). Rules: rewards follow practice only, never clean days; nothing is ever taken away; a shield covers a missed day automatically; one session a day; no buying, countdowns, or leaderboards. Settings can start the program over from Day 1; a Tester mode switch (also `/app/me?tester=1`) lifts the one-a-day lock.
 
 Why this length: the porn-specific trials gave far more than short daily cards (Hands-off: six weeks of modules; PornLoS: 24 individual and 6 group sessions), and the longest-running digital programs for other habits run for months (Smoke Free daily missions; Quit Genius, 52 weeks). No porn-specific trial has tested a 90-day app; that length is an inference from those programs and from the continuing-care evidence, not a direct finding.
 
@@ -1383,7 +1383,7 @@ Optional. Offered once, right after the plan is made (the screen after the last 
 
 A bottom tab between Learn and Me: an open library, separate from the plan. Nothing in it is required, unlocked by the course, or counted as plan progress. Content lives in `content/explore.ts`.
 
-- Practice coping skills: box breathing, move, delay, change the scene, reach out, thought check, self-compassion, body scan. Each has a page with why it works (with a source where one applies) and when to use it, then the same exercise the Urge button runs. Practice is logged as before. Any of these can be practiced from day 1. Stats, favorites and hiding moved to "Your skills" (`/tools`), linked from here. The Me tab no longer lists practice tools; the dashboard's Breathe shortcut opens the box breathing page.
+- Practice coping skills: box breathing, move, delay, change the scene, reach out, thought check, self-compassion, body scan. Each has a page with why it works (with a source where one applies) and when to use it, then the same exercise the Urge button runs. Practice is logged as before. Any of these can be practiced from day 1. Stats, favorites and hiding moved to "Your skills" (`/app/tools`), linked from here. The Me tab no longer lists practice tools; the dashboard's Breathe shortcut opens the box breathing page.
 - Learn how it works: short reads (2–3 minutes), in any order, four shown with "Show all", filterable by topic (Your brain; Myths, checked; Habits and change; Mind and calm). Each ends with "The short version", an optional skill to try, and its sources as DOI links. Which reads were opened is kept on the device only (`uh-explore-read`), not in the backup.
 - Watch, listen, go deeper: over 6 hours of talks and podcast episodes by the researchers themselves, and free full-text studies with a plain summary, split into Watch / Listen / Read the studies, three shown with "Show all". Each item notes where it says more than its evidence ("Worth knowing"). Opened in a new tab. Speakers must be the researcher behind the work or a recognized expert in it; skipped on purpose: sources that sell a reset or reboot, and guests whose claims are disputed by the field.
 - Rules for adding content: every claim traces to a peer-reviewed source listed with the read; every DOI must resolve and every link must be checked to exist; state limits of a study (sample, correlation vs cause) where a claim is often overstated; course copy rules apply (no named course trial, banned words); no sources from self-help "reboot" communities. `src/lib/__tests__/explore.test.ts` checks structure, DOI format and banned words.

@@ -84,7 +84,7 @@ export function Home() {
         <Card tint="dawn" className="mb-4">
           <p className="font-display text-xl">Welcome back.</p>
           <p className="mt-1">Nothing was marked as missed. A 2-minute catch-up picks up where you left off.</p>
-          <ButtonLink href="/catchup" full className="mt-4">
+          <ButtonLink href="/app/catchup" full className="mt-4">
             Catch up
           </ButtonLink>
         </Card>
@@ -93,7 +93,7 @@ export function Home() {
         <Card tint="dawn" className="mb-4">
           <p className="font-display text-xl">You&apos;re back from a pause.</p>
           <p className="mt-1">A 2-minute catch-up first, then the course continues where you left it.</p>
-          <ButtonLink href="/catchup" full className="mt-4">
+          <ButtonLink href="/app/catchup" full className="mt-4">
             Catch up
           </ButtonLink>
         </Card>
@@ -103,7 +103,7 @@ export function Home() {
         <Card className="mb-4">
           <h2 className="text-xl">Course paused</h2>
           <p className="text-muted">Your sessions stay where you left them. Check-ins, tools, and the Urge button still work.</p>
-          <ButtonLink href="/settings#program" small tone="secondary" className="mt-3">
+          <ButtonLink href="/app/settings#program" small tone="secondary" className="mt-3">
             Resume in Settings
           </ButtonLink>
         </Card>
@@ -140,7 +140,7 @@ export function Home() {
           <Eyebrow>This month&apos;s booster</Eyebrow>
           <h2 className="text-xl">{BOOSTERS[boosterIndex(booster) - 1].title}</h2>
           <p className="text-muted">3 minutes or less.</p>
-          <ButtonLink href={`/booster?m=${booster}`} full className="mt-4">
+          <ButtonLink href={`/app/booster?m=${booster}`} full className="mt-4">
             Open
           </ButtonLink>
         </Card>
@@ -149,7 +149,7 @@ export function Home() {
         <Card tint="mist" className="mb-4">
           <h2 className="text-xl">Daily practice, optional</h2>
           <p className="text-muted">3 minutes of {["movement", "box breathing", "a body scan"][diffDays(grad, d.today) % 3]}.</p>
-          <ButtonLink href={`/tools?practice=${["move", "boxBreathing", "bodyScan"][diffDays(grad, d.today) % 3]}`} tone="secondary" full className="mt-4">
+          <ButtonLink href={`/app/tools?practice=${["move", "boxBreathing", "bodyScan"][diffDays(grad, d.today) % 3]}`} tone="secondary" full className="mt-4">
             Practice
           </ButtonLink>
         </Card>

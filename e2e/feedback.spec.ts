@@ -6,7 +6,7 @@ const STATIC = process.env.UH_STATIC === "1"; // set by playwright.pages.config.
 test("feedback: from Me, a note sends and the owner can read it; nothing else from the device goes with it", async ({ page, request }) => {
   test.skip(STATIC, "the static build has no server; see the FormSubmit test");
   await onboard(page);
-  await page.goto(u("/me"));
+  await page.goto(u("/app/me"));
   await page.getByRole("link", { name: /Send feedback/ }).click();
   await expect(page.getByRole("heading", { name: "Send feedback" })).toBeVisible();
   const send = page.getByRole("button", { name: "Send", exact: true });
@@ -24,7 +24,7 @@ test("feedback: from Me, a note sends and the owner can read it; nothing else fr
   });
   await send.click();
   await expect(page.locator("[data-feedback-sent]")).toContainText("Your note is sent.");
-  expect(JSON.parse(body)).toEqual({ kind: "idea", text: note, from: "/me" });
+  expect(JSON.parse(body)).toEqual({ kind: "idea", text: note, from: "/app/me" });
   await page.getByRole("link", { name: "Done" }).click();
   await expect(page).toHaveURL(/\/me/);
 
@@ -32,7 +32,7 @@ test("feedback: from Me, a note sends and the owner can read it; nothing else fr
   expect((await request.get(u("/api/feedback"))).status()).toBe(404);
   const list = await request.get(u("/api/feedback?n=20"), { headers: { Authorization: "Bearer test-secret" } });
   const items = ((await list.json()) as { feedback: { text: string; from?: string; kind: string }[] }).feedback;
-  expect(items.find((f) => f.text === note)).toMatchObject({ kind: "idea", from: "/me" });
+  expect(items.find((f) => f.text === note)).toMatchObject({ kind: "idea", from: "/app/me" });
 });
 
 test("feedback (static build): the note goes to the inbox form, and only the note", async ({ page }) => {
@@ -47,7 +47,7 @@ test("feedback (static build): the note goes to the inbox form, and only the not
     await r.fulfill(hits === 1 ? { status: 500, json: { success: "false" } } : { json: { success: "true" } });
   });
   await onboard(page);
-  await page.goto(u("/feedback?from=/me"));
+  await page.goto(u("/app/feedback?from=/app/me"));
   await page.getByRole("radio", { name: "Something's broken" }).click();
   await page.getByLabel("Your note").fill("The breathing circle stutters");
   await page.getByLabel("Email (optional)").fill("me@example.com");
@@ -56,20 +56,20 @@ test("feedback (static build): the note goes to the inbox form, and only the not
   await expect(page.locator("[data-feedback-error]")).toBeVisible();
   await send.click();
   await expect(page.locator("[data-feedback-sent]")).toContainText("Your note is sent.");
-  expect(body).toMatchObject({ kind: "Something's broken", message: "The breathing circle stutters", page: "/me", email: "me@example.com", _captcha: "false" });
+  expect(body).toMatchObject({ kind: "Something's broken", message: "The breathing circle stutters", page: "/app/me", email: "me@example.com", _captcha: "false" });
   expect(Object.keys(body!).sort()).toEqual(["_captcha", "_subject", "_template", "email", "kind", "message", "page"]);
 });
 
 test("feedback: linked from Settings and Help", async ({ page }) => {
   await onboard(page);
-  await page.goto(u("/settings"));
+  await page.goto(u("/app/settings"));
   // Tester mode is off and its switch hidden unless turned on with ?tester=1.
   await expect(page.getByRole("switch", { name: /Tester mode/ })).toHaveCount(0);
   await page.getByRole("link", { name: "Send feedback" }).click();
-  await expect(page).toHaveURL(/\/feedback\/?\?from=%2Fsettings|\/feedback\/?\?from=\/settings/);
+  await expect(page).toHaveURL(/\/app\/feedback\/?\?from=(%2F|\/)app(%2F|\/)settings/);
   await page.getByRole("link", { name: "Back" }).click();
   await expect(page).toHaveURL(/\/settings/);
-  await page.goto(u("/help"));
+  await page.goto(u("/app/help"));
   await page.getByRole("link", { name: "Send feedback" }).click();
   await expect(page.getByRole("heading", { name: "Send feedback" })).toBeVisible();
 });
@@ -85,8 +85,8 @@ test("privacy and terms: linked from the landing footer, Settings and the feedba
   await page.goto(u("/science"));
   await expect(page.getByText(/reviewed by a licensed therapist before/)).toHaveCount(0);
   await onboard(page);
-  await page.goto(u("/settings"));
+  await page.goto(u("/app/settings"));
   await expect(page.getByRole("link", { name: "Terms" })).toHaveAttribute("href", /\/terms/);
-  await page.goto(u("/feedback"));
+  await page.goto(u("/app/feedback"));
   await expect(page.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", /\/privacy/);
 });

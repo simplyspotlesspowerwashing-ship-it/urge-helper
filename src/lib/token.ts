@@ -18,10 +18,10 @@ export function isMorning(now: Date): boolean {
   return h >= 4 && h < 12;
 }
 
-export function tapTarget(o: { onboarded: boolean; now: Date; morningDone: boolean; morningShown: boolean }): "/checkin/morning" | "/urge" {
-  if (!o.onboarded) return "/urge";
-  if (o.morningShown && !o.morningDone && isMorning(o.now)) return "/checkin/morning";
-  return "/urge";
+export function tapTarget(o: { onboarded: boolean; now: Date; morningDone: boolean; morningShown: boolean }): "/app/checkin/morning" | "/app/urge" {
+  if (!o.onboarded) return "/app/urge";
+  if (o.morningShown && !o.morningDone && isMorning(o.now)) return "/app/checkin/morning";
+  return "/app/urge";
 }
 
 export type TokenState = { code: string; pairedAt: string; taps: number; lastTap: string };

@@ -208,7 +208,7 @@ export function PinPad({ title, onSubmit, sub, inline }: { title: string; sub?: 
       </div>
       {!inline && (
       <p className="mt-6 text-center text-[0.875rem] text-muted">
-        Forgot it? <Link className="font-semibold text-tide-ink underline" href="/urge">The urge tool</Link> still opens without a PIN. To remove the PIN you&apos;ll need to clear this site&apos;s data in your browser.
+        Forgot it? <Link className="font-semibold text-tide-ink underline" href="/app/urge">The urge tool</Link> still opens without a PIN. To remove the PIN you&apos;ll need to clear this site&apos;s data in your browser.
       </p>
       )}
     </Wrap>
@@ -253,23 +253,23 @@ export function QuickHideButton() {
 /* ---------- Navigation ---------- */
 
 const TABS: { href: string; label: string; icon: TabIconName }[] = [
-  { href: "/course", label: "Learn", icon: "course" },
-  { href: "/explore", label: "Explore", icon: "explore" },
-  { href: "/me", label: "Me", icon: "me" },
+  { href: "/app/course", label: "Learn", icon: "course" },
+  { href: "/app/explore", label: "Explore", icon: "explore" },
+  { href: "/app/me", label: "Me", icon: "me" },
 ];
 
 const TAB_SECTIONS: Record<string, string> = {
-  "/plan": "/me",
-  "/settings": "/me",
-  "/learn": "/course",
-  "/session": "/course",
-  "/booster": "/course",
-  "/rescore": "/me",
-  "/progress": "/me",
-  "/tools": "/explore",
-  "/checkin": "/me",
-  "/catchup": "/course",
-  "/today": "/course",
+  "/app/plan": "/app/me",
+  "/app/settings": "/app/me",
+  "/app/learn": "/app/course",
+  "/app/session": "/app/course",
+  "/app/booster": "/app/course",
+  "/app/rescore": "/app/me",
+  "/app/progress": "/app/me",
+  "/app/tools": "/app/explore",
+  "/app/checkin": "/app/me",
+  "/app/catchup": "/app/course",
+  "/app/today": "/app/course",
 };
 
 export function TabBar() {
@@ -309,7 +309,7 @@ export function TabBar() {
 export function UrgeButton({ aboveTabs = true }: { aboveTabs?: boolean }) {
   return (
     <Link
-      href="/urge"
+      href="/app/urge"
       prefetch
       onClick={() => feedback("tap")}
       aria-label="Having an urge? Help now"
@@ -341,7 +341,7 @@ export function useAppData(): AppData {
   return v;
 }
 
-const NO_INTAKE_OK = ["/onboarding", "/help", "/account", "/feedback"];
+const NO_INTAKE_OK = ["/app/onboarding", "/app/help", "/app/account", "/app/feedback"];
 
 /**
  * Set by onboarding while it saves and navigates away, so the "already onboarded" redirect
@@ -355,16 +355,16 @@ export function AppProvider({ children, quiet }: { children: ReactNode; quiet?: 
   const pathname = usePathname();
   const intake = app?.raw.meta.intake;
   const needIntake = !NO_INTAKE_OK.some((p) => pathname.startsWith(p));
-  const isUrge = pathname.startsWith("/urge");
+  const isUrge = pathname.startsWith("/app/urge");
   // The urge tool opens with no login and no data.
-  // So does a coin tap (/t), which only forwards to the right screen.
-  const free = isUrge || pathname.startsWith("/slip") || pathname.startsWith("/breathe") || pathname.startsWith("/help") || /^\/t\/?$/.test(pathname);
+  // So does a coin tap (/app/t), which only forwards to the right screen.
+  const free = isUrge || pathname.startsWith("/app/slip") || pathname.startsWith("/app/breathe") || pathname.startsWith("/app/help") || /^\/app\/t\/?$/.test(pathname);
   useTabTitle(app?.raw.settings.discreet);
   useQuickHide(app?.raw.settings);
   useEffect(() => {
     if (!app || free) return;
-    if (needIntake && !intake) router.replace("/onboarding");
-    else if (!needIntake && intake && pathname.startsWith("/onboarding") && !onboardingExit.pending) router.replace("/course");
+    if (needIntake && !intake) router.replace("/app/onboarding");
+    else if (!needIntake && intake && pathname.startsWith("/app/onboarding") && !onboardingExit.pending) router.replace("/app/course");
   }, [app, intake, needIntake, router, pathname, free]);
 
   // Once per app open: refit an old calendar, and let streak shields cover missed days.

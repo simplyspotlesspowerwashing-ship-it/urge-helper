@@ -19,11 +19,11 @@ export function milestoneText(days: number): string {
 }
 
 export const NOTIFICATION_URL: Record<NotificationKind, string> = {
-  morning: "/checkin/morning",
-  session: "/today",
-  risky: "/pulse",
-  evening: "/checkin/evening",
-  reentry: "/today",
-  milestone: "/progress",
-  rescore: "/rescore",
+  morning: "/app/checkin/morning",
+  session: "/app/today",
+  risky: "/app/pulse",
+  evening: "/app/checkin/evening",
+  reentry: "/app/today",
+  milestone: "/app/progress",
+  rescore: "/app/rescore",
 };

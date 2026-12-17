@@ -70,7 +70,7 @@ export default function Landing() {
           <div className="relative mx-auto max-w-6xl px-5 py-20 md:py-24">
             <h2 className="max-w-[18ch] text-[2rem] leading-tight md:text-[2.5rem]">Start with a few questions.</h2>
             <p className="mt-3 max-w-[32rem] text-white/80">It runs right here in your browser. If an urge is hitting now, it helps with that first.</p>
-            <Link href="/onboarding" className={`${cta} mt-7`}>
+            <Link href="/app/onboarding" className={`${cta} mt-7`}>
               {LANDING.start}
             </Link>
           </div>
@@ -82,7 +82,7 @@ export default function Landing() {
           <Link href="/science" className="underline underline-offset-4">
             Science
           </Link>
-          <Link href="/help" className="underline underline-offset-4">
+          <Link href="/app/help" className="underline underline-offset-4">
             Help and support
           </Link>
           <Link href="/privacy" className="underline underline-offset-4">

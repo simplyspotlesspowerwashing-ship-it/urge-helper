@@ -279,7 +279,7 @@ export function TryIt() {
                   </p>
                   <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
                     <Link
-                      href="/onboarding"
+                      href="/app/onboarding"
                       data-event="start-try"
                       onClick={() =>
                         document.fullscreenElement &&

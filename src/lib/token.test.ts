@@ -23,12 +23,12 @@ describe("token", () => {
 
   it("routes a tap", () => {
     const base = { onboarded: true, morningDone: false, morningShown: true };
-    expect(tapTarget({ ...base, now: at(8) })).toBe("/checkin/morning");
-    expect(tapTarget({ ...base, now: at(8), morningDone: true })).toBe("/urge");
-    expect(tapTarget({ ...base, now: at(8), morningShown: false })).toBe("/urge");
-    expect(tapTarget({ ...base, now: at(22) })).toBe("/urge");
-    expect(tapTarget({ ...base, now: at(2) })).toBe("/urge");
-    expect(tapTarget({ ...base, onboarded: false, now: at(8) })).toBe("/urge");
+    expect(tapTarget({ ...base, now: at(8) })).toBe("/app/checkin/morning");
+    expect(tapTarget({ ...base, now: at(8), morningDone: true })).toBe("/app/urge");
+    expect(tapTarget({ ...base, now: at(8), morningShown: false })).toBe("/app/urge");
+    expect(tapTarget({ ...base, now: at(22) })).toBe("/app/urge");
+    expect(tapTarget({ ...base, now: at(2) })).toBe("/app/urge");
+    expect(tapTarget({ ...base, onboarded: false, now: at(8) })).toBe("/app/urge");
   });
 
   it("pairs on first tap, counts later taps, re-pairs a different coin", () => {

@@ -11,7 +11,7 @@ export function LegalPage({ title, intro, sections, other }: { title: string; in
           <LeafIcon size={26} />
           Urge Helper
         </Link>
-        <Link href="/onboarding" className="flex min-h-12 items-center px-2 font-semibold text-tide-ink">
+        <Link href="/app/onboarding" className="flex min-h-12 items-center px-2 font-semibold text-tide-ink">
           Start
         </Link>
       </header>

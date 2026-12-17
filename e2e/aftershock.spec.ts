@@ -18,7 +18,7 @@ test("check-ins: +30, +90 and bedtime, one tap each; pulling again opens the sam
   await page.clock.install({ time: at9pm });
   await onboard(page);
   await seed(page);
-  await page.goto(u("/course"));
+  await page.goto(u("/app/course"));
   await expect(sheet(page, "c30")).toHaveCount(0);
   // Not asked about the same session twice.
   await expect(page.getByText("Quick check on last time.")).toHaveCount(0);
@@ -47,7 +47,7 @@ test("check-ins: +30, +90 and bedtime, one tap each; pulling again opens the sam
   await expect(s).toHaveAttribute("data-step", "quickStep");
 
   // Bedtime: 23:00. Clear at bedtime counts as clear 90 minutes later.
-  await page.goto(u("/course"));
+  await page.goto(u("/app/course"));
   await page.clock.fastForward(35 * MIN);
   await expect(sheet(page, "bed")).toBeVisible();
   await sheet(page, "bed").getByRole("button", { name: "All good, heading to bed" }).click();
@@ -65,7 +65,7 @@ test("missed check-ins don't stack: only the latest shows", async ({ page }) => 
   await onboard(page);
   await seed(page);
   await page.clock.fastForward(100 * MIN);
-  await page.goto(u("/course"));
+  await page.goto(u("/app/course"));
   await expect(sheet(page, "c90")).toBeVisible();
   await expect(sheet(page, "c30")).toHaveCount(0);
   await sheet(page, "c90").getByRole("button", { name: "All good" }).click();
@@ -78,7 +78,7 @@ test("I just slipped: a guided reset, no questions; the look back waits for the 
   await page.clock.install({ time: at9pm });
   await onboard(page);
   await seed(page);
-  await page.goto(u("/urge"));
+  await page.goto(u("/app/urge"));
   await page.getByRole("link", { name: "I already slipped" }).click();
   await expect(page).toHaveURL(/\/slipped/);
   const root = page.locator("[data-slipped]");
@@ -128,7 +128,7 @@ test("I just slipped: a guided reset, no questions; the look back waits for the 
   await expect(page).toHaveURL(/\/slip\?from=slipped/);
   await expect(page.getByText("You came back. That’s the part that matters.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Reset the next hour first" })).toHaveCount(0);
-  await page.goto(u("/course"));
+  await page.goto(u("/app/course"));
   await expect(page.locator("[data-slip-review]")).toHaveCount(0);
 });
 
@@ -137,11 +137,11 @@ test("a slip at a check-in opens the reset and ends the check-ins", async ({ pag
   await onboard(page);
   await seed(page);
   await page.clock.fastForward(31 * MIN);
-  await page.goto(u("/course"));
+  await page.goto(u("/app/course"));
   await sheet(page, "c30").getByRole("button", { name: "I slipped" }).click();
   await expect(page).toHaveURL(/\/slipped/);
   expect(await lastLog(page)).toMatchObject({ clear90: false });
-  await page.goto(u("/course"));
+  await page.goto(u("/app/course"));
   await page.clock.fastForward(70 * MIN);
   await expect(page.locator("[data-aftershock]")).toHaveCount(0);
 });

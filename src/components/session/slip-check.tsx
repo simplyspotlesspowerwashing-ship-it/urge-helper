@@ -42,7 +42,7 @@ export function SlipCheck() {
           <Pill glass onClick={() => setPage("slip")}>
             No, I slipped
           </Pill>
-          <Link href="/urge" onClick={close} className="grid min-h-11 place-items-center text-[0.9375rem] text-white/55">
+          <Link href="/app/urge" onClick={close} className="grid min-h-11 place-items-center text-[0.9375rem] text-white/55">
             I&rsquo;m having an urge right now
           </Link>
           <button
@@ -62,7 +62,7 @@ export function SlipCheck() {
           <h2 className="text-[1.75rem] leading-tight font-medium tracking-[-0.03em]">That&rsquo;s huge.</h2>
           <p className="text-white/60">Every urge you get through without giving in makes the next one a little easier to get through.</p>
           <Pill onClick={close}>Thanks</Pill>
-          <Link href="/journal" onClick={close} className="grid min-h-11 place-items-center text-[0.9375rem] text-white/55">
+          <Link href="/app/journal" onClick={close} className="grid min-h-11 place-items-center text-[0.9375rem] text-white/55">
             Write a few lines about it in your journal
           </Link>
         </>
@@ -103,7 +103,7 @@ export function SlipCheck() {
             You&rsquo;re still in this.
           </p>
           <Pill onClick={close}>Okay</Pill>
-          <Link href="/slip" onClick={close} className="grid min-h-11 place-items-center text-[0.9375rem] text-white/55">
+          <Link href="/app/slip" onClick={close} className="grid min-h-11 place-items-center text-[0.9375rem] text-white/55">
             Look at what happened
           </Link>
         </>

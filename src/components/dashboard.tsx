@@ -121,7 +121,7 @@ export function Dashboard() {
             {d.streak}
           </span>
           <Link
-            href="/settings"
+            href="/app/settings"
             aria-label="Settings"
             className="flex h-10 w-10 items-center justify-center rounded-full active:bg-surface-2"
           >
@@ -142,21 +142,21 @@ export function Dashboard() {
       />
 
       <nav aria-label="Quick actions" className="mt-5 grid grid-cols-5 gap-x-2">
-        <Quick href="/breathe" icon={Wind} label="Breathe" tint="tide" />
+        <Quick href="/app/breathe" icon={Wind} label="Breathe" tint="tide" />
         <Quick
-          href="/journal"
+          href="/app/journal"
           icon={NotePencil}
           label="Journal"
           tint="indigo"
         />
-        <Quick href="/plan" icon={Compass} label="My plan" tint="dawn" />
+        <Quick href="/app/plan" icon={Compass} label="My plan" tint="dawn" />
         <Quick
-          href="/progress"
+          href="/app/progress"
           icon={ChartLineUp}
           label="Progress"
           tint="mist"
         />
-        <Quick href="/learn" icon={BookOpen} label="Lessons" tint="ember" />
+        <Quick href="/app/learn" icon={BookOpen} label="Lessons" tint="ember" />
       </nav>
 
       <Card className="mt-6 border-2 border-line">
@@ -194,7 +194,7 @@ export function Dashboard() {
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-[1.375rem]">This week</h2>
           <Link
-            href="/progress"
+            href="/app/progress"
             className="inline-flex min-h-11 items-center text-[0.9375rem] font-semibold text-tide-ink"
           >
             All progress{" "}
@@ -248,7 +248,7 @@ export function Dashboard() {
                 Put it in writing: what you&rsquo;ll do, for how long, signed.
               </p>
               <Link
-                href="/commit"
+                href="/app/commit"
                 className="mt-1 inline-flex min-h-11 items-center text-[0.9375rem] font-semibold text-tide-ink"
               >
                 Make a commitment{" "}
@@ -267,7 +267,7 @@ export function Dashboard() {
           <p className="text-muted">
             About 1 minute: slips, strongest urge, stress, sleep, one win.
           </p>
-          <ButtonLink href="/checkin/weekly" full className="mt-4">
+          <ButtonLink href="/app/checkin/weekly" full className="mt-4">
             Start
           </ButtonLink>
         </Card>
@@ -276,7 +276,7 @@ export function Dashboard() {
         <Card className="mt-4">
           <h2 className="text-xl">Your monthly check-up is ready</h2>
           <p className="text-muted">Six questions, the same ones as day one.</p>
-          <ButtonLink href="/rescore" full className="mt-4">
+          <ButtonLink href="/app/rescore" full className="mt-4">
             Start
           </ButtonLink>
         </Card>
@@ -288,7 +288,7 @@ export function Dashboard() {
             This has been a hard week. That happens, and it doesn&apos;t erase
             your progress. If you&apos;d like more support, the{" "}
             <Link
-              href="/help"
+              href="/app/help"
               className="font-semibold text-tide-ink underline underline-offset-4"
             >
               Help page
@@ -312,7 +312,7 @@ export function Dashboard() {
                 key={day}
                 small
                 tone="secondary"
-                href={`/checkin/evening?day=${day}`}
+                href={`/app/checkin/evening?day=${day}`}
               >
                 {formatDay(day)}
               </ButtonLink>
@@ -329,7 +329,7 @@ export function Dashboard() {
             safe if the browser is ever cleared.
           </p>
           <div className="mt-3 flex gap-2">
-            <ButtonLink href="/settings#data" small tone="secondary">
+            <ButtonLink href="/app/settings#data" small tone="secondary">
               Make a backup
             </ButtonLink>
             <Button
@@ -359,7 +359,7 @@ export function Dashboard() {
         sub: d.morningToday
           ? `Done · today looks ${d.morningToday.risk} risk`
           : "3 questions, about 30 seconds",
-        href: "/checkin/morning",
+        href: "/app/checkin/morning",
         cta: "Check in",
         extra: d.morningToday ? (
           <div className="mt-2 rounded-xl bg-surface-2 px-3 py-2 text-[0.9375rem]">
@@ -396,7 +396,7 @@ export function Dashboard() {
             ? `Done · next up: ${name}`
             : "Done · the next one opens tomorrow"
           : "Today's lesson · about 10 to 15 minutes",
-        href: startable ? "/session" : undefined,
+        href: startable ? "/app/session" : undefined,
         cta: doneToday ? undefined : "Start",
       });
     }
@@ -433,7 +433,7 @@ export function Dashboard() {
         : evening
           ? "How did today go? About a minute."
           : `Best around ${clock(settings.eveningTime)}, but open any time.`,
-      href: "/checkin/evening",
+      href: "/app/checkin/evening",
       cta: "Check in",
     });
     // The first open step is the one to do next.
@@ -706,7 +706,7 @@ function CommitmentCard({ c }: { c: Commitment }) {
     weeks[0];
   return (
     <Link
-      href="/commit"
+      href="/app/commit"
       className="mt-4 block rounded-[var(--radius-card)] bg-dawn-soft p-5"
       data-commit-card
     >

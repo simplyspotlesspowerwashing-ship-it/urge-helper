@@ -47,7 +47,7 @@ async function fakeGoogle(ctx: BrowserContext, store: Store, email = "sam@exampl
 
 /** The intake, then the account page as the Day 1 offer opens it. */
 async function onboardToAccountOffer(page: Page) {
-  await page.goto(u("/onboarding"));
+  await page.goto(u("/app/onboarding"));
   await page.getByRole("button", { name: /No, I.m okay/ }).click();
   await page.getByRole("button", { name: "Start" }).click();
   for (let q = 0; q < 6; q++) await page.getByRole("radio", { name: "Sometimes" }).click();
@@ -70,7 +70,7 @@ async function onboardToAccountOffer(page: Page) {
   await expect(page).toHaveURL(/\/course\/?\?welcome=1/);
   await expect(page.getByText("Your plan is ready.")).toBeVisible();
   // The offer comes on the Day 1 done screen (covered in flows.spec.ts), which links here.
-  await page.goto(u("/account?from=day1"));
+  await page.goto(u("/app/account?from=day1"));
 }
 
 test("account: the Day 1 offer says it's optional; Not now goes on to the course", async ({ page }) => {
@@ -99,16 +99,16 @@ test("account: Google sign-in from the Day 1 offer backs up; a fresh device gets
   const ctx2 = await browser.newContext();
   await fakeGoogle(ctx2, store);
   const p2 = await ctx2.newPage();
-  await p2.goto(u("/onboarding"));
+  await p2.goto(u("/app/onboarding"));
   await p2.getByRole("button", { name: /No, I.m okay/ }).click();
   await p2.getByRole("link", { name: "I already have an account" }).click();
   await p2.getByRole("button", { name: "Continue with Google" }).click();
   await expect(p2.getByText("Signed in. Your saved progress is on this device now.")).toBeVisible();
-  await p2.goto(u("/me"));
+  await p2.goto(u("/app/me"));
   await expect(p2.getByText("I want to sleep before midnight")).toBeVisible();
 
   // Sign out keeps the data here.
-  await p2.goto(u("/account"));
+  await p2.goto(u("/app/account"));
   await p2.getByRole("button", { name: "Sign out on this device" }).click();
   await expect(p2.getByRole("button", { name: "Continue with Google" })).toBeVisible();
   await ctx2.close();
@@ -128,7 +128,7 @@ test("account: two devices with different progress get a choice instead of a sil
   await fakeGoogle(ctx2, store);
   const p2 = await ctx2.newPage();
   await onboard(p2, { reasons: "Be present with my kids" });
-  await p2.goto(u("/account"));
+  await p2.goto(u("/app/account"));
   await p2.getByRole("button", { name: "Continue with Google" }).click();
   await expect(p2.locator("[data-account-conflict]")).toBeVisible();
   expect(store.data!.text).toBe(saved); // nothing overwritten yet
@@ -142,7 +142,7 @@ test("account: delete removes the backup and signs out", async ({ page }) => {
   const store: Store = { data: null, sessions: new Set() };
   await fakeGoogle(page.context(), store);
   await onboard(page);
-  await page.goto(u("/account"));
+  await page.goto(u("/app/account"));
   await page.getByRole("button", { name: "Continue with Google" }).click();
   await expect(page.locator("[data-account-email]")).toBeVisible();
   await page.getByRole("button", { name: "Delete my account" }).click();

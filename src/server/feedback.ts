@@ -1,7 +1,7 @@
 /**
  * Beta feedback. The user writes a note and picks what kind it is; an email address is optional,
  * only if they want a reply. Nothing else from the device is attached: no progress, no journal,
- * no check-ins. The page they came from (a path like "/session") is kept so a bug can be found.
+ * no check-ins. The page they came from (a path like "/app/session") is kept so a bug can be found.
  *
  * Storage: Upstash Redis over REST when configured (a capped list), memory otherwise.
  * Email: when FEEDBACK_TO is set and Resend is configured, each note is also emailed there.

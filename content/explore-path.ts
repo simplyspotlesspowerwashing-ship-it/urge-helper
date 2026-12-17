@@ -166,11 +166,11 @@ export function itemMinutes(x: PathItem): number | undefined {
 export function itemHref(x: PathItem): string {
   switch (x.kind) {
     case "lesson":
-      return `/explore/lesson?id=${x.lesson.id}`;
+      return `/app/explore/lesson?id=${x.lesson.id}`;
     case "read":
-      return `/explore/read?id=${x.read.id}`;
+      return `/app/explore/read?id=${x.read.id}`;
     case "practice":
-      return `/explore/practice?id=${x.skill}`;
+      return `/app/explore/practice?id=${x.skill}`;
     default:
       return x.media.href;
   }

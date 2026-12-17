@@ -3,7 +3,7 @@ import { onboard, u } from "./helpers";
 
 test("Commitment: sign one from Me, see promised and done, then end it", async ({ page }) => {
   await onboard(page);
-  await page.goto(u("/me"));
+  await page.goto(u("/app/me"));
   await page.getByRole("link", { name: /Make a commitment/ }).click();
   await expect(page.getByRole("heading", { name: "Make a commitment" })).toBeVisible();
 
@@ -28,7 +28,7 @@ test("Commitment: sign one from Me, see promised and done, then end it", async (
   await expect(page.locator("[data-week='2']")).toHaveAttribute("data-status", "Not started");
 
   // Me shows it in place of the reason card.
-  await page.goto(u("/me"));
+  await page.goto(u("/app/me"));
   const card = page.locator("[data-commit-card]");
   await expect(card).toContainText("Day 1 of 14");
   await expect(card).toContainText("0/7 evenings");

@@ -76,7 +76,7 @@ test("Explore: one winding path of everything, with chips to show one kind at a 
 
 test("Explore: a lesson saves your place and your answers, then points to what's next", async ({ page }) => {
   await onboard(page);
-  await page.goto("/explore/lesson?id=sleep");
+  await page.goto("/app/explore/lesson?id=sleep");
   await expect(page.getByRole("heading", { name: /Sleep/, level: 1 })).toBeVisible();
   await expect(page.getByText(/About \d+ minutes · your place saves as you go/)).toBeVisible();
   // Two cards in, then leave and come back: it opens where you were.
@@ -86,8 +86,8 @@ test("Explore: a lesson saves your place and your answers, then points to what's
     await page.getByRole("button", { name: "Next" }).click();
   }
   const at = await card.getAttribute("data-card");
-  await page.goto("/explore");
-  await page.goto("/explore/lesson?id=sleep");
+  await page.goto("/app/explore");
+  await page.goto("/app/explore/lesson?id=sleep");
   await expect(card).toHaveAttribute("data-card", at!);
   // Finish it.
   for (let k = 0; k < 20; k++) {
@@ -104,9 +104,9 @@ test("Explore: a lesson saves your place and your answers, then points to what's
   await expect(page.locator("[data-up-next]")).toHaveAttribute("data-up-next", "lesson:boredom");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/explore-lesson-done.png`, fullPage: true });
   // The written answer is kept, by the card's id.
-  await page.goto("/explore/lesson?id=sleep");
+  await page.goto("/app/explore/lesson?id=sleep");
   await expect(page.getByText("You've done this one before.")).toBeVisible();
-  await page.goto("/explore");
+  await page.goto("/app/explore");
   await page.locator('[data-explore-chip="lesson"]').click();
   await expect(page.locator('[data-item="lesson:sleep"]').getByLabel("Done")).toBeVisible();
 });
@@ -137,24 +137,24 @@ async function playOne(page: import("@playwright/test").Page) {
 test("Explore: practice from a skill page logs it; Me no longer lists practice tools", async ({ page }) => {
   await onboard(page);
   await page.clock.install();
-  await page.goto("/explore/practice?id=boxBreathing");
+  await page.goto("/app/explore/practice?id=boxBreathing");
   await page.getByRole("button", { name: "Start practice" }).click();
   await page.clock.fastForward(130_000);
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Practice logged");
-  await page.goto("/tools");
+  await page.goto("/app/tools");
   await expect(page.getByRole("heading", { name: "Your skills" })).toBeVisible();
   await expect(page.getByText("1 practice").first()).toBeVisible();
-  await page.goto("/me");
+  await page.goto("/app/me");
   await expect(page.getByRole("link", { name: /Practice tools/ })).toHaveCount(0);
 });
 
 test("Explore: unknown read and skill ids show a way back", async ({ page }) => {
   await onboard(page);
-  await page.goto("/explore/read?id=nope");
+  await page.goto("/app/explore/read?id=nope");
   await expect(page.getByText("That read isn't here")).toBeVisible();
-  await page.goto("/explore/practice?id=nope");
+  await page.goto("/app/explore/practice?id=nope");
   await expect(page.getByText("That skill isn't here")).toBeVisible();
-  await page.goto("/explore/lesson?id=nope");
+  await page.goto("/app/explore/lesson?id=nope");
   await expect(page.getByText("That lesson isn't here")).toBeVisible();
 });

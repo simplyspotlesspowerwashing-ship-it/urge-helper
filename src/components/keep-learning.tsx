@@ -41,7 +41,7 @@ export function KeepLearning({ module = 1, title = "Want to keep learning today?
       </p>
       {next && (
         <Link
-          href={next.kind === "lesson" || next.kind === "read" || next.kind === "practice" ? itemHref(next) : `/explore?item=${encodeURIComponent(next.id)}`}
+          href={next.kind === "lesson" || next.kind === "read" || next.kind === "practice" ? itemHref(next) : `/app/explore?item=${encodeURIComponent(next.id)}`}
           className="mt-4 flex items-center gap-3 rounded-[var(--radius-card)] border-2 border-line bg-surface p-4"
           data-keep-next={next.id}
         >
@@ -53,13 +53,13 @@ export function KeepLearning({ module = 1, title = "Want to keep learning today?
           <ArrowRight size={18} className="shrink-0 text-muted" aria-hidden />
         </Link>
       )}
-      <ButtonLink href="/explore" full className="mt-4">
+      <ButtonLink href="/app/explore" full className="mt-4">
         Keep going in Explore
       </ButtonLink>
       {picks.length > 0 && <h3 className="mt-6 text-[0.8125rem] font-bold text-muted">Fits this unit</h3>}
       <div className="mt-2 space-y-3">
         {picks.map((r) => (
-          <Link key={r.id} href={`/explore/read?id=${r.id}`} className="flex items-center gap-3 rounded-[var(--radius-card)] bg-surface p-4" data-unit-read>
+          <Link key={r.id} href={`/app/explore/read?id=${r.id}`} className="flex items-center gap-3 rounded-[var(--radius-card)] bg-surface p-4" data-unit-read>
             <BookOpen size={22} weight="duotone" className="shrink-0 text-tide-ink" aria-hidden />
             <span className="min-w-0 flex-1">
               <span className="block font-bold">{r.title}</span>

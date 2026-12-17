@@ -22,7 +22,7 @@ test("Help now button: bottom right on the site and the app, never inside the se
 test("urge session: low urge runs the whole path, drops to a win, then the minutes after", async ({ page }) => {
   await onboard(page);
   await page.clock.install();
-  await page.goto(u("/urge"));
+  await page.goto(u("/app/urge"));
   await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
   await rateUrge(page, 5);
   await page.getByRole("button", { name: "Continue" }).click();
@@ -97,7 +97,7 @@ test("urge session: low urge runs the whole path, drops to a win, then the minut
   await page.getByRole("button", { name: "Done" }).click();
   await expect(page).toHaveURL(/\/course/);
   // Logged as a win.
-  await page.goto(u("/progress"));
+  await page.goto(u("/app/progress"));
   await expect(page.getByText(/urges? you got through/).first()).toBeVisible();
   const log = await page.evaluate(() => JSON.parse(localStorage.getItem("uh.session.log") ?? "[]"));
   expect(log).toHaveLength(1);
@@ -108,7 +108,7 @@ test("urge session: low urge runs the whole path, drops to a win, then the minut
 test("urge session: a strong urge locks things down first, and leaving takes a 3-second hold", async ({ page }) => {
   await onboard(page);
   await page.clock.install();
-  await page.goto(u("/urge"));
+  await page.goto(u("/app/urge"));
   await rateUrge(page, 8);
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Done, I moved" }).click();
@@ -141,7 +141,7 @@ test("urge session: a strong urge locks things down first, and leaving takes a 3
 test("urge session: still strong at the end runs another round", async ({ page }) => {
   await onboard(page);
   await page.clock.install();
-  await page.goto(u("/urge"));
+  await page.goto(u("/app/urge"));
   await rateUrge(page, 4);
   await page.getByRole("button", { name: "Continue" }).click();
   await skipTo(page, "plan");
@@ -167,7 +167,7 @@ test("urge session: still strong at the end runs another round", async ({ page }
 test("urge session: lonely with no one to text talks it through, and self-harm points to 988", async ({ page }) => {
   await onboard(page);
   await page.clock.install();
-  await page.goto(u("/urge"));
+  await page.goto(u("/app/urge"));
   await rateUrge(page, 3);
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Done, I moved" }).click();
@@ -197,7 +197,7 @@ test("slip check: asks about the last session later, and a slip right after leng
     const end = Date.now() - 2 * 3600_000;
     localStorage.setItem("uh.session.log", JSON.stringify([{ start: end - 600_000, end, ratingStart: 7, ratingEnd: 2, trigger: "Bored", tags: [], steps: 10, practice: false }]));
   });
-  await page.goto(u("/course"));
+  await page.goto(u("/app/course"));
   await expect(page.getByText("Quick check on last time.")).toBeVisible();
   await page.getByRole("button", { name: "No, I slipped" }).click();
   await expect(page.getByRole("button", { name: "Save" })).toBeDisabled();
@@ -224,7 +224,7 @@ test("slip check: asks about the last session later, and a slip right after leng
 test("give in: the button is on every screen, and pushes the decision back 10 minutes", async ({ page }) => {
   await onboard(page);
   await page.clock.install();
-  await page.goto(u("/urge"));
+  await page.goto(u("/app/urge"));
   const giveIn = page.getByRole("button", { name: "I’m about to give in" });
   await expect(giveIn).toBeVisible();
   await rateUrge(page, 8);
@@ -308,7 +308,7 @@ test("give in: the button is on every screen, and pushes the decision back 10 mi
 
 test("resume: leaving to turn on a blocker and coming back picks up on the same step", async ({ page }) => {
   await onboard(page);
-  await page.goto(u("/urge"));
+  await page.goto(u("/app/urge"));
   await rateUrge(page, 7);
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Done, I moved" }).click();
@@ -321,7 +321,7 @@ test("resume: leaving to turn on a blocker and coming back picks up on the same 
   await page.getByRole("button", { name: "Done" }).click();
   await expect(step(page)).toHaveAttribute("data-step", "why");
   // Back via the app's Help now button: same place.
-  await page.goto(u("/course"));
+  await page.goto(u("/app/course"));
   await page.getByRole("link", { name: "Having an urge? Help now" }).click();
   await expect(step(page)).toHaveAttribute("data-step", "why");
   // A decide timer in progress survives too.
@@ -346,23 +346,23 @@ test("resume: leaving to turn on a blocker and coming back picks up on the same 
   // Practice runs don't pick up a real session, and vice versa.
   await rateUrge(page, 4);
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.goto(u("/urge?practice=1"));
+  await page.goto(u("/app/urge?practice=1"));
   await expect(page.getByText("How bad is it right now?")).toBeVisible();
 });
 
 test("I'm bored: picks from Day 2 and the Plan page come first, ideas fit the time of day", async ({ page }) => {
   test.setTimeout(90_000);
   await onboard(page);
-  await page.goto(u("/settings?tester=1"));
+  await page.goto(u("/app/settings?tester=1"));
   await page.locator("summary", { hasText: "Program" }).click();
   await expect(page.getByRole("switch", { name: /Tester mode/ })).toBeChecked();
-  await page.goto(u("/session"));
+  await page.goto(u("/app/session"));
   await runIntro(page);
-  await page.goto(u("/session"));
+  await page.goto(u("/app/session"));
   await runProgramDay(page);
   await expect(page.getByText("Tomorrow · Day 2")).toBeVisible();
   // Day 2: jobs, top 3, then what to do instead when boredom is the job.
-  await page.goto(u("/session"));
+  await page.goto(u("/app/session"));
   await expect(page.locator("article h1")).toHaveText("What it does for you");
   await playLessonCards(page);
   await page.getByRole("radiogroup").getByRole("radio").first().click();
@@ -380,14 +380,14 @@ test("I'm bored: picks from Day 2 and the Plan page come first, ideas fit the ti
   await ex.getByRole("button", { name: "Save and continue" }).click();
   await expect(ex).toHaveCount(0);
   // The Plan page shows and edits them.
-  await page.goto(u("/plan"));
+  await page.goto(u("/app/plan"));
   const bored = page.locator("#bored");
   await expect(bored.getByRole("button", { name: "Go for a walk" })).toHaveAttribute("aria-pressed", "true");
   await expect(bored).toContainText("Practice guitar");
   await bored.getByRole("button", { name: "Call or text a friend" }).click();
   // Midday: their picks first, then daytime ideas, nothing about bed.
   await page.clock.install({ time: new Date("2026-06-01T13:00:00") });
-  await page.goto(u("/urge"));
+  await page.goto(u("/app/urge"));
   await rateUrge(page, 3);
   await page.getByRole("button", { name: "Continue" }).click();
   await skipTo(page, "plan");

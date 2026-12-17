@@ -12,7 +12,7 @@ const fresh = () => {
 describe("feedback", () => {
   it("accepts a kind and a note; email and page are optional", () => {
     expect(parseFeedback({ kind: "idea", text: "  More breathing options  " })).toEqual({ kind: "idea", text: "More breathing options" });
-    expect(parseFeedback({ kind: "broken", text: "x", email: "a@b.co", from: "/session" })).toEqual({ kind: "broken", text: "x", email: "a@b.co", from: "/session" });
+    expect(parseFeedback({ kind: "broken", text: "x", email: "a@b.co", from: "/app/session" })).toEqual({ kind: "broken", text: "x", email: "a@b.co", from: "/app/session" });
   });
 
   it("refuses a missing kind, an empty or huge note, and a bad email", () => {

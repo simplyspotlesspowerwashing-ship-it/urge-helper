@@ -76,7 +76,7 @@ export function Hero() {
               Science
             </Link>
             <Link
-              href="/onboarding"
+              href="/app/onboarding"
               data-event="start-bar"
               className="pressable font-display flex min-h-11 items-center whitespace-nowrap rounded-xl bg-white px-3 font-extrabold sm:px-4 text-[#145a50] [--edge:#b9d8d1] group-data-[solid=1]:bg-tide group-data-[solid=1]:text-on-tide group-data-[solid=1]:[--edge:var(--c-tide-edge)]"
             >
@@ -102,7 +102,7 @@ export function Hero() {
             </p>
             <div className="anim-rise mt-8 flex flex-wrap items-center gap-x-5 gap-y-3" style={{ animationDelay: "440ms" }} data-hero-cta>
               <Link
-                href="/onboarding"
+                href="/app/onboarding"
                 data-event="start"
                 className="pressable font-display inline-flex min-h-14 items-center justify-center rounded-[var(--radius-btn)] bg-[#f2c46d] px-10 text-[1.1875rem] font-extrabold text-[#1c2630] [--edge:#c08f38]"
               >

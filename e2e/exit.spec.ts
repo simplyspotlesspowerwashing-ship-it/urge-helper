@@ -17,7 +17,7 @@ const store = (page: Page, name: string) =>
 // Urge surfing is gone; the month-2 booster (and Module 4, lesson 1) sets an exit plan instead.
 test("exit plan: phone, place and the next hour make one if-then plan, then you walk it once", async ({ page }) => {
   await onboard(page);
-  await page.goto(u("/booster?m=2"));
+  await page.goto(u("/app/booster?m=2"));
   await expect(page.getByRole("heading", { name: "Exit plan refresh" })).toBeVisible();
   await expect(page.getByText(/surf|ride it out|watch the urge/i)).toHaveCount(0);
   const save = page.getByRole("button", { name: "Save my exit plan" });
@@ -64,7 +64,7 @@ test("old urge-surfing data and links don't break anything", async ({ page }) =>
   );
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  for (const path of ["/progress", "/tools", "/tools?practice=urgeSurfing", "/explore/practice?id=urgeSurfing", "/course"]) {
+  for (const path of ["/app/progress", "/app/tools", "/app/tools?practice=urgeSurfing", "/app/explore/practice?id=urgeSurfing", "/app/course"]) {
     await page.goto(u(path));
     await expect(page.getByRole("heading").first(), path).toBeVisible();
     await expect(page.getByText(/something went wrong|application error/i)).toHaveCount(0);
