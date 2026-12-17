@@ -45,7 +45,7 @@ npm run build && npm run test:e2e
 
 ## Going live
 
-Step-by-step setup for the server, reminders and partner emails: `docs/DEPLOY.md`.
+Step-by-step setup for the server, reminders and partner emails: `docs/DEPLOY.md`. A shorter brief to run with the Claude in Chrome extension, including making the keys in your own browser: `docs/SETUP_BRIEF.md`.
 
 ## Environment variables
 
