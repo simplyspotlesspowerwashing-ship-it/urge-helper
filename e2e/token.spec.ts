@@ -45,6 +45,33 @@ test("coin tap in the evening shows 'Check in instead' while the morning check-i
   await expect(page.getByRole("link", { name: "Check in instead" })).toBeVisible();
 });
 
+test("coin check-in side: the morning check-in first, then the evening one, then Me", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 10, 14, 0));
+  await onboard(page);
+  await page.goto(u("/app/checkin"));
+  await expect(page).toHaveURL(/\/app\/checkin\/morning\/?\?src=coin/);
+  await page.getByRole("radio", { name: "Good", exact: true }).click();
+  await page.getByRole("radio", { name: "6 to 8 hours" }).click();
+  await page.getByRole("radio", { name: /A few risky moments/ }).click();
+  await page.getByRole("button", { name: "Check in" }).click();
+  await expect(page).toHaveURL(/\/app\/me/, { timeout: 10_000 });
+  // Morning done: the same tap now opens the evening check-in.
+  await page.goto(u("/app/checkin"));
+  await expect(page).toHaveURL(/\/app\/checkin\/evening\/?\?src=coin/);
+});
+
+test("coin check-in side at night passes over a skipped morning check-in", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 10, 22, 0));
+  await onboard(page);
+  await page.goto(u("/app/checkin"));
+  await expect(page).toHaveURL(/\/app\/checkin\/evening\/?\?src=coin/);
+});
+
+test("coin check-in side with no setup goes to onboarding", async ({ page }) => {
+  await page.goto(u("/app/checkin"));
+  await expect(page).toHaveURL(/\/app\/onboarding/);
+});
+
 test("Settings links back to the home page, and the home page doesn't promise no ads or no sign-up", async ({ page }) => {
   await onboard(page);
   await page.goto(u("/app/settings"));

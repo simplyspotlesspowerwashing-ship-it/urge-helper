@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isMorning, recordTap, tapTarget, validCode } from "./token";
+import { checkinTarget, isMorning, recordTap, tapTarget, validCode } from "./token";
 
 const at = (h: number, m = 0) => new Date(2026, 11, 10, h, m);
 
@@ -29,6 +29,23 @@ describe("token", () => {
     expect(tapTarget({ ...base, now: at(22) })).toBe("/app/urge");
     expect(tapTarget({ ...base, now: at(2) })).toBe("/app/urge");
     expect(tapTarget({ ...base, onboarded: false, now: at(8) })).toBe("/app/urge");
+  });
+
+  it("the check-in side: morning first, then evening, then Me", () => {
+    const base = { morningShown: true, morningDone: false, eveningDone: false };
+    expect(checkinTarget({ ...base, now: at(4) })).toBe("/app/checkin/morning");
+    expect(checkinTarget({ ...base, now: at(14) })).toBe("/app/checkin/morning");
+    expect(checkinTarget({ ...base, now: at(17, 59) })).toBe("/app/checkin/morning");
+    // Morning done: the evening one comes next, whatever the time.
+    expect(checkinTarget({ ...base, now: at(9), morningDone: true })).toBe("/app/checkin/evening");
+    expect(checkinTarget({ ...base, now: at(9), morningDone: true, eveningDone: true })).toBe("/app/me");
+    // At night a skipped morning check-in is passed over.
+    expect(checkinTarget({ ...base, now: at(18) })).toBe("/app/checkin/evening");
+    expect(checkinTarget({ ...base, now: at(2) })).toBe("/app/checkin/evening");
+    expect(checkinTarget({ ...base, now: at(21), eveningDone: true })).toBe("/app/me");
+    // Evening already done (early) or morning switched off: no morning one.
+    expect(checkinTarget({ ...base, now: at(10), eveningDone: true })).toBe("/app/me");
+    expect(checkinTarget({ ...base, now: at(8), morningShown: false })).toBe("/app/checkin/evening");
   });
 
   it("pairs on first tap, counts later taps, re-pairs a different coin", () => {

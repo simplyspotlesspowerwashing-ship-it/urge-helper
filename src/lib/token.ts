@@ -24,6 +24,19 @@ export function tapTarget(o: { onboarded: boolean; now: Date; morningDone: boole
   return "/app/urge";
 }
 
+/**
+ * The coin's check-in side (/app/checkin) works as one check-in that comes twice a day: the
+ * morning one until it's done, then the evening one, then Me once both are done. From 18:00 a
+ * skipped morning check-in is passed over, so a tap at night goes to the evening one. Morning
+ * check-ins switched off after graduation are passed over too.
+ */
+export function checkinTarget(o: { now: Date; morningShown: boolean; morningDone: boolean; eveningDone: boolean }): "/app/checkin/morning" | "/app/checkin/evening" | "/app/me" {
+  const h = o.now.getHours();
+  const night = h >= 18 || h < 4;
+  if (o.morningShown && !o.morningDone && !o.eveningDone && !night) return "/app/checkin/morning";
+  return o.eveningDone ? "/app/me" : "/app/checkin/evening";
+}
+
 export type TokenState = { code: string; pairedAt: string; taps: number; lastTap: string };
 
 /** The first coin tapped on a device pairs with it; later taps count. A different coin re-pairs. */

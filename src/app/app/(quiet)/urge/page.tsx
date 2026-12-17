@@ -29,7 +29,7 @@ export default function Urge() {
         </Link>
       )}
       {fromCoin && raw.meta.intake && !d.morningToday && (
-        <Link href="/app/checkin/morning" className="block min-h-11 text-center text-[0.9375rem] text-white/55 underline underline-offset-4">
+        <Link href="/app/checkin" className="block min-h-11 text-center text-[0.9375rem] text-white/55 underline underline-offset-4">
           Check in instead
         </Link>
       )}
