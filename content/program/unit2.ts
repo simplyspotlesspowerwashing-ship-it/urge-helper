@@ -22,6 +22,12 @@ export const UNIT_2: ProgramDay[] = [
       "A habit is a shortcut your brain builds from repetition. It has three parts. A cue: the time, place, feeling or device that comes first. A routine: what you do. A reward: what you get, often relief, distraction or a lift in mood. Repeat the loop in the same setting enough and the cue starts the routine before you've decided anything.",
       "That's why 'just decide to stop' rarely holds. The decision lives in the part of you that plans. The habit lives in the setting. Late at night, tired, phone in hand, the setting wins unless something about it has changed.",
       {
+        t: "think",
+        id: "habit-setting",
+        q: "Where and when does your habit almost always happen? Describe the setting as if you were filming it: the time, the room, the light, what's in your hand.",
+        compare: "Most people can describe it in detail, and that's the point. A habit with a reliable setting is running on that setting. The more exactly you can picture it, the more places you can see to change it: the room, the time, the device, or what you do right before.",
+      },
+      {
         t: "flip",
         prompt: "One loop, three parts. Tap each.",
         items: [
@@ -42,6 +48,12 @@ export const UNIT_2: ProgramDay[] = [
         ],
       },
       "Look closely at the reward. The reward tells you what the loop is really for. If it's relief from stress, the loop is a stress tool. If it's company, it's a loneliness tool. You don't have to get rid of the need. You need another route to it.",
+      {
+        t: "think",
+        id: "real-reward",
+        q: "Think of the last time. What did the habit actually pay out in the first ten minutes, and how did you feel an hour later?",
+        compare: "Many people find two different answers: relief, distraction or a lift in the first ten minutes, and something flatter or heavier an hour later. Both are real. The first answer tells you the job the habit does. The second tells you what it costs to get that job done this way.",
+      },
       {
         t: "truefalse",
         items: [
@@ -89,6 +101,12 @@ export const UNIT_2: ProgramDay[] = [
       },
       "Triggers stack. One on its own is often easy to handle. Tired plus alone plus phone plus a bad day is a different situation. That's useful to know, because you don't have to remove every trigger. Taking one out of the stack is often enough to change how the night goes.",
       {
+        t: "think",
+        id: "stacked-night",
+        q: "Think of your hardest recent night. List every trigger that was stacked up: the time, where you were, who wasn't there, what you'd been feeling.",
+        compare: "Most hard nights have three or four things stacked, not one. Tired, alone, a rough day, the phone in bed. Seeing the whole stack takes some of the mystery out of why that night went the way it did. It also shows you more than one place to start.",
+      },
+      {
         t: "flip",
         prompt: "One trigger, two kinds of fix. Tap each.",
         items: [
@@ -114,6 +132,12 @@ export const UNIT_2: ProgramDay[] = [
         ],
       },
       "Your check-ins already record times, moods and places. The app has sorted them by how often they showed up before urges. Today you'll check that list against your own sense of things. You know things a log doesn't, and a log catches things memory smooths over.",
+      {
+        t: "think",
+        id: "one-out",
+        q: "Which single trigger, if you took it out, would change the most nights? How exactly would you take it out?",
+        compare: "Good answers are concrete and a little boring: 'Phone charges in the kitchen from 10:30.' 'Laptop stays on the desk.' 'Saturday afternoons get one plan.' The best one to start with is usually the one that sits under the most nights, not the one that feels most dramatic.",
+      },
       {
         t: "truefalse",
         items: [
@@ -156,6 +180,12 @@ export const UNIT_2: ProgramDay[] = [
       },
       "The psychologist Alan Marlatt called the middle links 'seemingly irrelevant decisions': choices that don't look like they're about the habit at all, like taking the laptop to the bedroom or staying up later than planned. They're where most chains can be broken, because at that point there's no urge to fight yet.",
       {
+        t: "think",
+        id: "my-sid",
+        q: "What's one choice you make often that doesn't look like it's about the habit, but tends to set it up?",
+        compare: "Common ones: staying up 'a bit longer', taking the phone or laptop to bed, closing the door, skipping a plan to 'rest', opening one particular app. They feel like rest or comfort, which is why they slip by. Once you can name yours, it becomes a choice you can see coming.",
+      },
+      {
         t: "predict",
         q: "In the chain above, where is it easiest to step off?",
         options: ["11:15 PM, when the urge is strong", "9 PM, when the laptop goes to the bedroom", "The next morning"],
@@ -180,6 +210,12 @@ export const UNIT_2: ProgramDay[] = [
             then: "Resting is fine and often needed. The question is where and how. Resting on the couch with a show is a different night than resting in bed with the laptop.",
           },
         ],
+      },
+      {
+        t: "think",
+        id: "why-unnoticed",
+        q: "Why do you think those middle choices are so easy to make without noticing?",
+        compare: "There's no urge yet, so nothing feels at stake. They often come with a reasonable story, like 'I deserve a rest'. And they tend to happen when you're tired, when habits run the show. Noticing them is a skill, and like any skill it gets faster with practice.",
       },
       "Chain analysis is a standard part of the CBT programs that worked in trials. It isn't about blame. It's like a coach reviewing a game: what happened, in what order, and where a different move was cheapest. The earliest link you can reach is usually the best one to plan for.",
     ],
@@ -215,6 +251,12 @@ export const UNIT_2: ProgramDay[] = [
       },
       "HALT works because it turns a vague urge into a need you can answer. An urge at 11 PM feels like it's about the habit. Asked 'am I hungry, angry, lonely or tired?', the honest answer is often 'tired', and the real fix is sleep.",
       {
+        t: "think",
+        id: "halt-last",
+        q: "Think of your last strong urge. Which HALT state, if any, was sitting underneath it? What did that state actually need?",
+        compare: "Often it's tired or lonely, sometimes two at once. If you found one, notice that the urge was offering a poor answer to a real need: sleep, company, food, a way to let off steam. If none fit, that's useful too. It points toward the feelings in tomorrow's lesson.",
+      },
+      {
         t: "flip",
         prompt: "Each state, and what it's usually asking for. Tap each.",
         items: [
@@ -244,6 +286,12 @@ export const UNIT_2: ProgramDay[] = [
         ],
       },
       "From today your evening check-in includes HALT tags. After a couple of weeks you'll see which state shows up most before your urges. For most people it's one or two, and that tells you which need to plan for first.",
+      {
+        t: "think",
+        id: "halt-plan",
+        q: "Which HALT state is hardest for you to answer well, and what's one realistic way you could answer it next time?",
+        compare: "Realistic beats ideal. If tired is the hard one, the plan might be 'phone outside the room at 11', not 'sleep eight hours every night'. If lonely is the hard one, it might be one message to one person. A small answer you'll actually do is worth more than a perfect one you won't.",
+      },
     ],
     keyLine: "HALT works because it turns a vague urge into a need you can answer.",
     check: {
@@ -276,6 +324,12 @@ export const UNIT_2: ProgramDay[] = [
       "Many people use the habit, without quite meaning to, as a way not to feel something: stress, rejection, sadness, worry about tomorrow. It works for a few minutes, which is exactly why it gets repeated. The feeling is still there afterward, now with regret on top.",
       "This is the trap of avoidance. Each time a feeling is escaped instead of handled, the brain learns two things: that the feeling was unbearable, and that the habit is the exit. Both make the next round more likely.",
       {
+        t: "think",
+        id: "feeling-escape",
+        q: "What's a feeling you most often use the habit to get away from? What do you think would happen if you stayed with it for ten minutes instead?",
+        compare: "Most people expect the feeling to grow until it's unbearable. What usually happens is that it rises, peaks and eases, the way waves do, especially once it has a name. You don't have to test that tonight. Just notice what you expect, because that expectation is part of what keeps the exit attractive.",
+      },
+      {
         t: "flip",
         prompt: "Feeling, then a way through it that doesn't cost you. Tap each.",
         items: [
@@ -293,6 +347,12 @@ export const UNIT_2: ProgramDay[] = [
         after: "That's the skill. A named feeling, like 'worry about money, tight in the chest', is easier to answer than a vague bad mood. You can do this in ten seconds when an urge shows up.",
       },
       "You don't have to like the feeling. Naming it is a strong first step: 'this is stress about money' is easier to sit with than a vague pressure in your chest. A feeling you can name is a feeling you can plan for. The aim is to make the feeling something you can carry for a while, not something you have to escape right now.",
+      {
+        t: "think",
+        id: "carry-feeling",
+        q: "Think of a hard feeling you got through without escaping it: a worry, a loss, a bad day. What helped you carry it?",
+        compare: "Usually it's something ordinary: talking to someone, moving, writing it down, sleeping on it, a routine that kept going. Those are your tools, and you've used them before. The next time a feeling comes before an urge, one of them is likely to work again.",
+      },
     ],
     keyLine: "A feeling you can name is a feeling you can plan for.",
     check: {
@@ -331,6 +391,13 @@ export const UNIT_2: ProgramDay[] = [
       },
       "The app has looked at your logs and suggested the chains that come up most. Each one gets a short name, and a weakest link: the point where stepping off is cheapest. Usually that's an early, small choice, not the moment the urge is at its strongest.",
       {
+        t: "think",
+        id: "unseen-chain",
+        q: "Which of your patterns do you most often not see coming, and why do you think it slips past you?",
+        compare: "Often it's the one that starts somewhere pleasant or ordinary: a relaxed evening, a free afternoon, a good mood. Chains that start with a hard feeling are easier to spot. Ones that start with 'I'm fine' tend to slip by. Knowing which kind yours is tells you where to look earlier.",
+      },
+      "Naming a pattern does something useful. It turns a vague 'it just happens' into something specific you can recognize: 'This is the Sunday slump starting.' That moment of recognition is a small gap between the cue and the routine, and the gap is where a different choice fits.",
+      {
         t: "flip",
         prompt: "Three common chains and their weakest links. Tap each.",
         items: [
@@ -354,6 +421,12 @@ export const UNIT_2: ProgramDay[] = [
         fallback: "Think of the triggers that come up most for you: a time, a place, a feeling. Your chains will usually start with one of them.",
       },
       "These three chains become the backbone of your plan. Next unit you'll set up your space around them, and later you'll write an if-then plan for each. Watch for one chain at a time. Catching one early, even once, teaches you more than any lesson can.",
+      {
+        t: "think",
+        id: "chain-tomorrow",
+        q: "For the chain you'll watch first, what will its weakest link look like if it shows up tomorrow? Be specific: the time, the place, what you'll be doing.",
+        compare: "The more exactly you can picture it, the easier it is to recognize in the moment. 'Around 10, I'll take my phone to the bedroom to charge it' is easy to catch. 'When I feel bad' is not. Research on if-then planning finds specific cues work far better than general intentions.",
+      },
     ],
     keyLine: "Most people find that a few patterns cause most of their slips.",
     check: {
@@ -368,7 +441,7 @@ export const UNIT_2: ProgramDay[] = [
       detail: "Keep your first chain in mind until tomorrow. If you see its weakest link coming, step off there, and note in your check-in what happened.",
     },
     reflection: "Which chain will you watch for first?",
-    sources: ["Psychotherapy for problematic pornography use"],
+    sources: ["Psychotherapy for problematic pornography use", "Implementation intentions meta-analysis"],
   },
   {
     module: 2,
@@ -377,6 +450,12 @@ export const UNIT_2: ProgramDay[] = [
     hook: "Unit 2 review, and this week's reward.",
     cards: [
       "A week of mapping. You now know more about your own pattern than most people ever look at: the loop, your triggers, the chain, the states that make it worse, and the few chains that cause most of the trouble.",
+      {
+        t: "think",
+        id: "map-surprise",
+        q: "What's the most surprising thing your map showed you this week?",
+        compare: "Common surprises: a time of day that comes up far more than expected, a feeling sitting under urges that seemed to be about boredom, or a small choice that turns up in almost every chain. Surprises are the most useful part of a map. They show you what memory alone had smoothed over.",
+      },
       {
         t: "flip",
         prompt: "Quick recall. Answer before you tap.",
@@ -402,6 +481,12 @@ export const UNIT_2: ProgramDay[] = [
           { s: "A trigger you can predict is a trigger you can plan for.", true: true, why: "That's the whole idea of this unit, and it's what the next unit puts into practice." },
           { s: "Seemingly irrelevant decisions are usually made while the urge is strong.", true: false, why: "They usually come earlier, before any urge, which is why they're easy to miss and cheap to change." },
         ],
+      },
+      {
+        t: "think",
+        id: "one-change",
+        q: "If you could change one thing about your setting this week to break your top chain, what would it be?",
+        compare: "Hold onto your answer. Next unit is about exactly this: changing your devices, rooms, hours and feeds so the chain has fewer places to start. Changes to your setting do work you'd otherwise have to do with willpower, every night, at the moment you're least able to.",
       },
       "Next unit, you'll change your setting around what you found: your devices, your rooms, your hours and the feeds that start the chain. The map tells you where to build.",
     ],
