@@ -569,6 +569,13 @@ export const UNIT_1: ProgramDay[] = [
       },
       "Reasons to stop can fade. Values last longer. A value is something you care about for its own sake: health, closeness, honesty, faith, being dependable, learning, adventure. Acceptance and commitment therapy (ACT), one of the approaches tested for problematic porn use, is built on this idea.",
       "A goal gets finished; a value is a direction. You never complete 'being a good friend.' You move toward it, or away from it, one choice at a time. That makes values useful on bad days too: even after a slip, you can take one step back toward them.",
+      "Acceptance and commitment therapy adds one more step. You don't have to wait until an urge is gone to act on a value. You can notice the urge, let it be there, and still do the thing that fits what you care about: put the phone in the other room, text someone back, go to bed. The urge doesn't have to agree with the choice.",
+      {
+        t: "think",
+        id: "values-moment",
+        q: "Think of a recent time you acted on something you care about, even something small. What did you do, and which value was it serving?",
+        compare: "Most people find something, even in a hard week: cooking for someone, finishing a task they'd promised, showing up for a friend, getting out for a walk. That's the point. You already act on your values without a crisis forcing you. The work now is making that easier to reach on the nights when the urge is loud.",
+      },
       {
         t: "truefalse",
         items: [
@@ -592,6 +599,12 @@ export const UNIT_1: ProgramDay[] = [
         ],
       },
       "Jordan's top value was being present with his kids. He didn't use it to shame himself. He used it as a question at 10 PM: 'What would help me be the dad I want to be tomorrow morning?' Usually the answer was sleep.",
+      {
+        t: "think",
+        id: "value-1am",
+        q: "Picture a hard night. Which value would you most want on your side then, and what would it ask you to do in the next ten minutes?",
+        compare: "Good answers are small and physical: 'Health says go to bed now.' 'Being present says phone in the kitchen, so I'm not a wreck at breakfast.' A value only helps at 1 AM once it turns into something your hands can do in ten minutes. If yours came out vague, try again with the action itself.",
+      },
       "Pick what's true for you, not what sounds good. Your top values will come back in your hardest moments: the Urge tool can show them when you need them most.",
     ],
     keyLine: "A goal gets finished; a value is a direction.",
@@ -617,6 +630,13 @@ export const UNIT_1: ProgramDay[] = [
     cards: [
       "Motivational interviewing has a simple idea at its center: people change when they notice a gap between who they are and who they want to be. Not a gap someone else points out. One they see for themselves.",
       "That gap isn't something to punish yourself with. It's the distance between where you are and where you want to be, and distances can be closed.",
+      "How you hold the gap matters. In a set of experiments, people who were kind to themselves after a failure put more effort into improving than people who were hard on themselves. Harshness makes the gap feel like a verdict on who you are. Kindness keeps it what it is: a distance, with steps across it.",
+      {
+        t: "think",
+        id: "gap-moment",
+        q: "Describe one specific moment in the last month when the habit got between you and something you care about. Where were you, and what did it cost?",
+        compare: "Specific beats general here. 'It hurts my life' fades by midnight; 'I was too foggy to enjoy Saturday with my brother' doesn't. If you wrote something broad, add the detail: the day, the person, the thing you missed. That detail is what comes back to you in a hard moment.",
+      },
       {
         t: "predict",
         q: "Which reason is more likely to hold up at midnight?",
@@ -634,6 +654,19 @@ export const UNIT_1: ProgramDay[] = [
           { front: "People", back: "Feeling far from a partner, or putting off dating at all." },
           { front: "Self-respect", back: "Keeping a secret that doesn't match who you want to be." },
         ],
+      },
+      {
+        t: "yours",
+        from: "think:hidden-cost",
+        lead: "On Day 6 you wrote a cost you don't usually let yourself think about:",
+        then: "That's often where the gap is sharpest. You don't need to dwell on it. Just notice whether the sentence you write today touches it.",
+        fallback: "Think back to the cost of the habit you least like to think about. That's often where the gap is sharpest. Notice whether the sentence you write today touches it.",
+      },
+      {
+        t: "think",
+        id: "closed-gap",
+        q: "Now picture the gap closed. Describe one ordinary weeknight that would look different, from dinner to sleep.",
+        compare: "Most answers are ordinary on purpose: in bed earlier, the phone charging somewhere else, a show watched with someone instead of alone, waking up without the low feeling. Ordinary is good news. It means the change you want is made of small evenings you can repeat, and evenings can be planned.",
       },
       {
         t: "yours",
@@ -656,7 +689,7 @@ export const UNIT_1: ProgramDay[] = [
       detail: "Read your sentence out loud once today, or put it somewhere you'll see it, like a phone note.",
     },
     reflection: "How would your week look different if that gap closed?",
-    sources: ["Psychotherapy for problematic pornography use"],
+    sources: ["Psychotherapy for problematic pornography use", "Self-compassion and motivation"],
   },
   {
     module: 1,
@@ -673,6 +706,12 @@ export const UNIT_1: ProgramDay[] = [
         reveal: "'Why not 10?' lists your doubts. 'Why not 3?' brings up the reasons you already hold.",
       },
       "The useful question isn't 'why not 10?' It's 'why not 3?' Then a second question: what would move it up one point? Not to 10. Just one point. That's usually something small and doable.",
+      {
+        t: "think",
+        id: "changed-before",
+        q: "Think of something hard you've changed or learned before: a habit, a skill, a tough stretch you got through. What actually made it work?",
+        compare: "Confidence doesn't come from telling yourself you can. It comes from evidence, and you already have some. Whatever worked before, like a routine, someone who checked in, starting small, or changing where you did it, is worth borrowing now. Most of it carries over better than people expect.",
+      },
       {
         t: "flip",
         prompt: "Importance and confidence can be different. Tap to see what each needs.",
@@ -708,6 +747,13 @@ export const UNIT_1: ProgramDay[] = [
         ],
       },
       "Your answer can change from day to day. It often drops after a hard night and rises after a good week. What helps is knowing your own reasons well enough that a bad night doesn't erase them.",
+      "One thing knocks confidence down more than most: a slip followed by the thought 'I've blown it, so why bother.' Relapse researchers call this the abstinence violation effect. The slip is one event. The 'why bother' is what turns it into a week. Knowing the thought by name makes it easier to catch.",
+      {
+        t: "think",
+        id: "confidence-drop",
+        q: "What usually knocks your confidence down: a certain kind of day, a thought, a slip, something someone said?",
+        compare: "Once you know what knocks your number down, it stops being a surprise, and you can plan for it. If it's a bad night's sleep, the plan is about evenings. If it's 'I've blown it', the plan is a sentence ready for the morning after. Unit 5 builds that plan in full.",
+      },
     ],
     keyLine: "The useful question isn't 'why not 10?' It's 'why not 3?'",
     check: {
@@ -727,7 +773,7 @@ export const UNIT_1: ProgramDay[] = [
       detail: "Look at what you said would move it up one point. If it's something you can do today, do it.",
     },
     reflection: "Did anything surprise you about your answer to 'why isn't it lower'?",
-    sources: ["Psychotherapy for problematic pornography use"],
+    sources: ["Psychotherapy for problematic pornography use", "Abstinence violation effect"],
   },
   {
     module: 1,
@@ -763,6 +809,13 @@ export const UNIT_1: ProgramDay[] = [
       },
       "Psychologists call small techniques like this wise interventions. They work by changing how you see yourself and your situation, not by adding rules.",
       "A related idea. Self-control isn't a fixed trait you have or don't. It works more like a set of skills, and skills grow with practice. People who see it that way tend to keep going after setbacks, because a hard day becomes practice instead of proof.",
+      "There's a surprise in research on everyday self-control. When adults were beeped through a normal week and asked about temptations, the people highest in self-control reported resisting less often, not more. They ran into fewer temptations in the first place. Much of what looks like willpower is set-up: routines and surroundings that keep hard moments rare.",
+      {
+        t: "think",
+        id: "skill-grow",
+        q: "Name one skill you're good at now that you were bad at once. How did it actually get better?",
+        compare: "The answer is almost never 'I tried harder once.' It's repetitions, small mistakes you learned from, someone showing you how, and a setup that made practice easy. Self-control grows the same way. Every urge you notice and ride out is a repetition, and a slip is a mistake you can learn from.",
+      },
       {
         t: "truefalse",
         items: [
@@ -771,6 +824,12 @@ export const UNIT_1: ProgramDay[] = [
         ],
       },
       "You're also not unusual. Large surveys find that a meaningful share of adults say their porn use feels out of control or causes them distress. Wanting to change it is common, and so is finding it hard at first.",
+      {
+        t: "think",
+        id: "advice-slip",
+        q: "The friend from earlier slips again a week later, same time, same place. What's one practical change you'd suggest for that night?",
+        compare: "Most good advice here is about set-up, not effort: the phone charging outside the bedroom, a set bedtime, a plan for the first ten minutes of an urge, a message to someone. Notice that it's the same kind of advice this course gives you. You already know more about this than you give yourself credit for.",
+      },
       "So today you're the coach. Imagine a friend, or a younger you, just starting this: nervous, a bit ashamed, not sure it's possible. What would you tell them about the hard nights? About slips? About why it's worth it?",
     ],
     keyLine: "It works more like a set of skills, and skills grow with practice.",
@@ -790,7 +849,7 @@ export const UNIT_1: ProgramDay[] = [
       detail: "Reread what you wrote and pick one line to follow today.",
     },
     reflection: "Was it easier to be kind to them than to yourself?",
-    sources: ["Giving advice raises motivation", "Hands-off RCT"],
+    sources: ["Giving advice raises motivation", "Everyday temptations", "Hands-off RCT"],
   },
   {
     module: 1,
@@ -799,6 +858,13 @@ export const UNIT_1: ProgramDay[] = [
     hook: "A letter from you, to the you of one year from now.",
     cards: [
       "Hard moments rarely come with clear thinking. Stress, tiredness, and arousal all make it harder to remember why you started. That's why it helps to prepare words in advance, from the version of you who's calm.",
+      "It's easy to treat future-you like someone else: a stranger who'll deal with tomorrow. Writing to them makes that person concrete, someone you're looking out for, with a life you can picture. The letter is from the you who's calm today to the you who'll need it.",
+      {
+        t: "think",
+        id: "hard-night-self",
+        q: "Picture yourself on a hard night a few months from now. What will you be feeling, and what will you be telling yourself?",
+        compare: "Common answers: tired, lonely or wound up, with thoughts like 'just this once' or 'it doesn't matter anyway.' That's who your letter is for. Write to that exact person in that exact moment, not to a calm version of you who doesn't need it.",
+      },
       {
         t: "flip",
         prompt: "Stuck on what to write? Tap a prompt.",
@@ -816,6 +882,12 @@ export const UNIT_1: ProgramDay[] = [
         options: ["A general reminder to be strong", "Your own words, written for that exact moment"],
         answer: 1,
         reveal: "Specific words in your own voice are easier to reach and harder to argue with. That's why the letter is yours, not ours.",
+      },
+      {
+        t: "think",
+        id: "thank-yourself",
+        q: "A year from now, what's one thing you'd want to thank yourself for having started this month?",
+        compare: "People often name something beyond the habit itself: sleeping better, being more honest with someone, time for something they'd dropped, liking themselves more. That belongs in the letter. It's a reason that pulls you toward something, not only away from the habit, and those tend to last longer.",
       },
       {
         t: "yours",
@@ -851,6 +923,12 @@ export const UNIT_1: ProgramDay[] = [
       "Habits that live in secret are harder to change. You don't have to tell anyone, and you never have to tell everyone. But one person who knows you're working on something, even without details, makes a real difference.",
       "Hiding feeds the habit. Connection weakens it. In research on many kinds of habits and addictions, ongoing support is linked to keeping a change going. Part of that is practical: someone to text at a hard moment. Part is that secrets carry shame, and sharing even a little lightens it.",
       {
+        t: "think",
+        id: "who-safe",
+        q: "Who's one person you could tell 'I'm working on something hard'? What makes them feel safe to tell?",
+        compare: "Safe people tend to share a few things: they keep things private, they don't lecture, and they answer. They don't need to understand the habit or have been through it. If no one fits yet, write the closest person you have. You can choose someone else later, and the Help page lists other options.",
+      },
+      {
         t: "truefalse",
         items: [
           { s: "You have to tell them everything for it to help.", true: false, why: "'I'm working on a habit I'm not proud of. Can I text you on hard nights?' is enough." },
@@ -858,6 +936,12 @@ export const UNIT_1: ProgramDay[] = [
         ],
       },
       "Today you'll choose that person and save a short message you could send. You decide if and when to send it. Saving it now means you don't have to find words in a hard moment, when finding words is the hardest part.",
+      {
+        t: "think",
+        id: "friend-ask",
+        q: "If a friend texted you 'rough night, can I talk?', how would you feel about them for asking?",
+        compare: "If your answer was something like 'glad they trusted me', notice the difference between that and how you expect others to feel about you. The person you'd text is likely to react much the way you just did. Asking for support is usually received as trust, not as a burden.",
+      },
       {
         t: "scene",
         setup: "You've decided to tell one person you're working on something. You're not sure how.",
@@ -877,6 +961,7 @@ export const UNIT_1: ProgramDay[] = [
           },
         ],
       },
+      "Reaching out works best as a habit, not an emergency. A line that's kept open, a message now and then about anything, makes the hard message much easier to send when it counts. That's why today's mission is an ordinary message, not a confession.",
       "If no one comes to mind yet, that's okay. The Help page lists other places to turn, including therapists who work with this.",
     ],
     keyLine: "Hiding feeds the habit. Connection weakens it.",
@@ -902,6 +987,12 @@ export const UNIT_1: ProgramDay[] = [
     cards: [
       "That's Unit 1. In two weeks you've named what the habit does for you, weighed what it costs, picked your values, put the gap into words, written to your future self, and chosen someone in your corner.",
       {
+        t: "think",
+        id: "useful-line",
+        q: "Of everything you've written in these two weeks, what's the one line you'd most want to see on a hard night?",
+        compare: "It might be a value, a line from your letter, your gap sentence, or something from your first day. Whatever it is, put it somewhere you'll see it. Words you've written yourself are easier to reach in a hard moment than any advice from outside, including this course's.",
+      },
+      {
         t: "flip",
         prompt: "Two-week recall. Try to answer before you tap.",
         items: [
@@ -920,6 +1011,12 @@ export const UNIT_1: ProgramDay[] = [
       },
       "None of that is about willpower. It's the groundwork the next units build on. People who know their reasons hold on longer when it gets hard.",
       "Unit 2 is the Chart Room. You'll map your triggers and the chain of small steps that leads to the habit, using your check-ins from these two weeks, and learn the HALT check: are you hungry, angry, lonely, or tired?",
+      {
+        t: "think",
+        id: "biggest-trigger",
+        q: "Before Unit 2 maps your triggers: what do you suspect is your biggest one, and why?",
+        compare: "Most first guesses are partly right. Unit 2 checks yours against your check-ins, and the map often adds something people didn't expect, like a time of day or a feeling that comes before the obvious cue. Keep your guess. You'll compare it to the map.",
+      },
       "The early links in that chain are the easiest to break. That's where most of the progress happens, and it's why tracking came first.",
       {
         t: "predict",

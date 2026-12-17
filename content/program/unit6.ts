@@ -392,6 +392,13 @@ export const UNIT_6: ProgramDay[] = [
       },
       {
         t: "yours",
+        from: "think:thank-yourself",
+        lead: "Near the start, you wrote what you'd want to thank yourself for a year from now:",
+        then: "You're part of the way there. What you've built here is how you keep going toward it after the course ends.",
+        fallback: "Near the start, you thought about what you'd want to thank yourself for a year from now. You're part of the way there, and maintenance is how you keep going toward it.",
+      },
+      {
+        t: "yours",
         from: "gap",
         lead: "In week two you wrote this sentence:",
         then: "Read it again. Has the gap closed at all? Even a little is the course working. Maintenance is how you keep closing it.",

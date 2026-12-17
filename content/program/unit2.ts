@@ -341,6 +341,13 @@ export const UNIT_2: ProgramDay[] = [
       },
       {
         t: "yours",
+        from: "think:biggest-trigger",
+        lead: "Before this unit started, you guessed your biggest trigger:",
+        then: "Compare it with the chains above. Was the guess right, partly right, or did the map show something you hadn't seen? Either way, you now know more than a guess.",
+        fallback: "Think back to what you would have guessed was your biggest trigger before this unit. Compare it with the chains above: was the guess right, or did the map show something new?",
+      },
+      {
+        t: "yours",
         from: "triggers",
         lead: "On Day 2 you ranked these as your top triggers:",
         then: "Your chains will usually start with one of them. As you name your three, check which trigger sits at the start of each.",

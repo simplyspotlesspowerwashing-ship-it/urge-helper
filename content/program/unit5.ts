@@ -139,6 +139,13 @@ export const UNIT_5: ProgramDay[] = [
       },
       "Two things drive it. One is all-or-nothing thinking: either perfect or ruined, nothing in between. The other is blaming the slip on who you are ('I'm weak') instead of on what happened ('I was exhausted and took the phone to bed'). Who you are feels fixed. What happened can be changed.",
       {
+        t: "yours",
+        from: "think:confidence-drop",
+        lead: "In week two, you wrote what usually knocks your confidence down:",
+        then: "If a slip is on that list, today's lesson is the plan for it. If it's something else, notice whether the same 'I've blown it' story shows up there too.",
+        fallback: "Think about what usually knocks your confidence down. If a slip is on that list, today's lesson is the plan for it. If it's something else, notice whether the same story shows up there too.",
+      },
+      {
         t: "flip",
         prompt: "The story after a slip, two ways. Tap each.",
         items: [
