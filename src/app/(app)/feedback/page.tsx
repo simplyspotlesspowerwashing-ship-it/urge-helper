@@ -9,6 +9,8 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { BackLink, Button, ButtonLink, Card, Screen, Segmented, TextArea, TextInput } from "@/components/ui";
 import { withBase } from "@/lib/base";
+import { KIND_LABEL, parseFeedback, type FeedbackInput } from "@/lib/feedback-form";
+import { CONTACT_FORM } from "@content/legal";
 
 const KINDS = [
   { value: "broken", label: "Something's broken" },
@@ -18,7 +20,39 @@ const KINDS = [
 ] as const;
 type Kind = (typeof KINDS)[number]["value"];
 
-const available = () => process.env.NEXT_PUBLIC_ACCOUNTS === "1";
+/** The full app has its own server; the GitHub Pages build sends through FormSubmit (CONTACT_FORM). */
+const hasServer = () => process.env.NEXT_PUBLIC_ACCOUNTS === "1";
+
+async function deliver(input: FeedbackInput): Promise<void> {
+  if (hasServer()) {
+    const res = await fetch(withBase("/api/feedback"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    const b = (await res.json().catch(() => ({}))) as { error?: string };
+    if (!res.ok) throw new Error(b.error ?? "That didn't send. Try again in a moment.");
+    return;
+  }
+  const res = await fetch(CONTACT_FORM, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+    body: JSON.stringify({
+      _subject: `Beta feedback: ${KIND_LABEL[input.kind]}`,
+      _template: "box",
+      _captcha: "false",
+      kind: KIND_LABEL[input.kind],
+      message: input.text,
+      page: input.from ?? "",
+      // FormSubmit uses "email" as the reply-to address.
+      ...(input.email ? { email: input.email } : {}),
+    }),
+  });
+  const b = (await res.json().catch(() => ({}))) as { success?: string | boolean };
+  if (!res.ok || String(b.success) !== "true") throw new Error("That didn't send. Try again in a moment.");
+}
 
 export default function FeedbackPage() {
   return (
@@ -41,19 +75,17 @@ function Feedback() {
 
   const send = async () => {
     if (busy || !kind || !text.trim()) return;
+    const input = parseFeedback({ kind, text, email, from: back, website });
+    if (input === "spam") return setSent(true);
+    if (typeof input === "string") return setErr(input);
     setBusy(true);
     setErr(null);
     try {
-      const res = await fetch(withBase("/api/feedback"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind, text, email, from: back, website }),
-      });
-      const b = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) throw new Error(b.error ?? "That didn't send. Try again in a moment.");
+      await deliver(input);
       setSent(true);
     } catch (e) {
-      setErr(e instanceof Error && e.message !== "Failed to fetch" ? e.message : "That didn't send. Check your connection and try again.");
+      // fetch() rejects with a TypeError when offline ("Failed to fetch", Safari "Load failed").
+      setErr(e instanceof Error && !(e instanceof TypeError) ? e.message : "That didn't send. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -65,12 +97,7 @@ function Feedback() {
       <h1 className="font-display text-[2rem]">Send feedback</h1>
       <p className="mt-1 text-muted">Urge Helper is in beta. Tell us what&rsquo;s broken, what&rsquo;s confusing, or what helped. We read every note.</p>
 
-      {!available() ? (
-        <Card tint="mist" className="mt-6">
-          <p className="font-semibold">Feedback can&rsquo;t be sent from this preview.</p>
-          <p className="mt-1">This preview has no server. In the full app, notes from this page go straight to the people building it.</p>
-        </Card>
-      ) : sent ? (
+      {sent ? (
         <div role="status" className="mt-6" data-feedback-sent>
           <Card tint="tide">
             <p className="font-semibold">Thanks. Your note is sent.</p>

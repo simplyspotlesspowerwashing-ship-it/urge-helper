@@ -6,6 +6,9 @@ import { onboard, u } from "./helpers";
  * (Google can't be signed into from a test); the server's token checks, storage and encryption are
  * covered by src/server/__tests__/accounts.test.ts.
  */
+// Sign-in is switched off (src/lib/account.ts); these run only in a build with NEXT_PUBLIC_SIGNIN=1.
+test.skip(process.env.NEXT_PUBLIC_SIGNIN !== "1", "accounts are switched off");
+
 type Store = { data: { text: string; version: number } | null; sessions: Set<string> };
 
 async function fakeGoogle(ctx: BrowserContext, store: Store, email = "sam@example.com") {

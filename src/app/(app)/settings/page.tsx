@@ -7,6 +7,7 @@ import { ESCALATIONS, type EscalationId } from "@content/lists";
 import { BackLink, Button, ButtonLink, Card, Screen, Segmented, Sheet, TextInput, TimeField, Toggle } from "@/components/ui";
 import { PinPad } from "@/components/shell";
 import { useAccount } from "@/components/account-sync";
+import { accountsAvailable } from "@/lib/account";
 import { useAppData } from "@/components/shell";
 import { changePace, deleteEverything, restartProgram, setPaused, setTester } from "@/lib/actions";
 import { exportAll, importAll, parseBackup } from "@/lib/backup";
@@ -317,7 +318,7 @@ export default function SettingsPage() {
         />
       </Group>
 
-      <AccountGroup />
+      {accountsAvailable() && <AccountGroup />}
 
       <Group title="Data" id="data" summary="Backup, import, delete">
         <p className="text-[0.9375rem] text-muted">Your data lives only in this browser. Clearing browser data erases it, so keep a backup.</p>

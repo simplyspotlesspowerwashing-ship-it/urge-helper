@@ -110,7 +110,7 @@ export default function NotificationsSetup() {
 
       {!server && (
         <Card className="mt-4" tint="dawn">
-          <p className="text-[0.9375rem]">This preview has no reminder server, so it can&rsquo;t send scheduled reminders. You can still allow notifications and run a test on this device. The full app sends them on schedule.</p>
+          <p className="text-[0.9375rem]">Scheduled reminders aren&rsquo;t switched on yet. You can still allow notifications and run a test on this device.</p>
         </Card>
       )}
 

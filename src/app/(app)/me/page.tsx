@@ -7,6 +7,7 @@ import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { Card, Screen } from "@/components/ui";
 import { Dashboard } from "@/components/dashboard";
 import { setTester } from "@/lib/actions";
+import { accountsAvailable } from "@/lib/account";
 
 /** A row in the list under the dashboard: icon, title and one line, chevron. */
 function LinkRow({ href, icon: I, title, sub }: { href: string; icon: PhosphorIcon; title: string; sub: string }) {
@@ -38,7 +39,7 @@ export default function Me() {
       <Dashboard />
       <h2 className="mt-8 text-[0.8125rem] font-bold text-muted">More</h2>
       <Card className="mt-2 overflow-hidden border-2 border-line p-0!">
-        <LinkRow href="/account" icon={UserCircle} title="Account" sub="Optional backup with Google sign-in" />
+        {accountsAvailable() && <LinkRow href="/account" icon={UserCircle} title="Account" sub="Optional backup with Google sign-in" />}
         <LinkRow href="/help" icon={Lifebuoy} title="Help and support" sub="Therapists and people to talk to" />
         <LinkRow href="/science" icon={Flask} title="The science" sub="Every method and its source" />
         <LinkRow href="/settings" icon={GearSix} title="Settings" sub="Program, reminders, privacy, display, data" />

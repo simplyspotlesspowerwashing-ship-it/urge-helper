@@ -1,5 +1,5 @@
 # Builds the static preview and publishes it to GitHub Pages at
-# https://<owner>.github.io/urge-helper/ on every push to the preview branch.
+# https://<owner>.github.io/urge-helper/ (or the custom domain, if one is set) on every push.
 # The preview has no server: reminders (push) are off; everything else runs in the browser.
 name: Preview on GitHub Pages
 
@@ -28,13 +28,17 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # base_path is "/urge-helper" on <owner>.github.io and "" once a custom domain is set in
+      # Settings › Pages, so the same workflow serves both.
+      - id: pages
+        uses: actions/configure-pages@v5
       - name: Static build
         run: |
           rm -rf src/app/api
           npm run build
         env:
           STATIC_EXPORT: "1"
-          PAGES_BASE_PATH: /${{ github.event.repository.name }}
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

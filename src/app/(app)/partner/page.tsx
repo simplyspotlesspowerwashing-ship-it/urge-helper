@@ -252,7 +252,7 @@ function ByHand() {
   return (
     <div data-partner-byhand>
       <Card className="mt-4" tint="dawn">
-        <p className="text-[0.9375rem]">Automatic partner emails need the app&rsquo;s server, which this preview doesn&rsquo;t have. You can still send this week&rsquo;s update yourself: counts only, never details.</p>
+        <p className="text-[0.9375rem]">Automatic partner emails aren&rsquo;t switched on yet. You can send this week&rsquo;s update yourself: counts only, never details.</p>
       </Card>
       <Card className="mt-4">
         <TextInput label="Who gets your weekly update" value={name} onChange={setName} maxLength={40} />

@@ -69,7 +69,6 @@ Vercel Hobby runs cron jobs at most once a day, so use one of these:
 
 - **Upstash QStash** (same account as step 2): **Schedules › Create**, destination `https://yourapp.com/api/push/tick`, method GET, cron `*/5 * * * *`, header `Authorization: Bearer <CRON_SECRET>`.
 - **cron-job.org**: a job every 5 minutes with that URL and header.
-- **GitHub Actions**: `.github/workflows/tick.yml` is in the repository and does nothing until you set it up. In the repository: **Settings › Secrets and variables › Actions**: add the variable `TICK_URL` (the URL above) and the secret `CRON_SECRET`. GitHub may run scheduled workflows 10 or more minutes late, so reminders can arrive late; QStash or cron-job.org are more punctual.
 
 Check it once by hand:
 

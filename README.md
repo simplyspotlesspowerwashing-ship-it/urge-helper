@@ -78,7 +78,7 @@ node scripts/vapid.mjs
 2. A scheduler calls `GET /api/push/tick` with `Authorization: Bearer $CRON_SECRET` every 5 minutes.
 3. Each tick sends an empty push to every subscription with a reminder due in the window. The service worker then builds the notification text from local data, so no wording ever leaves the device. Expired subscriptions are removed.
 
-The same tick also sends accountability partner notes (`src/server/partner.ts`). Vercel Hobby only runs crons once a day, so use an external scheduler (Upstash QStash, cron-job.org, or `.github/workflows/tick.yml`) for the 5-minute tick. See `docs/DEPLOY.md`.
+The same tick also sends accountability partner notes (`src/server/partner.ts`). Vercel Hobby only runs crons once a day, so use an external scheduler (Upstash QStash or cron-job.org) for the 5-minute tick. See `docs/DEPLOY.md`.
 
 ## Accounts
 

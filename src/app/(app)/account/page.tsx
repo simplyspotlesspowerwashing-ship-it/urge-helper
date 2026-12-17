@@ -64,13 +64,11 @@ function AccountScreen() {
         <>
           <h1 className="font-display mt-4 text-[2rem]">Account</h1>
           <Card tint="mist" className="mt-4">
-            <p className="font-semibold">
-              Accounts aren&rsquo;t available in this preview.
-            </p>
+            <p className="font-semibold">No account needed.</p>
             <p className="mt-1">
-              This preview has no server, so everything stays on this device. In
-              the full app, you can sign in with Google to back up your progress
-              and move it to a new phone.
+              Your progress is saved on this phone as you go, so you can close the
+              app and pick up where you left off. To move it to a new phone, make a
+              backup file in Settings › Data.
             </p>
           </Card>
           {fromOffer && (

@@ -9,21 +9,14 @@
  */
 import { randomBytes } from "node:crypto";
 import type { Mailer } from "./partner";
+import { KIND_LABEL, type FeedbackInput } from "@/lib/feedback-form";
 
-export const KINDS = ["broken", "idea", "liked", "other"] as const;
-export type FeedbackKind = (typeof KINDS)[number];
-export const MAX_TEXT = 2000;
+export { KINDS, MAX_TEXT, parseFeedback, type FeedbackInput, type FeedbackKind } from "@/lib/feedback-form";
+
 const KEEP = 2000;
 const KEY = "uh:feedback";
 /** Per address, per hour. */
 export const RATE = 8;
-
-export interface FeedbackInput {
-  kind: FeedbackKind;
-  text: string;
-  email?: string;
-  from?: string;
-}
 
 export interface FeedbackRecord extends FeedbackInput {
   id: string;
@@ -95,24 +88,6 @@ export function feedbackStoreFromEnv(): FeedbackStore {
   return url && token ? upstashFeedbackStore(url, token) : memoryFeedbackStore();
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-/** Checks the body. Returns the clean input, or a message to show. */
-export function parseFeedback(b: Record<string, unknown>): FeedbackInput | string {
-  // A field people never see: anything in it is a bot.
-  if (typeof b.website === "string" && b.website.trim()) return "spam";
-  const kind = KINDS.find((k) => k === b.kind);
-  if (!kind) return "Pick what kind of feedback this is.";
-  const text = typeof b.text === "string" ? b.text.trim() : "";
-  if (!text) return "Write a few words first.";
-  if (text.length > MAX_TEXT) return `Keep it under ${MAX_TEXT} characters.`;
-  const email = typeof b.email === "string" ? b.email.trim() : "";
-  if (email && (email.length > 200 || !EMAIL.test(email))) return "That email address doesn't look right.";
-  const from = typeof b.from === "string" && /^\/[\w\-/?=&.]{0,100}$/.test(b.from) ? b.from : undefined;
-  return { kind, text, ...(email ? { email } : {}), ...(from ? { from } : {}) };
-}
-
-const LABEL: Record<FeedbackKind, string> = { broken: "Something's broken", idea: "An idea", liked: "Something I liked", other: "Other" };
 
 export async function submitFeedback(
   deps: { store: FeedbackStore; mailer?: Mailer; to?: string },
@@ -123,11 +98,11 @@ export async function submitFeedback(
   const rec: FeedbackRecord = { id: randomBytes(6).toString("hex"), at: new Date().toISOString(), ...input };
   await deps.store.add(rec);
   if (deps.mailer && deps.to) {
-    const lines = [`${LABEL[rec.kind]}${rec.from ? ` · from ${rec.from}` : ""}`, "", rec.text, "", rec.email ? `Reply to: ${rec.email}` : "No reply address given."];
+    const lines = [`${KIND_LABEL[rec.kind]}${rec.from ? ` · from ${rec.from}` : ""}`, "", rec.text, "", rec.email ? `Reply to: ${rec.email}` : "No reply address given."];
     const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     // A failed email doesn't lose the note: it's already stored.
     await deps.mailer
-      .send({ to: deps.to, subject: `Beta feedback: ${LABEL[rec.kind]}`, text: lines.join("\n"), html: `<pre style="font:15px/1.5 system-ui,sans-serif;white-space:pre-wrap">${esc(lines.join("\n"))}</pre>` })
+      .send({ to: deps.to, subject: `Beta feedback: ${KIND_LABEL[rec.kind]}`, text: lines.join("\n"), html: `<pre style="font:15px/1.5 system-ui,sans-serif;white-space:pre-wrap">${esc(lines.join("\n"))}</pre>` })
       .catch(() => false);
   }
   return { ok: true, id: rec.id };

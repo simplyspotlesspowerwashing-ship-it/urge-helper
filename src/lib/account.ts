@@ -47,8 +47,12 @@ export function saveAccount(a: LocalAccount | null) {
   window.dispatchEvent(new Event("uh-account"));
 }
 
-/** Accounts need the server; the static previews (GitHub Pages, the artifact) have none. */
-export const accountsAvailable = () => process.env.NEXT_PUBLIC_ACCOUNTS !== "0";
+/**
+ * Sign-in is switched off: progress lives on the device (it survives closing the tab and
+ * restarting the phone), and the backup file in Settings covers moving phones. The account code
+ * stays for later; turn it on with NEXT_PUBLIC_SIGNIN=1 at build time, on a host with the server.
+ */
+export const accountsAvailable = () => process.env.NEXT_PUBLIC_SIGNIN === "1" && process.env.NEXT_PUBLIC_ACCOUNTS !== "0";
 
 /* ---------------- Server calls ---------------- */
 

@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { onboard, u } from "./helpers";
 
+const STATIC = process.env.UH_STATIC === "1"; // set by playwright.pages.config.ts
+
 test("feedback: from Me, a note sends and the owner can read it; nothing else from the device goes with it", async ({ page, request }) => {
+  test.skip(STATIC, "the static build has no server; see the FormSubmit test");
   await onboard(page);
   await page.goto(u("/me"));
   await page.getByRole("link", { name: /Send feedback/ }).click();
@@ -21,7 +24,7 @@ test("feedback: from Me, a note sends and the owner can read it; nothing else fr
   });
   await send.click();
   await expect(page.locator("[data-feedback-sent]")).toContainText("Your note is sent.");
-  expect(JSON.parse(body)).toEqual({ kind: "idea", text: note, email: "", from: "/me", website: "" });
+  expect(JSON.parse(body)).toEqual({ kind: "idea", text: note, from: "/me" });
   await page.getByRole("link", { name: "Done" }).click();
   await expect(page).toHaveURL(/\/me/);
 
@@ -30,6 +33,31 @@ test("feedback: from Me, a note sends and the owner can read it; nothing else fr
   const list = await request.get(u("/api/feedback?n=20"), { headers: { Authorization: "Bearer test-secret" } });
   const items = ((await list.json()) as { feedback: { text: string; from?: string; kind: string }[] }).feedback;
   expect(items.find((f) => f.text === note)).toMatchObject({ kind: "idea", from: "/me" });
+});
+
+test("feedback (static build): the note goes to the inbox form, and only the note", async ({ page }) => {
+  test.skip(!STATIC, "only the GitHub Pages build sends by email form");
+  let body: Record<string, string> | null = null;
+  let hits = 0;
+  await page.route("https://formsubmit.co/**", async (r) => {
+    hits++;
+    expect(r.request().url()).toBe("https://formsubmit.co/ajax/urgehelper@gmail.com");
+    body = JSON.parse(r.request().postData() ?? "{}");
+    // The first answer is a failure, to check the error path; the second succeeds.
+    await r.fulfill(hits === 1 ? { status: 500, json: { success: "false" } } : { json: { success: "true" } });
+  });
+  await onboard(page);
+  await page.goto(u("/feedback?from=/me"));
+  await page.getByRole("radio", { name: "Something's broken" }).click();
+  await page.getByLabel("Your note").fill("The breathing circle stutters");
+  await page.getByLabel("Email (optional)").fill("me@example.com");
+  const send = page.getByRole("button", { name: "Send", exact: true });
+  await send.click();
+  await expect(page.locator("[data-feedback-error]")).toBeVisible();
+  await send.click();
+  await expect(page.locator("[data-feedback-sent]")).toContainText("Your note is sent.");
+  expect(body).toMatchObject({ kind: "Something's broken", message: "The breathing circle stutters", page: "/me", email: "me@example.com", _captcha: "false" });
+  expect(Object.keys(body!).sort()).toEqual(["_captcha", "_subject", "_template", "email", "kind", "message", "page"]);
 });
 
 test("feedback: linked from Settings and Help", async ({ page }) => {
@@ -46,7 +74,7 @@ test("feedback: linked from Settings and Help", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Send feedback" })).toBeVisible();
 });
 
-test("privacy and terms: linked from the landing footer, Settings and the account page; no therapist-review promise", async ({ page }) => {
+test("privacy and terms: linked from the landing footer, Settings and the feedback page; no therapist-review promise", async ({ page }) => {
   await page.goto(u("/"));
   await page.locator("footer").getByRole("link", { name: "Privacy" }).click();
   await expect(page.getByRole("heading", { name: "Privacy policy", level: 1 })).toBeVisible();
@@ -59,6 +87,6 @@ test("privacy and terms: linked from the landing footer, Settings and the accoun
   await onboard(page);
   await page.goto(u("/settings"));
   await expect(page.getByRole("link", { name: "Terms" })).toHaveAttribute("href", /\/terms/);
-  await page.goto(u("/account"));
+  await page.goto(u("/feedback"));
   await expect(page.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", /\/privacy/);
 });

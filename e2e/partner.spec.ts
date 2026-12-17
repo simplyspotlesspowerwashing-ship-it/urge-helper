@@ -61,7 +61,7 @@ test("notifications: step-by-step setup, with a test on this device", async ({ p
   await page.getByRole("link", { name: "Set up notifications, step by step" }).click();
   await expect(page.getByRole("heading", { name: "Turn on notifications" })).toBeVisible();
   // No VAPID keys in the test server: it says so, and the test runs on the device.
-  await expect(page.getByText("no reminder server")).toBeVisible();
+  await expect(page.getByText("Scheduled reminders aren’t switched on yet.")).toBeVisible();
   await expect(page.locator("[data-notify-step]").first()).toContainText("Save");
   // Headless Chromium always reports notifications as blocked, so this checks the instructions shown then.
   const allowStep = page.locator("[data-notify-step]", { hasText: "Allow notifications" });

@@ -1,8 +1,15 @@
 /**
- * Privacy policy and terms. Written from what the code does (src/server/*, src/lib/events.ts):
+ * Privacy policy and terms, for the GitHub Pages build (no server, no sign-in). Written from what
+ * the code does (src/app/(app)/feedback, src/lib/events.ts, the partner ByHand view):
  * change this file whenever a feature starts sending or keeping something new.
  */
 export const CONTACT = "urgehelper@gmail.com";
+/**
+ * Where the GitHub Pages build sends feedback (FormSubmit emails it to CONTACT). The first note
+ * triggers a one-time activation email; after activating, FormSubmit offers a random alias to
+ * use here instead of the address.
+ */
+export const CONTACT_FORM = `https://formsubmit.co/ajax/${CONTACT}`;
 export const UPDATED = "December 17, 2026";
 
 export interface LegalSection {
@@ -25,13 +32,11 @@ export const PRIVACY: { title: string; intro: string; sections: LegalSection[] }
     },
     {
       h: "When something leaves your device",
-      p: ["Only when you turn on one of these features:"],
+      p: ["There are no accounts and no sign-in. Something leaves your device only when you choose one of these:"],
       list: [
-        "Account (optional, Google sign-in): we keep your Google email address, the account ID Google gives us, and an encrypted backup of the data listed above, so you can move it to a new phone. The backup is encrypted where it's stored. Our server holds the key to read it, so we could read it if we had to; we don't look at it.",
-        "Accountability partner (optional): we keep your partner's name and email, the name you gave them, your goal in your own words, your time zone, and day-level facts for the last 21 days (which days you checked in, how many urges you got through, and rough nights only if you chose to share them). Never anything you wrote in the app. Your partner gets emails only after they accept.",
-        "Reminders (optional): your browser's push address, your upcoming reminder times and your time zone, so reminders arrive on time.",
-        "Feedback (optional): the note you write, the kind you picked, the page you sent it from and, only if you add it, your email address.",
-        "Usage counts (optional, off until you turn it on in Settings): a fixed list of event names with grouped values, such as \"finished a session\". No ID, no text you wrote, no exact times.",
+        "Feedback: when you send a note from Send feedback, the note, the kind you picked, the page you sent it from and, only if you add it, your email address are sent to our inbox. Nothing else from the app goes with it.",
+        "Accountability partner: the weekly update is a message you send yourself, through your own messaging or email app. It contains counts only (days you showed up, urges you got through, rough nights only if you turn that on). We don't send it and don't see it.",
+        "Usage counts (off until you turn it on in Settings): a fixed list of event names with grouped values, such as \"finished a session\". No ID, no text you wrote, no exact times.",
       ],
     },
     {
@@ -39,34 +44,21 @@ export const PRIVACY: { title: string; intro: string; sections: LegalSection[] }
       list: [
         "We don't sell your data or share it for advertising.",
         "We don't use advertising trackers or cookies for tracking.",
-        "We don't read your backup or your journal.",
+        "We don't have a copy of your plan, journal or progress. They're only on your device.",
       ],
     },
     {
       h: "Services we use",
-      p: ["These companies process data for us only to run the features above:"],
       list: [
-        "Vercel: hosts the app. Like any web host, it handles your IP address and keeps short-lived request logs.",
-        "Upstash: stores the account, partner, reminder and feedback records described above.",
-        "Resend: sends partner emails, and feedback notes to our own inbox.",
-        "Google: confirms who you are when you sign in. We receive your email address and account ID, nothing else.",
-        "Your browser's push service (Apple, Google or Mozilla): delivers reminders.",
-      ],
-    },
-    {
-      h: "Short-lived data",
-      p: [
-        "To stop abuse, the server counts requests per IP address for up to an hour (for example, how many feedback notes or partner invites were sent). These counters expire on their own. A sign-in stays active for up to 180 days unless you sign out.",
+        "GitHub Pages: hosts the app. Like any web host, it handles your IP address and may keep short-lived server logs.",
+        "FormSubmit: delivers feedback notes to our email inbox (Gmail). Their own privacy terms cover what they keep.",
       ],
     },
     {
       h: "How long we keep things, and how to remove them",
       list: [
-        "Account and backup: until you delete them. Delete account, on the Account page, removes both from our server straight away. The copy on your device stays.",
-        "Partner: ending it in the app stops all emails, and your partner is told. To have the record erased from our server too, email us.",
-        "Reminders: turning them off removes your push address.",
-        "Feedback: we keep the most recent 2,000 notes. Email us to delete yours.",
-        "Everything on your device: Settings › Data › Delete everything.",
+        "Everything on your device stays until you remove it: Settings › Data › Delete everything. Uninstalling the app or clearing your browser's data also removes it.",
+        "Feedback notes stay in our inbox. Email us and we'll delete yours.",
       ],
     },
     {
@@ -77,17 +69,17 @@ export const PRIVACY: { title: string; intro: string; sections: LegalSection[] }
     },
     {
       h: "Age",
-      p: ["Urge Helper is meant for adults. If you are under 18, please don't use the account, partner or feedback features. If you think a child has given us information, email us and we'll delete it."],
+      p: ["Urge Helper is meant for adults. If you think a child has sent us information, email us and we'll delete it."],
     },
     {
       h: "Security",
       p: [
-        "Connections are encrypted (HTTPS). Backups are encrypted at rest, and sign-in tokens are stored only as hashes. No system is perfectly secure; if we learn of a breach that affects you, we'll tell you.",
+        "Connections are encrypted (HTTPS). Your data is stored only in your browser on your device, so anyone who can open your phone and this app can see it. The Privacy settings can hide the app's name and icon on your home screen.",
       ],
     },
     {
       h: "Changes",
-      p: ["If this policy changes, we'll update the date at the top and say what changed in the app."],
+      p: ["If we add anything that sends data, such as accounts or scheduled reminders, we'll update this policy before it's switched on, change the date at the top, and say what changed in the app."],
     },
     {
       h: "Contact",
@@ -128,15 +120,14 @@ export const TERMS: { title: string; intro: string; sections: LegalSection[] } =
       h: "Your part",
       list: [
         "Use it for yourself, lawfully.",
-        "Only invite an accountability partner who knows you and would want to hear from you. Don't use the partner feature to send email to people who haven't agreed to it.",
+        "Only send partner updates to someone who knows you and has agreed to get them.",
         "Don't try to break, overload or get into parts of the service that aren't yours.",
-        "Keep your Google account secure; anyone who can sign in to it can see your backup.",
       ],
     },
     {
       h: "Your content",
       p: [
-        "What you write is yours. We don't claim any rights to it. We store it on our server only for the features you turn on, as described in the privacy policy, and only to run them.",
+        "What you write is yours. We don't claim any rights to it. It stays on your device; we don't have a copy.",
         "If you send feedback, we may use your ideas to improve the app without owing you anything for them.",
       ],
     },
@@ -158,7 +149,7 @@ export const TERMS: { title: string; intro: string; sections: LegalSection[] } =
     },
     {
       h: "Ending",
-      p: ["You can stop using Urge Helper and delete your data at any time (Settings › Data, and Delete account on the Account page). We may suspend access for anyone who misuses the service, for example by using the partner feature to harass people."],
+      p: ["You can stop using Urge Helper and delete your data at any time (Settings › Data › Delete everything)."],
     },
     {
       h: "Changes",
