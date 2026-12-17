@@ -64,18 +64,18 @@ export function Hero() {
         className="group fixed inset-x-0 top-0 z-40 text-white transition-colors duration-300 data-[over=1]:bg-[rgba(9,44,41,0.78)] data-[over=1]:backdrop-blur-md data-[solid=1]:border-b data-[solid=1]:border-line data-[solid=1]:bg-bg/95 data-[solid=1]:text-text data-[solid=1]:backdrop-blur-md"
       >
         <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5">
-          <span className="font-display flex items-center gap-2 whitespace-nowrap text-lg sm:text-xl">
+          <span className="font-display flex items-center gap-2 whitespace-nowrap text-base min-[380px]:text-lg sm:text-xl">
             <LeafIcon size={26} />
             Urge Helper
           </span>
           <nav className="flex items-center gap-1 sm:gap-2">
-            <Link href="/science" className="flex min-h-12 items-center px-2 font-semibold opacity-90 sm:px-3">
+            <Link href="/science" className="flex min-h-12 items-center px-1.5 font-semibold opacity-90 sm:px-3">
               Science
             </Link>
             <Link
               href="/onboarding"
               data-event="start-bar"
-              className="pressable font-display flex min-h-11 items-center whitespace-nowrap rounded-xl bg-white px-4 font-extrabold text-[#145a50] [--edge:#b9d8d1] group-data-[solid=1]:bg-tide group-data-[solid=1]:text-on-tide group-data-[solid=1]:[--edge:var(--c-tide-edge)]"
+              className="pressable font-display flex min-h-11 items-center whitespace-nowrap rounded-xl bg-white px-3 font-extrabold sm:px-4 text-[#145a50] [--edge:#b9d8d1] group-data-[solid=1]:bg-tide group-data-[solid=1]:text-on-tide group-data-[solid=1]:[--edge:var(--c-tide-edge)]"
             >
               {LANDING.start}
             </Link>

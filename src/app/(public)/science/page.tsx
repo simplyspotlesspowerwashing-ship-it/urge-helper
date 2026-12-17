@@ -33,7 +33,27 @@ export default function SciencePage() {
         </p>
 
         <h2 className="mt-12 text-[1.5rem]">Every method, and how strong the evidence is</h2>
-        <div className="mt-4 overflow-x-auto">
+        <dl className="mt-4 sm:hidden">
+          {SCIENCE.methods.map((m) => (
+            <div key={m.method} className="border-b border-line py-3">
+              <dt className="font-semibold">{m.method}</dt>
+              <dd className="mt-1">
+                {m.evidence}
+                {m.links.length > 0 && (
+                  <span className="block">
+                    {m.links.map((l) => (
+                      <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="mr-3 text-tide-ink underline underline-offset-4">
+                        {l.label}
+                      </a>
+                    ))}
+                  </span>
+                )}
+              </dd>
+              <dd className="mt-1 text-[0.875rem] text-muted">Where it lives: {m.where}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-4 hidden overflow-x-auto sm:block">
           <table className="w-full min-w-[36rem] border-collapse text-left">
             <thead>
               <tr className="border-b-2 border-line text-[0.875rem] text-muted">

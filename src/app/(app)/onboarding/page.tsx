@@ -80,7 +80,7 @@ const STEPS: Step[] = [
 
 const WHY: Record<number, string> = {
   1: "",
-  2: "These six questions are a validated measure used in research in 26 languages. We use your answers to set the length of your course and to show you, later, how much has changed. Your answers stay on this device.",
+  2: "These six questions are a validated measure used in research in 26 languages. We use your answers to set the length of your course and to show you, later, how much has changed. No person reads your answers.",
   3: "Your history helps set the pace. People with a longer pattern or several past attempts usually do better with more practice time.",
   4: "Some people mostly feel the habit goes against their values. Others mostly feel they can't control it. Many feel both. The course leans into the lessons that fit you.",
   5: "Research supports both goals, and you can change yours later in Settings.",

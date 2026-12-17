@@ -199,7 +199,7 @@ The core is the structure of the best-tested online program for problematic porn
 | ACT: values and acceptance | Small trials, promising ([trial](https://pubmed.ncbi.nlm.nih.gov/27157029/)) | Module 1, values cards |
 | Environment and cue control | Standard relapse prevention; paired with self-exclusion in gambling trials ([trial](https://clinicaltrials.gov/study/NCT06099522)) | Module 3 |
 | If-then plans | Medium-to-large effect across 94 studies ([review](https://www.socmot.uni-konstanz.de/sites/default/files/Gollwitzer_Oettingen_11_Planning_Goal_Striving.pdf)) | Modules 3–4, review tool |
-| Exercise for cravings | Strong for smoking cravings ([meta-analysis](https://pubmed.ncbi.nlm.nih.gov/22861822/)); applied by analogy | First step of the review tool |
+| Exercise for cravings | Strong for cravings when quitting cigarettes ([meta-analysis](https://pubmed.ncbi.nlm.nih.gov/22861822/)); applied by analogy | First step of the review tool |
 | Self-compassion after slips | People with a strong "I already blew it" reaction relapse faster ([Marlatt](https://time.com/archive/6933047/why-falling-off-the-wagon-isnt-fatal)) | Slip protocol, streak design |
 | Guidance and feedback | Guided programs had 12% higher completion ([meta-analysis](https://www.cambridge.org/core/journals/psychological-medicine/article/impact-of-guidance-on-intervention-adherence-in-computerised-interventions-for-mental-health-problems-a-metaanalysis/02990B48E8FEB565569640C54BF8E9F1)) | Automated feedback, optional partner |
 | Continuing care | Supported, small effects ([review](https://pubmed.ncbi.nlm.nih.gov/33500871/)) | Maintenance phase |

@@ -333,7 +333,7 @@ export function ListBuilder({
                 add();
               }
             }}
-            className="min-h-12 flex-1 rounded-[var(--radius-input)] border-2 border-line bg-surface px-4 text-text placeholder:text-muted focus:border-tide focus:outline-none"
+            className="min-h-12 min-w-0 flex-1 rounded-[var(--radius-input)] border-2 border-line bg-surface px-4 text-text placeholder:text-muted focus:border-tide focus:outline-none"
           />
           <Button type="button" small tone="secondary" onClick={add} disabled={!draft.trim()}>
             Add

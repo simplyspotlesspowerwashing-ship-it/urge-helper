@@ -42,3 +42,30 @@ test("every Explore read, lesson and practice opens", async ({ page }) => {
   console.log("BAD", bad);
   expect(bad).toEqual([]);
 });
+
+test("no page spills sideways on a small phone", async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await onboard(page);
+  const routes = ["/", "/science", "/me", "/course", "/learn", "/explore", "/settings", "/help", "/tools", "/plan", "/progress", "/journal", "/account", "/notifications", "/urge", "/breathe", "/partner", "/commit", "/checkin/morning", "/checkin/evening", "/explore/read?id=testosterone", "/session?day=1"];
+  const problems: string[] = [];
+  for (const r of routes) {
+    await page.goto(r);
+    await page.waitForTimeout(500);
+    const bad = await page.evaluate(() => {
+      const w = document.documentElement.clientWidth;
+      const out: string[] = [];
+      document.querySelectorAll("body *").forEach((el) => {
+        const b = el.getBoundingClientRect();
+        if (!b.width || b.right <= w + 1 || getComputedStyle(el).position === "fixed") return;
+        for (let p = el.parentElement; p; p = p.parentElement) {
+          if (/(auto|scroll|hidden|clip)/.test(getComputedStyle(p).overflowX)) return;
+        }
+        out.push(`${el.tagName}: ${(el.textContent || "").trim().slice(0, 30)}`);
+      });
+      return out.slice(0, 3);
+    });
+    if (bad.length) problems.push(`${r} -> ${bad.join(" | ")}`);
+  }
+  expect(problems).toEqual([]);
+});
