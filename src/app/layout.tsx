@@ -13,7 +13,11 @@ export const metadata: Metadata = {
   applicationName: "Helper",
   appleWebApp: { capable: true, title: "Helper", statusBarStyle: "default" },
   icons: {
-    icon: [{ url: withBase("/icons/leaf-192.png"), sizes: "192x192", type: "image/png" }],
+    icon: [
+      { url: withBase("/favicon.ico"), sizes: "48x48" },
+      { url: withBase("/icons/leaf-32.png"), sizes: "32x32", type: "image/png" },
+      { url: withBase("/icons/leaf-192.png"), sizes: "192x192", type: "image/png" },
+    ],
     apple: [{ url: withBase("/icons/leaf-180.png"), sizes: "180x180" }],
   },
   formatDetection: { telephone: false },
