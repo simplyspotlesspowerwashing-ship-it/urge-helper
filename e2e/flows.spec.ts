@@ -218,6 +218,11 @@ test("Day 1 runs lesson cards, question, exercise, mission, reflection, rating; 
   // Today's mission is repeated on the end screen.
   await expect(page.locator("[data-end-mission]")).toContainText("Get tonight's plan ready");
   await expect(page.getByRole("button", { name: "Open your weekly chest" })).toHaveCount(0);
+  // Day 1 is where an account is offered, marked optional, next to the usual Continue.
+  await expect(page.locator("[data-end-account]")).toContainText("Optional");
+  await expect(page.locator("[data-end-account]")).toContainText("the app works the same without one");
+  await expect(page.locator("[data-end-account]").getByRole("link", { name: "Create an account" })).toHaveAttribute("href", /\/account\/?\?from=day1/);
+  await expect(page.getByRole("link", { name: "Continue", exact: true })).toBeVisible();
   // One session a day: the next one waits for tomorrow.
   await page.goto(u("/session"));
   await expect(page.getByText("Done for today.")).toBeVisible();

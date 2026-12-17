@@ -1,7 +1,7 @@
 "use client";
 /**
  * Account: sign in with Google to back up progress and move it to another device, and manage the
- * backup. Optional everywhere. Offered once right after the plan is made (?from=plan), and from
+ * backup. Optional everywhere. Offered on the Day 1 done screen (?from=day1), and from
  * Settings, Me, and the first onboarding screen ("I already have an account").
  */
 import { Suspense, useState } from "react";
@@ -43,18 +43,18 @@ export default function AccountPage() {
 function AccountScreen() {
   const account = useAccount();
   const router = useRouter();
-  const fromPlan = useSearchParams().get("from") === "plan";
+  const fromOffer = useSearchParams().get("from") === "day1";
   const [flash, setFlash] = useState<string | null>(() => {
     if (typeof window === "undefined") return null;
     const f = sessionStorage.getItem(FLASH);
     sessionStorage.removeItem(FLASH);
     return f;
   });
-  const next = "/course?welcome=1";
+  const next = "/course";
 
   return (
     <Screen className="pt-4 pb-16">
-      {fromPlan ? (
+      {fromOffer ? (
         <div className="h-12" aria-hidden />
       ) : (
         <BackLink href="/settings" />
@@ -72,7 +72,7 @@ function AccountScreen() {
               and move it to a new phone.
             </p>
           </Card>
-          {fromPlan && (
+          {fromOffer && (
             <ButtonLink href={next} full className="mt-6">
               Continue
             </ButtonLink>
@@ -81,12 +81,12 @@ function AccountScreen() {
       ) : account ? (
         <>
           <h1 className="font-display mt-4 text-[2rem]">Account</h1>
-          {flash && <Flash text={flash} href={fromPlan ? next : "/course"} />}
+          {flash && <Flash text={flash} href={fromOffer ? next : "/course"} />}
           <SignedIn account={account} />
         </>
       ) : (
         <SignedOut
-          fromPlan={fromPlan}
+          fromOffer={fromOffer}
           onSkip={() => router.replace(next)}
           onSignedIn={(r) => {
             const msg = {
@@ -119,11 +119,11 @@ function Flash({ text, href }: { text: string; href: string }) {
 }
 
 function SignedOut({
-  fromPlan,
+  fromOffer,
   onSkip,
   onSignedIn,
 }: {
-  fromPlan: boolean;
+  fromOffer: boolean;
   onSkip: () => void;
   onSignedIn: (r: "uploaded" | "restored" | "conflict") => void;
 }) {
@@ -143,13 +143,13 @@ function SignedOut({
   };
   return (
     <div className="mt-4" data-account-signin>
-      {fromPlan && <Eyebrow>Your plan is ready</Eyebrow>}
+      {fromOffer && <Eyebrow>Optional</Eyebrow>}
       <h1 className="font-display text-[2rem] leading-tight">
-        {fromPlan ? "Save your progress?" : "Account"}
+        {fromOffer ? "Save your progress?" : "Account"}
       </h1>
       <p className="mt-2">
-        {fromPlan
-          ? "Sign in with Google to back up your plan and everything you do from here. It's optional; the app works the same without it."
+        {fromOffer
+          ? "Sign in with Google to back up your progress and keep it if you change phones. It's optional; the app works the same without an account."
           : "Sign in with Google to back up your progress and move it to a new phone."}
       </p>
       <ul className="mt-4 space-y-2 text-[0.9375rem]">
@@ -184,7 +184,7 @@ function SignedOut({
         We keep your Google email to show which account you&rsquo;re using.
         Nothing is posted to your Google account.
       </p>
-      {fromPlan && (
+      {fromOffer && (
         <Button tone="quiet" full className="mt-4" onClick={onSkip}>
           Not now
         </Button>

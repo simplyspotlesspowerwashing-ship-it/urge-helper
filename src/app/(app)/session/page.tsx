@@ -11,6 +11,7 @@ import { CORE_EXERCISE, getModule, getSession, lessonParagraphs, PLACES, PRACTIC
 import { dayMinutes, hasProgram, isWeekEnd, LIGHT, practiceFor, programDay, programDayNumber, sessionCount, type DailyMinutes, type PracticeKind, type ProgramDay, type YoursSource } from "@content/program";
 import type { ModuleNumber } from "@content/types";
 import { PPCS6_CUTOFF } from "@content/ppcs6";
+import { useAccount } from "@/components/account-sync";
 import { BackLink, Button, ButtonLink, Card, Eyebrow, Progress, Screen, Segmented, TextArea, TextInput } from "@/components/ui";
 import { Exercise } from "@/components/exercises";
 import { LessonCardView, LightIcon, LightPop } from "@/components/lesson-cards";
@@ -1010,6 +1011,7 @@ function ProgramEnd({ day, unit, gained, moduleDone, onAgain }: { day: ProgramDa
   const nextModule = !tomorrow && d.unit?.module && d.unit.module !== day.module ? (d.unit.module as ModuleNumber) : null;
   const weekEnd = isWeekEnd(day);
   const [chestOpenedBefore] = useState(() => (raw.meta.chests ?? []).includes(unit.id));
+  const account = useAccount();
   return (
     <Screen className="pt-10 pb-16 text-center">
       {!moduleDone && (
@@ -1052,6 +1054,21 @@ function ProgramEnd({ day, unit, gained, moduleDone, onAgain }: { day: ProgramDa
         </div>
       )}
 
+
+      {dayNumber(day) === 1 && day.n > 0 && !account && (
+        <div data-end-account className="mt-6">
+        <Card tint="mist" className="text-left">
+          <p className="text-[0.8125rem] font-extrabold text-tide-ink">Optional</p>
+          <p className="font-display mt-1 text-[1.25rem] leading-snug">Save your progress</p>
+          <p className="mt-1 text-[0.9375rem]">
+            Create an account to back up what you&rsquo;ve done and keep it if you change phones or clear your browser. You can skip this; the app works the same without one.
+          </p>
+          <ButtonLink href="/account?from=day1" full tone="secondary" className="mt-4">
+            Create an account
+          </ButtonLink>
+        </Card>
+        </div>
+      )}
 
       {day.n === 0 && tomorrow ? (
         <Card className="mt-6 text-left">

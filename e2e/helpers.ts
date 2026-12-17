@@ -25,9 +25,7 @@ export async function onboard(page: Page, opts: { reasons?: string; minutes?: 5 
   await page.getByRole("button", { name: "Continue" }).click(); // discreet
   await page.getByRole("button", { name: /I'll do it later|Continue/ }).click(); // install
   await page.getByRole("button", { name: "No, thanks" }).click();
-  // Straight after the plan, an account is offered (optional).
-  await expect(page).toHaveURL(/\/(account|course)/);
-  if (/\/account/.test(page.url())) await page.getByRole("button", { name: "Not now" }).click();
+  // Setup goes straight to the course; an account is offered later, after Day 1.
   await expect(page).toHaveURL(/\/course/);
   await expect(page.getByText("Your plan is ready.")).toBeVisible();
 }
@@ -61,6 +59,7 @@ export async function runIntro(page: Page, opts: { startDay1?: boolean } = {}) {
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("radio", { name: "Useful" }).click();
   await expect(page.getByText("Introduction done.")).toBeVisible();
+  await expect(page.locator("[data-end-account]")).toHaveCount(0);
   if (opts.startDay1) await page.getByRole("button", { name: "Start Day 1" }).click();
 }
 

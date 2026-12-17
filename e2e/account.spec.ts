@@ -42,7 +42,7 @@ async function fakeGoogle(ctx: BrowserContext, store: Store, email = "sam@exampl
   });
 }
 
-/** The intake up to the last question, without the helper's "Not now". */
+/** The intake, then the account page as the Day 1 offer opens it. */
 async function onboardToAccountOffer(page: Page) {
   await page.goto(u("/onboarding"));
   await page.getByRole("button", { name: /No, I.m okay/ }).click();
@@ -63,20 +63,24 @@ async function onboardToAccountOffer(page: Page) {
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: /I'll do it later|Continue/ }).click();
   await page.getByRole("button", { name: "No, thanks" }).click();
-  await expect(page).toHaveURL(/\/account\/?\?from=plan/);
+  // No account offer at the end of setup: it goes straight to the course.
+  await expect(page).toHaveURL(/\/course\/?\?welcome=1/);
+  await expect(page.getByText("Your plan is ready.")).toBeVisible();
+  // The offer comes on the Day 1 done screen (covered in flows.spec.ts), which links here.
+  await page.goto(u("/account?from=day1"));
 }
 
-test("account: offered right after the plan; Not now goes on to the course", async ({ page }) => {
+test("account: the Day 1 offer says it's optional; Not now goes on to the course", async ({ page }) => {
   await onboardToAccountOffer(page);
   await expect(page.getByRole("heading", { name: "Save your progress?" })).toBeVisible();
+  await expect(page.getByText("It's optional; the app works the same without an account.")).toBeVisible();
   // Without a client ID on the server, the page says so instead of showing a dead button.
   await expect(page.getByText("Google sign-in isn’t switched on yet.")).toBeVisible();
   await page.getByRole("button", { name: "Not now" }).click();
-  await expect(page).toHaveURL(/\/course/);
-  await expect(page.getByText("Your plan is ready.")).toBeVisible();
+  await expect(page).toHaveURL(/\/course\/?$/);
 });
 
-test("account: Google sign-in after the plan backs up; a fresh device gets it back", async ({ page, browser }) => {
+test("account: Google sign-in from the Day 1 offer backs up; a fresh device gets it back", async ({ page, browser }) => {
   test.setTimeout(90_000);
   const store: Store = { data: null, sessions: new Set() };
   await fakeGoogle(page.context(), store);

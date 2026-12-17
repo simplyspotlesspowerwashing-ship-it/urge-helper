@@ -270,7 +270,7 @@ export function TryIt() {
               {stage === "done" && (
                 <>
                   <p className="font-display text-[2.25rem] leading-tight [text-shadow:0_2px_24px_rgba(0,0,0,0.5)] md:text-[3.5rem]">
-                    That&rsquo;s who this is for.
+                    That&rsquo;s you.
                   </p>
                   <p className="mt-3 max-w-[40rem] text-[1.0625rem] leading-relaxed text-white/85">
                     When an urge hits, the Urge button brings that picture back

@@ -108,7 +108,7 @@ test("landing: Try it here runs 60 seconds of picturing 10 years ahead, then off
   }
   expect(new Set(seen).size).toBe(6);
   await page.clock.runFor(10_000);
-  await expect(tryIt.getByText("That’s who this is for.")).toBeVisible();
+  await expect(tryIt.getByText("That’s you.")).toBeVisible();
   await expect(caption).toHaveText(seen[5]!);
   // Close returns to the page; Do it again would restart.
   await reel.getByRole("button", { name: "Close" }).click();
