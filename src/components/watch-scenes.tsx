@@ -698,6 +698,454 @@ function CueFirst() {
   );
 }
 
+/** A simple person: head and rounded body, standing on (x, y). */
+function Person({ x, y, fill = C.tide, s = 1, className = "", style }: { x: number; y: number; fill?: string; s?: number; className?: string; style?: CSSProperties }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <g className={className} style={style}>
+        <circle cx="0" cy={-44 * s} r={11 * s} fill={fill} />
+        <rect x={-12 * s} y={-31 * s} width={24 * s} height={31 * s} rx={10 * s} fill={fill} />
+      </g>
+    </g>
+  );
+}
+
+function Bubble({ x, y, w, text, delay = 0, fill = C.white, ink = C.ink, tail = "left" }: { x: number; y: number; w: number; text: string; delay?: number; fill?: string; ink?: string; tail?: "left" | "right" }) {
+  const tx = tail === "left" ? x + 14 : x + w - 14;
+  return (
+    <g className="w-pop" style={at(delay)}>
+      <rect x={x} y={y} width={w} height="26" rx="12" fill={fill} />
+      <path d={`M${tx - 5} ${y + 25} L${tx} ${y + 34} L${tx + 6} ${y + 25}Z`} fill={fill} />
+      <text x={x + w / 2} y={y + 17.5} textAnchor="middle" fontSize="12" fontWeight="800" fill={ink}>
+        {text}
+      </text>
+    </g>
+  );
+}
+
+/** A soft ember cloud: the urge. */
+function Urge({ x, y, s = 1, className = "w-throb", delay = 0 }: { x: number; y: number; s?: number; className?: string; delay?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`} style={{ transformOrigin: "0 0", transformBox: "view-box" }}>
+      <g className={className} style={at(delay)}>
+        <circle cx="-14" cy="4" r="16" fill={C.ember} />
+        <circle cx="8" cy="-6" r="20" fill={C.ember} />
+        <circle cx="24" cy="8" r="13" fill={C.ember} />
+        <rect x="-26" y="4" width="58" height="16" rx="8" fill={C.ember} />
+      </g>
+    </g>
+  );
+}
+
+function TitleDay({ title }: { title: string }) {
+  return (
+    <Frame label={title}>
+      <circle cx="262" cy="44" r="16" fill={C.sun} className="w-bob" />
+      <g className="w-cloud">
+        <ellipse cx="70" cy="44" rx="26" ry="9" fill={C.white} />
+        <ellipse cx="86" cy="38" rx="16" ry="9" fill={C.white} />
+      </g>
+      <Label x={160} y={100} size={21} delay={0.3}>
+        {title}
+      </Label>
+    </Frame>
+  );
+}
+
+function Fight() {
+  return (
+    <Frame label="A person pushing hard against a big urge cloud">
+      <Person x={104} y={146} className="w-shake" />
+      <line x1="114" y1="118" x2="150" y2="104" stroke={C.tide} strokeWidth="7" strokeLinecap="round" className="w-shake" />
+      <Urge x={196} y={96} s={1.6} />
+      <Label x={196} y={44} size={13} weight={800} delay={1}>
+        push it away
+      </Label>
+      <Label x={86} y={44} size={13} weight={800} delay={1.6}>
+        argue
+      </Label>
+    </Frame>
+  );
+}
+
+function Bars2821() {
+  const base = 136;
+  const h = (p: number) => p * 2.9;
+  return (
+    <Frame label="Quit after a year: 28 percent with the acceptance-based app, 21 percent with the standard app">
+      <Label x={160} y={24} size={13} weight={800}>
+        Quit after a year
+      </Label>
+      {[
+        { x: 96, p: 28, fill: C.tide, name: "Acceptance app" },
+        { x: 178, p: 21, fill: C.soft, name: "Standard app" },
+      ].map((b, k) => (
+        <g key={k}>
+          <rect x={b.x} y={base - h(b.p)} width="46" height={h(b.p)} rx="4" fill={b.fill} className="w-grow" style={at(0.3 + k * 0.3)} />
+          <text x={b.x + 23} y={base - h(b.p) - 8} textAnchor="middle" fontSize="15" fontWeight="800" fill={C.ink} className="w-up" style={at(1 + k * 0.3)}>
+            {b.p}%
+          </text>
+          <text x={b.x + 23} y={base + 15} textAnchor="middle" fontSize="10.5" fontWeight="700" fill={C.ink}>
+            {b.name}
+          </text>
+        </g>
+      ))}
+      <line x1="80" y1={base} x2="240" y2={base} stroke={C.ink} strokeWidth="1.5" />
+    </Frame>
+  );
+}
+
+function Willing() {
+  return (
+    <Frame label="A person walking toward their plan with the urge cloud tagging along">
+      <g className="w-walk">
+        <Person x={130} y={150} />
+        <Urge x={92} y={72} s={0.75} className="w-bob" />
+      </g>
+      <line x1="250" y1="80" x2="250" y2="150" stroke={C.ink} strokeWidth="3" strokeLinecap="round" />
+      <path d="M250 80 H288 L280 90 L288 100 H250Z" fill={C.sun} />
+      <Label x={262} y={70} size={12} delay={0.6}>
+        your plan
+      </Label>
+      <Label x={96} y={40} size={12} delay={1.2}>
+        it can come along
+      </Label>
+    </Frame>
+  );
+}
+
+function Bus({ mode }: { mode: "shout" | "argue" | "drive" }) {
+  return (
+    <g className={mode === "argue" ? "w-wobble" : mode === "drive" ? "w-rumble" : ""}>
+      <rect x="54" y="84" width="212" height="62" rx="14" fill="#F6C66B" />
+      <rect x="54" y="128" width="212" height="8" fill={C.dawn} />
+      {[70, 112, 154, 196].map((x) => (
+        <rect key={x} x={x} y="94" width="34" height="24" rx="5" fill={C.white} />
+      ))}
+      <rect x="238" y="94" width="20" height="30" rx="5" fill={C.white} />
+      {/* The passenger in the back, the driver in front. */}
+      <circle cx="87" cy="108" r="8" fill={C.ember} />
+      <circle cx="248" cy="106" r="7" fill={C.tide} />
+      <circle cx="96" cy="148" r="12" fill={C.ink} />
+      <circle cx="226" cy="148" r="12" fill={C.ink} />
+      <circle cx="96" cy="148" r="4" fill={C.soft} />
+      <circle cx="226" cy="148" r="4" fill={C.soft} />
+    </g>
+  );
+}
+
+function Road({ moving = false }: { moving?: boolean }) {
+  return (
+    <g>
+      <rect x="0" y="158" width="320" height="42" fill="#9AA7B2" />
+      <g className={moving ? "w-road" : ""}>
+        {Array.from({ length: 12 }, (_, k) => (
+          <rect key={k} x={k * 40 - 20} y="176" width="22" height="4" rx="2" fill={C.white} />
+        ))}
+      </g>
+    </g>
+  );
+}
+
+function BusScene({ mode }: { mode: "shout" | "argue" | "drive" }) {
+  const label =
+    mode === "shout" ? "A bus: the urge is a loud passenger in the back" : mode === "argue" ? "The driver turns to argue and the bus swerves" : "The driver keeps driving toward the flag while the passenger shouts";
+  return (
+    <Frame label={label}>
+      <Road moving={mode !== "argue"} />
+      <Bus mode={mode} />
+      {mode === "shout" && (
+        <>
+          <Bubble x={40} y={34} w={84} text="Just once!" delay={0.6} fill={C.ember} ink={C.white} />
+          <Bubble x={128} y={18} w={110} text="You deserve it!" delay={1.6} fill={C.ember} ink={C.white} />
+        </>
+      )}
+      {mode === "argue" && (
+        <>
+          <Bubble x={40} y={34} w={84} text="Just once!" fill={C.ember} ink={C.white} />
+          <Bubble x={186} y={34} w={96} text="Be quiet!" delay={0.5} fill={C.white} tail="right" />
+          <Label x={160} y={24} size={12} weight={700} fill={C.soft} delay={1.4}>
+            eyes off the road
+          </Label>
+        </>
+      )}
+      {mode === "drive" && (
+        <>
+          <g opacity="0.7">
+            <Bubble x={40} y={42} w={84} text="Just once!" fill={C.ember} ink={C.white} />
+          </g>
+          <line x1="292" y1="40" x2="292" y2="92" stroke={C.ink} strokeWidth="3" strokeLinecap="round" />
+          <path d="M292 40 H318 L312 49 L318 58 H292Z" fill={C.sun} />
+          <Label x={232} y={32} size={12} delay={0.8}>
+            where you planned
+          </Label>
+        </>
+      )}
+    </Frame>
+  );
+}
+
+function MeterWalk() {
+  return (
+    <Frame label="An urge meter at 9, and a person walking out of the room anyway">
+      <rect x="30" y="34" width="24" height="112" rx="12" fill={C.white} />
+      <rect x="30" y={34 + 112 * 0.1} width="24" height={112 * 0.9} rx="12" fill={C.ember} className="w-grow" />
+      <text x="42" y="28" textAnchor="middle" fontSize="15" fontWeight="800" fill={C.ink}>
+        9
+      </text>
+      <rect x="250" y="52" width="46" height="98" rx="4" fill={C.white} stroke={C.ink} strokeWidth="2.5" />
+      <circle cx="286" cy="102" r="3" fill={C.ink} />
+      <g className="w-walk-far" style={at(0.8)}>
+        <Person x={140} y={150} />
+      </g>
+      <Label x={150} y={40} size={13} delay={1.4}>
+        strong, not in charge
+      </Label>
+    </Frame>
+  );
+}
+
+function SlipThought({ named = false }: { named?: boolean }) {
+  return (
+    <Frame label={named ? "The thought has a name: the abstinence violation effect" : "A person with the thought: I already blew it"}>
+      <Person x={92} y={150} fill={C.soft} />
+      <circle cx="116" cy="92" r="4" fill={C.white} className="w-pop" style={at(0.3)} />
+      <circle cx="126" cy="80" r="6" fill={C.white} className="w-pop" style={at(0.5)} />
+      <g className="w-pop" style={at(0.8)}>
+        <rect x="132" y="38" width="160" height="38" rx="18" fill={C.white} />
+        <text x="212" y="62" textAnchor="middle" fontSize="13.5" fontWeight="800" fill={C.ink}>
+          {"\u201CI already blew it\u201D"}
+        </text>
+      </g>
+      {named && (
+        <g className="w-up" style={at(1.2)}>
+          <rect x="140" y="96" width="150" height="40" rx="8" fill={C.tide} />
+          <text x="215" y="112" textAnchor="middle" fontSize="10.5" fontWeight="800" fill={C.white}>
+            Abstinence
+          </text>
+          <text x="215" y="127" textAnchor="middle" fontSize="10.5" fontWeight="800" fill={C.white}>
+            violation effect
+          </text>
+        </g>
+      )}
+    </Frame>
+  );
+}
+
+function Domino() {
+  const xs = [44, 88, 132, 176, 220, 264];
+  return (
+    <Frame label="One domino tips and knocks the rest over: one event becomes a run">
+      {xs.map((x, k) => (
+        <g key={k} transform={`translate(${x} 146)`}>
+          <g className="w-topple" style={at(0.4 + k * 0.35)}>
+            <rect x="-9" y="-56" width="18" height="56" rx="3" fill={k === 0 ? C.ember : C.white} stroke={C.ink} strokeWidth="2" />
+            <circle cx="0" cy="-40" r="2.5" fill={C.ink} />
+            <circle cx="0" cy="-16" r="2.5" fill={C.ink} />
+          </g>
+        </g>
+      ))}
+      <Label x={44} y={40} size={12} delay={0.4}>
+        one slip
+      </Label>
+      <Label x={200} y={40} size={12} delay={2}>
+        a run of them
+      </Label>
+    </Frame>
+  );
+}
+
+function AllOrNothing() {
+  return (
+    <Frame label="A switch with only two positions, perfect or ruined, and nothing in between">
+      <text x="88" y="66" textAnchor="middle" fontSize="13" fontWeight="800" fill={C.tide}>
+        Perfect
+      </text>
+      <text x="232" y="66" textAnchor="middle" fontSize="13" fontWeight="800" fill={C.ember}>
+        Ruined
+      </text>
+      <rect x="70" y="80" width="180" height="40" rx="20" fill={C.white} />
+      <g className="w-snap">
+        <circle cx="90" cy="100" r="16" fill={C.ink} />
+      </g>
+      <Label x={160} y={146} size={12} weight={700} fill={C.soft} delay={1.6}>
+        nothing in between
+      </Label>
+    </Frame>
+  );
+}
+
+function WhoVsWhat() {
+  return (
+    <Frame label="Two labels: I'm weak, locked and fixed; what happened, which you can change">
+      <g className="w-fade-out" style={at(2)}>
+        <rect x="26" y="50" width="120" height="70" rx="10" fill={C.white} />
+        <text x="86" y="78" textAnchor="middle" fontSize="13" fontWeight="800" fill={C.ink}>
+          {"\u201CI'm weak\u201D"}
+        </text>
+        <rect x="76" y="92" width="20" height="16" rx="3" fill={C.soft} />
+        <path d="M80 92 V86 a6 6 0 0 1 12 0 V92" fill="none" stroke={C.soft} strokeWidth="3" />
+      </g>
+      <g className="w-pop" style={at(1)}>
+        <rect x="170" y="44" width="128" height="82" rx="10" fill={C.white} stroke={C.tide} strokeWidth="3" />
+        <text x="234" y="68" textAnchor="middle" fontSize="11.5" fontWeight="800" fill={C.ink}>
+          exhausted
+        </text>
+        <text x="234" y="84" textAnchor="middle" fontSize="11.5" fontWeight="800" fill={C.ink}>
+          phone in bed
+        </text>
+        <text x="234" y="112" textAnchor="middle" fontSize="11" fontWeight="800" fill={C.tide}>
+          can change
+        </text>
+      </g>
+    </Frame>
+  );
+}
+
+function NoReset() {
+  return (
+    <Frame label="A row of days, one slip among them, and the rest still filled in">
+      <Label x={160} y={36} size={13}>
+        your skills, plans, good days
+      </Label>
+      {Array.from({ length: 14 }, (_, k) => (
+        <rect key={k} x={34 + k * 18} y="62" width="14" height="30" rx="3" fill={k === 8 ? C.ember : C.tide} className="w-pop" style={at(0.2 + k * 0.08)} />
+      ))}
+      <Label x={181} y={116} size={12} weight={700} fill={C.soft} delay={1.8}>
+        one slip, and the rest stays
+      </Label>
+    </Frame>
+  );
+}
+
+function NextHour() {
+  // A clock with the next hour shaded: from the minute hand at 12, one full turn ahead is too much, so
+  // show a sector from 7:30 to 8:30 on the hour hand's dial.
+  const cx = 160;
+  const cy = 88;
+  const r = 50;
+  const a0 = (-90 + 7.5 * 30) * (Math.PI / 180);
+  const a1 = (-90 + 8.5 * 30) * (Math.PI / 180);
+  return (
+    <Frame label="A clock with the next hour shaded in">
+      <circle cx={cx} cy={cy} r={r} fill={C.white} stroke={C.ink} strokeWidth="3" />
+      <path d={`M${cx} ${cy} L${cx + r * Math.cos(a0)} ${cy + r * Math.sin(a0)} A${r} ${r} 0 0 1 ${cx + r * Math.cos(a1)} ${cy + r * Math.sin(a1)}Z`} fill={C.tide} opacity="0.85" className="w-pop" style={at(0.6)} />
+      <line x1={cx} y1={cy} x2={cx + 28 * Math.cos(a0)} y2={cy + 28 * Math.sin(a0)} stroke={C.ink} strokeWidth="4" strokeLinecap="round" />
+      <line x1={cx} y1={cy} x2={cx} y2={cy + 40} stroke={C.ink} strokeWidth="3" strokeLinecap="round" />
+      <Label x={252} y={92} size={13} delay={1.2}>
+        the next hour
+      </Label>
+    </Frame>
+  );
+}
+
+function Calendar21({ crossed = false }: { crossed?: boolean }) {
+  return (
+    <Frame label={crossed ? "21 days, crossed out: not from this kind of study" : "A calendar with a question: 21 days?"}>
+      <rect x="40" y="36" width="130" height="108" rx="8" fill={C.white} />
+      <rect x="40" y="36" width="130" height="20" rx="8" fill={C.ember} />
+      {Array.from({ length: 21 }, (_, k) => (
+        <rect key={k} x={48 + (k % 7) * 17} y={64 + Math.floor(k / 7) * 22} width="12" height="14" rx="2" fill={C.skyDeep} className="w-pop" style={at(0.1 + k * 0.04)} />
+      ))}
+      <g className="w-pop" style={at(1.2)}>
+        <text x="240" y="98" textAnchor="middle" fontSize="28" fontWeight="800" fill={C.ink}>
+          21 days?
+        </text>
+        {crossed && <line x1="180" y1="88" x2="300" y2="88" stroke={C.ember} strokeWidth="4" strokeLinecap="round" className="w-strike" style={at(1.8)} />}
+      </g>
+      {crossed && (
+        <Label x={240} y={124} size={11} weight={700} fill={C.soft} delay={2.4}>
+          not from this kind of study
+        </Label>
+      )}
+    </Frame>
+  );
+}
+
+function Range66() {
+  const x = (d: number) => 30 + (d / 260) * 260;
+  return (
+    <Frame label="A range from 18 to 254 days, with the middle at 66">
+      <line x1={x(0)} y1="100" x2={x(260)} y2="100" stroke={C.white} strokeWidth="6" strokeLinecap="round" />
+      <rect x={x(18)} y="94" width={x(254) - x(18)} height="12" rx="6" fill={C.tide} className="w-grow-x" style={at(0.3)} />
+      {[18, 254].map((d) => (
+        <text key={d} x={x(d)} y="128" textAnchor="middle" fontSize="12" fontWeight="800" fill={C.ink} className="w-up" style={at(1)}>
+          {d}
+        </text>
+      ))}
+      <g className="w-drop" style={at(1.4)}>
+        <circle cx={x(66)} cy="100" r="11" fill={C.sun} stroke={C.white} strokeWidth="3" />
+        <text x={x(66)} y="74" textAnchor="middle" fontSize="15" fontWeight="800" fill={C.ink}>
+          66 days
+        </text>
+      </g>
+      <Label x={160} y={30} size={12} weight={700} fill={C.soft} delay={2}>
+        until it felt automatic
+      </Label>
+    </Frame>
+  );
+}
+
+function CurveDip() {
+  return (
+    <Frame label="A rising curve with one missed day marked, still rising after it">
+      <path d="M30 140 C80 100 110 80 150 70" fill="none" stroke={C.tide} strokeWidth="4" strokeLinecap="round" pathLength={1} className="w-path" />
+      <path d="M162 70 C200 60 240 52 292 48" fill="none" stroke={C.tide} strokeWidth="4" strokeLinecap="round" pathLength={1} className="w-path" style={at(1.4)} />
+      <circle cx="156" cy="72" r="5" fill={C.ember} className="w-pop" style={at(1.1)} />
+      <Label x={156} y={100} size={11.5} weight={800} delay={1.2}>
+        one missed day
+      </Label>
+      <Label x={250} y={80} size={11.5} weight={800} fill={C.tide} delay={2.4}>
+        still rising
+      </Label>
+    </Frame>
+  );
+}
+
+function FadeWaves() {
+  return (
+    <Frame label="The old habit as a wave getting smaller over time, with one sudden spike">
+      <path
+        d="M20 96 Q34 40 48 96 T76 96 Q88 56 100 96 T124 96 Q134 70 144 96 T164 96 Q172 80 180 96 T196 96 Q204 30 212 96 Q222 86 232 96 T252 96 Q258 90 264 96 T300 96"
+        fill="none"
+        stroke={C.ember}
+        strokeWidth="3.5"
+        strokeLinejoin="round"
+        pathLength={1}
+        className="w-path w-path-slow"
+      />
+      <Label x={206} y={22} size={12} delay={2.2}>
+        an old cue
+      </Label>
+      <Label x={160} y={136} size={12} weight={700} fill={C.soft} delay={2.8}>
+        fades in waves, not on a date
+      </Label>
+    </Frame>
+  );
+}
+
+function Trend() {
+  return (
+    <Frame label="Three months: the urge cloud smaller each month">
+      {[
+        { x: 70, s: 1.1, m: "Month 1" },
+        { x: 160, s: 0.8, m: "Month 2" },
+        { x: 250, s: 0.55, m: "Month 3" },
+      ].map((d, k) => (
+        <g key={k}>
+          <Urge x={d.x} y={84} s={d.s} className="w-pop" delay={0.3 + k * 0.6} />
+          <text x={d.x} y="138" textAnchor="middle" fontSize="12" fontWeight="800" fill={C.ink} className="w-up" style={at(0.4 + k * 0.6)}>
+            {d.m}
+          </text>
+        </g>
+      ))}
+      <Label x={160} y={30} size={12} weight={700} fill={C.soft} delay={2.2}>
+        easier than a month ago?
+      </Label>
+    </Frame>
+  );
+}
+
 export function WatchScene({ art, title }: { art: WatchArt; title: string }) {
   switch (art) {
     case "title-night":
@@ -718,5 +1166,47 @@ export function WatchScene({ art, title }: { art: WatchArt; title: string }) {
       return <PullNotTank />;
     case "cue-first":
       return <CueFirst />;
+    case "title":
+      return <TitleDay title={title} />;
+    case "fight":
+      return <Fight />;
+    case "bars-28-21":
+      return <Bars2821 />;
+    case "willing":
+      return <Willing />;
+    case "bus":
+      return <BusScene mode="shout" />;
+    case "bus-argue":
+      return <BusScene mode="argue" />;
+    case "bus-drive":
+      return <BusScene mode="drive" />;
+    case "meter-walk":
+      return <MeterWalk />;
+    case "slip-thought":
+      return <SlipThought />;
+    case "slip-name":
+      return <SlipThought named />;
+    case "domino":
+      return <Domino />;
+    case "all-or-nothing":
+      return <AllOrNothing />;
+    case "who-vs-what":
+      return <WhoVsWhat />;
+    case "no-reset":
+      return <NoReset />;
+    case "next-hour":
+      return <NextHour />;
+    case "calendar-21":
+      return <Calendar21 />;
+    case "range-66":
+      return <Range66 />;
+    case "myth-21":
+      return <Calendar21 crossed />;
+    case "curve-dip":
+      return <CurveDip />;
+    case "fade-waves":
+      return <FadeWaves />;
+    case "trend":
+      return <Trend />;
   }
 }

@@ -85,7 +85,28 @@ export type WatchArt =
   | "loop-spin"
   | "plan-vs-setting"
   | "pull-not-tank"
-  | "cue-first";
+  | "cue-first"
+  | "title"
+  | "fight"
+  | "bars-28-21"
+  | "willing"
+  | "bus"
+  | "bus-argue"
+  | "bus-drive"
+  | "meter-walk"
+  | "slip-thought"
+  | "slip-name"
+  | "domino"
+  | "all-or-nothing"
+  | "who-vs-what"
+  | "no-reset"
+  | "next-hour"
+  | "calendar-21"
+  | "range-66"
+  | "myth-21"
+  | "curve-dip"
+  | "fade-waves"
+  | "trend";
 
 /** Answers saved by earlier exercises that a later lesson can bring back. */
 export type YoursKey = "reason" | "value" | "gap" | "jobs" | "roomRules" | "triggers" | "chain" | "curfew" | "replacements" | "distractions" | "warningSigns" | `think:${string}`;

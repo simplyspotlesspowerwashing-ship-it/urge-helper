@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { ALL_SESSIONS, BOOSTERS, getSession, lessonParagraphs, MODULES } from "@content/course";
 import { cardText, dayMinutes, dayThinks, INTRO, isWeekEnd, programDay, reviewPool, sayMs, sessionCount, watchMinutes } from "@content/program";
 import { UNIT_1 } from "@content/program/unit1";
+import { WATCH_DRAFTS } from "@content/program/watch-drafts";
 import { SOURCES } from "@content/science";
 import { EXPLORE_LESSONS } from "@content/explore-lessons";
 
@@ -270,6 +271,38 @@ describe("video lessons", () => {
     expect(has.some(Boolean)).toBe(true);
     for (let i = 1; i < has.length; i++) expect(has[i] && has[i - 1], `${all[i].module}:${all[i].n}`).toBe(false);
     expect(programDay(1, 1)!.cards.some((c) => typeof c !== "string" && c.t === "watch"), "Day 1 stays hands-on").toBe(false);
+  });
+  it("draft videos meet the same rules, keep their day's written-answer ids, and never land on back-to-back days", () => {
+    for (const { module, n, card } of WATCH_DRAFTS) {
+      const day = programDay(module as 1, n)!;
+      const where = `${module}:${n} ${card.title}`;
+      expect(day, where).toBeTruthy();
+      expect(module, `${where}: Unit 1 stays hands-on`).toBeGreaterThan(1);
+      const says = card.steps.flatMap((s) => ("say" in s ? [s] : []));
+      const asks = card.steps.flatMap((s) => ("ask" in s ? [s] : []));
+      const thinks = card.steps.flatMap((s) => ("think" in s ? [s.think] : []));
+      expect(says.length, where).toBeGreaterThanOrEqual(5);
+      expect(asks.length, where).toBeGreaterThanOrEqual(2);
+      expect(thinks.length, where).toBeGreaterThanOrEqual(1);
+      for (const a of asks) {
+        expect(a.answer, a.ask).toBeLessThan(a.options.length);
+        expect(new Set(a.options).size, a.ask).toBe(a.options.length);
+        expect(a.why.length, a.ask).toBeGreaterThan(20);
+      }
+      expect("say" in card.steps[0] && "say" in card.steps[card.steps.length - 1], where).toBe(true);
+      for (let i = 2; i < card.steps.length; i++) expect(card.steps.slice(i - 2, i + 1).some((s) => "say" in s), `${where}: step ${i}`).toBe(true);
+      for (const s of says) expect(s.say.split(/\s+/).length, s.say).toBeLessThanOrEqual(26);
+      expect(watchMinutes(card), where).toBeGreaterThanOrEqual(3);
+      expect(watchMinutes(card), where).toBeLessThanOrEqual(8);
+      // A written answer moved into a video keeps its id, so later lessons that bring it back still find it.
+      const ids = new Set(dayThinks(day.cards).map((t) => t.id));
+      for (const t of thinks) expect(ids.has(t.id), `${where}: ${t.id}`).toBe(true);
+    }
+    const all = [1, 2, 3, 4, 5, 6].flatMap((m) => Array.from({ length: sessionCount(m as 1) }, (_, i) => programDay(m as 1, i + 1)!));
+    const has = all.map((d) => d.cards.some((c) => typeof c !== "string" && c.t === "watch") || WATCH_DRAFTS.some((w) => w.module === d.module && w.n === d.n));
+    for (let i = 1; i < has.length; i++) expect(has[i] && has[i - 1], `${all[i].module}:${all[i].n}`).toBe(false);
+    // Few, on purpose: a change of pace, not the format of the course.
+    expect(has.filter(Boolean).length).toBeLessThanOrEqual(6);
   });
   it("a video's questions come back in later reviews", () => {
     const pool = reviewPool(2, 2).map((q) => q.q);
