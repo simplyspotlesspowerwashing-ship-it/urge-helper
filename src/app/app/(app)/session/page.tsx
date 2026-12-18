@@ -474,7 +474,7 @@ function DayLesson({
       <div className="mt-5 min-h-[12rem]" aria-live="polite">
         {day.cards.map((card, k) => (
           <div key={k} hidden={k !== c} className="anim-rise" data-card={k}>
-            <LessonCardView card={card} keyLine={day.keyLine} active={k === c} mine={mine} noteKey={save ? noteKey(card, `${id}c${k}`) : undefined} note={save ? notes?.[noteKey(card, `${id}c${k}`)]?.text : undefined} onReady={readyFns[k]} onLight={onLight} />
+            <LessonCardView card={card} keyLine={day.keyLine} active={k === c} mine={mine} noteKey={save ? noteKey(card, `${id}c${k}`) : undefined} note={save ? notes?.[noteKey(card, `${id}c${k}`)]?.text : undefined} notes={save ? notes : undefined} save={save} onReady={readyFns[k]} onLight={onLight} />
           </div>
         ))}
       </div>

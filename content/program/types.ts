@@ -61,7 +61,31 @@ export type LessonCard =
    * lessons can bring them back and the plan can grow more specific to the person. Writing it out is the point: applying an idea to your own
    * situation is what makes it stick and change the next decision.
    */
-  | { t: "think"; id?: string; q: string; hint?: string; compare: string };
+  | { t: "think"; id?: string; q: string; hint?: string; compare: string }
+  /**
+   * A short animated video, played scene by scene with captions, that stops for questions and for
+   * one written answer of your own (like Edpuzzle). Used on reading-heavy days only, so it stays
+   * a change of pace. It can't be skipped ahead the first time; once watched, any part can be replayed.
+   */
+  | { t: "watch"; title: string; steps: WatchStep[] };
+
+/** One beat of a watch card: a captioned scene, a question that pauses it, or a written answer that pauses it. */
+export type WatchStep =
+  | { say: string; art: WatchArt }
+  | { ask: string; options: string[]; answer: number; why: string }
+  | { think: { id: string; q: string; hint?: string; compare: string } };
+
+/** The scenes a watch card can show. Each is drawn and animated in src/components/watch-card.tsx. */
+export type WatchArt =
+  | "title-night"
+  | "pie-40"
+  | "loop-cue"
+  | "loop-routine"
+  | "loop-reward"
+  | "loop-spin"
+  | "plan-vs-setting"
+  | "pull-not-tank"
+  | "cue-first";
 
 /** Answers saved by earlier exercises that a later lesson can bring back. */
 export type YoursKey = "reason" | "value" | "gap" | "jobs" | "roomRules" | "triggers" | "chain" | "curfew" | "replacements" | "distractions" | "warningSigns" | `think:${string}`;

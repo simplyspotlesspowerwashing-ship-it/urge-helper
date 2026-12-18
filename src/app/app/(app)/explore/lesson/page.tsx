@@ -130,7 +130,7 @@ function Lesson({ id }: { id: string }) {
             const key = typeof card !== "string" && card.t === "think" && card.id ? card.id : `x-${id}-c${k}`;
             return (
               <div key={k} hidden={k !== c} className="anim-rise" data-card={k}>
-                <LessonCardView card={card} keyLine={l.keyLine} active={k === c} mine={raw.meta} noteKey={key} note={raw.meta.thinkNotes?.[key]?.text} onReady={readyFns[k]} onLight={() => {}} />
+                <LessonCardView card={card} keyLine={l.keyLine} active={k === c} mine={raw.meta} noteKey={key} note={raw.meta.thinkNotes?.[key]?.text} notes={raw.meta.thinkNotes} onReady={readyFns[k]} onLight={() => {}} />
               </div>
             );
           })}

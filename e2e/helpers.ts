@@ -83,6 +83,12 @@ export async function playLessonCards(page: Page) {
     }
     const skipTry = card.getByRole("button", { name: "Skip", exact: true });
     if (await skipTry.count()) await skipTry.click();
+    const watch = card.locator("[data-watch]");
+    if ((await watch.count()) && !(await card.locator("[data-watch-done]").count())) {
+      // A tester preview can jump to the last scene; the video then finishes on its own.
+      await watch.getByRole("button", { name: /^Scene \d+$/ }).last().click();
+      await expect(card.locator("[data-watch-done]")).toBeVisible({ timeout: 20_000 });
+    }
     const quick = page.getByRole("button", { name: "Quick question" });
     if (await quick.isVisible()) {
       await quick.click();

@@ -1,6 +1,6 @@
 /** The daily program: units written at full depth, one session per day. */
 import type { ModuleNumber } from "../types";
-import type { LessonCard, ProgramDay } from "./types";
+import type { LessonCard, ProgramDay, WatchStep } from "./types";
 import { UNIT_1 } from "./unit1";
 import { UNIT_2 } from "./unit2";
 import { UNIT_3 } from "./unit3";
@@ -9,7 +9,7 @@ import { UNIT_5 } from "./unit5";
 import { UNIT_6 } from "./unit6";
 import { INTRO, INTRO_ID } from "./intro";
 
-export type { ProgramDay, DayExercise, DayExerciseKind, LessonCard, YoursKey } from "./types";
+export type { ProgramDay, DayExercise, DayExerciseKind, LessonCard, YoursKey, WatchStep, WatchArt } from "./types";
 export { yoursFor, type YoursSource } from "./yours";
 export { LIGHT } from "./types";
 export { PRACTICE, practiceFor, reviewDays, BLOCKS_FOR, TIME_CHOICES, timeWords } from "./practice";
@@ -102,7 +102,44 @@ export function cardText(c: LessonCard): string {
       return `${c.lead} ${c.then}`;
     case "think":
       return `${c.q} ${c.compare}`;
+    case "watch":
+      return [c.title, ...c.steps.map(watchStepText)].join(" ");
   }
+}
+
+function watchStepText(s: WatchStep): string {
+  if ("say" in s) return s.say;
+  if ("ask" in s) return `${s.ask} ${s.options[s.answer]}. ${s.why}`;
+  return `${s.think.q} ${s.think.compare}`;
+}
+
+/** Every written answer a day asks for: its think cards, and the ones inside its videos. */
+export function dayThinks(cards: LessonCard[]): { id?: string; q: string; compare: string }[] {
+  return cards.flatMap((c): { id?: string; q: string; compare: string }[] => {
+    if (typeof c === "string") return [];
+    if (c.t === "think") return [c];
+    if (c.t === "watch") return c.steps.flatMap((s) => ("think" in s ? [s.think] : []));
+    return [];
+  });
+}
+
+/**
+ * How long a captioned scene stays up: long enough to read the caption at an easy pace (about
+ * 2.6 words a second, slower than reading a page, because the picture is moving too), never under 4 seconds.
+ */
+export function sayMs(say: string): number {
+  return Math.max(4000, Math.round((say.trim().split(/\s+/).length / 2.6) * 1000 + 1500));
+}
+
+/** Minutes a watch card takes: the scenes at caption pace, plus the questions and the written answer. */
+export function watchMinutes(c: Extract<LessonCard, { t: "watch" }>): number {
+  let m = 0;
+  for (const s of c.steps) {
+    if ("say" in s) m += sayMs(s.say) / 60000;
+    else if ("ask" in s) m += watchStepText(s).split(/\s+/).length / 200 + 0.5;
+    else m += watchStepText(s).split(/\s+/).length / 200 + THINK_MINUTES;
+  }
+  return m;
 }
 
 /** Minutes of writing a "think it through" card is planned for. */
@@ -121,6 +158,10 @@ export function dayMinutes(day: ProgramDay): number {
 export function cardsMinutes(cards: ProgramDay["cards"]): number {
   let m = 0;
   for (const c of cards) {
+    if (typeof c !== "string" && c.t === "watch") {
+      m += watchMinutes(c);
+      continue;
+    }
     m += cardText(c).split(/\s+/).length / 200;
     if (typeof c === "string") continue;
     if (c.t === "think") m += THINK_MINUTES;
@@ -162,6 +203,8 @@ function dayQuestions(m: ModuleNumber, k: number): RecallQ[] {
     if (c.t === "predict") out.push({ unit: m, from: k, q: recallWording(c.q), options: c.options, answer: c.answer, why: c.reveal });
     if (c.t === "truefalse")
       for (const it of c.items) out.push({ unit: m, from: k, q: `True or false: ${it.s}`, options: ["True", "False"], answer: it.true ? 0 : 1, why: it.why });
+    if (c.t === "watch")
+      for (const s of c.steps) if ("ask" in s) out.push({ unit: m, from: k, q: s.ask, options: s.options, answer: s.answer, why: s.why });
     if (c.t === "sort")
       for (const it of c.items) out.push({ unit: m, from: k, q: `${c.groups[0]} or ${c.groups[1].toLowerCase()}? ${it.s}`, options: [...c.groups], answer: it.g, why: it.why });
   }

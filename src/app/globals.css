@@ -437,3 +437,184 @@ html[data-motion="reduce"] *::after {
 }
 .reel-drift-a { animation: reel-drift-a 12s ease-out both; }
 .reel-drift-b { animation: reel-drift-b 12s ease-out both; }
+
+/* Watch cards: scenes for video lessons. Paused with the player; reduced motion shows the last frame. */
+.watch-svg * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.watch-paused .watch-svg *,
+.watch-paused .watch-svg {
+  animation-play-state: paused !important;
+}
+@keyframes w-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes w-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes w-ring {
+  from {
+    stroke-dashoffset: var(--len);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes w-wave {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-8px);
+  }
+}
+@keyframes w-twinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes w-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.1);
+  }
+}
+@keyframes w-scroll {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-54px);
+  }
+}
+@keyframes w-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes w-fade-out {
+  to {
+    opacity: 0.15;
+  }
+}
+@keyframes w-strike {
+  from {
+    stroke-dasharray: 0 200;
+  }
+  to {
+    stroke-dasharray: 200 0;
+  }
+}
+@keyframes w-tilt {
+  0%,
+  25% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes w-pull {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(8px);
+  }
+}
+@keyframes w-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.w-up {
+  animation: w-up 600ms var(--ease-calm) both;
+}
+.w-pop {
+  animation: w-pop 550ms var(--ease-calm) both;
+}
+.w-draw-ring {
+  animation: w-ring 1400ms var(--ease-calm) both;
+}
+.w-wave {
+  animation: w-wave 5s ease-in-out infinite;
+}
+.w-wave-b {
+  animation-duration: 7s;
+  animation-direction: reverse;
+}
+.w-twinkle {
+  animation: w-twinkle 2.4s ease-in-out infinite both;
+}
+.w-pulse {
+  animation: w-pulse 2.2s ease-in-out infinite;
+}
+.w-bob {
+  animation: bob 4s ease-in-out infinite;
+}
+.w-scroll {
+  animation: w-scroll 3s linear infinite alternate;
+}
+.watch-svg .w-orbit {
+  transform-box: view-box;
+  animation: w-turn 2.6s linear infinite;
+}
+.watch-svg .w-spin-slow {
+  transform-box: view-box;
+  animation: w-turn 3s linear infinite;
+}
+.w-fade-out {
+  animation: w-fade-out 700ms ease both;
+}
+.w-strike {
+  animation: w-strike 500ms ease both;
+}
+.watch-svg .w-tilt {
+  transform-box: view-box;
+  animation: w-tilt 2.4s var(--ease-calm) both;
+}
+.w-pull {
+  animation: w-pull 1.4s ease-in-out infinite;
+}
+.w-drop {
+  animation: w-drop 700ms var(--ease-calm) both;
+}

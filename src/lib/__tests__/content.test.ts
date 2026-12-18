@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { ALL_SESSIONS, BOOSTERS, getSession, lessonParagraphs, MODULES } from "@content/course";
-import { cardText, dayMinutes, INTRO, isWeekEnd, programDay, sessionCount } from "@content/program";
+import { cardText, dayMinutes, dayThinks, INTRO, isWeekEnd, programDay, reviewPool, sayMs, sessionCount, watchMinutes } from "@content/program";
 import { UNIT_1 } from "@content/program/unit1";
 import { SOURCES } from "@content/science";
 import { EXPLORE_LESSONS } from "@content/explore-lessons";
@@ -81,9 +81,9 @@ describe("daily program days", () => {
     const deep = DAYS.filter((d) => d.n > 0);
     expect(deep.length).toBe(49);
     for (const d of deep) {
-      const thinks = d.cards.filter((c) => typeof c !== "string" && c.t === "think");
+      const thinks = dayThinks(d.cards);
       expect(thinks.length, d.title).toBeGreaterThanOrEqual(2);
-      for (const t of thinks) if (typeof t !== "string" && t.t === "think") expect(t.compare.split(/\s+/).length, `${d.title}: ${t.q}`).toBeGreaterThanOrEqual(35);
+      for (const t of thinks) expect(t.compare.split(/\s+/).length, `${d.title}: ${t.q}`).toBeGreaterThanOrEqual(35);
       expect(dayMinutes(d), d.title).toBeGreaterThanOrEqual(10);
       expect(dayMinutes(d), d.title).toBeLessThanOrEqual(16);
     }
@@ -126,6 +126,26 @@ describe("daily program days", () => {
           expect(c.items.length, d.title).toBeGreaterThanOrEqual(3);
           expect(new Set(c.items.map((i) => i.g)).size, `${d.title}: a sort with one group teaches nothing`).toBe(2);
         }
+        if (c.t === "watch") {
+          // A video, not a reading card in disguise: scenes, at least two stops to answer, one to write.
+          const says = c.steps.filter((s) => "say" in s);
+          const asks = c.steps.flatMap((s) => ("ask" in s ? [s] : []));
+          expect(says.length, d.title).toBeGreaterThanOrEqual(5);
+          expect(asks.length, d.title).toBeGreaterThanOrEqual(2);
+          expect(c.steps.filter((s) => "think" in s).length, d.title).toBeGreaterThanOrEqual(1);
+          for (const a of asks) {
+            expect(a.answer, a.ask).toBeLessThan(a.options.length);
+            expect(new Set(a.options).size, a.ask).toBe(a.options.length);
+            expect(a.why.length, a.ask).toBeGreaterThan(20);
+          }
+          // It opens and closes on a scene, never more than two stops in a row, and no caption runs too long to read under a picture.
+          expect("say" in c.steps[0] && "say" in c.steps[c.steps.length - 1], d.title).toBe(true);
+          for (let i = 2; i < c.steps.length; i++) expect(c.steps.slice(i - 2, i + 1).some((s) => "say" in s), `${d.title}: step ${i}`).toBe(true);
+          for (const s of says) if ("say" in s) expect(s.say.split(/\s+/).length, s.say).toBeLessThanOrEqual(26);
+          // Long enough to be worth it, short enough to hold attention.
+          expect(watchMinutes(c), d.title).toBeGreaterThanOrEqual(3);
+          expect(watchMinutes(c), d.title).toBeLessThanOrEqual(8);
+        }
         if (c.t === "try") {
           expect(c.seconds, d.title).toBeGreaterThanOrEqual(15);
           expect(c.seconds, d.title).toBeLessThanOrEqual(90);
@@ -134,7 +154,7 @@ describe("daily program days", () => {
       }
   });
   it("lessons are something to do, not only to read: nearly every day has a scene, a sort, a live try or your own answers", () => {
-    const hands = (d: (typeof DAYS)[number]) => d.cards.some((c) => typeof c !== "string" && ["scene", "sort", "try", "yours"].includes(c.t));
+    const hands = (d: (typeof DAYS)[number]) => d.cards.some((c) => typeof c !== "string" && ["scene", "sort", "try", "yours", "watch"].includes(c.t));
     const without = DAYS.filter((d) => !hands(d)).map((d) => `${d.module}:${d.n}`);
     expect(without.length, without.join(", ")).toBeLessThanOrEqual(1);
     const kinds = new Set(DAYS.flatMap((d) => d.cards.flatMap((c) => (typeof c === "string" ? [] : [c.t]))));
@@ -150,9 +170,7 @@ describe("daily program days", () => {
       reason: [0, 0], jobs: [1, 2], roomRules: [1, 5], value: [1, 8], gap: [1, 9], triggers: [2, 2], chain: [2, 6],
       curfew: [3, 2], replacements: [3, 5], distractions: [4, 2], warningSigns: [6, 1],
     };
-    for (const d of DAYS)
-      for (const c of d.cards)
-        if (typeof c !== "string" && c.t === "think" && c.id) first[`think:${c.id}`] = [d.module, d.n];
+    for (const d of DAYS) for (const t of dayThinks(d.cards)) if (t.id) first[`think:${t.id}`] = [d.module, d.n];
     for (const d of DAYS)
       for (const c of d.cards) {
         if (typeof c === "string" || c.t !== "yours") continue;
@@ -164,7 +182,7 @@ describe("daily program days", () => {
   });
   it("every written answer has its own id, across the course and Explore", () => {
     const ids: string[] = [];
-    for (const d of DAYS) for (const c of d.cards) if (typeof c !== "string" && c.t === "think") { expect(c.id, `${d.title}: think card needs an id`).toBeTruthy(); ids.push(c.id!); }
+    for (const d of DAYS) for (const t of dayThinks(d.cards)) { expect(t.id, `${d.title}: think card needs an id`).toBeTruthy(); ids.push(t.id!); }
     for (const l of EXPLORE_LESSONS) for (const c of l.cards) if (typeof c !== "string" && c.t === "think") { expect(c.id, `${l.title}: think card needs an id`).toBeTruthy(); ids.push(c.id!); }
     expect(new Set(ids).size).toBe(ids.length);
   });
@@ -236,5 +254,25 @@ describe("PPCS-6", () => {
     expect(scorePPCS6([7, 7, 7, 7, 7, 7])).toBe(42);
     expect(() => scorePPCS6([8, 1, 1, 1, 1, 1])).toThrow();
     expect(() => scorePPCS6([1, 1])).toThrow();
+  });
+});
+
+describe("video lessons", () => {
+  it("a caption stays up long enough to read, longer for longer captions", () => {
+    expect(sayMs("Short.")).toBe(4000);
+    const long = "Repeat the loop in the same setting enough, and the cue starts the routine before you've decided anything.";
+    expect(sayMs(long)).toBeGreaterThan(6000);
+    expect(sayMs(long)).toBeGreaterThan(sayMs("Then the routine: what you do."));
+  });
+  it("only reading-heavy days get a video, and never two days in a row", () => {
+    const all = [1, 2, 3, 4, 5, 6].flatMap((m) => Array.from({ length: sessionCount(m as 1) }, (_, i) => programDay(m as 1, i + 1)!));
+    const has = all.map((d) => d.cards.some((c) => typeof c !== "string" && c.t === "watch"));
+    expect(has.some(Boolean)).toBe(true);
+    for (let i = 1; i < has.length; i++) expect(has[i] && has[i - 1], `${all[i].module}:${all[i].n}`).toBe(false);
+    expect(programDay(1, 1)!.cards.some((c) => typeof c !== "string" && c.t === "watch"), "Day 1 stays hands-on").toBe(false);
+  });
+  it("a video's questions come back in later reviews", () => {
+    const pool = reviewPool(2, 2).map((q) => q.q);
+    expect(pool).toContain("Getting into bed with the phone. Which part of the loop is that?");
   });
 });

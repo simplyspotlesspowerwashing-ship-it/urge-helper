@@ -13,38 +13,61 @@ export const UNIT_2: ProgramDay[] = [
     hook: "Why deciding to stop rarely holds, and what does.",
     cards: [
       {
-        t: "predict",
-        q: "Guess: in a diary study of everyday life, how much of what people did was repeated in the same setting while their mind was on something else?",
-        options: ["About 5 percent", "About 40 percent", "About 90 percent"],
-        answer: 1,
-        reveal: "Roughly 40 percent. A big share of any day runs on habit: same place, same time, same move, attention elsewhere. That's normal, and most of the time it's useful.",
-      },
-      "A habit is a shortcut your brain builds from repetition. It has three parts. A cue: the time, place, feeling or device that comes first. A routine: what you do. A reward: what you get, often relief, distraction or a lift in mood. Repeat the loop in the same setting enough and the cue starts the routine before you've decided anything.",
-      "That's why 'just decide to stop' rarely holds. The decision lives in the part of you that plans. The habit lives in the setting. Late at night, tired, phone in hand, the setting wins unless something about it has changed.",
-      {
-        t: "think",
-        id: "habit-setting",
-        q: "Where and when does your habit almost always happen? Describe the setting as if you were filming it: the time, the room, the light, what's in your hand.",
-        compare: "Most people can describe it in detail, and that's the point. A habit with a reliable setting is running on that setting. The more exactly you can picture it, the more places you can see to change it: the room, the time, the device, or what you do right before.",
-      },
-      {
-        t: "flip",
-        prompt: "One loop, three parts. Tap each.",
-        items: [
-          { front: "Cue", back: "11:30 PM, in bed, phone in hand, a long day behind you." },
-          { front: "Routine", back: "Scrolling, then a search, then an hour gone." },
-          { front: "Reward", back: "A stretch of not thinking about tomorrow. Then sleep comes later than it should." },
+        t: "watch",
+        title: "How a habit runs itself",
+        steps: [
+          { say: "Most of what you do in a day, you don't decide. Here's how that works, and where you can step in.", art: "title-night" },
+          {
+            ask: "In a diary study of everyday life, about how much of what people did was repeated in the same setting, with their mind on something else?",
+            options: ["About 5 percent", "About 40 percent", "About 90 percent"],
+            answer: 1,
+            why: "Roughly 40 percent. A big share of any day runs on habit.",
+          },
+          { say: "About 40 percent. Same place, same time, same move, attention somewhere else. That's habit, and most of the time it's useful.", art: "pie-40" },
+          { say: "A habit has three parts. First, the cue: the time, place, feeling or device that comes first.", art: "loop-cue" },
+          { say: "Then the routine: what you do. Scrolling, then a search, then an hour gone.", art: "loop-routine" },
+          { say: "Then the reward: what you get. Often relief, distraction or a lift in mood.", art: "loop-reward" },
+          { say: "Repeat the loop in the same setting enough, and the cue starts the routine before you've decided anything.", art: "loop-spin" },
+          {
+            ask: "Getting into bed with the phone. Which part of the loop is that?",
+            options: ["The cue", "The routine", "The reward"],
+            answer: 0,
+            why: "The cue: the place and the object that start the loop.",
+          },
+          {
+            ask: "The stress of the day going quiet for a while. Which part is that?",
+            options: ["The cue", "The routine", "The reward"],
+            answer: 2,
+            why: "The reward: what the loop pays out. This one says the loop's job is stress relief.",
+          },
+          { say: "That's why 'just decide to stop' rarely holds. The decision lives in the part of you that plans. The habit lives in the setting.", art: "plan-vs-setting" },
+          { say: "Late at night, tired, phone in hand, the setting wins unless something about it has changed.", art: "plan-vs-setting" },
+          {
+            think: {
+              id: "habit-setting",
+              q: "Where and when does your habit almost always happen? Describe the setting as if you were filming it: the time, the room, the light, what's in your hand.",
+              compare: "Most people can describe it in detail, and that's the point. A habit with a reliable setting is running on that setting. The more exactly you can picture it, the more places you can see to change it: the room, the time, the device, or what you do right before.",
+            },
+          },
+          {
+            ask: "True or false: a 'dopamine detox' resets your brain's reward system.",
+            options: ["True", "False"],
+            answer: 1,
+            why: "False. Dopamine isn't a tank you can drain and refill.",
+          },
+          { say: "Dopamine mostly drives wanting, the pull toward something, more than the pleasure itself. It isn't a tank you drain and refill.", art: "pull-not-tank" },
+          { say: "The useful part of a 'detox' is cutting cues. The cue comes first, so it's the earliest place you can step in.", art: "cue-first" },
         ],
       },
       {
         t: "sort",
-        prompt: "Cue or reward? Sort each one.",
+        prompt: "Now some new ones. Cue or reward?",
         groups: ["Cue", "Reward"],
         items: [
-          { s: "Getting into bed with the phone", g: 0, why: "A cue: the place and the object that start the loop." },
-          { s: "The stress of the day going quiet for a while", g: 1, why: "A reward: what the loop pays out. This one says the job is stress relief." },
           { s: "Sunday evening dread about the week", g: 0, why: "A cue, and an inside one: a feeling that sets the loop going." },
           { s: "Feeling numb enough to fall asleep", g: 1, why: "A reward. If sleep is the payoff, a better route to sleep is part of the fix." },
+          { s: "Home alone on a quiet weekend afternoon", g: 0, why: "A cue: a time and a setting with no one around and nothing planned." },
+          { s: "A break from feeling lonely", g: 1, why: "A reward. If company is what the loop pays out, the need is real; it needs a better route." },
         ],
       },
       "Look closely at the reward. The reward tells you what the loop is really for. If it's relief from stress, the loop is a stress tool. If it's company, it's a loneliness tool. You don't have to get rid of the need. You need another route to it.",
@@ -57,7 +80,6 @@ export const UNIT_2: ProgramDay[] = [
       {
         t: "truefalse",
         items: [
-          { s: "A 'dopamine detox' resets your brain's reward system.", true: false, why: "Dopamine mostly drives wanting, the pull toward something, more than the pleasure itself. It isn't a tank you can drain and refill. The useful part of a 'detox' is cutting cues, which is what this unit and the next are for." },
           { s: "Knowing your cue gives you a place to act before the routine starts.", true: true, why: "The cue comes first, so it's the earliest point where you can step in." },
           { s: "The reward is always as big as the urge promised.", true: false, why: "Many people find, when they look closely, that it's smaller and shorter than expected. Noticing that gap loosens the loop." },
         ],

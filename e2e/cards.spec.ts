@@ -34,6 +34,12 @@ async function openCard(page: Page, unit: string, eyebrow: string) {
     }
     const skip = c.getByRole("button", { name: "Skip", exact: true });
     if (await skip.count()) await skip.click();
+    const watch = c.locator("[data-watch]");
+    if ((await watch.count()) && !(await c.locator("[data-watch-done]").count())) {
+      // A tester preview can jump to the last scene; the video then finishes on its own.
+      await watch.getByRole("button", { name: /^Scene \d+$/ }).last().click();
+      await expect(c.locator("[data-watch-done]")).toBeVisible({ timeout: 20_000 });
+    }
     await next(page).click();
   }
   throw new Error(`no "${eyebrow}" card in ${unit}`);

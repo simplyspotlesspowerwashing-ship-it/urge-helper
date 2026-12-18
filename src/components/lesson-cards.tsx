@@ -4,12 +4,13 @@
  * from memory (retrieval practice) help lessons stick, so each card asks for a small action.
  * Right answers earn light; wrong ones cost nothing and still show the explanation.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { LessonCard, YoursSource } from "@content/program";
-import { LIGHT, yoursFor } from "@content/program";
+import { LIGHT, sayMs, yoursFor } from "@content/program";
 import { feedback } from "@/lib/feel";
 import { updateMeta } from "@/lib/db";
-import { Sparkle } from "@phosphor-icons/react/dist/ssr";
+import { ArrowCounterClockwise, Pause, Play, Sparkle } from "@phosphor-icons/react/dist/ssr";
+import { WatchScene } from "./watch-scenes";
 
 export function LightIcon({ size = 18, className = "" }: { size?: number; className?: string }) {
   return <Sparkle size={size} weight="fill" color="var(--c-dawn)" className={className} aria-hidden />;
@@ -33,8 +34,10 @@ export function LessonCardView({
   mine,
   noteKey,
   note,
+  notes,
+  save,
   ...p
-}: { card: LessonCard; keyLine: string; active?: boolean; mine?: YoursSource; noteKey?: string; note?: string } & CardProps) {
+}: { card: LessonCard; keyLine: string; active?: boolean; mine?: YoursSource; noteKey?: string; note?: string; notes?: Record<string, { text: string }>; save?: boolean } & CardProps) {
   if (typeof card === "string") return <TextCard text={card} keyLine={keyLine} onReady={p.onReady} />;
   switch (card.t) {
     case "predict":
@@ -55,6 +58,8 @@ export function LessonCardView({
       return <YoursCard card={card} mine={mine} onReady={p.onReady} />;
     case "think":
       return <ThinkCard card={card} noteKey={noteKey} saved={note} onReady={p.onReady} />;
+    case "watch":
+      return <WatchCard card={card} notes={notes} save={save} active={active} {...p} />;
   }
 }
 
@@ -498,6 +503,290 @@ function ThinkCard({ card, noteKey, saved, onReady }: { card: Extract<LessonCard
           <button type="button" className="mt-2 text-[0.875rem] font-semibold text-muted underline underline-offset-2" onClick={() => setDone(false)}>
             Edit my answer
           </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type WatchCardT = Extract<LessonCard, { t: "watch" }>;
+
+/** Where you got to in a video, kept on this device so leaving and coming back doesn't restart it. */
+type WatchSaved = { reached: number; done: boolean; asked: Record<number, number> };
+const watchKey = (title: string) => `uh-watch:${title}`;
+function readWatch(title: string): WatchSaved {
+  try {
+    const v = JSON.parse(localStorage.getItem(watchKey(title)) ?? "null") as Partial<WatchSaved> | null;
+    if (v && typeof v.reached === "number") return { reached: v.reached, done: !!v.done, asked: v.asked ?? {} };
+  } catch {
+    // Storage blocked or bad JSON: start from the top.
+  }
+  return { reached: 0, done: false, asked: {} };
+}
+function writeWatch(title: string, v: WatchSaved) {
+  try {
+    localStorage.setItem(watchKey(title), JSON.stringify(v));
+  } catch {
+    // Storage blocked: the video still plays, it just won't resume.
+  }
+}
+
+const clockOf = (ms: number) => {
+  const s = Math.round(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+
+/**
+ * A video lesson in the Edpuzzle style: captioned animated scenes that stop for questions and for
+ * one written answer. The first time through it can't be skipped ahead; scenes already seen can
+ * be replayed by tapping the bar. The scene before a stop stays on screen, dimmed, while you answer.
+ */
+export function WatchCard({
+  card,
+  notes,
+  save = true,
+  active = true,
+  onReady,
+  onLight,
+}: { card: WatchCardT; notes?: Record<string, { text: string }>; save?: boolean; active?: boolean } & CardProps) {
+  const steps = card.steps;
+  const last = steps.length - 1;
+  // Pick up where you left off. Lesson cards render only once the app's data has loaded on this device, so storage is there to read.
+  const [init] = useState(() => readWatch(card.title));
+  const [saved, setSaved] = useState<WatchSaved>(init);
+  const [i, setI] = useState(() => (init.done ? last : Math.min(init.reached, last)));
+  const [playing, setPlaying] = useState(false);
+  const [started, setStarted] = useState(init.done || init.reached > 0);
+  const [elapsed, setElapsed] = useState(init.done ? Number.MAX_SAFE_INTEGER : 0);
+  const [stopDone, setStopDone] = useState(() => {
+    const s = steps[init.done ? last : Math.min(init.reached, last)];
+    return "ask" in s ? init.asked[init.reached] !== undefined : "think" in s ? !!notes?.[s.think.id] : false;
+  });
+  // Leaving the card pauses the video.
+  const [wasActive, setWasActive] = useState(active);
+  if (wasActive !== active) {
+    setWasActive(active);
+    if (!active) setPlaying(false);
+  }
+  useEffect(() => {
+    if (init.done) onReady();
+  }, [init.done, onReady]);
+
+  const step = steps[i];
+  const isSay = "say" in step;
+  const stepMs = isSay ? sayMs(step.say) : 0;
+  const finished = saved.done && i === last && elapsed >= stepMs;
+
+  const persist = (next: WatchSaved) => {
+    setSaved(next);
+    writeWatch(card.title, next);
+  };
+
+  const goTo = (k: number) => {
+    setI(k);
+    setElapsed(0);
+    const s = steps[k];
+    setStopDone(!("say" in s) && ("ask" in s ? saved.asked[k] !== undefined : !!notes?.[s.think.id]));
+    if (k > saved.reached) persist({ ...saved, reached: k });
+    if (!("say" in s)) setPlaying(false);
+  };
+
+  // The clock: runs only while playing, on a scene, with the card on screen.
+  useEffect(() => {
+    if (!playing || !isSay || !active) return;
+    const t0 = performance.now() - elapsed;
+    const id = window.setInterval(() => {
+      const e = performance.now() - t0;
+      if (e < stepMs) return setElapsed(e);
+      window.clearInterval(id);
+      if (i < last) goTo(i + 1);
+      else {
+        setElapsed(stepMs);
+        setPlaying(false);
+        if (!saved.done) persist({ ...saved, reached: last, done: true });
+        onReady();
+      }
+    }, 100);
+    return () => window.clearInterval(id);
+    // elapsed is read once at start; goTo/persist close over the current saved state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playing, isSay, active, i, stepMs]);
+
+  // The scene on screen: this step's, or for a stop, the scene just before it.
+  let sceneAt = i;
+  while (sceneAt > 0 && !("say" in steps[sceneAt])) sceneAt--;
+  const scene = steps[sceneAt];
+  const art = "say" in scene ? scene.art : "title-night";
+  // Two captions on one scene keep the same drawing rather than restarting it.
+  let artStart = sceneAt;
+  while (artStart > 0 && "say" in steps[artStart - 1] && (steps[artStart - 1] as { art: string }).art === art) artStart--;
+
+  const durations = steps.map((s) => ("say" in s ? sayMs(s.say) : 0));
+  const total = durations.reduce((a, b) => a + b, 0);
+  const now = durations.slice(0, i).reduce((a, b) => a + b, 0) + Math.min(elapsed, stepMs);
+  // A tester preview (nothing saved) can jump anywhere; otherwise only back to what's been seen.
+  const canSeek = (k: number) => saved.done || !save || k <= saved.reached;
+
+  const play = () => {
+    setStarted(true);
+    if (finished) {
+      goTo(0);
+      setPlaying(true);
+      return;
+    }
+    setPlaying((p) => !p);
+  };
+
+  return (
+    <div data-watch={card.title}>
+      <Eyebrow>Watch</Eyebrow>
+      <div className="overflow-hidden rounded-[var(--radius-card)] border-2 border-line bg-surface">
+        <div className={`relative aspect-[16/10] ${playing ? "" : "watch-paused"}`}>
+          <div key={`${art}-${artStart}`} className={`h-full w-full transition-opacity ${!isSay ? "opacity-40" : ""}`}>
+            <WatchScene art={art} title={card.title} />
+          </div>
+          {!started && (
+            <button type="button" onClick={play} className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/10" aria-label={`Play: ${card.title}`}>
+              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-tide text-white shadow-lg">
+                <Play size={30} weight="fill" aria-hidden />
+              </span>
+              <span className="rounded-full bg-white/90 px-3 py-1 text-[0.875rem] font-extrabold text-[#1C2630]">{clockOf(total)} of video · stops {steps.length - steps.filter((x) => "say" in x).length} times for you</span>
+            </button>
+          )}
+          {!isSay && (
+            <span className="absolute top-3 left-3 rounded-full bg-dawn px-3 py-1 text-[0.8125rem] font-extrabold text-white" data-watch-stop>
+              {"ask" in step ? "Question" : "Your turn"}
+            </span>
+          )}
+        </div>
+        <div className="border-t border-line px-4 py-3">
+          <p className="min-h-[3.5rem] text-[1.0625rem] leading-snug" aria-live="polite" data-watch-caption>
+            {"say" in scene ? scene.say : ""}
+          </p>
+          <div className="mt-2 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={play}
+              disabled={!isSay && !finished}
+              aria-label={finished ? "Watch again" : playing ? "Pause" : "Play"}
+              className="pressable flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-tide text-white disabled:opacity-40"
+              data-watch-play
+            >
+              {finished ? <ArrowCounterClockwise size={20} weight="bold" aria-hidden /> : playing ? <Pause size={20} weight="fill" aria-hidden /> : <Play size={20} weight="fill" aria-hidden />}
+            </button>
+            <div className="flex h-11 flex-1 items-center gap-[3px]" aria-label="Video progress">
+              {steps.map((s, k) =>
+                "say" in s ? (
+                  <button
+                    key={k}
+                    type="button"
+                    disabled={!canSeek(k)}
+                    onClick={() => {
+                      setStarted(true);
+                      goTo(k);
+                      setPlaying(true);
+                    }}
+                    aria-label={`Scene ${steps.slice(0, k + 1).filter((x) => "say" in x).length}${canSeek(k) ? "" : ", not reached yet"}`}
+                    className="relative h-11 min-w-0 cursor-pointer disabled:cursor-default"
+                    style={{ flexGrow: durations[k], flexBasis: 0 }}
+                  >
+                    <span className="absolute inset-x-0 top-1/2 block h-1.5 -translate-y-1/2 overflow-hidden rounded-full bg-line">
+                      <span className="block h-full bg-tide" style={{ width: `${k < i ? 100 : k > i ? 0 : Math.min(100, (elapsed / stepMs) * 100)}%` }} />
+                    </span>
+                  </button>
+                ) : (
+                  <span key={k} className={`h-3 w-3 shrink-0 rounded-full ${k < i || (k === i && stopDone) ? "bg-dawn" : k === i ? "bg-dawn ring-2 ring-dawn-soft" : "bg-line"}`} aria-hidden />
+                ),
+              )}
+            </div>
+            <span className="shrink-0 text-[0.8125rem] font-semibold text-muted tabular-nums">
+              {clockOf(now)} / {clockOf(total)}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {!isSay && <StopIntoView key={`stop-${i}`} />}
+      {"ask" in step && (
+        <WatchAsk
+          key={i}
+          step={step}
+          prior={saved.asked[i]}
+          onAnswer={(k) => {
+            if (saved.asked[i] === undefined && k === step.answer) onLight(LIGHT.correct);
+            persist({ ...saved, asked: { ...saved.asked, [i]: k } });
+            setStopDone(true);
+          }}
+        />
+      )}
+      {"think" in step && (
+        <div className="anim-rise mt-4">
+          <ThinkCard key={i} card={{ t: "think", ...step.think }} noteKey={save ? step.think.id : undefined} saved={save ? notes?.[step.think.id]?.text : undefined} onReady={() => setStopDone(true)} />
+        </div>
+      )}
+      {!isSay && stopDone && (
+        <button
+          type="button"
+          className="pressable anim-rise mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-tide px-5 font-extrabold text-white"
+          onClick={() => {
+            goTo(i + 1);
+            setPlaying(true);
+          }}
+        >
+          <Play size={18} weight="fill" aria-hidden /> Keep watching
+        </button>
+      )}
+      {finished && (
+        <p className="anim-rise mt-3 text-center text-[0.9375rem] font-semibold text-muted" role="status" data-watch-done>
+          Video done. Tap any part of the bar to see it again.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** When the video stops, bring what it's asking into view: on a phone it sits below the player. */
+function StopIntoView() {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const t = window.setTimeout(() => ref.current?.nextElementSibling?.scrollIntoView({ behavior: "smooth", block: "center" }), 150);
+    return () => window.clearTimeout(t);
+  }, []);
+  return <span ref={ref} hidden />;
+}
+
+function WatchAsk({ step, prior, onAnswer }: { step: Extract<WatchCardT["steps"][number], { ask: string }>; prior?: number; onAnswer: (k: number) => void }) {
+  const [picked, setPicked] = useState<number | null>(prior ?? null);
+  const right = picked === step.answer;
+  return (
+    <div className="anim-rise mt-4">
+      <p className="font-display text-[1.25rem] leading-snug">{step.ask}</p>
+      <div className="mt-3 space-y-3" role="radiogroup" aria-label={step.ask}>
+        {step.options.map((o, k) => (
+          <button
+            key={o}
+            type="button"
+            role="radio"
+            aria-checked={picked === k}
+            disabled={picked !== null}
+            onClick={() => {
+              setPicked(k);
+              feedback(k === step.answer ? "done" : "tap");
+              onAnswer(k);
+            }}
+            className={choiceClass(picked !== null, k === step.answer, picked === k)}
+          >
+            {o}
+          </button>
+        ))}
+      </div>
+      {picked !== null && (
+        <div className="anim-rise mt-3" role="status">
+          <p className="font-semibold">
+            {right ? "That's it." : "Not quite."}
+            {right && prior === undefined && <LightPop n={LIGHT.correct} />}
+          </p>
+          <p className="mt-1 text-[1.0625rem]">{step.why}</p>
         </div>
       )}
     </div>
