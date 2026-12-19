@@ -1,6 +1,7 @@
 import { Counting } from "@/components/counting";
 import { withBase } from "@/lib/base";
 import type { Metadata, Viewport } from "next";
+import { SITE } from "@/lib/seo";
 import { Inter, Nunito } from "next/font/google";
 import "./globals.css";
 
@@ -9,6 +10,7 @@ const nunito = Nunito({ subsets: ["latin"], weight: ["700", "800"], variable: "-
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: "Urge Helper",
   description: "A private program to quit or cut back on porn, built on methods studied for cravings.",
   applicationName: "Helper",

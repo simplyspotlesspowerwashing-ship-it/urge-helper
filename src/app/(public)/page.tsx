@@ -1,15 +1,32 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LANDING } from "@content/landing";
+import { GUIDES } from "@content/guides";
+import { jsonLd, pageMeta, SITE, SITE_NAME } from "@/lib/seo";
 import { Hero } from "./hero";
 import { TryIt } from "./try-it";
 
 const cta =
   "pressable font-display inline-flex min-h-14 items-center justify-center rounded-[var(--radius-btn)] bg-tide px-10 text-[1.1875rem] font-extrabold text-on-tide [--edge:var(--c-tide-edge)]";
 
+export const metadata = pageMeta({
+  path: "/",
+  title: "Urge Helper: Quit or Cut Back on Porn, Privately",
+  description: "A private program to quit or cut back on porn: a tool for the moment an urge hits and a short daily lesson, built on methods tested for cravings. Progress stays on your device.",
+});
+
+const site = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", "@id": SITE + "/#site", name: SITE_NAME, url: SITE + "/" },
+    { "@type": "Organization", "@id": SITE + "/#org", name: SITE_NAME, url: SITE + "/", logo: SITE + "/icons/leaf-192.png", email: "urgehelper@gmail.com" },
+  ],
+};
+
 export default function Landing() {
   return (
     <div className="min-h-dvh bg-bg text-text">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(site)} />
       <main id="main">
         <Hero />
 
@@ -38,7 +55,7 @@ export default function Landing() {
           <div className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2">
             <Point title="A slip doesn't reset you">Your total clean days never go back to zero. When a lapse happens, the course helps you look at what led up to it, as information rather than failure.</Point>
             <Point title="Quit or cut back">You choose the goal. The plan, the check-ins, and the progress you see all follow it.</Point>
-            <Point title="Private by default">What you write stays private. You can export or erase it in two taps. Backups are optional and stored encrypted.</Point>
+            <Point title="Private by default">What you write stays on your device. You can lock it with a PIN, export it, or erase it in two taps.</Point>
             <Point title="Discreet on your phone">Add it to your home screen and it opens full screen like an app. The icon is just &ldquo;Helper&rdquo; with a leaf.</Point>
           </div>
         </section>
@@ -54,7 +71,7 @@ export default function Landing() {
                 No download or app store. It&rsquo;s a website that works like an app: open it in your phone&rsquo;s browser, then add it to your home screen. From there it opens full screen, like any other app.
               </Faq>
               <Faq q="Can anyone see what I write?">
-                What you write is stored in your browser on this device. If you choose to sign in with Google, a backup is kept on our server, stored encrypted, used only to restore your progress, and never shared or sold. You can add a PIN, export a copy, or delete it all, account included, from the Me tab.
+                No. What you write is stored in your browser on this device and isn&rsquo;t sent anywhere unless you choose to send it, for example in feedback. You can add a PIN, export a copy, or delete it all from Settings.
               </Faq>
               <Faq q="How much time does it take?">
                 About 8 minutes to set up. Then one lesson a day of about 10 to 15 minutes, which saves as you go, and two 30-second check-ins.
@@ -63,6 +80,22 @@ export default function Landing() {
               <Faq q="Is this therapy?">{LANDING.notTherapy}</Faq>
             </div>
           </div>
+        </section>
+
+        {/* Guides: the articles search brings people to, linked from the home page. */}
+        <section className="mx-auto max-w-3xl px-5 py-20 md:py-24" aria-labelledby="guides">
+          <h2 id="guides" className="text-[2rem] leading-tight md:text-[2.75rem]">
+            Guides
+          </h2>
+          <ul className="mt-8 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+            {GUIDES.map((g) => (
+              <li key={g.path}>
+                <Link href={g.path} className="font-semibold text-tide-ink underline underline-offset-4">
+                  {g.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* Final call, in the hero's teal. */}
@@ -81,6 +114,9 @@ export default function Landing() {
         <div className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-2 px-5 py-6 text-[0.875rem] text-muted">
           <Link href="/science" className="underline underline-offset-4">
             Science
+          </Link>
+          <Link href="/guides/" className="underline underline-offset-4">
+            Guides
           </Link>
           <Link href="/app/help" className="underline underline-offset-4">
             Help and support

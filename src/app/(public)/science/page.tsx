@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { SCIENCE, SOURCES } from "@content/science";
 import { MODULES } from "@content/course";
 import { LeafIcon } from "@/components/art";
 
-export const metadata: Metadata = {
-  title: "The science behind Urge Helper",
-  description: "Every method the program uses, how strong its evidence is, and links to the papers.",
-};
+export const metadata: Metadata = pageMeta({
+  path: "/science/",
+  title: "The Science Behind Urge Helper: Methods and Sources",
+  description: "Every method the program uses to help you quit or cut back on porn, how strong its evidence is, and links to the papers.",
+});
 
 export default function SciencePage() {
   return (

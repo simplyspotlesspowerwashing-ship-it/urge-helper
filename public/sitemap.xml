@@ -1,7 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://urgehelper.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://urgehelper.com/science/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://urgehelper.com/privacy/</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://urgehelper.com/terms/</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://urgehelper.com/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://urgehelper.com/guides/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://urgehelper.com/how-to-stop-porn-urges/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://urgehelper.com/how-long-does-a-porn-urge-last/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://urgehelper.com/relapsed-what-now/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://urgehelper.com/why-porn-urges-hit-at-night/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://urgehelper.com/guides/how-to-quit-porn/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://urgehelper.com/guides/stop-porn-on-your-phone/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://urgehelper.com/guides/porn-and-anxiety/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://urgehelper.com/guides/porn-and-relationships/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://urgehelper.com/science/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://urgehelper.com/privacy/</loc></url>
+  <url><loc>https://urgehelper.com/terms/</loc></url>
 </urlset>
