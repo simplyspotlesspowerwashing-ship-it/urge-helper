@@ -39,8 +39,9 @@ jobs:
         env:
           STATIC_EXPORT: "1"
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          # Page visit counts (src/lib/analytics.ts). Set under Settings › Secrets and variables › Actions › Variables.
-          NEXT_PUBLIC_UMAMI_ID: ${{ vars.UMAMI_WEBSITE_ID }}
+          # Page visit counts (src/lib/analytics.ts). The Umami website ID is public (it ships in every page);
+          # a UMAMI_WEBSITE_ID variable under Settings › Secrets and variables › Actions overrides it.
+          NEXT_PUBLIC_UMAMI_ID: ${{ vars.UMAMI_WEBSITE_ID || '7d7c2c7b-5997-4683-961b-c563546644f9' }}
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
