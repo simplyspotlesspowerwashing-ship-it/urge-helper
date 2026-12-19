@@ -88,6 +88,7 @@ Optional, sign in with Google (see "Accounts" in `docs/SPEC.md`; setup steps in 
 
 - `node scripts/make-icons.mjs`: renders the app icons in `public/icons` with Playwright.
 - `SCREENS=1 npx playwright test screens --trace off`: regenerates `public/screens/today.png` for the landing page (needs a build).
+- `scripts/gen-voice.py`: voices video-lesson captions into `public/voice/watch/` and `content/program/voice.json`, with the Urge session's voice (Kokoro-82M, `am_michael`, run locally). Run it after changing any caption; setup steps are at the top of the file. A content test fails if a caption has no voice.
 
 ## Layout
 

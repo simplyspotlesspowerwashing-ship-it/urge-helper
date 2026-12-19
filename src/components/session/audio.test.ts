@@ -7,7 +7,7 @@ describe("voice clips", () => {
     expect(lineHash("Read your promise. Then press and hold to keep it.")).toBe("fac8b966");
   });
   it("every id has a file and every file has an id", () => {
-    const files = readdirSync("public/voice").map((f) => f.replace(/\.mp3$/, "")).sort();
+    const files = readdirSync("public/voice").filter((f) => f.endsWith(".mp3")).map((f) => f.replace(/\.mp3$/, "")).sort();
     const ids = readFileSync("src/components/session/audio.ts", "utf8").match(/new Set\("([^"]+)"/)![1].split(" ").sort();
     expect(ids).toEqual(files);
     expect(files.length).toBe(81);

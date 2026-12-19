@@ -220,18 +220,48 @@ export const UNIT_6: ProgramDay[] = [
     hook: "The real timeline for a new habit, and why a missed day doesn't reset it.",
     cards: [
       {
-        t: "predict",
-        q: "In a study of 96 people building a new daily habit, how long did it take on average for the habit to feel automatic?",
-        options: ["21 days", "About 66 days", "A full year"],
-        answer: 1,
-        reveal: "The middle of the range was 66 days, and it varied from 18 to 254 days from person to person. The '21 days' figure you may have heard doesn't come from this kind of study.",
-      },
-      "That study also found something just as important: missing one day didn't materially set people back. The habit kept building as long as they returned to it. Progress in habit change isn't a streak that breaks. It's a curve that keeps rising with repetition.",
+            t: "watch",
+            title: "The real timeline",
+            steps: [
+              { say: "How long until a new habit feels automatic? You've probably heard a number. Let's check it.", art: "calendar-21" },
+              {
+                ask: "In a study of 96 people building a new daily habit, how long did it take on average for the habit to feel automatic?",
+                options: ["21 days", "About 66 days", "A full year"],
+                answer: 1,
+                why: "The middle of the range was 66 days, and it varied a lot from person to person.",
+              },
+              { say: "About 66 days in the middle, but anywhere from 18 to 254 days, depending on the person.", art: "range-66" },
+              { say: "The '21 days' figure you may have heard doesn't come from this kind of study.", art: "myth-21" },
+              { say: "The same study found that missing one day didn't materially set people back. The habit kept building as long as they returned.", art: "curve-dip" },
+              {
+                ask: "True or false: one missed day wipes out the progress.",
+                options: ["True", "False"],
+                answer: 1,
+                why: "False. In that study a single missed day didn't materially affect the habit. Returning is what matters.",
+              },
+              { say: "Progress in habit change isn't a streak that breaks. It's a curve that keeps rising with repetition.", art: "curve-dip" },
+              { say: "The old habit fades the same way: not on a date, but as its cues keep not being followed by it.", art: "fade-waves" },
+              { say: "Now and then an old cue still fires hard: a hotel room, an old app, a hard week. That's normal.", art: "fade-waves" },
+              {
+                think: {
+                  id: "old-cue",
+                  q: "What's one old cue that could catch you off guard months from now: a place, a trip, an app, a kind of night?",
+                  compare: "Common ones: a hotel room alone, an old device, a breakup, a long weekend with no plans, a song or a show tied to old nights. Naming one now means that when it fires, it's a cue you expected, not a sign that nothing has changed.",
+                },
+              },
+              {
+                ask: "Day 40, and a strong urge arrives out of nowhere. What does it most likely mean?",
+                options: ["You're back at the start", "An old cue fired: use a skill and log it", "The program doesn't work for you"],
+                answer: 1,
+                why: "The habit fades in waves, not a straight line. One strong night doesn't erase forty days.",
+              },
+              { say: "So measure the trend, not perfection: is this easier than it was a month ago? It moves slowly, and it moves.", art: "trend" },
+            ],
+          },
       {
         t: "truefalse",
         items: [
           { s: "If it doesn't feel easier after three weeks, it isn't working.", true: false, why: "For most people new habits take longer than that to feel automatic. Two to three months is normal; some take longer." },
-          { s: "One missed day wipes out the progress.", true: false, why: "In that study a single missed day didn't materially affect the habit. Returning is what matters." },
           { s: "Repeating the new routine in the same setting helps it stick.", true: true, why: "Consistency of setting is what turns an action into a habit: same cue, same response." },
         ],
       },
@@ -245,30 +275,7 @@ export const UNIT_6: ProgramDay[] = [
           { front: "\"Milestone days matter\"", back: "Day 7, 30 or 90 are good moments to notice progress. Nothing biological switches on at them." },
         ],
       },
-      {
-        t: "scene",
-        setup: "It's day 40. A strong urge arrives out of nowhere, as strong as anything in week one.",
-        q: "What does it mean?",
-        options: [
-          {
-            text: "Nothing has changed, and you're back at the start",
-            then: "It feels that way, but the habit fades in waves, not a straight line. An old cue can still fire hard now and then.",
-          },
-          {
-            text: "An old cue fired. Use a skill and log it",
-            then: "Yes. Use what you've practiced, and log the time and situation. A strong urge on day 40 is often a cue you haven't planned for yet.",
-          },
-          { text: "The program doesn't work for you", then: "One strong night doesn't erase forty days. Look at the trend over weeks, not a single evening." },
-        ],
-      },
-      "The same applies in reverse. The old habit doesn't vanish on a date. It fades as cues keep not being followed by it, and it can come back for a moment when an old cue shows up unexpectedly: a hotel room, an old app, a hard week. That's normal. It's why the next days are about planning for those times.",
-      {
-        t: "think",
-        id: "old-cue",
-        q: "What's one old cue that could catch you off guard months from now: a place, a trip, an app, a kind of night?",
-        compare: "Common ones: a hotel room alone, an old device, a breakup, a long weekend with no plans, a song or a show tied to old nights. Naming one now means that when it fires, it's a cue you expected, not a sign that nothing has changed.",
-      },
-      "So measure progress the right way. Not 'have I been perfect?' but 'is this getting easier than it was a month ago?' Look at your check-ins: how often urges came, how strong they were, how often a skill helped. Those numbers move slowly, and they move.",
+      "Progress in habit change isn't a streak that breaks. So measure it the right way. Not 'have I been perfect?' but 'is this getting easier than it was a month ago?' Look at your check-ins: how often urges came, how strong they were, how often a skill helped.",
       {
         t: "think",
         id: "streak-view",

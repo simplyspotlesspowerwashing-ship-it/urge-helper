@@ -6,10 +6,11 @@
  */
 import { useEffect, useRef, useState } from "react";
 import type { LessonCard, YoursSource } from "@content/program";
-import { LIGHT, sayMs, yoursFor } from "@content/program";
+import { LIGHT, sceneMs, voiceFor, yoursFor } from "@content/program";
+import { withBase } from "@/lib/base";
 import { feedback } from "@/lib/feel";
 import { updateMeta } from "@/lib/db";
-import { ArrowCounterClockwise, Pause, Play, Sparkle } from "@phosphor-icons/react/dist/ssr";
+import { ArrowCounterClockwise, Pause, Play, Sparkle, SpeakerHigh, SpeakerSlash } from "@phosphor-icons/react/dist/ssr";
 import { WatchScene } from "./watch-scenes";
 
 export function LightIcon({ size = 18, className = "" }: { size?: number; className?: string }) {
@@ -514,6 +515,7 @@ type WatchCardT = Extract<LessonCard, { t: "watch" }>;
 /** Where you got to in a video, kept on this device so leaving and coming back doesn't restart it. */
 type WatchSaved = { reached: number; done: boolean; asked: Record<number, number> };
 const watchKey = (title: string) => `uh-watch:${title}`;
+const VOICE_KEY = "uh-watch-voice";
 function readWatch(title: string): WatchSaved {
   try {
     const v = JSON.parse(localStorage.getItem(watchKey(title)) ?? "null") as Partial<WatchSaved> | null;
@@ -572,9 +574,35 @@ export function WatchCard({
     if (init.done) onReady();
   }, [init.done, onReady]);
 
+  // The voice-over: on unless turned off, and the choice is remembered. Captions always show.
+  const [voiceOn, setVoiceOn] = useState(() => {
+    try {
+      return localStorage.getItem(VOICE_KEY) !== "off";
+    } catch {
+      return true;
+    }
+  });
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audio = () => (audioRef.current ??= new Audio());
+  /** Starts the line for step k from `fromMs`. Called straight from a tap too, which is what lets phones play sound. */
+  const speak = (k: number, fromMs: number) => {
+    const s = steps[k];
+    const v = "say" in s ? voiceFor(s.say) : undefined;
+    if (!v || !voiceOn) return;
+    const a = audio();
+    const src = withBase(`/voice/watch/${v.f}`);
+    if (!a.src.endsWith(src)) a.src = src;
+    if (fromMs >= v.ms) return;
+    a.currentTime = fromMs / 1000;
+    a.play().catch(() => {
+      // Blocked or offline: the captions carry on without it.
+    });
+  };
+  useEffect(() => () => audioRef.current?.pause(), []);
+
   const step = steps[i];
   const isSay = "say" in step;
-  const stepMs = isSay ? sayMs(step.say) : 0;
+  const stepMs = isSay ? sceneMs(step.say) : 0;
   const finished = saved.done && i === last && elapsed >= stepMs;
 
   const persist = (next: WatchSaved) => {
@@ -594,6 +622,7 @@ export function WatchCard({
   // The clock: runs only while playing, on a scene, with the card on screen.
   useEffect(() => {
     if (!playing || !isSay || !active) return;
+    speak(i, elapsed);
     const t0 = performance.now() - elapsed;
     const id = window.setInterval(() => {
       const e = performance.now() - t0;
@@ -607,10 +636,13 @@ export function WatchCard({
         onReady();
       }
     }, 100);
-    return () => window.clearInterval(id);
-    // elapsed is read once at start; goTo/persist close over the current saved state.
+    return () => {
+      window.clearInterval(id);
+      audioRef.current?.pause();
+    };
+    // elapsed is read once at start; goTo/persist/speak close over the current state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, isSay, active, i, stepMs]);
+  }, [playing, isSay, active, i, stepMs, voiceOn]);
 
   // The scene on screen: this step's, or for a stop, the scene just before it.
   let sceneAt = i;
@@ -621,7 +653,7 @@ export function WatchCard({
   let artStart = sceneAt;
   while (artStart > 0 && "say" in steps[artStart - 1] && (steps[artStart - 1] as { art: string }).art === art) artStart--;
 
-  const durations = steps.map((s) => ("say" in s ? sayMs(s.say) : 0));
+  const durations = steps.map((s) => ("say" in s ? sceneMs(s.say) : 0));
   const total = durations.reduce((a, b) => a + b, 0);
   const now = durations.slice(0, i).reduce((a, b) => a + b, 0) + Math.min(elapsed, stepMs);
   // A tester preview (nothing saved) can jump anywhere; otherwise only back to what's been seen.
@@ -631,14 +663,16 @@ export function WatchCard({
     setStarted(true);
     if (finished) {
       goTo(0);
+      speak(0, 0);
       setPlaying(true);
       return;
     }
+    if (!playing && isSay) speak(i, elapsed);
     setPlaying((p) => !p);
   };
 
   return (
-    <div data-watch={card.title}>
+    <div data-watch={card.title} data-watch-voice={voiceOn && isSay ? (voiceFor(step.say)?.f ?? "") : ""}>
       <Eyebrow>Watch</Eyebrow>
       <div className="overflow-hidden rounded-[var(--radius-card)] border-2 border-line bg-surface">
         <div className={`relative aspect-[16/10] ${playing ? "" : "watch-paused"}`}>
@@ -702,6 +736,24 @@ export function WatchCard({
             <span className="shrink-0 text-[0.8125rem] font-semibold text-muted tabular-nums">
               {clockOf(now)} / {clockOf(total)}
             </span>
+            <button
+              type="button"
+              aria-pressed={voiceOn}
+              aria-label={voiceOn ? "Voice on" : "Voice off"}
+              className="pressable flex h-11 w-9 shrink-0 items-center justify-center text-muted"
+              onClick={() => {
+                const next = !voiceOn;
+                setVoiceOn(next);
+                try {
+                  localStorage.setItem(VOICE_KEY, next ? "on" : "off");
+                } catch {
+                  // Not kept: it still applies to this video.
+                }
+                if (!next) audioRef.current?.pause();
+              }}
+            >
+              {voiceOn ? <SpeakerHigh size={20} weight="bold" aria-hidden /> : <SpeakerSlash size={20} weight="bold" aria-hidden />}
+            </button>
           </div>
         </div>
       </div>

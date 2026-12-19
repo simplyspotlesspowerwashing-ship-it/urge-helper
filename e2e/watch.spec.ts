@@ -37,7 +37,7 @@ test("video lesson: plays scene by scene, stops for questions and a written answ
   const watch = card(page).locator("[data-watch]");
   await expect(watch).toBeVisible();
   await expect(
-    watch.getByText("1:27 of video · stops 5 times for you"),
+    watch.getByText(/^\d:\d\d of video · stops 5 times for you$/),
   ).toBeVisible();
   await expect(next(page)).toBeDisabled();
   await shot(page, "watch-start");
@@ -49,6 +49,12 @@ test("video lesson: plays scene by scene, stops for questions and a written answ
   await expect(watch.locator("[data-watch-caption]")).toContainText(
     "Most of what you do in a day",
   );
+  // The voice-over: each scene has its own recorded line, served with the site.
+  const clip = await watch.getAttribute("data-watch-voice");
+  expect(clip).toMatch(/^[0-9a-f]{12}\.mp3$/);
+  const res = await page.request.get(u(`/voice/watch/${clip}`));
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toContain("audio");
   // Pausing stops the clock: the caption stays put however long you wait.
   await watch.getByRole("button", { name: "Pause" }).click();
   await page.clock.runFor(20_000);
@@ -126,6 +132,14 @@ test("video lesson: plays scene by scene, stops for questions and a written answ
       });
     }
   }
+
+  // Voice off is remembered; captions carry on.
+  await watch.getByRole("button", { name: "Voice on" }).click();
+  await expect(watch).toHaveAttribute("data-watch-voice", "");
+  expect(
+    await page.evaluate(() => localStorage.getItem("uh-watch-voice")),
+  ).toBe("off");
+  await watch.getByRole("button", { name: "Voice off" }).click();
 
   // The rest of the day carries on after the video.
   await watch.getByRole("button", { name: "Pause" }).click();

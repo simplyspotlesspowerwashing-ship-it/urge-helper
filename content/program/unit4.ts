@@ -217,13 +217,39 @@ export const UNIT_4: ProgramDay[] = [
     hook: "Why fighting an urge keeps it loud, and the skill that works better.",
     cards: [
       {
-        t: "predict",
-        q: "In a trial of about 2,400 adults quitting cigarettes, an app built on acceptance skills beat a standard quit app. What did the analysis point to behind the difference?",
-        options: ["Stronger warnings about health", "Learning to accept cravings instead of fighting them", "More reminders each day"],
-        answer: 1,
-        reveal: "After a year, 28 percent of people with the acceptance-based app had quit, against 21 percent with the standard one. Part of that gain ran through one skill: accepting cravings rather than fighting them. Acceptance-based therapy has also cut porn viewing in a small trial.",
-      },
-      "Fighting an urge feels like the right move: argue with it, push it away, grit your teeth. But a fight keeps your attention locked on the urge, and every round still feels like losing. Willingness is a different move. You let the urge be there, as a feeling in your body and a stream of thoughts, and you keep doing what you'd planned.",
+            t: "watch",
+            title: "The loud passenger",
+            steps: [
+              { say: "When an urge shows up, what do you do with it? Here's why fighting keeps it loud, and what works better.", art: "title" },
+              { say: "Fighting feels like the right move: argue with it, push it away, grit your teeth.", art: "fight" },
+              { say: "But a fight keeps your attention locked on the urge, and every round still feels like losing.", art: "fight" },
+              {
+                ask: "In a trial of about 2,400 adults quitting cigarettes, an acceptance-based app beat a standard quit app. What did the analysis point to behind the difference?",
+                options: ["Stronger warnings about health", "Learning to accept cravings instead of fighting them", "More reminders each day"],
+                answer: 1,
+                why: "Accepting cravings rather than fighting them. Part of the gain ran through that one skill.",
+              },
+              { say: "After a year, 28 percent had quit with the acceptance-based app, against 21 percent with the standard one.", art: "bars-28-21" },
+              { say: "Willingness is a different move. You let the urge be there, as a feeling and a stream of thoughts, and keep doing your plan.", art: "willing" },
+              { say: "Picture driving a bus. The urge is a loud passenger, shouting directions from the back.", art: "bus" },
+              { say: "You can't throw it off, and arguing takes your eyes off the road.", art: "bus-argue" },
+              {
+                think: {
+                  id: "urge-lines",
+                  q: "What does your urge usually shout from the back of the bus? Write its usual lines, word for word.",
+                  compare: "Most urges repeat a small set of lines: 'just once', 'you deserve it', 'you've had a hard day', 'it doesn't matter'. Writing them down takes away some of their surprise. Next time you'll hear a familiar passenger with a familiar script, and you can keep driving.",
+                },
+              },
+              { say: "So let it shout, and keep driving where you planned. It can come along. It doesn't get to drive.", art: "bus-drive" },
+              {
+                ask: "True or false: making room for an urge means giving in to it.",
+                options: ["True", "False"],
+                answer: 1,
+                why: "False. Willingness is about the feeling, not the action. You let the urge be there and do your plan anyway.",
+              },
+              { say: "Strong isn't the same as in charge. You can feel a 9 and still walk out of the room.", art: "meter-walk" },
+            ],
+          },
       {
         t: "flip",
         prompt: "Fighting it, then making room for it. Tap each.",
@@ -234,21 +260,6 @@ export const UNIT_4: ProgramDay[] = [
           { front: "Treating a strong urge as an emergency", back: "Strong isn't the same as in charge. You can feel a 9 and still walk out of the room." },
         ],
       },
-      "Picture driving a bus. The urge is a loud passenger shouting directions from the back. You can't throw it off, and arguing takes your eyes off the road. You can let it shout and keep driving where you planned. The goal isn't to feel nothing. It's to have the urge and still choose.",
-      {
-        t: "think",
-        id: "urge-lines",
-        q: "What does your urge usually shout from the back of the bus? Write its usual lines, word for word.",
-        compare: "Most urges repeat a small set of lines: 'just once', 'you deserve it', 'you've had a hard day', 'it doesn't matter'. Writing them down takes away some of their surprise. Next time you'll hear a familiar passenger with a familiar script, and you can keep driving.",
-      },
-      {
-        t: "truefalse",
-        items: [
-          { s: "Making room for an urge means giving in to it.", true: false, why: "Willingness is about the feeling, not the action. You let the urge be there and do your plan anyway." },
-          { s: "Trying hard not to think about something tends to bring it back.", true: true, why: "Pushed-down thoughts tend to rebound. Unit 5 goes further into this." },
-          { s: "You have to wait until the urge drops before you can act.", true: false, why: "Your plan works with the urge still there. Acting while it's loud is the whole skill." },
-        ],
-      },
       {
         t: "try",
         title: "Make room for an itch",
@@ -257,12 +268,19 @@ export const UNIT_4: ProgramDay[] = [
         counter: "I wanted to move",
         after: "You noticed the want {n} times and stayed. That's willingness: the urge was there, and you still chose what to do. The same skill works with bigger urges.",
       },
-      "Willingness works with your other skills, not instead of them. Changing the scene, delaying, moving and messaging your person all get easier once you stop waiting to feel ready. Today you'll pick the line you'll say to yourself when an urge shows up, so it's ready before you need it.",
+      "The goal isn't to feel nothing. It's to have the urge and still choose. Willingness works with your other skills, not instead of them. Changing the scene, delaying, moving and messaging your person all get easier once you stop waiting to feel ready. Today you'll pick the line you'll say to yourself when an urge shows up, so it's ready before you need it.",
       {
         t: "think",
         id: "willing-already",
         q: "Where else in your life do you already act with a feeling still there, like going to work tired, or speaking up while nervous?",
         compare: "You do this all the time: getting up when the alarm goes, finishing a hard conversation, going to the gym while unmotivated. The feeling was there, and you chose anyway. Willingness with an urge is the same skill, used on a new passenger. You're not learning it from scratch.",
+      },
+      {
+        t: "truefalse",
+        items: [
+          { s: "Trying hard not to think about something tends to bring it back.", true: true, why: "Pushed-down thoughts tend to rebound. Unit 5 goes further into this." },
+          { s: "You have to wait until the urge drops before you can act.", true: false, why: "Your plan works with the urge still there. Acting while it's loud is the whole skill." },
+        ],
       },
     ],
     keyLine: "The goal isn't to feel nothing. It's to have the urge and still choose.",

@@ -1,6 +1,7 @@
 /** The daily program: units written at full depth, one session per day. */
 import type { ModuleNumber } from "../types";
 import type { LessonCard, ProgramDay, WatchStep } from "./types";
+import VOICE from "./voice.json";
 import { UNIT_1 } from "./unit1";
 import { UNIT_2 } from "./unit2";
 import { UNIT_3 } from "./unit3";
@@ -131,11 +132,22 @@ export function sayMs(say: string): number {
   return Math.max(4000, Math.round((say.trim().split(/\s+/).length / 2.6) * 1000 + 1500));
 }
 
+/** The recorded line for a caption, made by scripts/gen-voice.py. Missing if the caption changed since. */
+export function voiceFor(say: string): { f: string; ms: number } | undefined {
+  return (VOICE as Record<string, { f: string; ms: number }>)[say];
+}
+
+/** How long a scene stays up: its spoken line and a short beat after it, never less than reading pace. */
+export function sceneMs(say: string): number {
+  const v = voiceFor(say);
+  return Math.max(sayMs(say), v ? v.ms + 700 : 0);
+}
+
 /** Minutes a watch card takes: the scenes at caption pace, plus the questions and the written answer. */
 export function watchMinutes(c: Extract<LessonCard, { t: "watch" }>): number {
   let m = 0;
   for (const s of c.steps) {
-    if ("say" in s) m += sayMs(s.say) / 60000;
+    if ("say" in s) m += sceneMs(s.say) / 60000;
     else if ("ask" in s) m += watchStepText(s).split(/\s+/).length / 200 + 0.5;
     else m += watchStepText(s).split(/\s+/).length / 200 + THINK_MINUTES;
   }

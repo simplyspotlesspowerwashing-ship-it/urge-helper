@@ -167,21 +167,38 @@ export const UNIT_5: ProgramDay[] = [
     title: "\"I already blew it\"",
     hook: "The thought after a slip that does more damage than the slip.",
     cards: [
-      "After a slip, a second thought often arrives: 'I already blew it, so it doesn't matter now.' The psychologist Alan Marlatt named this the abstinence violation effect. A slip feels like proof that you've failed completely, so the rest of the night, or the week, seems not to matter.",
       {
-        t: "think",
-        id: "hour-after",
-        q: "If you slipped tonight, what would you most want to be doing in the hour after?",
-        compare: "Good answers are kind and practical: going to bed, drinking some water, putting the phone in another room, writing two lines about what happened, texting your person. Deciding now means that hour has a plan, instead of being handed to 'might as well'.",
-      },
-      {
-        t: "predict",
-        q: "In Marlatt's model, what usually does more damage?",
-        options: ["The first slip itself", "What you tell yourself about the slip", "The number of days since your last slip"],
-        answer: 1,
-        reveal: "A slip is one event. 'I'm a failure, it's pointless' turns one event into a run of them. The story after the slip decides whether it stays a slip.",
-      },
-      "Two things drive it. One is all-or-nothing thinking: either perfect or ruined, nothing in between. The other is blaming the slip on who you are ('I'm weak') instead of on what happened ('I was exhausted and took the phone to bed'). Who you are feels fixed. What happened can be changed.",
+            t: "watch",
+            title: "The story after a slip",
+            steps: [
+              { say: "After a slip, a second thought often arrives: 'I already blew it, so it doesn't matter now.'", art: "slip-thought" },
+              { say: "The psychologist Alan Marlatt named this the abstinence violation effect. A slip starts to feel like proof you've failed completely.", art: "slip-name" },
+              {
+                ask: "In Marlatt's model, what usually does more damage?",
+                options: ["The first slip itself", "What you tell yourself about the slip", "The number of days since your last slip"],
+                answer: 1,
+                why: "What you tell yourself about it. The story after the slip decides whether it stays a slip.",
+              },
+              { say: "A slip is one event. 'I'm a failure, it's pointless' turns one event into a run of them.", art: "domino" },
+              { say: "Two things drive it. First, all-or-nothing thinking: either perfect or ruined, nothing in between.", art: "all-or-nothing" },
+              { say: "Second, blaming who you are ('I'm weak') instead of what happened ('I was exhausted and took the phone to bed').", art: "who-vs-what" },
+              {
+                ask: "Which of these gives you something to change?",
+                options: ["'I'm weak'", "'I was exhausted, and the phone was in bed'"],
+                answer: 1,
+                why: "What happened can be changed: sleep, where the phone charges, who you text. 'I'm weak' gives you nothing to work with.",
+              },
+              { say: "This program never resets your practice to zero, on purpose. Your skills, plans and good days are still there.", art: "no-reset" },
+              {
+                think: {
+                  id: "hour-after",
+                  q: "If you slipped tonight, what would you most want to be doing in the hour after?",
+                  compare: "Good answers are kind and practical: going to bed, drinking some water, putting the phone in another room, writing two lines about what happened, texting your person. Deciding now means that hour has a plan, instead of being handed to 'might as well'.",
+                },
+              },
+              { say: "That happened. The next hour is still yours, and now it has a plan.", art: "next-hour" },
+            ],
+          },
       {
         t: "yours",
         from: "think:confidence-drop",
@@ -217,7 +234,7 @@ export const UNIT_5: ProgramDay[] = [
           },
         ],
       },
-      "This program never resets your practice to zero, on purpose. Your skills, your plans and your good days don't disappear when you slip. A slip is information, not a verdict. Today you'll write the answer you want to hear on that night, in your own words. The app shows it to you after a slip, and in Thought check.",
+      "A slip is information, not a verdict. Your skills, your plans and your good days don't disappear when you slip. Today you'll write the answer you want to hear on that night, in your own words. The app shows it to you after a slip, and in Thought check.",
       {
         t: "think",
         id: "what-happened",
