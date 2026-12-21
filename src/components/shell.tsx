@@ -306,22 +306,21 @@ export function TabBar() {
 }
 
 /** The persistent urge button, bottom-right on every screen except the Urge session itself. */
+/**
+ * The way in from every page. No `prefetch` prop: a full prefetch asks for route data that GitHub
+ * Pages answers with plain HTML, and the tap then did nothing on the live site.
+ */
 export function UrgeButton({ aboveTabs = true }: { aboveTabs?: boolean }) {
   return (
     <Link
       href="/app/urge"
-      prefetch
       onClick={() => feedback("tap")}
       aria-label="Having an urge? Help now"
       data-urge-button
-      className={`no-print pressable fixed right-4 z-40 flex min-h-14 items-center gap-2.5 rounded-full bg-ember py-2 pr-5 pl-4 text-on-ember shadow-[0_8px_24px_rgba(0,0,0,.25)] [--edge:var(--c-ember-edge)] ${
+      className={`no-print pressable fixed right-4 z-40 flex min-h-14 items-center rounded-full bg-ember px-5 py-2 text-on-ember shadow-[0_8px_24px_rgba(0,0,0,.25)] [--edge:var(--c-ember-edge)] ${
         aboveTabs ? "bottom-[calc(5rem+env(safe-area-inset-bottom))]" : "bottom-[calc(1.25rem+env(safe-area-inset-bottom))]"
       }`}
     >
-      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden>
-        <path d="M2 15c2.5-3.5 5-3.5 7.5 0s5 3.5 7.5 0 3.5-3 5-1" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-        <path d="M2 9c2.5-3.5 5-3.5 7.5 0s5 3.5 7.5 0 3.5-3 5-1" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" opacity="0.55" />
-      </svg>
       <span className="flex flex-col leading-tight">
         <span className="text-[0.75rem] font-semibold opacity-85">Having an urge?</span>
         <span className="font-display text-[1.0625rem] font-extrabold">Help now</span>

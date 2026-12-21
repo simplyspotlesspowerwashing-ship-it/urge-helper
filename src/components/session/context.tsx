@@ -18,6 +18,9 @@ export interface SessionApi {
   setBlocked: () => void;
   finishPlan: (p: { phone: string; hour: string; back: string }) => void;
   stepIndex: (id: StepId) => number;
+  /** When the current walk round started, if one is running. */
+  walkStart: number | null;
+  startWalk: () => void;
   /** The signed promise, unless locked behind the PIN. */
   promise: { why: string; lines: string[]; signature: string } | null;
   /** One of their own reasons, unless locked. */

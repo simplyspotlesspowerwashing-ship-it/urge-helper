@@ -402,3 +402,37 @@ test("I'm bored: picks from Day 2 and the Plan page come first, ideas fit the ti
   await own.filter({ hasText: "Practice guitar" }).click();
   await expect(page.locator("[data-stay-plan]")).toContainText("Now: practice guitar. This stays open.");
 });
+
+test("give in: leaving mid-walk or closing mid-delay comes back to the same place", async ({ page }) => {
+  await onboard(page);
+  await page.clock.install();
+  await page.goto(u("/app/urge"));
+  // Give in before rating anything, then Close: it asks why instead of throwing the session away.
+  await page.getByRole("button", { name: "I’m about to give in" }).click();
+  await expect(step(page)).toHaveAttribute("data-step", "decide");
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(page.getByText("Wait. Why are you leaving?")).toBeVisible();
+  await page.getByRole("button", { name: "Never mind, I’ll stay" }).click();
+  await expect(step(page)).toHaveAttribute("data-step", "decide");
+  // Walk it off, then the phone locks and the page reloads two minutes in.
+  await page.getByRole("button", { name: "Walk it off while the timer runs" }).click();
+  await page.getByRole("button", { name: "Start walking" }).click();
+  await page.clock.fastForward(120_000);
+  await page.reload();
+  await expect(page.getByText("Picked up where you left off.")).toBeVisible();
+  await expect(page.getByText("Keep walking. Glance at the screen whenever you like.")).toBeVisible();
+  await expect(page.getByText(/^[78]:\d\d$/)).toBeVisible();
+  // Leaving through the site and tapping Help now lands on the same walk too.
+  await page.goto(u("/"));
+  await page.getByRole("link", { name: "Having an urge? Help now" }).click();
+  await expect(page.getByText("Keep walking. Glance at the screen whenever you like.")).toBeVisible();
+  // Back from the walk: the delay timer kept running the whole time.
+  await page.clock.fastForward(150_000);
+  await page.getByRole("button", { name: "I’m back" }).click();
+  await expect(step(page)).toHaveAttribute("data-step", "decide");
+  await expect(page.locator("[data-decide-time]")).toHaveText(/^[56]:/);
+  // A new walk starts from the beginning, not from the old clock.
+  await page.getByRole("button", { name: "Walk it off while the timer runs" }).click();
+  await page.getByRole("button", { name: "Start walking" }).click();
+  await expect(page.getByText(/^(10:00|9:5\d)$/)).toBeVisible();
+});

@@ -49,6 +49,8 @@ interface Data {
   /** The 10-minute delay in progress. */
   decide: { start: number; from: Back } | null;
   decides: { at: number; z: number | null; more: boolean }[];
+  /** When a walk round started, so coming back mid-walk picks up the same clock. */
+  walk?: number | null;
 }
 
 interface Live {
@@ -59,6 +61,8 @@ interface Live {
   idx: number;
   mode: Mode;
   quickFrom: "after" | "decide";
+  /** The quick round on screen, so it can be restored. Older saves don't have it. */
+  quickId?: StepId | null;
   data: Data;
   saved: boolean;
 }
@@ -73,8 +77,10 @@ function readLive(practice: boolean): Live | null {
   const keep = x.steps.filter((st) => st.id in STEP_INFO);
   const idx = Math.min(x.steps.slice(0, x.idx).filter((st) => st.id in STEP_INFO).length, keep.length - 1);
   if (!keep.length) return null;
-  // A quick round restarts from its menu; the review was already saved once past the plan.
-  let mode: Mode = x.mode === "quickStep" ? x.quickFrom : x.mode;
+  // A quick round comes back on the same step (a walk keeps its clock). Older saves without the step
+  // go back to where the round was started from. The review was already saved once past the plan.
+  const quickOk = x.mode === "quickStep" && !!x.quickId && x.quickId in STEP_INFO && (x.quickFrom !== "decide" || !!x.data.decide);
+  let mode: Mode = x.mode === "quickStep" && !quickOk ? x.quickFrom : x.mode;
   if (mode === "decide" && !x.data.decide) mode = "flow";
   if (mode === "after" && !x.data.after) mode = "finish";
   const past = mode !== "flow" && !(mode === "decide" && x.data.decide?.from === "flow");
@@ -98,7 +104,7 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
   const [steps, setSteps] = useState<Step[]>(() => boot?.steps ?? buildSteps(null, null, false));
   const [idx, setIdx] = useState(boot?.idx ?? 0);
   const [mode, setMode] = useState<Mode>(boot?.mode ?? "flow");
-  const [quickId, setQuickId] = useState<StepId | null>(null);
+  const [quickId, setQuickId] = useState<StepId | null>(boot?.mode === "quickStep" ? (boot.quickId ?? null) : null);
   const [quickFrom, setQuickFrom] = useState<"after" | "decide">(boot?.quickFrom ?? "after");
   const [lightToast, earn] = useLightToast();
   const [leave, setLeave] = useState<null | "ask" | LeaveKey>(null);
@@ -119,9 +125,9 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
   // Save the place on every change, once there's something to come back to.
   useEffect(() => {
     if (closed.current || (data.ratingStart == null && !data.decide && !data.after)) return;
-    const live: Live = { v: 1, at: Date.now(), practice, steps, idx, mode, quickFrom, data, saved: saved.current };
+    const live: Live = { v: 1, at: Date.now(), practice, steps, idx, mode, quickFrom, quickId, data, saved: saved.current };
     store.setLive(live);
-  }, [steps, idx, mode, quickFrom, data, practice]);
+  }, [steps, idx, mode, quickFrom, quickId, data, practice]);
   useEffect(() => {
     if (!restored) return;
     const t = setTimeout(() => setRestored(false), 8000);
@@ -190,6 +196,7 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
   };
 
   const next = (skipped = false) => {
+    if (dr.current.walk) upd((x) => ({ ...x, walk: null }));
     if (mode === "quickStep") {
       setMode(quickFrom);
       setQuickId(null);
@@ -218,6 +225,7 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
   /** "I'm about to give in": push the decision back 10 minutes, then return to where they were. */
   const giveIn = () => {
     if (mode === "decide") return;
+    if (dr.current.walk) upd((x) => ({ ...x, walk: null }));
     if (mode === "quickStep" && quickFrom === "decide" && dr.current.decide) {
       setQuickId(null);
       return setMode("decide");
@@ -291,6 +299,8 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
       next();
     },
     stepIndex: (id) => steps.findIndex((s) => s.id === id),
+    walkStart: data.walk ?? null,
+    startWalk: () => upd((x) => ({ ...x, walk: Date.now() })),
     promise,
     reason,
     contact,
@@ -339,7 +349,7 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
               className="grid h-10 w-10 place-items-center rounded-full text-white/70 hover:text-white"
               onClick={() => {
                 if (mode === "finish" || mode === "afterDone") return void exit();
-                if (dr.current.ratingStart == null && !dr.current.after) {
+                if (dr.current.ratingStart == null && !dr.current.after && !dr.current.decide) {
                   closed.current = true;
                   store.clearLive();
                   return router.push(home);

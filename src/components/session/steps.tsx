@@ -327,8 +327,11 @@ export function Meaning() {
 /* ---------- walk it off (keep-going round) ---------- */
 export function Walk() {
   const s = useSession();
-  const [run, setRun] = useState(false);
-  const sec = useSeconds(run);
+  // The clock runs from a saved start, so leaving mid-walk and coming back keeps the time.
+  const run = s.walkStart != null;
+  const [base] = useState(() => (s.walkStart != null ? Math.max(0, (Date.now() - s.walkStart) / 1000) : 0));
+  const tick = useSeconds(run);
+  const sec = run ? base + tick : 0;
   if (run) {
     const i = Math.min(WALK.length - 1, Math.floor(sec / 60));
     const done = sec >= 600;
@@ -346,7 +349,7 @@ export function Walk() {
     );
   }
   return (
-    <Frame title="Walk it off." sub="A brisk walk cuts cravings and keeps them down for a while after. Outside is best. Bring your phone and keep this open." actions={<Pill onClick={() => setRun(true)}>Start walking</Pill>}>
+    <Frame title="Walk it off." sub="A brisk walk cuts cravings and keeps them down for a while after. Outside is best. Bring your phone and keep this open." actions={<Pill onClick={s.startWalk}>Start walking</Pill>}>
       <Center>
         <Prompt>Ten minutes. Faster than a stroll, slower than a jog.</Prompt>
       </Center>
