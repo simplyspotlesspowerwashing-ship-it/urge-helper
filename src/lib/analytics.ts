@@ -13,6 +13,38 @@ export const UMAMI_ID = process.env.NEXT_PUBLIC_UMAMI_ID ?? "";
 export const UMAMI_SCRIPT = "https://cloud.umami.is/script.js";
 
 const SOURCE_KEY = "uh-src";
+/** Umami's own switch: its script sends nothing from a browser that has this set. */
+export const OFF_KEY = "umami.disabled";
+
+/**
+ * ?count=off on any page stops visit counts from this browser (for the owner's own devices);
+ * ?count=on turns them back on. Returns what changed, or null if the link had no switch.
+ */
+export function applyCountSwitch(search: string): "off" | "on" | null {
+  const v = new URLSearchParams(search).get("count");
+  try {
+    if (v === "off") {
+      localStorage.setItem(OFF_KEY, "1");
+      return "off";
+    }
+    if (v === "on") {
+      localStorage.removeItem(OFF_KEY);
+      return "on";
+    }
+  } catch {
+    /* storage blocked */
+  }
+  return null;
+}
+
+/** False when this browser was switched off with ?count=off. */
+export function countingOn(): boolean {
+  try {
+    return !localStorage.getItem(OFF_KEY);
+  } catch {
+    return true;
+  }
+}
 
 /** Only short, plain labels are kept; anything else counts as "other". */
 export function cleanSource(v: string | null | undefined): string | null {

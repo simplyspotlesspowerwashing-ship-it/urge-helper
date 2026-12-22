@@ -3,9 +3,10 @@ import { captureSource, cleanSource, readSource } from "../analytics";
 
 // A tiny stand-in for the browser's localStorage (tests run in Node).
 const store = new Map<string, string>();
-(globalThis as unknown as { localStorage: Pick<Storage, "getItem" | "setItem" | "clear"> }).localStorage = {
+(globalThis as unknown as { localStorage: Pick<Storage, "getItem" | "setItem" | "removeItem" | "clear"> }).localStorage = {
   getItem: (k) => store.get(k) ?? null,
   setItem: (k, v) => void store.set(k, String(v)),
+  removeItem: (k) => void store.delete(k),
   clear: () => store.clear(),
 };
 
@@ -29,5 +30,20 @@ describe("source labels", () => {
     captureSource("?utm_source=tiktok");
     captureSource("?utm_source=instagram");
     expect(readSource()).toBe("tiktok");
+  });
+});
+
+describe("counting switch", () => {
+  beforeEach(() => localStorage.clear());
+  it("?count=off turns counting off for this browser, ?count=on back on", async () => {
+    const { applyCountSwitch, countingOn } = await import("../analytics");
+    expect(countingOn()).toBe(true);
+    expect(applyCountSwitch("?count=off")).toBe("off");
+    expect(localStorage.getItem("umami.disabled")).toBe("1");
+    expect(countingOn()).toBe(false);
+    expect(applyCountSwitch("?utm_source=x")).toBeNull();
+    expect(countingOn()).toBe(false);
+    expect(applyCountSwitch("?count=on")).toBe("on");
+    expect(countingOn()).toBe(true);
   });
 });
