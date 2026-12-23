@@ -193,6 +193,21 @@ export function Dashboard() {
       </Card>
 
       <Card className="mt-4 border-2 border-line">
+        <h2 className="text-[1.375rem]">Work through it</h2>
+        <p className="mt-1 text-[0.9375rem] text-muted">
+          CBT worksheets built from your own check-ins, and everything you&apos;ve written.
+        </p>
+        <div className="mt-3 grid grid-cols-2 gap-3" data-work-links>
+          <ButtonLink href="/app/worksheets" tone="secondary" full>
+            Worksheets
+          </ButtonLink>
+          <ButtonLink href="/app/answers" tone="secondary" full>
+            My answers
+          </ButtonLink>
+        </div>
+      </Card>
+
+      <Card className="mt-4 border-2 border-line">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-[1.375rem]">This week</h2>
           <Link

@@ -27,6 +27,10 @@ export interface ThoughtRecord {
   before: number;
   answer: string;
   after: number;
+  /** From the thinking-traps worksheet: which traps it fell into, and the evidence each way. */
+  traps?: string[];
+  evidenceFor?: string;
+  evidenceAgainst?: string;
 }
 
 /** The user's own material, built across the course. */
@@ -76,6 +80,12 @@ export interface MetaShape {
   thinkNotes: Record<string, { text: string; at: string }>;
   /** Which made-up companion's answers to show first after a think card (content/companions.ts). */
   companion: string;
+  /** Activity planner: things planned for a day, rated before and after. */
+  activities: import("./worksheets").Activity[];
+  /** Toughest-moments review: what they'd do differently, by day. */
+  toughestNotes: Record<string, { text: string; at: string }>;
+  /** Monthly reviews. */
+  monthReviews: { at: string; well: string; change: string; plan?: { ifText: string; thenText: string } }[];
   dayNotes: Record<string, { text?: string; picked?: string[]; score?: number; low?: string; up?: string; at: string }>;
   /** Notes from practice blocks after a program day (values in action, planned activities). */
   practiceNotes: { kind: string; text: string; detail?: string; at: string }[];

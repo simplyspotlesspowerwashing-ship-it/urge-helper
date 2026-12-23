@@ -2,8 +2,10 @@
  * Four made-up companions, after the published online program for problematic porn use: after
  * a reflection question you can read how each of them answered the same question. They are
  * fictional and labelled so everywhere; they show different ways into the same question, not
- * results or testimonials. Answers exist for Unit 1 so far, keyed by the think card's id.
+ * results or testimonials. Answers exist for every reflection question in the course, keyed by the think card's id.
  */
+
+import { COMPANION_ANSWERS_LATER } from "./companions-units";
 
 export type CompanionId = "sam" | "jordan" | "alex" | "chris";
 
@@ -16,7 +18,7 @@ export const COMPANIONS: Record<CompanionId, { name: string; line: string }> = {
 
 export const COMPANION_ORDER: CompanionId[] = ["sam", "jordan", "alex", "chris"];
 
-export const COMPANION_ANSWERS: Record<string, Record<CompanionId, string>> = {
+const UNIT1_ANSWERS: Record<string, Record<CompanionId, string>> = {
   "hour-before": {
     sam: "Almost always after 11, lying in bed. I'd been scrolling for ages because I couldn't sleep, and I felt wired and a bit flat at the same time.",
     jordan: "Home from work around 7, before my partner got back. Head still buzzing from the day, laptop open on the couch.",
@@ -186,6 +188,8 @@ export const COMPANION_ANSWERS: Record<string, Record<CompanionId, string>> = {
     chris: "Feeling like I've failed at something that day.",
   },
 };
+
+export const COMPANION_ANSWERS: Record<string, Record<CompanionId, string>> = { ...UNIT1_ANSWERS, ...COMPANION_ANSWERS_LATER };
 
 /** Which companion to show first, from the intake's risky moods and times. */
 export function suggestCompanion(risk: { times?: string[]; moods?: string[] } | undefined): CompanionId {

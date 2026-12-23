@@ -136,6 +136,9 @@ export default function Progress() {
         <ButtonLink href="/app/answers" tone="secondary" full className="mt-5">
           Read everything you&apos;ve written
         </ButtonLink>
+        <ButtonLink href="/app/worksheets" tone="secondary" full className="mt-3">
+          Worksheets: work through it
+        </ButtonLink>
       </Card>
       </div>
 
