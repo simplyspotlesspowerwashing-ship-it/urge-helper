@@ -487,6 +487,7 @@ export const UNIT_4: ProgramDay[] = [
         q: "What's the thought that most often talks you out of using a skill?",
         compare: "Common ones: 'it won't work tonight', 'I'm too tired', 'just this once won't matter', 'I've already blown it'. Write it down exactly as it sounds in your head. Next unit takes these thoughts one by one, and having yours in words makes it far easier to catch.",
       },
+      { t: "worksheet", sheet: "month", lead: "A month or so in, look at your own numbers: the first half against the second, what set urges off, and what helped. Then choose one change for next month." },
     ],
     keyLine: "How many urges come isn't fully in your control. Using a skill is.",
     check: {

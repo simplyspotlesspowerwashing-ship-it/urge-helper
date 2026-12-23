@@ -511,6 +511,7 @@ export const UNIT_2: ProgramDay[] = [
         compare: "Hold onto your answer. Next unit is about exactly this: changing your devices, rooms, hours and feeds so the chain has fewer places to start. Changes to your setting do work you'd otherwise have to do with willpower, every night, at the moment you're least able to.",
       },
       "Next unit, you'll change your setting around what you found: your devices, your rooms, your hours and the feeds that start the chain. The map tells you where to build.",
+      { t: "worksheet", sheet: "toughest", lead: "Your map is built from what you logged. Look at your hardest days so far side by side, and decide what you'd do at the very first step next time. If there aren't any yet, that's worth noticing too." },
     ],
     keyLine: "The map tells you where to build.",
     check: {

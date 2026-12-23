@@ -338,6 +338,7 @@ export const UNIT_3: ProgramDay[] = [
         q: "What's one small, real thing you enjoy that you could build into every day this week?",
         compare: "Small is fine: a good coffee, twenty minutes of a game, a walk somewhere you like, a show with someone. The point is that it's chosen and regular. A day that already has something good in it makes 'I deserve it' a lot quieter at night.",
       },
+      { t: "worksheet", sheet: "activity", lead: "A replacement only works if it's actually in your day. Plan one, ideally in or just before your riskiest time, and rate how much you expect to enjoy it. The day after, you'll rate how it really felt." },
     ],
     keyLine: "Match the replacement to the job and the hour.",
     check: {

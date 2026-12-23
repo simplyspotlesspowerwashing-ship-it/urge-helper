@@ -67,7 +67,13 @@ export type LessonCard =
    * one written answer of your own (like Edpuzzle). Used on reading-heavy days only, so it stays
    * a change of pace. It can't be skipped ahead the first time; once watched, any part can be replayed.
    */
-  | { t: "watch"; title: string; steps: WatchStep[] };
+  | { t: "watch"; title: string; steps: WatchStep[] }
+  /**
+   * A CBT worksheet done inside the lesson, built from the person's own check-ins: plan something
+   * good, thinking traps, toughest moments, or the monthly review. `lead` ties it to the day's
+   * lesson. It can be left for later; the same worksheet stays on the Worksheets page.
+   */
+  | { t: "worksheet"; sheet: "activity" | "traps" | "toughest" | "month"; lead: string };
 
 /** One beat of a watch card: a captioned scene, a question that pauses it, or a written answer that pauses it. */
 export type WatchStep =

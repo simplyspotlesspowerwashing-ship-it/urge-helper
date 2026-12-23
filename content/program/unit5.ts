@@ -241,6 +241,7 @@ export const UNIT_5: ProgramDay[] = [
         q: "Think of a past slip. Describe it as what happened, like the time, place, how you felt and what was set up, instead of what it says about you.",
         compare: "Written this way, a slip usually turns into a chain: tired, alone, phone in bed, a rough day. Every one of those is something you can change. 'I'm weak' gives you nothing to work with. 'I was exhausted and the phone was in bed' gives you a plan.",
       },
+      { t: "worksheet", sheet: "traps", lead: "\"I already blew it\" is an all-or-nothing thought. Take it, or another thought from a hard night, through the worksheet: name the trap, weigh it, and write a version that's more true." },
     ],
     keyLine: "A slip is information, not a verdict.",
     check: {
@@ -441,6 +442,7 @@ export const UNIT_5: ProgramDay[] = [
         label: "studies in a review of CBT practice between sessions. Doing more of it, and doing it well, went with better outcomes.",
         source: "Homework in CBT",
       },
+      { t: "worksheet", sheet: "traps", lead: "Now do a full thought record on one of your own thoughts. If you wrote one down in an evening check-in, it's waiting for you below." },
     ],
     keyLine: "The point is to see what it leaves out, and what else is also true.",
     check: {

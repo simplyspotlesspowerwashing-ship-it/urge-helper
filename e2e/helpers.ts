@@ -89,6 +89,8 @@ export async function playLessonCards(page: Page) {
       await watch.getByRole("button", { name: /^Scene \d+$/ }).last().click();
       await expect(card.locator("[data-watch-done]")).toBeVisible({ timeout: 20_000 });
     }
+    const later = card.getByRole("button", { name: "Do this later" });
+    if (await later.count()) await later.click();
     const quick = page.getByRole("button", { name: "Quick question" });
     if (await quick.isVisible()) {
       await quick.click();

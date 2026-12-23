@@ -42,8 +42,8 @@ export default function Journal() {
       <p className="text-muted">Write whatever helps. Saved on this device, and in your account backup if you turn one on.</p>
 
       <Card className="mt-5 border-2 border-line">
-        <p className="text-[0.875rem] font-semibold text-muted">Need a start? Pick one.</p>
-        <div className="-mx-1 mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Prompt">
+        <p className="text-[0.875rem] font-semibold text-muted">Need a start? Swipe and pick one.</p>
+        <div className="-mx-5 mt-2 flex snap-x gap-2 overflow-x-auto scroll-px-5 px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="radiogroup" aria-label="Prompt" data-journal-prompts>
           {PROMPTS.map((p) => (
             <button
               key={p}
@@ -51,7 +51,7 @@ export default function Journal() {
               role="radio"
               aria-checked={prompt === p}
               onClick={() => setPrompt(prompt === p ? null : p)}
-              className={`min-h-11 rounded-full border-2 px-3 text-left text-[0.875rem] font-semibold ${prompt === p ? "border-tide bg-tide-soft text-tide-ink" : "border-line text-muted"}`}
+              className={`min-h-11 shrink-0 snap-start rounded-full border-2 px-3 text-[0.875rem] font-semibold whitespace-nowrap ${prompt === p ? "border-tide bg-tide-soft text-tide-ink" : "border-line text-muted"}`}
             >
               {p}
             </button>

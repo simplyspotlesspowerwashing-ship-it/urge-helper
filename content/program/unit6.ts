@@ -128,6 +128,7 @@ export const UNIT_6: ProgramDay[] = [
         after: "You found {n}. If it was low, that's useful to know: fun is one of the five areas, and it's often the first one to disappear when life gets busy.",
       },
       "Small and regular beats big and rare. One walk every Wednesday changes a week more than a plan to 'get fit'. Today you'll rate the five areas and pick one weekly action for the lowest.",
+      { t: "worksheet", sheet: "activity", lead: "Balance comes back one planned 'want' at a time. Put one back into this week, in the area you rated lowest." },
     ],
     keyLine: "Small and regular beats big and rare.",
     check: {
@@ -430,6 +431,7 @@ export const UNIT_6: ProgramDay[] = [
           { s: "Sharing your plan with someone you trust can make it stronger.", true: true, why: "It puts another person in the loop, which helps against secrecy and drift." },
         ],
       },
+      { t: "worksheet", sheet: "month", lead: "A relapse prevention plan works best when it's built on your own numbers. Look over the last 30 days before you finish yours." },
     ],
     keyLine: "A plan you built from your own patterns is a description of how you work.",
     check: {
@@ -510,6 +512,7 @@ export const UNIT_6: ProgramDay[] = [
         fallback: "In week two you wrote about the gap between who you want to be and what the habit gets in the way of. Think of it now. Has it closed at all? Even a little is the course working.",
       },
       "Today you'll set up maintenance: how often to check in, when a booster lesson comes, and whether to keep your partner. Then you graduate. Whatever your numbers look like, you've learned how your habit works and how to change it. That knowledge stays.",
+      { t: "worksheet", sheet: "toughest", lead: "Before you finish, go back over your toughest moments and what you'd do at the first step now. These are the situations your plan has to cover." },
     ],
     keyLine: "The course ends. Practice doesn't have to.",
     check: {

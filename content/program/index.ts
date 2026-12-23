@@ -105,6 +105,8 @@ export function cardText(c: LessonCard): string {
       return `${c.q} ${c.compare}`;
     case "watch":
       return [c.title, ...c.steps.map(watchStepText)].join(" ");
+    case "worksheet":
+      return c.lead;
   }
 }
 
@@ -178,6 +180,7 @@ export function cardsMinutes(cards: ProgramDay["cards"]): number {
     if (typeof c === "string") continue;
     if (c.t === "think") m += THINK_MINUTES;
     if (c.t === "try") m += c.seconds / 60;
+    if (c.t === "worksheet") m += 2;
     if (c.t === "scene" || c.t === "sort" || c.t === "predict" || c.t === "truefalse" || c.t === "flip") m += 0.5;
   }
   return m;

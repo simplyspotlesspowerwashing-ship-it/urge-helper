@@ -15,6 +15,7 @@ import { feedback } from "@/lib/feel";
 import { updateMeta } from "@/lib/db";
 import { ArrowCounterClockwise, Pause, Play, Sparkle, SpeakerHigh, SpeakerSlash } from "@phosphor-icons/react/dist/ssr";
 import { WatchScene } from "./watch-scenes";
+import { SHEETS, Worksheet } from "./worksheets";
 
 export function LightIcon({ size = 18, className = "" }: { size?: number; className?: string }) {
   return <Sparkle size={size} weight="fill" color="var(--c-dawn)" className={className} aria-hidden />;
@@ -62,9 +63,42 @@ export function LessonCardView({
       return <YoursCard card={card} mine={mine} onReady={p.onReady} />;
     case "think":
       return <ThinkCard card={card} noteKey={noteKey} saved={note} mine={mine} onReady={p.onReady} />;
+    case "worksheet":
+      return <WorksheetCard card={card} dry={save === false} onReady={p.onReady} />;
     case "watch":
       return <WatchCard card={card} notes={notes} save={save} active={active} {...p} />;
   }
+}
+
+/** A worksheet inside the lesson: the day's lead-in, then the worksheet itself. Saving one, or leaving it for later, moves the lesson on. */
+function WorksheetCard({ card, dry, onReady }: { card: Extract<LessonCard, { t: "worksheet" }>; dry: boolean; onReady: () => void }) {
+  const sheet = SHEETS.find((s) => s.id === card.sheet)!;
+  const [later, setLater] = useState(false);
+  return (
+    <div data-lesson-worksheet={card.sheet}>
+      <p className="text-[0.8125rem] font-extrabold tracking-wide text-tide-ink uppercase">Worksheet</p>
+      <h2 className="font-display mt-1 text-[1.375rem] leading-tight">{sheet.title}</h2>
+      <p className="mt-2 text-[1.0625rem]">{card.lead}</p>
+      {dry && <p className="mt-2 text-[0.9375rem] text-muted">Preview: nothing you enter here is saved.</p>}
+      <Worksheet kind={card.sheet} dry={dry} onSaved={onReady} />
+      {later ? (
+        <p className="mt-4 text-[0.9375rem] text-muted" role="status">
+          It&apos;s waiting on the Worksheets page, under Me.
+        </p>
+      ) : (
+        <button
+          type="button"
+          className="mt-4 min-h-11 px-1 text-[0.9375rem] font-semibold text-muted underline underline-offset-4"
+          onClick={() => {
+            setLater(true);
+            onReady();
+          }}
+        >
+          Do this later
+        </button>
+      )}
+    </div>
+  );
 }
 
 function TextCard({ text, keyLine, onReady }: { text: string; keyLine: string; onReady: () => void }) {
