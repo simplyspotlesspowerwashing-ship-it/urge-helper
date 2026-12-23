@@ -127,6 +127,7 @@ test("morning and evening check-ins complete", async ({ page }) => {
   await expect(page.getByText("the phone goes on the charger in the hall")).toBeVisible();
   await page.getByRole("radio", { name: "The moment didn't come" }).click();
   await page.getByRole("radio", { name: "No", exact: true }).click();
+  await page.getByRole("radio", { name: "Good", exact: true }).click();
   await page.getByRole("radio", { name: "None" }).click();
   await expect(page.getByRole("heading", { name: /What kept it clear/ })).toBeVisible();
   await page.getByLabel("What kept it clear").fill("Gym after work");

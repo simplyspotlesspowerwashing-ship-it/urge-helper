@@ -229,3 +229,130 @@ export function Heatmap({ title, summary, rows, cols, grid }: { title: string; s
     </Frame>
   );
 }
+
+const MOOD_WORD = ["", "Very low", "Low", "Okay", "Good", "Very good"];
+
+/**
+ * The daily diary graph: mood on top (1 to 5) and urge strength below (0 to 10), on one shared
+ * row of days so a low-mood day sits right above its urges. Two panels, not two axes on one plot.
+ * Slip days carry a marker and a label under the bars. Empty days stay empty.
+ */
+export function DiaryChart({ days, labels }: { days: { mood: number | null; strongest: number | null; slip: boolean | null; uses: number | null }[]; labels: string[] }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const n = days.length;
+  const PL = 40; // room for the mood words
+  const H2 = 250;
+  const top = { t: 14, b: 92 }; // mood panel
+  const bot = { t: 120, b: 214 }; // urge panel
+  const band = (W - PL - PAD.r) / n;
+  const cx = (i: number) => PL + i * band + band / 2;
+  const my = (v: number) => top.b - ((v - 1) / 4) * (top.b - top.t);
+  const uy = (v: number) => bot.b - (v / 10) * (bot.b - bot.t);
+  const segs: string[] = [];
+  let cur = "";
+  days.forEach((d, i) => {
+    if (d.mood == null) {
+      if (cur) segs.push(cur);
+      cur = "";
+    } else cur += `${cur ? "L" : "M"}${cx(i)},${my(d.mood)}`;
+  });
+  if (cur) segs.push(cur);
+  const bw = Math.min(16, band - 3);
+  const slipCount = days.filter((d) => d.slip).length;
+  const logged = days.filter((d) => d.slip != null || d.mood != null).length;
+  const summary = logged ? `${logged} of the last ${n} days logged${slipCount ? `, ${slipCount} with a slip` : ""}. Look for days where low mood and strong urges line up.` : "Fills in from your check-ins: mood each day, and the strongest urge each evening.";
+  return (
+    <Frame
+      title="Your diary: mood and urges"
+      summary={summary}
+      table={{ head: ["Day", "Mood", "Strongest urge", "Slip"], rows: labels.map((l, i) => [l, days[i].mood != null ? MOOD_WORD[days[i].mood!] : "–", days[i].strongest ?? "–", days[i].slip == null ? "–" : days[i].slip ? `Yes${days[i].uses ? ` (${days[i].uses === 3 ? "3+" : days[i].uses})` : ""}` : "No"]) }}
+    >
+      <svg viewBox={`0 0 ${W} ${H2}`} className="w-full" role="img" aria-label={`Your diary. ${summary}`} onMouseLeave={() => setHover(null)} data-diary>
+        <text x={PL} y={top.t - 4} fontSize="10" fontWeight="700" fill="var(--c-text)">
+          Mood
+        </text>
+        {[1, 3, 5].map((v) => (
+          <g key={v}>
+            <line x1={PL} x2={W - PAD.r} y1={my(v)} y2={my(v)} stroke="var(--c-line)" strokeWidth={1} />
+            <text x={PL - 6} y={my(v) + 4} textAnchor="end" fontSize="9" fill="var(--c-muted)">
+              {v === 1 ? "Low" : v === 5 ? "Great" : "OK"}
+            </text>
+          </g>
+        ))}
+        {segs.map((d, i) => (
+          <path key={i} d={d} fill="none" stroke="var(--c-dawn)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+        ))}
+        {days.map((d, i) => (d.mood == null ? null : <circle key={i} cx={cx(i)} cy={my(d.mood)} r={hover === i ? 5 : 4} fill="var(--c-dawn)" stroke="var(--c-surface)" strokeWidth={2} />))}
+
+        <text x={PL} y={bot.t - 6} fontSize="10" fontWeight="700" fill="var(--c-text)">
+          Strongest urge
+        </text>
+        {[0, 5, 10].map((v) => (
+          <g key={v}>
+            <line x1={PL} x2={W - PAD.r} y1={uy(v)} y2={uy(v)} stroke="var(--c-line)" strokeWidth={1} />
+            <text x={PL - 6} y={uy(v) + 4} textAnchor="end" fontSize="9" fill="var(--c-muted)">
+              {v}
+            </text>
+          </g>
+        ))}
+        {days.map((d, i) => {
+          if (d.strongest == null) return null;
+          const x = cx(i) - bw / 2;
+          const h = Math.max(d.strongest === 0 ? 0 : 2, bot.b - uy(d.strongest));
+          const r = Math.min(4, h, bw / 2);
+          const path = h <= 0 ? "" : `M${x},${bot.b}V${bot.b - h + r}Q${x},${bot.b - h} ${x + r},${bot.b - h}H${x + bw - r}Q${x + bw},${bot.b - h} ${x + bw},${bot.b - h + r}V${bot.b}Z`;
+          return path ? <path key={i} d={path} fill="var(--c-mist)" opacity={hover == null || hover === i ? 1 : 0.6} /> : <rect key={i} x={x} y={bot.b - 1.5} width={bw} height={1.5} fill="var(--c-mist)" />;
+        })}
+        {days.map((d, i) =>
+          d.slip ? (
+            <g key={`s${i}`}>
+              <circle cx={cx(i)} cy={bot.b + 10} r={4} fill="var(--c-ember)" />
+            </g>
+          ) : null,
+        )}
+        {slipCount > 0 && (
+          <text x={W - PAD.r} y={bot.b + 26} textAnchor="end" fontSize="9" fill="var(--c-muted)">
+            ● slip day
+          </text>
+        )}
+        {labels.map((l, i) =>
+          i === 0 || i === n - 1 ? (
+            <text key={i} x={cx(i)} y={H2 - 4} fontSize="10" textAnchor={i === 0 ? "start" : "end"} fill="var(--c-muted)">
+              {l}
+            </text>
+          ) : null,
+        )}
+        {hover != null && <line x1={cx(hover)} x2={cx(hover)} y1={top.t} y2={bot.b} stroke="var(--c-muted)" strokeWidth={1} strokeDasharray="3 3" />}
+        {days.map((_, i) => (
+          <rect key={`h${i}`} x={PL + i * band} y={0} width={band} height={H2} fill="transparent" onMouseEnter={() => setHover(i)} onTouchStart={() => setHover(i)} />
+        ))}
+      </svg>
+      {hover != null && (
+        <div role="status" className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-lg border border-line bg-surface px-2 py-1 text-sm whitespace-nowrap shadow" style={{ left: `${(cx(hover) / W) * 100}%`, top: 0 }}>
+          <strong>{labels[hover]}</strong> · mood {days[hover].mood != null ? MOOD_WORD[days[hover].mood!].toLowerCase() : "not logged"} · urge {days[hover].strongest ?? "–"}
+          {days[hover].slip ? " · slip" : ""}
+        </div>
+      )}
+    </Frame>
+  );
+}
+
+/** Horizontal bars for "how often each came up": label on the left, count at the bar's end. */
+export function HBars({ title, summary, items, unit, color = "var(--c-tide)" }: { title: string; summary: string; items: { label: string; n: number }[]; unit: string; color?: string }) {
+  const max = Math.max(1, ...items.map((x) => x.n));
+  return (
+    <Frame title={title} summary={summary} table={{ head: ["", unit], rows: items.map((x) => [x.label, x.n]) }}>
+      <ul className="flex flex-col gap-2" aria-label={title}>
+        {items.map((x) => (
+          <li key={x.label} className="grid grid-cols-[minmax(0,11.5rem)_1fr] items-center gap-3 text-[0.9375rem]">
+            <span className="truncate">{x.label}</span>
+            <span className="flex items-center gap-2">
+              <span className="h-3 rounded-r-full" style={{ width: `${(x.n / max) * 100}%`, minWidth: 6, background: color }} />
+              <span className="font-bold tabular-nums">{x.n}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Frame>
+  );
+}

@@ -67,6 +67,7 @@ test("evening: plan review, the hardest moment step by step, a reframe, and one 
   await page.goto(u("/app/checkin/evening"));
   await page.getByRole("radio", { name: "Partly" }).click();
   await page.getByRole("radio", { name: "No", exact: true }).click();
+  await page.getByRole("radio", { name: "Good", exact: true }).click();
   await page.getByRole("radio", { name: "1 or 2" }).click();
   await page.getByRole("radio", { name: "6", exact: true }).click();
   await page.getByRole("button", { name: "Skip" }).click();
@@ -130,4 +131,30 @@ test("a missed evening can be filled in the next morning, until noon", async ({ 
   await expect(page.getByRole("heading", { name: "The evening check-in opens at 6 PM." })).toBeVisible();
   await page.goto(u("/app/me"));
   await expect(page.getByText("Missed last night's check-in?")).toHaveCount(0);
+});
+
+test("diary and patterns: mood next to urges on Progress, and everything written in My answers", async ({ page }) => {
+  await page.clock.setFixedTime(at(23, 21));
+  await onboard(page);
+  await page.goto(u("/app/checkin/evening"));
+  await page.getByRole("radio", { name: "No", exact: true }).click();
+  await page.getByRole("radio", { name: "Low", exact: true }).click();
+  await page.getByRole("radio", { name: "1 or 2" }).click();
+  await page.getByRole("radio", { name: "7", exact: true }).click();
+  await page.getByRole("button", { name: "Skip" }).click();
+  await page.getByLabel("What was happening").fill("Midnight, in bed with my phone");
+  await page.getByRole("button", { name: "Continue" }).click();
+  for (let i = 0; i < 6; i++) await page.getByRole("button", { name: /^(Skip|Continue)$/ }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.goto(u("/app/progress"));
+  const diary = page.locator("[data-diary-card]");
+  await expect(diary).toContainText("1 of the last 14 days logged");
+  await diary.getByText("Show as a table").click();
+  await expect(diary.getByRole("row").last()).toContainText("Low");
+  await expect(diary.getByRole("row").last()).toContainText("7");
+  await expect(page.locator("[data-patterns]")).toContainText("After 5 evening check-ins");
+  await page.getByRole("link", { name: "Read everything you've written" }).click();
+  await expect(page.getByRole("heading", { name: "My answers" })).toBeVisible();
+  await expect(page.getByText("Midnight, in bed with my phone")).toBeVisible();
 });

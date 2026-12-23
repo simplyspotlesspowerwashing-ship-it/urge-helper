@@ -385,6 +385,9 @@ test("I'm bored: picks from Day 2 and the Plan page come first, ideas fit the ti
   await expect(bored.getByRole("button", { name: "Go for a walk" })).toHaveAttribute("aria-pressed", "true");
   await expect(bored).toContainText("Practice guitar");
   await bored.getByRole("button", { name: "Call or text a friend" }).click();
+  // Wait for the pick to be saved before leaving the page.
+  await expect(bored.getByRole("button", { name: "Call or text a friend" })).toHaveAttribute("aria-pressed", "true");
+  await page.waitForTimeout(300);
   // Midday: their picks first, then daytime ideas, nothing about bed.
   await page.clock.install({ time: new Date("2026-06-01T13:00:00") });
   await page.goto(u("/app/urge"));

@@ -280,3 +280,16 @@ export function pickReview(n: number, seed: number, count = 3, m: ModuleNumber =
   for (const q of shuffled) add(q);
   return picked;
 }
+
+/** Every "think it through" question in program order, with the key its answer is saved under. */
+export function thinkQuestions(): { key: string; module: ModuleNumber; n: number; dayTitle: string; q: string }[] {
+  const out: { key: string; module: ModuleNumber; n: number; dayTitle: string; q: string }[] = [];
+  for (const m of [1, 2, 3, 4, 5, 6] as ModuleNumber[])
+    for (const d of PROGRAM[m] ?? [])
+      d.cards.forEach((c, k) => {
+        if (typeof c === "string") return;
+        if (c.t === "think") out.push({ key: c.id ?? `m${m}s${d.n}c${k}`, module: m, n: d.n, dayTitle: d.title, q: c.q });
+        if (c.t === "watch") for (const st of c.steps) if ("think" in st) out.push({ key: st.think.id, module: m, n: d.n, dayTitle: d.title, q: st.think.q });
+      });
+  return out;
+}

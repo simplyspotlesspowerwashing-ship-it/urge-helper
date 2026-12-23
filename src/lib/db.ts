@@ -74,6 +74,8 @@ export interface MetaShape {
   /** Answers to program-day exercises, by session id (m1s3). */
   /** Written answers to "think it through" cards, by day and card ("m1s4c3"). Private, like the journal. */
   thinkNotes: Record<string, { text: string; at: string }>;
+  /** Which made-up companion's answers to show first after a think card (content/companions.ts). */
+  companion: string;
   dayNotes: Record<string, { text?: string; picked?: string[]; score?: number; low?: string; up?: string; at: string }>;
   /** Notes from practice blocks after a program day (values in action, planned activities). */
   practiceNotes: { kind: string; text: string; detail?: string; at: string }[];

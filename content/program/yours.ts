@@ -6,6 +6,9 @@ import type { YoursKey } from "./types";
 
 /** The saved answers a "yours" card can read: a loose view of the app's meta store. */
 export interface YoursSource {
+  /** For the companions picker: the intake's risky times and moods, and the companion chosen. */
+  intake?: { risk?: { times?: string[]; moods?: string[] } };
+  companion?: string;
   reasons?: string[];
   values?: { ranked?: string[] };
   gap?: string;

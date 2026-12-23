@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CORE_EXERCISE, getModule, getSession, lessonParagraphs, PLACES, PRACTICE_WEEKS_TEXT, PRACTICE_WEEK_NAMES } from "@content/course";
-import { dayMinutes, hasProgram, isWeekEnd, LIGHT, practiceFor, programDay, programDayNumber, sessionCount, type DailyMinutes, type PracticeKind, type ProgramDay, type YoursSource } from "@content/program";
+import { dayMinutes, hasProgram, isWeekEnd, LIGHT, practiceFor, programDay, programDayNumber, sessionCount, thinkQuestions, type DailyMinutes, type PracticeKind, type ProgramDay, type YoursSource } from "@content/program";
 import type { ModuleNumber } from "@content/types";
 import { PPCS6_CUTOFF } from "@content/ppcs6";
 import { useAccount } from "@/components/account-sync";
@@ -438,7 +438,7 @@ function DayLesson({
 }: {
   day: ProgramDay;
   mine?: YoursSource;
-  notes?: Record<string, { text: string }>;
+  notes?: Record<string, { text: string; at?: string }>;
   /** Off in a tester preview: written answers aren't kept. */
   save?: boolean;
   startAt?: number;
@@ -471,6 +471,7 @@ function DayLesson({
           About {Math.round(dayMinutes(day))} minutes · your place saves as you go
         </p>
       )}
+      {save && day.n > 0 && c === 0 && <LastAnswer day={day} notes={notes} />}
       <div className="mt-5 min-h-[12rem]" aria-live="polite">
         {day.cards.map((card, k) => (
           <div key={k} hidden={k !== c} className="anim-rise" data-card={k}>
@@ -511,6 +512,28 @@ function DayLesson({
         </Button>
       </div>
     </article>
+  );
+}
+
+/**
+ * Your answers come back: the start of a day quotes the latest thing you wrote in an earlier
+ * lesson, so each day picks up from your own words rather than starting cold.
+ */
+function LastAnswer({ day, notes }: { day: ProgramDay; notes?: Record<string, { text: string; at?: string }> }) {
+  const here = new Set(day.cards.flatMap((c, k) => (typeof c !== "string" && c.t === "think" ? [c.id ?? `m${day.module}s${day.n}c${k}`] : [])));
+  const qs = new Map(thinkQuestions().map((q) => [q.key, q]));
+  const last = Object.entries(notes ?? {})
+    .filter(([k, v]) => !here.has(k) && qs.has(k) && v.text?.trim())
+    .sort((a, b) => (b[1].at ?? "").localeCompare(a[1].at ?? ""))[0];
+  if (!last) return null;
+  const q = qs.get(last[0])!;
+  return (
+    <div className="mt-4 rounded-[var(--radius-card)] bg-dawn-soft p-4" data-last-answer>
+      <p className="text-[0.8125rem] font-extrabold text-dawn-ink">Last time, you wrote</p>
+      <p className="mt-1 text-[0.9375rem] text-muted">{q.q}</p>
+      <p className="mt-1 text-[1.0625rem]">“{last[1].text}”</p>
+      <p className="mt-1 text-[0.9375rem]">Keep it in mind as you go through today.</p>
+    </div>
   );
 }
 

@@ -4,6 +4,9 @@
  * from memory (retrieval practice) help lessons stick, so each card asks for a small action.
  * Right answers earn light; wrong ones cost nothing and still show the explanation.
  */
+import Link from "next/link";
+import { replyTo } from "@/lib/reply";
+import { COMPANIONS, COMPANION_ANSWERS, COMPANION_ORDER, suggestCompanion, type CompanionId } from "@content/companions";
 import { useEffect, useRef, useState } from "react";
 import type { LessonCard, YoursSource } from "@content/program";
 import { LIGHT, sceneMs, voiceFor, yoursFor } from "@content/program";
@@ -58,7 +61,7 @@ export function LessonCardView({
     case "yours":
       return <YoursCard card={card} mine={mine} onReady={p.onReady} />;
     case "think":
-      return <ThinkCard card={card} noteKey={noteKey} saved={note} onReady={p.onReady} />;
+      return <ThinkCard card={card} noteKey={noteKey} saved={note} mine={mine} onReady={p.onReady} />;
     case "watch":
       return <WatchCard card={card} notes={notes} save={save} active={active} {...p} />;
   }
@@ -456,7 +459,7 @@ export const THINK_MIN_WORDS = 4;
  * Think it through: write an answer about your own life, then compare it with another way to see
  * it. Not scored. The answer is saved at once, so leaving and coming back keeps it.
  */
-function ThinkCard({ card, noteKey, saved, onReady }: { card: Extract<LessonCard, { t: "think" }>; noteKey?: string; saved?: string; onReady: () => void }) {
+function ThinkCard({ card, noteKey, saved, mine, onReady }: { card: Extract<LessonCard, { t: "think" }>; noteKey?: string; saved?: string; mine?: YoursSource; onReady: () => void }) {
   const [text, setText] = useState(saved ?? "");
   const [done, setDone] = useState(!!saved);
   useEffect(() => {
@@ -498,14 +501,73 @@ function ThinkCard({ card, noteKey, saved, onReady }: { card: Extract<LessonCard
           </button>
         </div>
       ) : (
-        <div className="anim-rise mt-4 rounded-[var(--radius-card)] bg-tide-soft p-4" role="status">
-          <p className="text-[0.8125rem] font-extrabold text-tide-ink">Another way to look at it</p>
-          <p className="mt-1 text-[1.0625rem] leading-relaxed">{card.compare}</p>
-          <button type="button" className="mt-2 text-[0.875rem] font-semibold text-muted underline underline-offset-2" onClick={() => setDone(false)}>
+        <div className="anim-rise mt-4 flex flex-col gap-3" role="status">
+          <ReplyBox text={text} />
+          <div className="rounded-[var(--radius-card)] bg-surface-2 p-4">
+            <p className="text-[0.8125rem] font-extrabold text-tide-ink">Another way to look at it</p>
+            <p className="mt-1 text-[1.0625rem] leading-relaxed">{card.compare}</p>
+          </div>
+          {card.id && COMPANION_ANSWERS[card.id] && <CompanionAnswers id={card.id} mine={mine} />}
+          <button type="button" className="self-start text-[0.875rem] font-semibold text-muted underline underline-offset-2" onClick={() => setDone(false)}>
             Edit my answer
           </button>
         </div>
       )}
+    </div>
+  );
+}
+
+/** A reply to what they wrote (src/lib/reply.ts), worked out on the device. */
+function ReplyBox({ text }: { text: string }) {
+  const r = replyTo(text);
+  return (
+    <div className="rounded-[var(--radius-card)] bg-tide-soft p-4" data-reply>
+      <p className="text-[0.8125rem] font-extrabold text-tide-ink">About what you wrote</p>
+      {r.lines.map((l) => (
+        <p key={l} className="mt-1 text-[1.0625rem] leading-relaxed">
+          {l}
+        </p>
+      ))}
+      {r.crisis && (
+        <Link href="/app/help?from=think" className="mt-2 inline-flex min-h-12 items-center font-extrabold text-tide-ink underline underline-offset-2">
+          Open Help
+        </Link>
+      )}
+    </div>
+  );
+}
+
+/**
+ * How four made-up companions answered the same question (content/companions.ts). The one most
+ * like you (from setup, or the one you last picked) shows first; tap a name to read another.
+ */
+function CompanionAnswers({ id, mine }: { id: string; mine?: YoursSource }) {
+  const first = (COMPANION_ORDER as string[]).includes(mine?.companion ?? "") ? (mine!.companion as CompanionId) : suggestCompanion(mine?.intake?.risk);
+  const [who, setWho] = useState<CompanionId>(first);
+  const answers = COMPANION_ANSWERS[id];
+  return (
+    <div className="rounded-[var(--radius-card)] border-2 border-line p-4" data-companions>
+      <p className="text-[0.8125rem] font-extrabold text-tide-ink">How others answered</p>
+      <p className="text-[0.8125rem] text-muted">Made-up people, written to show different ways into the same question.</p>
+      <div className="mt-2 flex flex-wrap gap-2" role="tablist" aria-label="Companions">
+        {COMPANION_ORDER.map((c) => (
+          <button
+            key={c}
+            type="button"
+            role="tab"
+            aria-selected={who === c}
+            onClick={() => {
+              setWho(c);
+              void updateMeta("companion", () => c);
+            }}
+            className={`min-h-11 rounded-full px-4 text-[0.9375rem] font-bold ${who === c ? "bg-tide text-white" : "bg-surface-2 text-text"}`}
+          >
+            {COMPANIONS[c].name}
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-[0.875rem] text-muted">{COMPANIONS[who].line}</p>
+      <p className="mt-1 text-[1.0625rem] leading-relaxed">“{answers[who]}”</p>
     </div>
   );
 }

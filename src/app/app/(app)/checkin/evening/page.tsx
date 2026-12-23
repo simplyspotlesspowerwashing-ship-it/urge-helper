@@ -5,7 +5,7 @@ import { getModule } from "@content/course";
 import type { ModuleNumber } from "@content/types";
 import { HALT, RISK_MAP } from "@content/lists";
 import { APPLY_INPUT, APPLY_NOTE_LABEL } from "@content/apply";
-import { Button, Card, Eyebrow, NumberPad, Screen, TagPicker, TextArea, TextInput, Tiles, Toggle } from "@/components/ui";
+import { Button, Card, Eyebrow, MoodPicker, NumberPad, Screen, TagPicker, TextArea, TextInput, Tiles, Toggle } from "@/components/ui";
 import { QuizFlow, type QuizStep } from "@/components/quiz";
 import { CheckinScene } from "@/components/art";
 import { CheckinClosed, CheckinResult } from "@/components/checkin-parts";
@@ -52,6 +52,8 @@ export default function Evening() {
   const [triggers, setTriggers] = useState<string[]>(prev?.triggers ?? []);
   const [halt, setHalt] = useState<string[]>(prev?.halt ?? []);
   const [win, setWin] = useState(prev?.win ?? "");
+  const [mood, setMood] = useState<number | null>(prev?.mood ?? null);
+  const [uses, setUses] = useState<number | null>(prev?.uses ?? null);
   const [applyDone, setApplyDone] = useState(false);
   const [applyNote, setApplyNote] = useState("");
   const [planResult, setPlanResult] = useState<NonNullable<EveningCheckin["planResult"]> | null>(prev?.planResult ?? null);
@@ -88,6 +90,8 @@ export default function Evening() {
     if (!valid) return;
     const got = await saveEvening({
       day,
+      mood: mood ?? undefined,
+      uses: lapse ? (uses ?? undefined) : 0,
       planResult: plan ? (planResult ?? undefined) : undefined,
       chain: wroteChain ? fullChain : undefined,
       reframe: reframe.trim() || undefined,
@@ -197,6 +201,41 @@ export default function Evening() {
           render={(v) => (v === "no" ? "No" : "Yes, I slipped")}
           onChange={(v) => {
             setLapse(v === "yes");
+            next();
+          }}
+        />
+      ),
+    },
+    ...(lapse
+      ? [
+          {
+            key: "uses",
+            title: isToday ? "How many times today?" : "How many times that day?",
+            sub: raw.settings.goal === "cutback" && raw.settings.limit ? `Your limit: ${raw.settings.limit}. The diary shows the two side by side.` : "Honest numbers make the pattern visible. Nobody else sees this.",
+            body: (next: () => void) => (
+              <Tiles
+                label="Times"
+                options={[1, 2, 3] as const}
+                value={uses}
+                render={(v) => (v === 3 ? "3 or more" : String(v))}
+                onChange={(v) => {
+                  setUses(v);
+                  next();
+                }}
+              />
+            ),
+          },
+        ]
+      : []),
+    {
+      key: "mood",
+      title: isToday ? "Overall, how was your mood today?" : "Overall, how was your mood that day?",
+      sub: "Your diary puts mood next to urges, so you can see how they move together.",
+      body: (next: () => void) => (
+        <MoodPicker
+          value={mood}
+          onChange={(v) => {
+            setMood(v);
             next();
           }}
         />

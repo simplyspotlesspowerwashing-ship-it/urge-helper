@@ -115,6 +115,12 @@ test("think it through: a written answer, then another way to look at it; a prev
   if (shots) await page.screenshot({ path: `${shots}/think-writing.png` });
   await save.click();
   await expect(card(page).getByText("Another way to look at it")).toBeVisible();
+  // A reply to what they wrote, quoting their own words, and how the made-up companions answered.
+  await expect(card(page).locator("[data-reply]")).toContainText("the device is part of the chain");
+  const comp = card(page).locator("[data-companions]");
+  await expect(comp).toContainText("Made-up people");
+  await comp.getByRole("tab", { name: "Jordan" }).click();
+  await expect(comp).toContainText("Late 30s, in a relationship");
   await expect(next(page)).toBeEnabled();
   if (shots) await page.screenshot({ path: `${shots}/think-done.png`, fullPage: true });
 });

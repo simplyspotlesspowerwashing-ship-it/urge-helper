@@ -177,6 +177,10 @@ export interface EveningCheckin {
   applyDone?: boolean;
   applyNote?: string;
   backfilled?: boolean;
+  /** Overall mood that day, 1 to 5 (the daily diary's mood line). */
+  mood?: number;
+  /** On a slip day: how many times. With the goal, this is the diary's "actual" against the target. */
+  uses?: number;
   /** How the morning's if-then went. */
   planResult?: "worked" | "partly" | "no" | "none";
   /** The day's hardest moment, step by step (a CBT chain): what happened, thought, feeling, what they did, what followed. */

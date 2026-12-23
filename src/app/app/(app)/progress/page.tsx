@@ -2,8 +2,10 @@
 /** Progress: proof it's working, from the user's own logs. No fake numbers: empty states until data exists. */
 import { useMemo, useState } from "react";
 import { PPCS6_CUTOFF } from "@content/ppcs6";
-import { BarChart, Heatmap, LineChart } from "@/components/charts";
-import { BackLink, Button, Card, PageTitle, Screen } from "@/components/ui";
+import { BarChart, DiaryChart, HBars, Heatmap, LineChart } from "@/components/charts";
+import { diaryDays, moodVsUrges, tally } from "@/lib/diary";
+import { patterns } from "@/lib/checkin-insights";
+import { BackLink, Button, ButtonLink, Card, PageTitle, Screen } from "@/components/ui";
 import { CourseRing, DayCalendar, GhostChart, StatTile } from "@/components/progress-viz";
 import { isIntro, isModuleComplete, moduleOrderOf } from "@/lib/calendar";
 import { FlameIcon, SunIcon, WaveIcon } from "@/components/art";
@@ -39,6 +41,15 @@ export default function Progress() {
   const skillRows = (Object.keys(d.stats) as SkillId[]).filter((id) => d.stats[id].uses > 0).sort((a, b) => d.stats[b].score - d.stats[a].score);
   const trend = d.trend;
   const insight = useMemo(() => findInsight(d.mornings, d.evenings), [d.mornings, d.evenings]);
+  const diary = useMemo(() => diaryDays(d.evenings, d.mornings, d.today, 14), [d.evenings, d.mornings, d.today]);
+  const diaryLabels = diary.map((x) => formatDay(x.day, { month: "short", day: "numeric" }));
+  const mood = useMemo(() => moodVsUrges(diaryDays(d.evenings, d.mornings, d.today, 60)), [d.evenings, d.mornings, d.today]);
+  const recent = useMemo(() => [...d.evenings].sort((a, b) => b.day.localeCompare(a.day)).slice(0, 30), [d.evenings]);
+  const triggerBars = tally(recent.filter((e) => e.urges !== "0").map((e) => e.triggers));
+  const helpedBars = tally(recent.map((e) => e.helped ?? []));
+  const planBars = (["worked", "partly", "no"] as const).map((v) => ({ label: { worked: "Worked", partly: "Partly", no: "Didn't work" }[v], n: recent.filter((e) => e.planResult === v).length }));
+  const planTried = planBars.reduce((a, b) => a + b.n, 0);
+  const patternLines = patterns(recent);
   const course = d.course;
   // Days of the program; the introduction shares Day 1's day and isn't counted.
   const dayUnits = course ? course.units.filter((u) => !isIntro(u)) : [];
@@ -70,6 +81,63 @@ export default function Progress() {
       </div>
 
       <RewardGoal goal={raw.meta.reward} total={raw.meta.light?.total ?? 0} />
+
+      <div data-diary-card>
+        <Card className="mt-4">
+          <DiaryChart days={diary} labels={diaryLabels} />
+          {raw.settings.goal === "cutback" && raw.settings.limit && <p className="mt-2 text-[0.9375rem] text-muted">Your limit: {raw.settings.limit}. Slip days show how many times in the table view.</p>}
+        </Card>
+      </div>
+
+      <div data-patterns>
+      <Card className="mt-4">
+        <h2 className="font-semibold">Your patterns</h2>
+        <p className="text-sm text-muted">Drawn only from what you logged. A pattern needs 3 or more matching days.</p>
+        {patternLines.length > 0 ? (
+          <ul className="mt-3 flex flex-col gap-2">
+            {patternLines.map((l) => (
+              <li key={l} className="rounded-xl bg-dawn-soft px-3 py-2 text-[0.9375rem]">
+                {l}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 text-[0.9375rem]">After 5 evening check-ins, the patterns in your answers show here.</p>
+        )}
+        {mood && (
+          <div className="mt-5" data-mood-compare>
+            <HBars
+              title="Mood and urges"
+              summary={mood.low > mood.good ? "On low-mood days your urges ran stronger. Low mood is worth planning for, not just urges." : "Your urges weren't stronger on low-mood days. Something else drives them more."}
+              unit="Average strongest urge (0 to 10)"
+              items={[
+                { label: `Low-mood days (${mood.lowN})`, n: mood.low },
+                { label: `Good-mood days (${mood.goodN})`, n: mood.good },
+              ]}
+              color="var(--c-dawn)"
+            />
+          </div>
+        )}
+        {triggerBars.length > 0 && (
+          <div className="mt-5">
+            <HBars title="What set urges off" summary="Days each trigger came up, from your evening check-ins." items={triggerBars} unit="Days" color="var(--c-mist)" />
+          </div>
+        )}
+        {helpedBars.length > 0 && (
+          <div className="mt-5">
+            <HBars title="What helped" summary="Days you said each one helped." items={helpedBars} unit="Days" />
+          </div>
+        )}
+        {planTried > 0 && (
+          <div className="mt-5">
+            <HBars title="When the risky moment came" summary="How your morning plan went, on days the moment came." items={planBars} unit="Days" color="var(--c-dawn)" />
+          </div>
+        )}
+        <ButtonLink href="/app/answers" tone="secondary" full className="mt-5">
+          Read everything you&apos;ve written
+        </ButtonLink>
+      </Card>
+      </div>
 
       {insight && (
         <Card className="mt-4" tint="dawn">

@@ -29,6 +29,7 @@ test("tour", async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 23, 21, 0));
   await page.goto(u("/app/checkin/evening"));
   await page.getByRole("radio", { name: "No", exact: true }).click();
+  await page.getByRole("radio", { name: "Good", exact: true }).click();
   await shot("13-evening-q2");
   await page.getByRole("radio", { name: "None" }).click();
   for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^(Skip|Continue)$/ }).click();
