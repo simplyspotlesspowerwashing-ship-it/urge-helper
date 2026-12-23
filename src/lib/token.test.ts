@@ -31,21 +31,20 @@ describe("token", () => {
     expect(tapTarget({ ...base, onboarded: false, now: at(8) })).toBe("/app/urge");
   });
 
-  it("the check-in side: morning first, then evening, then Me", () => {
-    const base = { morningShown: true, morningDone: false, eveningDone: false };
+  it("the check-in side opens the check-in whose window is open, if not done", () => {
+    const base = { morningShown: true, morningDone: false, afternoonDone: false, eveningDone: false };
     expect(checkinTarget({ ...base, now: at(4) })).toBe("/app/checkin/morning");
-    expect(checkinTarget({ ...base, now: at(14) })).toBe("/app/checkin/morning");
-    expect(checkinTarget({ ...base, now: at(17, 59) })).toBe("/app/checkin/morning");
-    // Morning done: the evening one comes next, whatever the time.
-    expect(checkinTarget({ ...base, now: at(9), morningDone: true })).toBe("/app/checkin/evening");
-    expect(checkinTarget({ ...base, now: at(9), morningDone: true, eveningDone: true })).toBe("/app/me");
-    // At night a skipped morning check-in is passed over.
+    expect(checkinTarget({ ...base, now: at(11, 59) })).toBe("/app/checkin/morning");
+    expect(checkinTarget({ ...base, now: at(9), morningDone: true })).toBe("/app/me");
+    expect(checkinTarget({ ...base, now: at(12) })).toBe("/app/checkin/afternoon");
+    expect(checkinTarget({ ...base, now: at(17, 59), afternoonDone: true })).toBe("/app/me");
     expect(checkinTarget({ ...base, now: at(18) })).toBe("/app/checkin/evening");
     expect(checkinTarget({ ...base, now: at(2) })).toBe("/app/checkin/evening");
     expect(checkinTarget({ ...base, now: at(21), eveningDone: true })).toBe("/app/me");
-    // Evening already done (early) or morning switched off: no morning one.
-    expect(checkinTarget({ ...base, now: at(10), eveningDone: true })).toBe("/app/me");
-    expect(checkinTarget({ ...base, now: at(8), morningShown: false })).toBe("/app/checkin/evening");
+    // Morning check-ins switched off after graduation: the afternoon one goes with them.
+    expect(checkinTarget({ ...base, now: at(8), morningShown: false })).toBe("/app/me");
+    expect(checkinTarget({ ...base, now: at(14), morningShown: false })).toBe("/app/me");
+    expect(checkinTarget({ ...base, now: at(20), morningShown: false })).toBe("/app/checkin/evening");
   });
 
   it("pairs on first tap, counts later taps, re-pairs a different coin", () => {

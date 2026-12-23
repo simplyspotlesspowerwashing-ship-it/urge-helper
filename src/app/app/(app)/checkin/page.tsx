@@ -24,6 +24,7 @@ export default function CheckinTap() {
       now,
       morningShown: !grad || morningOn(d.today, grad, raw.settings.maintenanceFrequency),
       morningDone: !!d.morningToday,
+      afternoonDone: !!d.afternoonToday,
       eveningDone: !!d.eveningToday,
     });
     router.replace(`${target}?src=coin`);

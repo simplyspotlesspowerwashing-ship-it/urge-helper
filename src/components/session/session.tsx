@@ -18,6 +18,8 @@ import { appDay } from "@/lib/appday";
 import { commitmentFinished, promiseLines } from "@/lib/commitment";
 import { EXTRA, buildSteps, canEndEarly, extend, stepOf, type Step } from "@/lib/session-path";
 import { personalLines } from "@/lib/stay-personal";
+import { todaysPlan } from "@/lib/checkin-insights";
+import type { AfternoonCheckin, MorningCheckin } from "@/lib/types";
 import { checkTimes, restorable, store, type Aftershock, type SessionLog } from "@/lib/session-store";
 import type { Raw as AppRaw } from "@/lib/derive";
 import { Music, Voice, setSound } from "./audio";
@@ -272,7 +274,10 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
   const promise = !locked && c && !c.endedAt && !commitmentFinished(c, appDay(new Date())) ? { why: c.why, lines: promiseLines(c), signature: c.signature } : null;
   const reason = locked ? null : (raw.meta.reasons?.[0] ?? raw.meta.valueCard ?? null);
   const contact = raw.meta.contact?.name ? raw.meta.contact : null;
-  const own = locked ? [] : personalLines(raw.meta, raw.plans, promise?.why ?? null);
+  const day = appDay(new Date());
+  const morning = raw.checkins.find((x): x is MorningCheckin => x.kind === "morning" && x.day === day) ?? null;
+  const afternoon = raw.checkins.find((x): x is AfternoonCheckin => x.kind === "afternoon" && x.day === day) ?? null;
+  const own = locked ? [] : personalLines(raw.meta, raw.plans, promise?.why ?? null, todaysPlan(morning, afternoon));
 
   const api: SessionApi = {
     next,

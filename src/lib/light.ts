@@ -7,8 +7,10 @@
 import type { DayKey } from "./appday";
 
 export const EARN = {
-  /** Morning or evening check-in. */
-  checkin: { light: 5, cap: 2, label: "Check-in" },
+  /** Morning, afternoon or evening check-in. */
+  checkin: { light: 5, cap: 3, label: "Check-in" },
+  /** The evening's look back written out (the hardest moment, or what kept the day clear). */
+  reflect: { light: 10, cap: 1, label: "Looked back on the day" },
   /** A risk-time or after-session check-in answered. */
   pulse: { light: 5, cap: 3, label: "Answered a check-in" },
   /** An urge session finished, through the plan at the end. */

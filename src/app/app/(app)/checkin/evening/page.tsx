@@ -5,24 +5,44 @@ import { getModule } from "@content/course";
 import type { ModuleNumber } from "@content/types";
 import { HALT, RISK_MAP } from "@content/lists";
 import { APPLY_INPUT, APPLY_NOTE_LABEL } from "@content/apply";
-import { Button, NumberPad, Screen, TagPicker, TextInput, Tiles, Toggle } from "@/components/ui";
+import { Button, Card, Eyebrow, NumberPad, Screen, TagPicker, TextArea, TextInput, Tiles, Toggle } from "@/components/ui";
 import { QuizFlow, type QuizStep } from "@/components/quiz";
 import { CheckinScene } from "@/components/art";
-import { DoneFill } from "@/components/done-fill";
+import { CheckinClosed, CheckinResult } from "@/components/checkin-parts";
 import { useAppData } from "@/components/shell";
 import { completeUnit, saveEvening } from "@/lib/actions";
 import { syncPartner } from "@/lib/partner-client";
 import { formatDay } from "@/lib/appday";
 import { SKILLS } from "@/lib/skills";
 import { useQueryParam } from "@/lib/hooks";
+import { isOpen } from "@/lib/checkin-window";
+import { betterThanExpected, forecastLine, patterns, todaysPlan, weekTally } from "@/lib/checkin-insights";
 import type { EveningCheckin } from "@/lib/types";
+
+type Chain = NonNullable<EveningCheckin["chain"]>;
+const EMPTY_CHAIN: Chain = { situation: "", thought: "", feeling: "", action: "", after: "" };
+const FEELINGS = ["Bored", "Stressed", "Lonely", "Tired", "Anxious", "Down", "Restless", "Angry"];
+const HELPERS = ["Phone out of reach", "Being around people", "Getting outside", "Exercise", "Staying busy", "Going to bed on time"];
+const PLAN_RESULT: { v: NonNullable<EveningCheckin["planResult"]>; l: string }[] = [
+  { v: "worked", l: "I used it and it worked" },
+  { v: "partly", l: "Partly" },
+  { v: "no", l: "It didn't work this time" },
+  { v: "none", l: "The moment didn't come" },
+];
 
 export default function Evening() {
   const router = useRouter();
-  const { raw, d } = useAppData();
+  const { raw, d, now } = useAppData();
   const q = useQueryParam("day");
+  // Open 6 PM to 4 AM for today; last night's stays open until noon (d.backfillDays).
   // Frozen when the page opens, so the form doesn't jump if the day rolls over at 4 a.m.
-  const [day] = useState(q && d.backfillDays.includes(q) ? q : d.today);
+  const [day] = useState<string | null>(() => {
+    if (q && d.backfillDays.includes(q)) return q;
+    if (isOpen("evening", now)) return d.today;
+    return d.backfillDays[0] ?? null;
+  });
+  const morning = d.mornings.find((m) => m.day === day) ?? null;
+  const plan = todaysPlan(morning, d.afternoons.find((a) => a.day === day) ?? null);
   const isToday = day === d.today;
   const prev = d.evenings.find((e) => e.day === day);
 
@@ -34,7 +54,17 @@ export default function Evening() {
   const [win, setWin] = useState(prev?.win ?? "");
   const [applyDone, setApplyDone] = useState(false);
   const [applyNote, setApplyNote] = useState("");
+  const [planResult, setPlanResult] = useState<NonNullable<EveningCheckin["planResult"]> | null>(prev?.planResult ?? null);
+  const [chain, setChain] = useState<Chain>(prev?.chain ?? EMPTY_CHAIN);
+  const [feelings, setFeelings] = useState<string[]>(prev?.chain?.feeling ? prev.chain.feeling.split(", ") : []);
+  const [reframe, setReframe] = useState(prev?.reframe ?? "");
+  const [clearReason, setClearReason] = useState(prev?.clearReason ?? "");
+  const [helped, setHelped] = useState<string[]>(prev?.helped ?? []);
+  const [changeIf, setChangeIf] = useState(prev?.change?.ifText ?? "");
+  const [changeThen, setChangeThen] = useState(prev?.change?.thenText ?? "");
+  const [savePlanToo, setSavePlanToo] = useState(true);
   const [done, setDone] = useState(false);
+  const setLink = (k: keyof Chain) => (v: string) => setChain((c) => ({ ...c, [k]: v }));
 
   const intake = raw.meta.intake;
   const triggerOptions = [
@@ -48,10 +78,22 @@ export default function Evening() {
   const valid = lapse !== null && urges !== null && (urges === "0" || strongest !== null);
 
   const [gained, setGained] = useState(0);
+  if (!day) return <CheckinClosed kind="evening" now={now} doneNow={false} />;
+
+  const fullChain: Chain = { ...chain, feeling: [...feelings, ...(chain.feeling && !feelings.length ? [chain.feeling] : [])].join(", ") };
+  const wroteChain = Object.values(fullChain).some((v) => v.trim());
+  const hasChange = changeIf.trim() && changeThen.trim();
+
   const save = async () => {
     if (!valid) return;
     const got = await saveEvening({
       day,
+      planResult: plan ? (planResult ?? undefined) : undefined,
+      chain: wroteChain ? fullChain : undefined,
+      reframe: reframe.trim() || undefined,
+      clearReason: clearReason.trim() || undefined,
+      helped: helped.length ? helped : undefined,
+      change: hasChange ? { ifText: changeIf.trim(), thenText: changeThen.trim(), saved: savePlanToo } : undefined,
       lapse: lapse!,
       urges: urges!,
       strongest: urges === "0" ? null : strongest,
@@ -73,15 +115,76 @@ export default function Evening() {
   const when = isToday ? "today" : `on ${formatDay(day)}`;
   const hasUrges = urges !== null && urges !== "0";
 
-  if (done)
+  if (done) {
+    const evs = [...d.evenings.filter((e) => e.day !== day), { day, lapse: false, urges: urges!, triggers, helped, planResult: planResult ?? undefined }];
+    const t = weekTally([...raw.checkins.filter((c) => !(c.kind === "evening" && c.day === day)), { kind: "evening", day }], d.today);
+    const better = betterThanExpected(d.mornings, evs, d.today);
+    const fl = forecastLine(morning, false);
+    const lines = [
+      ...(fl ? [fl] : []),
+      ...(fl && better >= 2 ? [`That's ${better} days this week that went better than you expected.`] : []),
+      ...(reframe.trim() ? [`Worth keeping: “${reframe.trim()}”`] : []),
+      ...(hasChange ? [`Tomorrow: if ${changeIf.trim()}, then ${changeThen.trim()}.${savePlanToo ? " Saved to My plan." : ""}`] : []),
+      ...patterns(evs).slice(0, 2),
+    ];
     return (
-      <Screen>
-        <CheckinScene kind="evening" />
-        <DoneFill text={`${win.trim() ? "Logged, win included." : "Logged. Rest well."}${gained ? ` +${gained} light.` : ""}`} onDone={() => router.replace("/app/me")} />
-      </Screen>
+      <CheckinResult
+        kind="evening"
+        headline={win.trim() ? "Logged, win included." : "Logged. Rest well."}
+        gained={gained}
+        lines={lines}
+        tally={`Evenings looked back on: ${t.evening} of the last 7 days.`}
+        onDone={() => router.replace("/app/me")}
+      />
     );
+  }
+
+  const optional = (value: string) => (value.trim() ? "Continue" : "Skip");
+  const chainStep = (key: keyof Chain, title: string, sub: string, label: string, placeholder: string): QuizStep => ({
+    key: `chain-${key}`,
+    title,
+    sub,
+    body: (next) => (
+      <>
+        <TextArea label={label} value={chain[key]} onChange={setLink(key)} placeholder={placeholder} rows={3} maxLength={400} />
+        <Button full className="mt-4" onClick={next}>
+          {optional(chain[key])}
+        </Button>
+      </>
+    ),
+  });
+  const cleanDay = lapse === false && urges === "0";
+  const lookBack = lapse === false && hasUrges;
 
   const steps: QuizStep[] = [
+    ...(plan
+      ? [
+          {
+            key: "plan",
+            title: isToday ? "How did this morning's plan go?" : "How did that morning's plan go?",
+            body: (next: () => void) => (
+              <>
+                <Card tint="tide" className="mb-4">
+                  <Eyebrow>You planned</Eyebrow>
+                  <p className="text-[1.0625rem]">
+                    <strong>If</strong> {plan.ifText}, <strong>then</strong> {plan.thenText}
+                  </p>
+                </Card>
+                <Tiles
+                  label="How the plan went"
+                  options={PLAN_RESULT.map((r) => r.v)}
+                  value={planResult}
+                  render={(v) => PLAN_RESULT.find((r) => r.v === v)!.l}
+                  onChange={(v) => {
+                    setPlanResult(v);
+                    next();
+                  }}
+                />
+              </>
+            ),
+          },
+        ]
+      : []),
     {
       key: "lapse",
       title: isToday ? "Did you slip today?" : `Did you slip on ${formatDay(day)}?`,
@@ -148,6 +251,78 @@ export default function Evening() {
           },
         ]
       : []),
+    ...(lookBack
+      ? [
+          chainStep("situation", "Think of the hardest moment. What was happening?", "Where you were, the time, what you were doing. Looking at it step by step shows where to step in next time.", "What was happening", "For example: 11 PM, in bed, scrolling after a long day"),
+          chainStep("thought", "What went through your head?", "The exact words, if you can.", "The thought", "For example: just a quick look, I've earned it"),
+          {
+            key: "chain-feeling",
+            title: "What did you feel?",
+            sub: "Pick any that fit.",
+            body: (next: () => void) => (
+              <>
+                <TagPicker label="Feelings" options={FEELINGS} value={feelings} onChange={setFeelings} />
+                <Button full className="mt-4" onClick={next}>
+                  {feelings.length ? "Continue" : "Skip"}
+                </Button>
+              </>
+            ),
+          },
+          chainStep("action", "What did you do?", "Anything that helped counts, even a little.", "What you did", "For example: got up and put the phone in the kitchen"),
+          chainStep("after", "What happened after?", "How strong was it 10 minutes later? How did you feel?", "What happened after", "For example: it faded, I fell asleep"),
+          ...(chain.thought.trim()
+            ? [
+                {
+                  key: "reframe",
+                  title: "What would you tell a friend who thought that?",
+                  sub: `“${chain.thought.trim()}”`,
+                  body: (next: () => void) => (
+                    <>
+                      <TextArea label="What you'd tell them" value={reframe} onChange={setReframe} placeholder="For example: a quick look never stays quick, and you'll feel worse after" rows={3} maxLength={300} />
+                      <Button full className="mt-4" onClick={next}>
+                        {optional(reframe)}
+                      </Button>
+                    </>
+                  ),
+                },
+              ]
+            : []),
+        ]
+      : []),
+    ...(cleanDay
+      ? [
+          {
+            key: "clear",
+            title: isToday ? "No urges today. What kept it clear?" : "No urges that day. What kept it clear?",
+            sub: "Knowing what works is how you repeat it.",
+            body: (next: () => void) => (
+              <>
+                <TextArea label="What kept it clear" value={clearReason} onChange={setClearReason} placeholder="For example: busy day, gym after work, phone stayed in the kitchen" rows={3} maxLength={300} />
+                <Button full className="mt-4" onClick={next}>
+                  {optional(clearReason)}
+                </Button>
+              </>
+            ),
+          },
+        ]
+      : []),
+    ...(lapse === false
+      ? [
+          {
+            key: "helped",
+            title: isToday ? "What helped today?" : "What helped that day?",
+            sub: "Pick any. Over time this shows what works for you.",
+            body: (next: () => void) => (
+              <>
+                <TagPicker label="What helped" options={[...SKILLS.filter((x) => d.unlocked(x.id)).map((x) => x.name), ...HELPERS]} value={helped} onChange={setHelped} />
+                <Button full className="mt-4" onClick={next}>
+                  {helped.length ? "Continue" : "Skip"}
+                </Button>
+              </>
+            ),
+          },
+        ]
+      : []),
     ...(applyUnit
       ? [
           {
@@ -182,6 +357,27 @@ export default function Evening() {
                 )}
                 <Button full className="mt-4" onClick={next}>
                   {applyDone ? "Continue" : "Not today"}
+                </Button>
+              </>
+            ),
+          },
+        ]
+      : []),
+    ...(lapse === false
+      ? [
+          {
+            key: "change",
+            title: "One change for tomorrow?",
+            sub: "An if-then you'd like to try. Leave it blank to skip.",
+            body: (next: () => void) => (
+              <>
+                <TextInput label="If" value={changeIf} onChange={setChangeIf} placeholder={plan?.ifText ?? "it's late and I'm in bed with my phone"} maxLength={140} />
+                <div className="mt-3">
+                  <TextInput label="Then" value={changeThen} onChange={setChangeThen} placeholder="I put the phone on the charger in the hall" maxLength={140} />
+                </div>
+                {hasChange && <Toggle label="Save it to My plan" checked={savePlanToo} onChange={setSavePlanToo} />}
+                <Button full className="mt-4" onClick={next}>
+                  {hasChange ? "Continue" : "Skip"}
                 </Button>
               </>
             ),

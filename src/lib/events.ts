@@ -24,7 +24,7 @@ export interface EventProps {
   active_day: { day: 1 | 2 | 3 | 7 | 14 | 30 | 60 | 90 };
   session_done: { module: number; session: number; rating: "useful" | "somewhat" | "not" | "none" };
   module_done: { module: number };
-  checkin_done: { kind: "morning" | "evening" };
+  checkin_done: { kind: "morning" | "afternoon" | "evening" };
   review_done: { outcome: "win" | "escalated" | "left"; skill: string; drop: DropRange };
   slip_protocol_done: Record<string, never>;
   outcome: { change: "improved" | "same" | "worse"; when: "graduation" | "month3" };

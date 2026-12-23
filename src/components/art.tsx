@@ -21,8 +21,10 @@ function wavePath(w: number, y: number, amp: number, len: number, phase = 0, bot
 }
 
 /** Check-in header art: a sunrise over the sea, or a moonlit evening. Gradients, soft light, curved waves. */
-export function CheckinScene({ kind }: { kind: "morning" | "evening" }) {
-  const m = kind === "morning";
+export function CheckinScene({ kind }: { kind: "morning" | "afternoon" | "evening" }) {
+  // The afternoon is a bright, high-sun version of the morning.
+  const noon = kind === "afternoon";
+  const m = kind !== "evening";
   const id = `cs-${kind}`;
   const W = 320;
   const H = 120;
@@ -30,7 +32,13 @@ export function CheckinScene({ kind }: { kind: "morning" | "evening" }) {
     <svg viewBox={`0 0 ${W} ${H}`} className="block w-full rounded-[var(--radius-card)]" aria-hidden preserveAspectRatio="xMidYMid slice">
       <defs>
         <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
-          {m ? (
+          {noon ? (
+            <>
+              <stop offset="0" stopColor="#6FB3E0" />
+              <stop offset="0.7" stopColor="#BFE0F2" />
+              <stop offset="1" stopColor="#E6F3F8" />
+            </>
+          ) : m ? (
             <>
               <stop offset="0" stopColor="#A9CBE6" />
               <stop offset="0.55" stopColor="#F3DDB8" />
@@ -56,8 +64,8 @@ export function CheckinScene({ kind }: { kind: "morning" | "evening" }) {
       <rect width={W} height={H} fill={`url(#${id}-sky)`} />
       {m ? (
         <>
-          <circle cx="226" cy="78" r="46" fill={`url(#${id}-glow)`} />
-          <circle cx="226" cy="80" r="19" fill="#F7C552" />
+          <circle cx="226" cy={noon ? 30 : 78} r="46" fill={`url(#${id}-glow)`} />
+          <circle cx="226" cy={noon ? 30 : 80} r="19" fill="#F7C552" />
           <g fill="#fff" opacity="0.85">
             <rect x="40" y="24" width="54" height="11" rx="5.5" />
             <rect x="56" y="17" width="26" height="14" rx="7" />
@@ -88,7 +96,7 @@ export function CheckinScene({ kind }: { kind: "morning" | "evening" }) {
       )}
       <path d={wavePath(W, 84, 2.2, 64, 0, H)} fill={m ? "#8BD3C6" : "#3E8C86"} />
       <path d={wavePath(W, 92, 2.8, 80, 1, H)} fill={`url(#${id}-sea)`} />
-      {m && <rect x="196" y="88" width="60" height="2.5" rx="1.25" fill="#FFE7A8" opacity="0.8" />}
+      {m && !noon && <rect x="196" y="88" width="60" height="2.5" rx="1.25" fill="#FFE7A8" opacity="0.8" />}
       <g fill="none" stroke="#fff" strokeOpacity={m ? 0.55 : 0.3} strokeWidth="2" strokeLinecap="round">
         <path d="M30 106 q8 -4 16 0" />
         <path d="M120 112 q10 -5 20 0" />

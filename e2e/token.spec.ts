@@ -15,8 +15,10 @@ test("coin tap: morning opens the check-in, later taps open the urge tool and pa
   await expect(page).toHaveURL(/\/checkin\/morning\/?\?src=coin/);
   await page.getByRole("radio", { name: "Good", exact: true }).click();
   await page.getByRole("radio", { name: "6 to 8 hours" }).click();
-  await page.getByRole("radio", { name: /A few risky moments/ }).click();
+  await page.getByRole("button", { name: "Nothing stands out today" }).click();
+  await page.getByRole("radio", { name: "3", exact: true }).click();
   await page.getByRole("button", { name: "Check in" }).click();
+  await page.getByRole("button", { name: "Done" }).click();
   await expect(page).toHaveURL(/\/me/, { timeout: 10_000 });
   // Morning done: the next tap opens the urge tool.
   await page.goto(u("/app/t?c=AB12CD"));
@@ -45,17 +47,25 @@ test("coin tap in the evening shows 'Check in instead' while the morning check-i
   await expect(page.getByRole("link", { name: "Check in instead" })).toBeVisible();
 });
 
-test("coin check-in side: the morning check-in first, then the evening one, then Me", async ({ page }) => {
-  await page.clock.setFixedTime(new Date(2026, 11, 10, 14, 0));
+test("coin check-in side: whichever check-in is open now, then Me once it's done", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 10, 8, 0));
   await onboard(page);
   await page.goto(u("/app/checkin"));
   await expect(page).toHaveURL(/\/app\/checkin\/morning\/?\?src=coin/);
   await page.getByRole("radio", { name: "Good", exact: true }).click();
   await page.getByRole("radio", { name: "6 to 8 hours" }).click();
-  await page.getByRole("radio", { name: /A few risky moments/ }).click();
+  await page.getByRole("button", { name: "Nothing stands out today" }).click();
+  await page.getByRole("radio", { name: "3", exact: true }).click();
   await page.getByRole("button", { name: "Check in" }).click();
+  await page.getByRole("button", { name: "Done" }).click();
   await expect(page).toHaveURL(/\/app\/me/, { timeout: 10_000 });
-  // Morning done: the same tap now opens the evening check-in.
+  // Morning done: the same tap goes to Me until the afternoon one opens.
+  await page.goto(u("/app/checkin"));
+  await expect(page).toHaveURL(/\/app\/me/);
+  await page.clock.setFixedTime(new Date(2026, 11, 10, 14, 0));
+  await page.goto(u("/app/checkin"));
+  await expect(page).toHaveURL(/\/app\/checkin\/afternoon\/?\?src=coin/);
+  await page.clock.setFixedTime(new Date(2026, 11, 10, 19, 0));
   await page.goto(u("/app/checkin"));
   await expect(page).toHaveURL(/\/app\/checkin\/evening\/?\?src=coin/);
 });

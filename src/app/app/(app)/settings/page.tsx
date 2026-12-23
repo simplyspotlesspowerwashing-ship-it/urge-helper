@@ -1,4 +1,5 @@
 "use client";
+import { clampReminder } from "@/lib/checkin-window";
 import { applyTesterParam } from "@/lib/tester-url";
 import { withBase } from "@/lib/base";
 /** Settings: every setting (SPEC.md "Settings and toggles"), partner link, notifications, and data controls. Opened from the gear on Me. */
@@ -206,8 +207,9 @@ export default function SettingsPage() {
 
       <Group title="Check-ins and reminders" id="reminders" summary={`Morning ${clock(s.morningTime)} · Evening ${clock(s.eveningTime)}`}>
         <div>
-          <TimeField label="Morning" value={s.morningTime} onChange={(v) => set({ morningTime: v })} />
-          <TimeField label="Evening" value={s.eveningTime} onChange={(v) => set({ eveningTime: v })} />
+          <TimeField label="Morning" value={s.morningTime} onChange={(v) => set({ morningTime: clampReminder("morning", v) })} />
+          <TimeField label="Evening" value={s.eveningTime} onChange={(v) => set({ eveningTime: clampReminder("evening", v) })} />
+          <p className="text-[0.9375rem] text-muted">The morning check-in is open 4 AM to noon, the afternoon one noon to 6 PM, and the evening one 6 PM to 4 AM.</p>
         </div>
         <Segmented
           label="After the course"

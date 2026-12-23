@@ -10,9 +10,11 @@ import { daysAway, earlyFinishEligible, REENTRY_AFTER } from "./adaptive";
 import { urgeTrend, type Trend } from "./trends";
 import { completedSessionKeys, isUnlocked, rankSkills, skillStats, type SkillStats } from "./skills";
 import type { MetaShape } from "./db";
+import { yesterdayOpen } from "./checkin-window";
 import type {
   Checkin,
   CourseState,
+  AfternoonCheckin,
   EveningCheckin,
   IfThenPlan,
   MorningCheckin,
@@ -52,9 +54,11 @@ export interface Derived {
   streak: number;
   trend: Trend;
   mornings: MorningCheckin[];
+  afternoons: AfternoonCheckin[];
   evenings: EveningCheckin[];
   weeklies: WeeklyCheckin[];
   morningToday: MorningCheckin | null;
+  afternoonToday: AfternoonCheckin | null;
   eveningToday: EveningCheckin | null;
   course: CourseState | null;
   unit: Unit | null;
@@ -113,6 +117,7 @@ export function derive(raw: Raw, now: Date = new Date()): Derived {
 
   const mornings = raw.checkins.filter((c): c is MorningCheckin => c.kind === "morning");
   const evenings = raw.checkins.filter((c): c is EveningCheckin => c.kind === "evening");
+  const afternoons = raw.checkins.filter((c): c is AfternoonCheckin => c.kind === "afternoon");
   const weeklies = raw.checkins.filter((c): c is WeeklyCheckin => c.kind === "weekly");
 
   const map = confirmationMap({
@@ -148,10 +153,9 @@ export function derive(raw: Raw, now: Date = new Date()): Derived {
   const phase: Phase = !intake || !course ? "new" : course.graduatedDay ? "maintenance" : "course";
 
   const backfillDays: DayKey[] = [];
-  for (let i = 1; i <= 3; i++) {
-    const d = addDays(today, -i);
-    if (diffDays(start, d) >= 0 && !map.has(d)) backfillDays.push(d);
-  }
+  // Last night's evening check-in stays open until noon (src/lib/checkin-window.ts).
+  const yesterday = addDays(today, -1);
+  if (yesterdayOpen(now) && diffDays(start, yesterday) >= 0 && !map.has(yesterday)) backfillDays.push(yesterday);
 
   const lastWeekly = [...(raw.meta.weeklyAnswers ?? [])].reverse().find((w) => w.showOn === today);
 
@@ -166,9 +170,11 @@ export function derive(raw: Raw, now: Date = new Date()): Derived {
     streak: practiceStreak(activeDays, today, pausedOn, start),
     trend,
     mornings,
+    afternoons,
     evenings,
     weeklies,
     morningToday: mornings.find((m) => m.day === today) ?? null,
+    afternoonToday: afternoons.find((a) => a.day === today) ?? null,
     eveningToday: evenings.find((e) => e.day === today) ?? null,
     course,
     unit: course ? currentUnit(course) : null,

@@ -15,19 +15,25 @@ test("tour", async ({ page }) => {
   await shot("01-landing");
   await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { get: () => true }));
   await onboard(page);
+  await page.clock.setFixedTime(new Date(2026, 11, 23, 8, 0));
   await page.goto(u("/app/checkin/morning"));
   await shot("11-morning-q1");
   await page.getByRole("radio", { name: "Good", exact: true }).click();
   await page.getByRole("radio", { name: "6 to 8 hours" }).click();
   await shot("12-morning-q3");
-  await page.getByRole("radio", { name: /A few risky moments/ }).click();
+  await page.getByRole("button", { name: "Nothing stands out today" }).click();
+  await page.getByRole("radio", { name: "2", exact: true }).click();
   await page.getByRole("button", { name: "Check in" }).click();
+  await page.getByRole("button", { name: "Done" }).click();
   await page.waitForURL(/\/me/);
+  await page.clock.setFixedTime(new Date(2026, 11, 23, 21, 0));
   await page.goto(u("/app/checkin/evening"));
   await page.getByRole("radio", { name: "No", exact: true }).click();
   await shot("13-evening-q2");
   await page.getByRole("radio", { name: "None" }).click();
+  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^(Skip|Continue)$/ }).click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByRole("button", { name: "Done" }).click();
   await page.waitForURL(/\/me/);
   for (const [n, path] of [
     ["02-learn", "/app/course"],

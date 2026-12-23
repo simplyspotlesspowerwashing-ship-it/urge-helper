@@ -141,6 +141,26 @@ export interface MorningCheckin {
   sleep: "under6" | "6to8" | "over8";
   risk: "low" | "medium" | "high";
   planId: number | null;
+  /** When and where the riskiest moment is likely, in their words ("Tonight, in bed with my phone"). */
+  riskMoment?: string;
+  /** Their own if-then for that moment, written or edited this morning. */
+  ifText?: string;
+  thenText?: string;
+  /** How likely a slip feels today, 0 to 10. The evening comes back to it. */
+  forecast?: number;
+}
+
+/** The quick midday pulse: how strong the pull is, and whether tonight's plan still stands. */
+export interface AfternoonCheckin {
+  id?: number;
+  kind: "afternoon";
+  day: DayKey;
+  at: string;
+  pull: "calm" | "some" | "strong";
+  /** Kept the morning's plan, changed it, or had none. */
+  plan: "keep" | "changed" | "none";
+  /** The new "then", when they changed it. */
+  thenText?: string;
 }
 
 export interface EveningCheckin {
@@ -157,6 +177,18 @@ export interface EveningCheckin {
   applyDone?: boolean;
   applyNote?: string;
   backfilled?: boolean;
+  /** How the morning's if-then went. */
+  planResult?: "worked" | "partly" | "no" | "none";
+  /** The day's hardest moment, step by step (a CBT chain): what happened, thought, feeling, what they did, what followed. */
+  chain?: { situation: string; thought: string; feeling: string; action: string; after: string };
+  /** What they'd tell a friend who had that thought. */
+  reframe?: string;
+  /** On a day without urges: what kept it clear. */
+  clearReason?: string;
+  /** Skills or moves that helped today. */
+  helped?: string[];
+  /** One change for tomorrow, as an if-then. */
+  change?: { ifText: string; thenText: string; saved: boolean };
 }
 
 export interface WeeklyCheckin {
@@ -172,7 +204,7 @@ export interface WeeklyCheckin {
   win: string;
 }
 
-export type Checkin = MorningCheckin | EveningCheckin | WeeklyCheckin;
+export type Checkin = MorningCheckin | AfternoonCheckin | EveningCheckin | WeeklyCheckin;
 
 export interface UrgeReview {
   id?: number;

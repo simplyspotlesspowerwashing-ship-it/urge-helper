@@ -18,6 +18,7 @@ import {
   Moon,
   Quotes,
   Sun,
+  SunHorizon,
   Target,
   Wind,
 } from "@phosphor-icons/react/dist/ssr";
@@ -26,11 +27,13 @@ import { getSession } from "@content/course";
 import { Button, ButtonLink, Card } from "@/components/ui";
 import { useAppData } from "@/components/shell";
 import { LightIcon } from "@/components/lesson-cards";
-import { clock, formatDay, diffDays, addDays, weekday } from "@/lib/appday";
+import { formatDay, diffDays, addDays, weekday } from "@/lib/appday";
 import { isModuleComplete, moduleOrderOf, unitTitle } from "@/lib/calendar";
 import { CLEAN_MILESTONES, nextStreakMark } from "@/lib/counters";
 import { manySlips } from "@/lib/adaptive";
 import { matchPlan } from "@/lib/derive";
+import { openWindow } from "@/lib/checkin-window";
+import { todaysPlan } from "@/lib/checkin-insights";
 import { morningOn, rescoreDue, weeklyDue } from "@/lib/maintenance";
 import { setMissionDone } from "@/lib/actions";
 import { setMeta } from "@/lib/db";
@@ -77,7 +80,6 @@ export function Dashboard() {
     now,
     d.morningToday ? [d.morningToday.risk === "high" ? "high" : ""] : [],
   );
-  const evening = now.getHours() >= 17 || now.getHours() < 4;
   const lastWeekly = d.weeklies.at(-1)?.day ?? null;
   const lastScore =
     raw.scores.filter((s) => s.kind !== "intake").at(-1)?.day ?? null;
@@ -301,10 +303,10 @@ export function Dashboard() {
 
       {d.backfillDays.length > 0 && (
         <Card className="mt-4">
-          <p className="font-semibold">Missed an evening?</p>
+          <p className="font-semibold">Missed last night&apos;s check-in?</p>
           <p className="text-[0.9375rem] text-muted">
-            You can fill in a missed day for up to 3 days. After that it stays
-            gray and counts as neither clean nor a slip.
+            You can still fill it in until noon. After that the day stays gray
+            and counts as neither clean nor a slip.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {d.backfillDays.map((day) => (
@@ -349,7 +351,11 @@ export function Dashboard() {
 
   function buildTasks(): Task[] {
     const out: Task[] = [];
-    if (!(grad && !morningOn(d.today, grad, settings.maintenanceFrequency))) {
+    const win = openWindow(now);
+    const morningShown = !(grad && !morningOn(d.today, grad, settings.maintenanceFrequency));
+    const mine = todaysPlan(d.morningToday, d.afternoonToday);
+    // Each check-in shows while it is open, or once done; a missed morning or afternoon drops off.
+    if (morningShown && (d.morningToday || win === "morning")) {
       out.push({
         key: "morning",
         state: d.morningToday ? "done" : "open",
@@ -357,16 +363,18 @@ export function Dashboard() {
         color: "#C98A1E",
         title: "Morning check-in",
         sub: d.morningToday
-          ? `Done · today looks ${d.morningToday.risk} risk`
-          : "3 questions, about 30 seconds",
-        href: "/app/checkin/morning",
+          ? d.morningToday.forecast != null
+            ? `Done · you put the risk at ${d.morningToday.forecast}/10`
+            : `Done · today looks ${d.morningToday.risk} risk`
+          : "Plan today's risky moment · about a minute",
+        href: d.morningToday ? undefined : "/app/checkin/morning",
         cta: "Check in",
         extra: d.morningToday ? (
           <div className="mt-2 rounded-xl bg-surface-2 px-3 py-2 text-[0.9375rem]">
-            {plan ? (
+            {mine ?? plan ? (
               <>
-                <span className="font-semibold">If</span> {plan.ifText},{" "}
-                <span className="font-semibold">then</span> {plan.thenText}
+                <span className="font-semibold">If</span> {(mine ?? plan)!.ifText},{" "}
+                <span className="font-semibold">then</span> {(mine ?? plan)!.thenText}
               </>
             ) : (
               <span className="text-muted">
@@ -376,6 +384,21 @@ export function Dashboard() {
             )}
           </div>
         ) : undefined,
+      });
+    }
+    if (morningShown && (d.afternoonToday || win === "afternoon")) {
+      const pull = { calm: "calm", some: "some pull", strong: "a strong pull" } as const;
+      out.push({
+        key: "afternoon",
+        state: d.afternoonToday ? "done" : "open",
+        icon: SunHorizon,
+        color: "#3E8FC4",
+        title: "Afternoon check-in",
+        sub: d.afternoonToday
+          ? `Done · ${pull[d.afternoonToday.pull]} at midday`
+          : "How's the pull? Under a minute",
+        href: d.afternoonToday ? undefined : "/app/checkin/afternoon",
+        cta: "Check in",
       });
     }
     // Today's lesson, while the course runs.
@@ -430,10 +453,10 @@ export function Dashboard() {
         ? (d.eveningToday as EveningCheckin).win
           ? `Done · today's win: ${(d.eveningToday as EveningCheckin).win}`
           : "Done"
-        : evening
-          ? "How did today go? About a minute."
-          : `Best around ${clock(settings.eveningTime)}, but open any time.`,
-      href: "/app/checkin/evening",
+        : win === "evening"
+          ? "Look back on today · 2 to 3 minutes"
+          : "Opens at 6 PM",
+      href: d.eveningToday || win !== "evening" ? undefined : "/app/checkin/evening",
       cta: "Check in",
     });
     // The first open step is the one to do next.

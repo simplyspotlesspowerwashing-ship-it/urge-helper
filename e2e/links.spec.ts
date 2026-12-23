@@ -6,7 +6,7 @@ test("every in-app link opens a real page", async ({ page }) => {
   test.setTimeout(600_000);
   await onboard(page);
   const seen = new Set<string>();
-  const queue = ["/", "/app/course", "/app/learn", "/app/explore", "/app/me", "/app/settings", "/app/help", "/science", "/app/tools", "/app/plan", "/app/progress", "/app/journal", "/app/account", "/app/notifications", "/app/urge", "/app/breathe", "/app/partner", "/app/commit", "/privacy", "/terms", "/app/feedback", "/app/checkin/morning", "/app/checkin/evening"];
+  const queue = ["/", "/app/course", "/app/learn", "/app/explore", "/app/me", "/app/settings", "/app/help", "/science", "/app/tools", "/app/plan", "/app/progress", "/app/journal", "/app/account", "/app/notifications", "/app/urge", "/app/breathe", "/app/partner", "/app/commit", "/privacy", "/terms", "/app/feedback", "/app/checkin/morning", "/app/checkin/afternoon", "/app/checkin/evening"];
   const bad: string[] = [];
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(`${page.url()} :: ${e.message}`));
@@ -53,7 +53,7 @@ test("no page spills sideways on a small phone", async ({ page }) => {
   test.setTimeout(240_000);
   await page.setViewportSize({ width: 360, height: 780 });
   await onboard(page);
-  const routes = ["/", "/science", "/app/me", "/app/course", "/app/learn", "/app/explore", "/app/settings", "/app/help", "/app/tools", "/app/plan", "/app/progress", "/app/journal", "/app/account", "/app/notifications", "/app/urge", "/app/breathe", "/app/partner", "/app/commit", "/privacy", "/terms", "/app/feedback", "/app/checkin/morning", "/app/checkin/evening", "/app/explore/read?id=testosterone", "/app/session?day=1"];
+  const routes = ["/", "/science", "/app/me", "/app/course", "/app/learn", "/app/explore", "/app/settings", "/app/help", "/app/tools", "/app/plan", "/app/progress", "/app/journal", "/app/account", "/app/notifications", "/app/urge", "/app/breathe", "/app/partner", "/app/commit", "/privacy", "/terms", "/app/feedback", "/app/checkin/morning", "/app/checkin/afternoon", "/app/checkin/evening", "/app/explore/read?id=testosterone", "/app/session?day=1"];
   const problems: string[] = [];
   for (const r of routes) {
     await page.goto(r);

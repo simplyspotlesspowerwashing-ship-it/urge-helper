@@ -1,3 +1,5 @@
+import { openWindow } from "./checkin-window";
+
 /**
  * The NFC token (SPEC "The token"). Each coin's chip holds a plain link, /t?c=<code>, so a
  * phone opens it in the browser with no app: iPhone XS and later read it in the background,
@@ -12,10 +14,9 @@ export function validCode(c: string | null | undefined): c is string {
   return !!c && /^[A-Za-z0-9]{4,16}$/.test(c);
 }
 
-/** Morning window for a tap: 4:00 to 11:59 local time. */
+/** Morning window for a tap: 4:00 to 11:59 local time, the morning check-in's window. */
 export function isMorning(now: Date): boolean {
-  const h = now.getHours();
-  return h >= 4 && h < 12;
+  return openWindow(now) === "morning";
 }
 
 export function tapTarget(o: { onboarded: boolean; now: Date; morningDone: boolean; morningShown: boolean }): "/app/checkin/morning" | "/app/urge" {
@@ -25,15 +26,15 @@ export function tapTarget(o: { onboarded: boolean; now: Date; morningDone: boole
 }
 
 /**
- * The coin's check-in side (/app/checkin) works as one check-in that comes twice a day: the
- * morning one until it's done, then the evening one, then Me once both are done. From 18:00 a
- * skipped morning check-in is passed over, so a tap at night goes to the evening one. Morning
- * check-ins switched off after graduation are passed over too.
+ * The coin's check-in side (/app/checkin) opens whichever check-in is open now
+ * (src/lib/checkin-window.ts) if it isn't done yet: morning 4 AM to noon, afternoon noon to 6 PM,
+ * evening 6 PM to 4 AM. A done one, or a morning or afternoon check-in switched off after
+ * graduation, goes to Me.
  */
-export function checkinTarget(o: { now: Date; morningShown: boolean; morningDone: boolean; eveningDone: boolean }): "/app/checkin/morning" | "/app/checkin/evening" | "/app/me" {
-  const h = o.now.getHours();
-  const night = h >= 18 || h < 4;
-  if (o.morningShown && !o.morningDone && !o.eveningDone && !night) return "/app/checkin/morning";
+export function checkinTarget(o: { now: Date; morningShown: boolean; morningDone: boolean; afternoonDone: boolean; eveningDone: boolean }): "/app/checkin/morning" | "/app/checkin/afternoon" | "/app/checkin/evening" | "/app/me" {
+  const w = openWindow(o.now);
+  if (w === "morning") return o.morningShown && !o.morningDone ? "/app/checkin/morning" : "/app/me";
+  if (w === "afternoon") return o.morningShown && !o.afternoonDone ? "/app/checkin/afternoon" : "/app/me";
   return o.eveningDone ? "/app/me" : "/app/checkin/evening";
 }
 

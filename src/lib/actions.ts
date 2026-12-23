@@ -32,6 +32,7 @@ import { chestReward, shieldDaysToSpend, type ChestReward } from "./rewards";
 import { hasProgram, LIGHT, sessionCount, sessionNumbers } from "@content/program";
 import { isSuccess } from "./skills";
 import type {
+  AfternoonCheckin,
   EveningCheckin,
   IfThenPlan,
   Intake,
@@ -109,6 +110,23 @@ export async function saveMorning(c: Omit<MorningCheckin, "kind" | "at" | "day" 
   return existing ? 0 : earnLight("checkin", now);
 }
 
+export async function saveAfternoon(c: Omit<AfternoonCheckin, "kind" | "at" | "day" | "id">, now = new Date()): Promise<number> {
+  const day = appDay(now);
+  const existing = await db().checkins.where({ kind: "afternoon", day }).first();
+  const row: AfternoonCheckin = { kind: "afternoon", day, at: now.toISOString(), ...c };
+  if (existing?.id) await db().checkins.update(existing.id, row);
+  else await db().checkins.add(row);
+  await afterActivity(now);
+  await track("checkin_done", { kind: "afternoon" });
+  return existing ? 0 : earnLight("checkin", now);
+}
+
+/** True when the evening's look back was written out, not just tapped through. */
+export function reflected(c: Pick<EveningCheckin, "chain" | "clearReason" | "reframe">): boolean {
+  const chain = c.chain ? Object.values(c.chain).filter((v) => v.trim()).length : 0;
+  return chain >= 3 || !!c.clearReason?.trim() || !!c.reframe?.trim();
+}
+
 export async function saveEvening(c: Omit<EveningCheckin, "kind" | "at" | "id">, now = new Date()): Promise<number> {
   const existing = await db().checkins.where({ kind: "evening", day: c.day }).first();
   const row: EveningCheckin = { kind: "evening", at: now.toISOString(), ...c, backfilled: c.day !== appDay(now) };
@@ -117,8 +135,11 @@ export async function saveEvening(c: Omit<EveningCheckin, "kind" | "at" | "id">,
   await afterActivity(now);
   await runAdaptive(now);
   await track("checkin_done", { kind: "evening" });
+  if (c.change?.saved && c.change.ifText.trim() && c.change.thenText.trim())
+    await savePlan({ ifText: c.change.ifText.trim(), thenText: c.change.thenText.trim(), source: "user", tags: [] }, now);
   // A late (backfilled) check-in still counts as honest logging, but only one per day earns.
-  return existing ? 0 : earnLight("checkin", now);
+  if (existing) return 0;
+  return (await earnLight("checkin", now)) + (reflected(c) ? await earnLight("reflect", now) : 0);
 }
 
 export async function saveWeekly(c: Omit<WeeklyCheckin, "kind" | "at" | "day" | "id">, now = new Date()): Promise<void> {

@@ -33,8 +33,10 @@ export const VALUE_LINES: Record<string, string> = {
 const lowerFirst = (s: string) => (s ? s[0].toLowerCase() + s.slice(1) : s);
 const trimEnd = (s: string) => s.trim().replace(/[.,;:!]+$/, "");
 
-export function personalLines(meta: Partial<MetaShape>, plans: IfThenPlan[], promise: string | null): string[] {
+export function personalLines(meta: Partial<MetaShape>, plans: IfThenPlan[], promise: string | null, today?: { ifText: string; thenText: string } | null): string[] {
   const out: string[] = [];
+  // This morning's plan, in their words, comes first: it was written for this moment.
+  if (today) out.push(`This morning you planned: if ${lowerFirst(trimEnd(today.ifText))}, then ${lowerFirst(trimEnd(today.thenText))}.`);
   for (const r of meta.reasons ?? []) if (r.trim()) out.push(`“${trimEnd(r)}”`);
   const who = meta.gap?.match(/^I want to be someone who (.+?), and this habit/)?.[1];
   if (who) out.push(`You want to be someone who ${who}. Tonight is part of that.`);

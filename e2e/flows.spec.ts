@@ -31,6 +31,8 @@ test("onboarding builds a plan and Learn shows the first level", async ({ page }
 });
 
 test("slip protocol keeps clean days, saves a plan, and marks the evening", async ({ page }) => {
+  // Evening, so the evening check-in is open at the end.
+  await page.clock.setFixedTime(new Date(2026, 11, 23, 21, 0));
   await onboard(page);
   // The look back. Opened cold, it offers the reset first.
   await page.goto(u("/app/slip"));
@@ -94,28 +96,48 @@ test("slip protocol: 'I chose to do it' asks what tipped it and plans for the mo
 });
 
 test("morning and evening check-ins complete", async ({ page }) => {
+  // Check-ins open by the clock: morning 4 AM to noon, evening 6 PM to 4 AM.
+  await page.clock.setFixedTime(new Date(2026, 11, 23, 8, 0));
   await onboard(page);
   // Check-ins live in Me.
   await page.getByRole("link", { name: "Me", exact: true }).first().click();
   await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
   await expect(page.locator("[data-hero]")).toBeVisible();
   await expect(page.locator('[data-step="morning"]')).toHaveAttribute("data-state", "current");
-  // Morning: one question per screen, then the plan and Check in.
+  await expect(page.locator('[data-step="evening"]')).toContainText("Opens at 6 PM");
   await page.locator('[data-step="morning"]').getByRole("link", { name: "Check in" }).click();
   await page.getByRole("radio", { name: "Good", exact: true }).click();
   await page.getByRole("radio", { name: "6 to 8 hours" }).click();
-  await page.getByRole("radio", { name: /A few risky moments/ }).click();
+  await page.getByRole("button", { name: "Tonight, in bed with my phone" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByLabel("If", { exact: true })).toHaveValue("it's tonight, in bed with my phone");
+  await page.getByLabel("Then", { exact: true }).fill("the phone goes on the charger in the hall");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("radio", { name: "6", exact: true }).click();
   await page.getByRole("button", { name: "Check in" }).click();
+  await expect(page.getByRole("heading", { name: "Your day is planned." })).toBeVisible();
+  await expect(page.locator("[data-checkin-result]")).toContainText("If it's tonight, in bed with my phone, then the phone goes on the charger in the hall.");
+  await page.getByRole("button", { name: "Done" }).click();
   await expect(page).toHaveURL(/\/me/, { timeout: 10_000 });
   await expect(page.locator('[data-step="morning"]')).toHaveAttribute("data-state", "done");
-  // Next up is today's lesson, or the evening check-in once the lesson is done.
-  await expect(page.locator('[data-state="current"]')).toHaveAttribute("data-step", /^(lesson|evening)$/);
-  // Evening.
+  await expect(page.locator('[data-step="morning"]')).toContainText("risk at 6/10");
+  // Evening, at 9 PM: the morning plan comes back first.
+  await page.clock.setFixedTime(new Date(2026, 11, 23, 21, 0));
   await page.goto(u("/app/checkin/evening"));
+  await expect(page.getByText("the phone goes on the charger in the hall")).toBeVisible();
+  await page.getByRole("radio", { name: "The moment didn't come" }).click();
   await page.getByRole("radio", { name: "No", exact: true }).click();
   await page.getByRole("radio", { name: "None" }).click();
+  await expect(page.getByRole("heading", { name: /What kept it clear/ })).toBeVisible();
+  await page.getByLabel("What kept it clear").fill("Gym after work");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Skip" }).click();
+  await page.getByRole("button", { name: "Skip" }).click();
   await page.getByLabel("One win").fill("Went to bed on time");
   await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.locator("[data-checkin-result]")).toContainText("This morning you put the risk of a slip at 6/10, and you held.");
+  await expect(page.locator("[data-checkin-result]")).toContainText("+15 light");
+  await page.getByRole("button", { name: "Done" }).click();
   await expect(page).toHaveURL(/\/me/, { timeout: 10_000 });
   await expect(page.locator('[data-step="evening"]')).toHaveAttribute("data-state", "done");
   await expect(page.getByText("today's win: Went to bed on time")).toBeVisible();
