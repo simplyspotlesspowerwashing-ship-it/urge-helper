@@ -91,7 +91,7 @@ function Frame({ title, render, table, summary, onToggle }: { title: string; ren
                 </button>
               </div>
               <p className="text-[0.9375rem] text-muted">{summary}</p>
-              <p className="mt-1 text-sm text-muted">Every point is one you logged. Tap or hover one for its details.</p>
+              <p className="mt-1 text-sm text-muted">Built only from what you&apos;ve logged. Tap or hover any part for its details.</p>
               <div className="relative mt-4 rounded-[var(--radius-card)] bg-surface p-3">{render(true)}</div>
               <h3 className="mt-6 mb-1 font-semibold">The numbers</h3>
               <div className="rounded-[var(--radius-card)] bg-surface p-3 text-[0.9375rem]">
@@ -137,12 +137,16 @@ function YGrid({ max, ticks, box }: { max: number; ticks: number[]; box: Box }) 
 }
 
 /** X labels: first and last when small; every one, slanted, when full screen. */
-function XLabels({ labels, x, y, big }: { labels: string[]; x: (i: number) => number; y: number; big: boolean }) {
+function XLabels({ labels, x, y, big, all }: { labels: string[]; x: (i: number) => number; y: number; big: boolean; all?: boolean }) {
   const n = labels.length;
   return (
     <g>
       {labels.map((l, i) =>
-        big ? (
+        all ? (
+          <text key={i} x={x(i)} y={y} fontSize={big ? 9 : 10} textAnchor="middle" fill="var(--c-muted)">
+            {l}
+          </text>
+        ) : big ? (
           <text key={i} x={x(i)} y={y} fontSize="8.5" textAnchor="end" fill="var(--c-muted)" transform={`rotate(-45 ${x(i)} ${y})`}>
             {l}
           </text>
@@ -227,7 +231,7 @@ const barPath = (x: number, base: number, h: number, bw: number) => {
   return h <= 0 ? "" : `M${x},${base}V${base - h + r}Q${x},${base - h} ${x + r},${base - h}H${x + bw - r}Q${x + bw},${base - h} ${x + bw},${base - h + r}V${base}Z`;
 };
 
-export function BarChart({ title, summary, labels, values, max, unit, color = "var(--c-tide)" }: { title: string; summary: string; labels: string[]; values: number[]; max: number; unit: string; color?: string }) {
+export function BarChart({ title, summary, labels, values, max, unit, color = "var(--c-tide)", labelHead = "Week of", xTicks }: { title: string; summary: string; labels: string[]; values: number[]; max: number; unit: string; color?: string; labelHead?: string; xTicks?: string[] }) {
   const [hover, setHover] = useState<number | null>(null);
   const n = values.length;
   const ticks = [0, Math.round(max / 2), max].filter((v, i, a) => a.indexOf(v) === i);
@@ -257,17 +261,17 @@ export function BarChart({ title, summary, labels, values, max, unit, color = "v
             );
           })}
           <line x1={box.l} x2={W - box.r} y1={base} y2={base} stroke="var(--c-muted)" strokeWidth={1} />
-          <XLabels labels={labels} x={cx} y={big ? base + 14 : box.H - 6} big={big} />
+          {xTicks ? <XLabels labels={xTicks} x={cx} y={base + 14} big={big} all /> : <XLabels labels={labels} x={cx} y={big ? base + 14 : box.H - 6} big={big} />}
         </svg>
         {hover != null && (
           <Tip x={cx(hover)} y={y(values[hover]) - 6} H={box.H}>
-            Week of {labels[hover]}: <strong>{values[hover]}</strong> {unit.toLowerCase()}
+            {labelHead === "Week of" ? `Week of ${labels[hover]}` : labels[hover]}: <strong>{values[hover]}</strong> {unit.toLowerCase()}
           </Tip>
         )}
       </>
     );
   };
-  return <Frame title={title} summary={summary} table={{ head: ["Week of", unit], rows: labels.map((l, i) => [l, values[i]]) }} render={render} onToggle={() => setHover(null)} />;
+  return <Frame title={title} summary={summary} table={{ head: [labelHead, unit], rows: labels.map((l, i) => [l, values[i]]) }} render={render} onToggle={() => setHover(null)} />;
 }
 
 /** Sequential single-hue grid: rows × columns of counts. Full screen, each cell shows its count. */

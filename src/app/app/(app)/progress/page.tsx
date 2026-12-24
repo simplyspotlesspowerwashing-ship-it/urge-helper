@@ -2,6 +2,7 @@
 /** Progress: proof it's working, from the user's own logs. No fake numbers: empty states until data exists. */
 import { useMemo, useState } from "react";
 import { PPCS6_CUTOFF } from "@content/ppcs6";
+import { TIME_BINS, allUrges, byTimeOfDay } from "@/lib/urge-log";
 import { BarChart, DiaryChart, HBars, Heatmap, LineChart } from "@/components/charts";
 import { diaryDays, moodVsUrges, tally } from "@/lib/diary";
 import { patterns } from "@/lib/checkin-insights";
@@ -36,6 +37,7 @@ export default function Progress() {
   const heat = useMemo(() => riskHeatmap(raw), [raw]);
   const labels = weeks.map((w) => formatDay(w.start, { month: "short", day: "numeric" }));
   const hasUrges = weeks.some((w) => w.urge != null);
+  const tod = useMemo(() => byTimeOfDay(allUrges(raw.meta.urgeLogs ?? [], raw.reviews), addDays(d.today, -29)), [raw.meta.urgeLogs, raw.reviews, d.today]);
   const heatTotal = heat.flat().reduce((a, b) => a + b, 0);
   const scores = [...raw.scores].sort((a, b) => a.at.localeCompare(b.at));
   const skillRows = (Object.keys(d.stats) as SkillId[]).filter((id) => d.stats[id].uses > 0).sort((a, b) => d.stats[b].score - d.stats[a].score);
@@ -185,6 +187,28 @@ export default function Progress() {
         ) : (
           <GhostChart kind="bar" title="Practice days per week">Fills in as you check in, do sessions, and use tools.</GhostChart>
         )}
+      </Card>
+
+      <Card className="mt-4">
+        <div data-time-of-day>
+          {tod.total >= 3 ? (
+            <BarChart
+              title="When urges hit"
+              summary={`Urges you logged or rode out, last 30 days, by time of day.${tod.peak ? ` Most often: ${tod.peak}.` : ""}`}
+              labels={[...TIME_BINS]}
+              xTicks={["12a", "3a", "6a", "9a", "12p", "3p", "6p", "9p"]}
+              values={tod.counts}
+              max={Math.max(2, ...tod.counts)}
+              unit="Urges"
+              labelHead="Time of day"
+              color="var(--c-dawn)"
+            />
+          ) : (
+            <GhostChart kind="bar" title="When urges hit">
+              Fills in after 3 urges, logged with Log an urge on Me or ridden out with the urge helper.
+            </GhostChart>
+          )}
+        </div>
       </Card>
 
       <Card className="mt-4">

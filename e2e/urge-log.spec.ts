@@ -58,3 +58,30 @@ test("a letter for a hard moment shows in the urge helper at 8 or more, not belo
   await page.getByRole("button", { name: "I read it" }).click();
   await expect(page.locator("[data-urge-letter]")).toHaveCount(0);
 });
+
+test("when urges hit: empty until 3 urges, then bars by time of day with the busiest window", async ({ page }) => {
+  const logAt = async (h: number, n: string) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 22, h, 10));
+    await page.goto(u("/app/log"));
+    await page.getByRole("group", { name: "Urge strength" }).getByRole("button", { name: n, exact: true }).click();
+    await expect(page.locator("[data-urge-logged]")).toBeVisible();
+  };
+  await page.clock.setFixedTime(new Date(2026, 11, 22, 13, 0));
+  await onboard(page);
+  await page.goto(u("/app/progress"));
+  const card = page.locator("[data-time-of-day]");
+  await expect(card).toContainText("Fills in after 3 urges");
+  if (process.env.WK) await card.screenshot({ path: `${process.env.WK}/tod-empty.png` });
+  await logAt(14, "4");
+  await logAt(22, "7");
+  await logAt(23, "9");
+  await page.goto(u("/app/progress"));
+  await expect(card).toContainText("Most often: 9 PM–12 (2 of 3).");
+  await card.getByText("Show as a table").click();
+  await expect(card.getByRole("row", { name: /9 PM–12 2/ })).toBeVisible();
+  await expect(card.getByRole("row", { name: /12–3 PM 1/ })).toBeVisible();
+  if (process.env.WK) {
+    await card.getByText("Show as a table").click().catch(() => {});
+    await card.screenshot({ path: `${process.env.WK}/tod.png` });
+  }
+});

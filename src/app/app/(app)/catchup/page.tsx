@@ -1,7 +1,7 @@
 "use client";
 /** Two-minute catch-up after time away or a pause. Never a guilt message; nothing counts as missed. */
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { getSession, PLACES } from "@content/course";
 import type { ModuleNumber } from "@content/types";
 import { Button, Card, Eyebrow, Screen, TagPicker, TextInput, Tiles } from "@/components/ui";
@@ -22,6 +22,15 @@ export default function CatchUp() {
   const [blockers, setBlockers] = useState<string[]>([]);
   const [ifText, setIf] = useState(raw.meta.checkinCue?.cue ? raw.meta.checkinCue.cue.replace(/^when\s+/i, "") : "it's evening and I haven't checked in");
   const [thenText, setThen] = useState("I open the app and do the 2-minute check-in");
+  // Routes keep their state across navigations; a later catch-up starts from the first question.
+  useEffect(
+    () => () => {
+      setStep(0);
+      setHow(null);
+      setBlockers([]);
+    },
+    [],
+  );
   const plan = matchPlan(raw.plans, now);
   const why = raw.meta.reasons?.[0] ?? raw.meta.values?.ranked?.[0] ?? raw.meta.valueCard;
   const unit = d.unit;

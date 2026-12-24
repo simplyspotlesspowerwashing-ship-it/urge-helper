@@ -16,13 +16,36 @@ export interface UrgeLog {
 export const LETTER_AT = 8;
 const SAME_URGE_MS = 20 * 60_000;
 
-/** The urges of one day: logs, plus helper sessions that weren't already logged. */
-export function urgesOn(logs: UrgeLog[], reviews: Pick<UrgeReview, "day" | "at" | "practice" | "rating1">[], day: DayKey): { count: number; strongest: number | null } {
-  const mine = logs.filter((l) => l.day === day);
-  const times = mine.map((l) => Date.parse(l.at));
-  const sessions = reviews.filter((r) => r.day === day && !r.practice && r.rating1 != null && !times.some((t) => Math.abs(Date.parse(r.at) - t) <= SAME_URGE_MS));
-  const all = [...mine.map((l) => l.strength), ...sessions.map((r) => r.rating1!)];
+type ReviewLike = Pick<UrgeReview, "day" | "at" | "practice" | "rating1">;
+
+/** Every urge: logs, plus helper sessions that weren't already logged (practice doesn't count). */
+export function allUrges(logs: UrgeLog[], reviews: ReviewLike[]): { at: string; day: DayKey; strength: number }[] {
+  const times = logs.map((l) => Date.parse(l.at));
+  const sessions = reviews.filter((r) => !r.practice && r.rating1 != null && !times.some((t) => Math.abs(Date.parse(r.at) - t) <= SAME_URGE_MS));
+  return [...logs, ...sessions.map((r) => ({ at: r.at, day: r.day, strength: r.rating1! }))];
+}
+
+/** The urges of one day. */
+export function urgesOn(logs: UrgeLog[], reviews: ReviewLike[], day: DayKey): { count: number; strongest: number | null } {
+  const all = allUrges(
+    logs.filter((l) => l.day === day),
+    reviews.filter((r) => r.day === day),
+  ).map((u) => u.strength);
   return { count: all.length, strongest: all.length ? Math.max(...all) : null };
+}
+
+export const TIME_BINS = ["12–3 AM", "3–6 AM", "6–9 AM", "9 AM–12", "12–3 PM", "3–6 PM", "6–9 PM", "9 PM–12"] as const;
+
+/** Urges in three-hour windows of the local clock, over the days from `since` on, and the busiest window(s). */
+export function byTimeOfDay(urges: { at: string; day: DayKey }[], since: DayKey): { counts: number[]; total: number; peak: string | null } {
+  const counts = TIME_BINS.map(() => 0);
+  for (const u of urges) if (u.day >= since) counts[Math.floor(new Date(u.at).getHours() / 3)]++;
+  const total = counts.reduce((a, b) => a + b, 0);
+  const max = Math.max(...counts);
+  const top = TIME_BINS.filter((_, i) => counts[i] === max);
+  // A "busiest" window only means something when one or two stand out.
+  const peak = total && top.length <= 2 ? `${top.join(" and ")} (${top.length === 1 ? `${max} of ${total}` : `${max} each, of ${total}`})` : null;
+  return { counts, total, peak };
 }
 
 /** The evening check-in's urge buckets, from a count. */
