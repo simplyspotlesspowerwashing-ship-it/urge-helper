@@ -191,6 +191,10 @@ export interface EveningCheckin {
   clearReason?: string;
   /** Skills or moves that helped today. */
   helped?: string[];
+  /** Saved from the one-minute check-in (a minimum day). */
+  minimum?: boolean;
+  /** The minimum day's one thing for tomorrow. */
+  tomorrow?: string;
   /** One change for tomorrow, as an if-then. */
   change?: { ifText: string; thenText: string; saved: boolean };
 }

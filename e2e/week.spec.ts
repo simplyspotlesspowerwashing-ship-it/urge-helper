@@ -88,3 +88,25 @@ test("two slips in three days: Me shows Break the run, pointing to tonight's pla
   await expect(run).toContainText("Two slips close together");
   await expect(run.getByRole("link", { name: "Set tonight's plan" })).toHaveAttribute("href", /\/app\/slip/);
 });
+
+test("minimum day: the one-minute check-in counts as the evening check-in and fills the diary", async ({ page }) => {
+  await page.clock.setFixedTime(at(23, 21));
+  await onboard(page);
+  await page.goto(u("/app/me"));
+  await page.locator("[data-minimum-link]").click();
+  const m = page.locator("[data-minimum]");
+  await m.getByRole("radio", { name: "Yes" }).click();
+  await m.getByRole("radiogroup", { name: "Times" }).getByRole("radio", { name: "2", exact: true }).click();
+  await m.getByRole("radio", { name: "Low", exact: true }).click();
+  await m.getByRole("radiogroup", { name: "Strongest urge" }).getByRole("radio", { name: "7", exact: true }).click();
+  await m.getByLabel("One thing for tomorrow").fill("Phone in the hall by 11");
+  await m.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator('[data-checkin-result="evening"]')).toContainText("Minimum day done. You showed up.");
+  await expect(page.locator('[data-checkin-result="evening"]')).toContainText("Tomorrow: Phone in the hall by 11");
+  await page.goto(u("/app/me"));
+  await expect(page.locator("[data-minimum-link]")).toHaveCount(0);
+  await page.goto(u("/app/progress"));
+  const diary = page.locator("[data-diary-card]");
+  await diary.getByText("Show as a table").click();
+  await expect(diary.getByRole("row").last()).toContainText("Yes (2)");
+});

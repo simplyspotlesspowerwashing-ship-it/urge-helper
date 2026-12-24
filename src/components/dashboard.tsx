@@ -507,6 +507,12 @@ export function Dashboard() {
           : "Opens at 6 PM",
       href: d.eveningToday || win !== "evening" ? undefined : "/app/checkin/evening",
       cta: "Check in",
+      extra:
+        !d.eveningToday && win === "evening" ? (
+          <Link href="/app/checkin/minimum" className="mt-1 inline-flex min-h-11 items-center text-[0.9375rem] font-semibold text-tide-ink underline underline-offset-4" data-minimum-link>
+            Hard day? The 1-minute version counts too
+          </Link>
+        ) : undefined,
     });
     // The first open step is the one to do next.
     const next = out.find((x) => x.state === "open" && (x.href || x.action));
