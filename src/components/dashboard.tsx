@@ -31,6 +31,7 @@ import { formatDay, diffDays, addDays, weekday } from "@/lib/appday";
 import { isModuleComplete, moduleOrderOf, unitTitle } from "@/lib/calendar";
 import { CLEAN_MILESTONES, nextStreakMark } from "@/lib/counters";
 import { manySlips } from "@/lib/adaptive";
+import { LETTER_AT, urgesOn } from "@/lib/urge-log";
 import { planFor, sayLine, slipRun, toReview, weekFacts } from "@/lib/week-plan";
 import { matchPlan } from "@/lib/derive";
 import { openWindow } from "@/lib/checkin-window";
@@ -161,6 +162,22 @@ export function Dashboard() {
         />
         <Quick href="/app/learn" icon={BookOpen} label="Lessons" tint="ember" />
       </nav>
+
+      <UrgeLogRow />
+
+      {!raw.meta.hardLetter && hadStrongUrge(raw) && (
+        <Card className="mt-6 border-2 border-line">
+          <div data-letter-card>
+            <h2 className="text-[1.375rem]">Write to your next strong urge</h2>
+            <p className="mt-1 text-[0.9375rem] text-muted">
+              A short letter, written while things are calm. When an urge is 8 or more, the urge helper shows it to you first.
+            </p>
+            <ButtonLink href="/app/letter" tone="secondary" full className="mt-4">
+              Write the letter
+            </ButtonLink>
+          </div>
+        </Card>
+      )}
 
       {slipRun(d.evenings, d.today) && (
         <Card tint="dawn" className="mt-6" as="div">
@@ -519,6 +536,28 @@ export function Dashboard() {
     if (next) next.state = "current";
     return out;
   }
+}
+
+/** One tap to log an urge as it happens, with today's count. */
+function UrgeLogRow() {
+  const { raw, d } = useAppData();
+  const t = urgesOn(raw.meta.urgeLogs ?? [], raw.reviews, d.today);
+  return (
+    <Link
+      href="/app/log"
+      className="mt-4 flex min-h-14 items-center justify-between gap-3 rounded-2xl border-2 border-line bg-surface px-4 py-2 font-semibold"
+      data-urge-log-link
+    >
+      <span>Log an urge</span>
+      <span className="text-[0.875rem] font-normal text-muted">
+        {t.count ? `${t.count} today · strongest ${t.strongest}` : "One tap, as it happens"} ›
+      </span>
+    </Link>
+  );
+}
+
+function hadStrongUrge(raw: ReturnType<typeof useAppData>["raw"]): boolean {
+  return (raw.meta.urgeLogs ?? []).some((l) => l.strength >= LETTER_AT) || raw.reviews.some((r) => !r.practice && (r.rating1 ?? 0) >= LETTER_AT);
 }
 
 /** The week's commitment, pinned: plan it, see it all week, look back when it ends. */

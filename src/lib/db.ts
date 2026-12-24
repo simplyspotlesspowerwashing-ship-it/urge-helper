@@ -86,6 +86,10 @@ export interface MetaShape {
   toughestNotes: Record<string, { text: string; at: string }>;
   /** The week planned out loud, one per week, with its look-back. */
   weekPlans: import("./week-plan").WeekPlan[];
+  /** Urges logged in one tap as they happen. */
+  urgeLogs: import("./urge-log").UrgeLog[];
+  /** A letter written on a calm day, shown in the urge helper when an urge is 8 or more. */
+  hardLetter: { parts: string[]; text: string; at: string };
   /** Each welcome-back catch-up: how things went and what got in the way. */
   reentries: { at: string; how: string; blockers: string[] }[];
   /** What the evening check-in is tied to ("When I plug my phone in at night"). */

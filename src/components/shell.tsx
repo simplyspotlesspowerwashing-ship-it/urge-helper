@@ -269,6 +269,8 @@ const TAB_SECTIONS: Record<string, string> = {
   "/app/answers": "/app/me",
   "/app/worksheets": "/app/me",
   "/app/week": "/app/me",
+  "/app/log": "/app/me",
+  "/app/letter": "/app/me",
   "/app/tools": "/app/explore",
   "/app/checkin": "/app/me",
   "/app/catchup": "/app/course",

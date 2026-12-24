@@ -5,7 +5,7 @@
  * become a missed day, which is how drifting away usually starts.
  */
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, ButtonLink, MoodPicker, NumberPad, Screen, TextInput, Tiles } from "@/components/ui";
 import { CheckinScene } from "@/components/art";
 import { CheckinClosed, CheckinResult } from "@/components/checkin-parts";
@@ -13,6 +13,7 @@ import { useAppData } from "@/components/shell";
 import { saveEvening } from "@/lib/actions";
 import { isOpen } from "@/lib/checkin-window";
 import { matchPlan } from "@/lib/derive";
+import { bucket, urgesOn } from "@/lib/urge-log";
 
 export default function Minimum() {
   const router = useRouter();
@@ -22,9 +23,11 @@ export default function Minimum() {
   const [slip, setSlip] = useState<"No" | "Yes" | null>(null);
   const [uses, setUses] = useState<"1" | "2" | "3 or more" | null>(null);
   const [mood, setMood] = useState<number | null>(null);
-  const [urge, setUrge] = useState<number | null>(null);
+  const [urge, setUrge] = useState<number | null>(() => (day ? urgesOn(raw.meta.urgeLogs ?? [], raw.reviews, day).strongest : null));
   const [tomorrow, setTomorrow] = useState(plan ? `If ${plan.ifText}, then ${plan.thenText}` : "");
   const [gained, setGained] = useState<number | null>(null);
+  // Routes keep their state across navigations; don't show yesterday's result on a later visit.
+  useEffect(() => () => setGained(null), []);
 
   if (!day) return <CheckinClosed kind="evening" now={now} doneNow={false} />;
   if (gained !== null)
@@ -82,7 +85,7 @@ export default function Minimum() {
               day,
               lapse: slip === "Yes",
               uses: slip === "Yes" ? (uses === "3 or more" ? 3 : Number(uses)) : 0,
-              urges: urge === 0 ? "0" : "1-2",
+              urges: urge === 0 ? "0" : bucket(Math.max(1, urgesOn(raw.meta.urgeLogs ?? [], raw.reviews, day).count)),
               strongest: urge === 0 ? null : urge,
               mood: mood!,
               triggers: [],

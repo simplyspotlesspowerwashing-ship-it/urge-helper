@@ -142,6 +142,12 @@ export async function saveEvening(c: Omit<EveningCheckin, "kind" | "at" | "id">,
   return (await earnLight("checkin", now)) + (reflected(c) ? await earnLight("reflect", now) : 0);
 }
 
+/** One tap, as an urge happens: its strength, for the day's count and the evening check-in. */
+export async function logUrge(strength: number, now = new Date()): Promise<void> {
+  await updateMeta("urgeLogs", (l) => [...(l ?? []), { at: now.toISOString(), day: appDay(now), strength }]);
+  await afterActivity(now);
+}
+
 export async function saveWeekly(c: Omit<WeeklyCheckin, "kind" | "at" | "day" | "id">, now = new Date()): Promise<void> {
   await db().checkins.add({ kind: "weekly", day: appDay(now), at: now.toISOString(), ...c });
   await afterActivity(now);

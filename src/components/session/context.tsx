@@ -23,6 +23,8 @@ export interface SessionApi {
   startWalk: () => void;
   /** The signed promise, unless locked behind the PIN. */
   promise: { why: string; lines: string[]; signature: string } | null;
+  /** Their letter for a hard moment (or the Day 12 letter), shown at 8 or more, unless locked. */
+  letter: { text: string; at: string; kind: "hard" | "future" } | null;
   /** One of their own reasons, unless locked. */
   reason: string | null;
   contact: { name: string; phone: string; template: string } | null;

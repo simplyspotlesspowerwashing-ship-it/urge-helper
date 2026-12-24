@@ -16,6 +16,7 @@ import { formatDay } from "@/lib/appday";
 import { SKILLS } from "@/lib/skills";
 import { useQueryParam } from "@/lib/hooks";
 import { isOpen } from "@/lib/checkin-window";
+import { bucket, urgesOn } from "@/lib/urge-log";
 import { betterThanExpected, forecastLine, patterns, todaysPlan, weekTally } from "@/lib/checkin-insights";
 import type { EveningCheckin } from "@/lib/types";
 
@@ -47,8 +48,10 @@ export default function Evening() {
   const prev = d.evenings.find((e) => e.day === day);
 
   const [lapse, setLapse] = useState<boolean | null>(prev ? prev.lapse : raw.slips.some((x) => x.day === day) ? true : null);
-  const [urges, setUrges] = useState<EveningCheckin["urges"] | null>(prev?.urges ?? null);
-  const [strongest, setStrongest] = useState<number | null>(prev?.strongest ?? null);
+  // Urges logged during the day fill these in; the check-in can still change them.
+  const [logged] = useState(() => (day ? urgesOn(raw.meta.urgeLogs ?? [], raw.reviews, day) : { count: 0, strongest: null }));
+  const [urges, setUrges] = useState<EveningCheckin["urges"] | null>(prev?.urges ?? (logged.count ? bucket(logged.count) : null));
+  const [strongest, setStrongest] = useState<number | null>(prev?.strongest ?? logged.strongest);
   const [triggers, setTriggers] = useState<string[]>(prev?.triggers ?? []);
   const [halt, setHalt] = useState<string[]>(prev?.halt ?? []);
   const [win, setWin] = useState(prev?.win ?? "");
@@ -244,6 +247,7 @@ export default function Evening() {
     {
       key: "urges",
       title: `How many urges did you have ${when}?`,
+      sub: logged.count ? `You logged ${logged.count} as ${logged.count === 1 ? "it" : "they"} happened, the strongest a ${logged.strongest}. Change it if you had more.` : undefined,
       body: (next) => (
         <Tiles
           label="Urges"

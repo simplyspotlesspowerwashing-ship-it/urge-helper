@@ -154,6 +154,22 @@ export default function MyPlan() {
         </Section>
       )}
 
+      <Section title="A letter for a hard moment" id="letter">
+        <div data-plan-letter>
+          {raw.meta.hardLetter ? (
+            <Card>
+              <p className="whitespace-pre-line">{raw.meta.hardLetter.text}</p>
+              <p className="mt-2 text-[0.875rem] text-muted">Shown in the urge helper when an urge is 8 or more.</p>
+            </Card>
+          ) : (
+            <p className="text-muted">Not written yet. Written on a calm day, it&rsquo;s shown in the urge helper when an urge is 8 or more.</p>
+          )}
+          <ButtonLink href="/app/letter" tone="secondary" full className="mt-3">
+            {raw.meta.hardLetter ? "Rewrite it" : "Write the letter"}
+          </ButtonLink>
+        </div>
+      </Section>
+
       <Section title="When an urge stays strong">
         <Tiles
           label="Escalation step"

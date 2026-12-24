@@ -22,6 +22,7 @@ import {
   type TriggerKey,
 } from "@content/session";
 import { HIGH } from "@/lib/session-path";
+import { LETTER_AT } from "@/lib/urge-log";
 import { PhotoBackdrop } from "@/components/photo-backdrop";
 import { Voice } from "./audio";
 import { Blocks } from "./blocks";
@@ -75,6 +76,22 @@ export function Rate() {
   const s = useSession();
   const [v, setV] = useState<number | null>(null);
   const [promise, setPromise] = useState(false);
+  const [letter, setLetter] = useState(false);
+  if (letter && s.letter)
+    return (
+      <Frame
+        title="A letter from you."
+        sub={`${s.letter.kind === "hard" ? "Written" : "Written to your future self"} on ${new Date(s.letter.at).toLocaleDateString(undefined, { month: "long", day: "numeric" })}, for a moment like this one.`}
+        skip={false}
+        early={false}
+        actions={<Pill onClick={() => s.next()}>I read it</Pill>}
+      >
+        <LetterVoice />
+        <p className="text-[clamp(20px,5.4vw,24px)] leading-snug whitespace-pre-line" data-urge-letter>
+          {s.letter.text}
+        </p>
+      </Frame>
+    );
   if (promise && s.promise)
     return (
       <Frame title="You made yourself a promise." skip={false} early={false} actions={<HoldButton text="Hold to keep it" doneText="Kept" onDone={() => s.next()} />}>
@@ -96,7 +113,9 @@ export function Rate() {
             disabled={v == null}
             onClick={() => {
               s.setStart(v!);
-              if (s.promise) setPromise(true);
+              // At 8 or more their own letter comes first (in place of the promise, to keep it to one screen).
+              if (v! >= LETTER_AT && s.letter) setLetter(true);
+              else if (s.promise) setPromise(true);
               else s.next();
             }}
           >
@@ -109,6 +128,12 @@ export function Rate() {
       <Dial value={v} onChange={setV} />
     </Frame>
   );
+}
+function LetterVoice() {
+  useEffect(() => {
+    Voice.say("You wrote this for a moment like this one. Read it slowly.");
+  }, []);
+  return null;
 }
 function PromiseVoice() {
   useEffect(() => {

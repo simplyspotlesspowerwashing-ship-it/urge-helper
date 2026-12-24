@@ -18,6 +18,7 @@ import { appDay } from "@/lib/appday";
 import { commitmentFinished, promiseLines } from "@/lib/commitment";
 import { EXTRA, buildSteps, canEndEarly, extend, stepOf, type Step } from "@/lib/session-path";
 import { personalLines } from "@/lib/stay-personal";
+import { letterFor } from "@/lib/urge-log";
 import { todaysPlan } from "@/lib/checkin-insights";
 import type { AfternoonCheckin, MorningCheckin } from "@/lib/types";
 import { checkTimes, restorable, store, type Aftershock, type SessionLog } from "@/lib/session-store";
@@ -273,6 +274,7 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
   const c = raw.meta.commitment;
   const promise = !locked && c && !c.endedAt && !commitmentFinished(c, appDay(new Date())) ? { why: c.why, lines: promiseLines(c), signature: c.signature } : null;
   const reason = locked ? null : (raw.meta.reasons?.[0] ?? raw.meta.valueCard ?? null);
+  const letter = locked ? null : letterFor(raw.meta);
   const contact = raw.meta.contact?.name ? raw.meta.contact : null;
   const day = appDay(new Date());
   const morning = raw.checkins.find((x): x is MorningCheckin => x.kind === "morning" && x.day === day) ?? null;
@@ -307,6 +309,7 @@ export function UrgeSession({ raw, practice, locked, home, extras, reentry = fal
     walkStart: data.walk ?? null,
     startWalk: () => upd((x) => ({ ...x, walk: Date.now() })),
     promise,
+    letter,
     reason,
     contact,
     extras,
