@@ -15,11 +15,12 @@ async function hardEvening(page: import("@playwright/test").Page, situation: str
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel("The thought").fill("Just once won't matter");
   await page.getByRole("button", { name: "Continue" }).click();
-  for (let i = 0; i < 10; i++) {
-    const b = page.getByRole("button", { name: /^(Skip|Continue|Save)$/ });
-    const name = (await b.textContent())?.trim();
-    await b.click();
-    if (name === "Save") break;
+  const done = page.getByRole("button", { name: "Done" });
+  for (let i = 0; i < 12 && !(await done.isVisible()); i++) {
+    await page
+      .getByRole("button", { name: /^(Skip|Continue|Save)$/ })
+      .click({ timeout: 3000 })
+      .catch(() => {});
   }
   await page.getByRole("button", { name: "Done" }).click();
 }

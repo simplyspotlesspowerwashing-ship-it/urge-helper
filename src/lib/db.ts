@@ -84,6 +84,12 @@ export interface MetaShape {
   activities: import("./worksheets").Activity[];
   /** Toughest-moments review: what they'd do differently, by day. */
   toughestNotes: Record<string, { text: string; at: string }>;
+  /** The week planned out loud, one per week, with its look-back. */
+  weekPlans: import("./week-plan").WeekPlan[];
+  /** Each welcome-back catch-up: how things went and what got in the way. */
+  reentries: { at: string; how: string; blockers: string[] }[];
+  /** What the evening check-in is tied to ("When I plug my phone in at night"). */
+  checkinCue: { cue: string; at: string };
   /** Monthly reviews. */
   monthReviews: { at: string; well: string; change: string; plan?: { ifText: string; thenText: string } }[];
   dayNotes: Record<string, { text?: string; picked?: string[]; score?: number; low?: string; up?: string; at: string }>;

@@ -31,6 +31,7 @@ import { formatDay, diffDays, addDays, weekday } from "@/lib/appday";
 import { isModuleComplete, moduleOrderOf, unitTitle } from "@/lib/calendar";
 import { CLEAN_MILESTONES, nextStreakMark } from "@/lib/counters";
 import { manySlips } from "@/lib/adaptive";
+import { planFor, sayLine, slipRun, toReview, weekFacts } from "@/lib/week-plan";
 import { matchPlan } from "@/lib/derive";
 import { openWindow } from "@/lib/checkin-window";
 import { todaysPlan } from "@/lib/checkin-insights";
@@ -160,6 +161,37 @@ export function Dashboard() {
         />
         <Quick href="/app/learn" icon={BookOpen} label="Lessons" tint="ember" />
       </nav>
+
+      {slipRun(d.evenings, d.today) && (
+        <Card tint="dawn" className="mt-6" as="div">
+          <div data-break-run>
+            <h2 className="text-[1.375rem]">Break the run</h2>
+            <p className="mt-1">
+              Two slips close together. The days right after a slip are when a run tends to build, and one plan for tonight is the best
+              place to stop it. Nothing is lost: what you&apos;ve built is still there.
+            </p>
+            <ButtonLink href="/app/slip" full className="mt-4">
+              Set tonight&apos;s plan
+            </ButtonLink>
+          </div>
+        </Card>
+      )}
+
+      {d.needsReentry && !d.paused && (
+        <Card tint="dawn" className="mt-6" as="div">
+          <div data-welcome-back>
+            <h2 className="text-[1.375rem]">Welcome back</h2>
+            <p className="mt-1">
+              Nothing was marked as missed. Two minutes: what got in the way, and one plan for restarting.
+            </p>
+            <ButtonLink href="/app/catchup" full className="mt-4">
+              Catch up
+            </ButtonLink>
+          </div>
+        </Card>
+      )}
+
+      <WeekCard />
 
       <Card className="mt-6 border-2 border-line">
         <div className="flex items-baseline justify-between gap-3">
@@ -469,7 +501,9 @@ export function Dashboard() {
           ? `Done · today's win: ${(d.eveningToday as EveningCheckin).win}`
           : "Done"
         : win === "evening"
-          ? "Look back on today · 2 to 3 minutes"
+          ? meta.checkinCue?.cue
+            ? `${meta.checkinCue.cue}: look back on today · 2 to 3 minutes`
+            : "Look back on today · 2 to 3 minutes"
           : "Opens at 6 PM",
       href: d.eveningToday || win !== "evening" ? undefined : "/app/checkin/evening",
       cta: "Check in",
@@ -479,6 +513,37 @@ export function Dashboard() {
     if (next) next.state = "current";
     return out;
   }
+}
+
+/** The week's commitment, pinned: plan it, see it all week, look back when it ends. */
+function WeekCard() {
+  const { raw, d } = useAppData();
+  const plans = raw.meta.weekPlans ?? [];
+  const review = toReview(plans, d.today);
+  const cur = planFor(plans, d.today);
+  const f = cur ? weekFacts(d.evenings, cur.week, d.today) : null;
+  return (
+    <Card className="mt-6 border-2 border-line">
+      <div data-week-card>
+        <h2 className="text-[1.375rem]">Your week</h2>
+        {review ? (
+          <p className="mt-1 text-[0.9375rem] text-muted">Last week you said: “{review.commit}”. Look back on it, then plan this week.</p>
+        ) : cur ? (
+          <>
+            <p className="mt-1">“{sayLine(cur)}”</p>
+            <p className="mt-1 text-[0.9375rem] text-muted">
+              {f!.evenings} of {cur.evenings} evening check-ins so far.
+            </p>
+          </>
+        ) : (
+          <p className="mt-1 text-[0.9375rem] text-muted">One commitment for this week, in your own words, said out loud. Two minutes.</p>
+        )}
+        <ButtonLink href="/app/week" tone={cur && !review ? "secondary" : "primary"} full className="mt-4">
+          {review ? "Look back on last week" : cur ? "See my week" : "Plan my week out loud"}
+        </ButtonLink>
+      </div>
+    </Card>
+  );
 }
 
 /** Clean days in a ring that fills toward the next milestone (7, 30, 90, 180, 365). */

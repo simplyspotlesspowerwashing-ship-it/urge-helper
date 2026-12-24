@@ -56,7 +56,7 @@ export function daysAway(activeDays: Set<DayKey>, today: DayKey, start: DayKey):
   return n;
 }
 
-export const REENTRY_AFTER = 3;
+export const REENTRY_AFTER = 2;
 
 /**
  * Urges cluster at one time of day: 4+ logged urges in the last 14 days with at least half
